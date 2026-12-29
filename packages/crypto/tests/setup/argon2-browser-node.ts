@@ -2,8 +2,9 @@
  *
  * Why: argon2-browser 1.18.0's Emscripten loader picks `fetch()` for the `.wasm`
  * file whenever a global `fetch` exists. Node >= 18 has one, so under Node it tries
- * to fetch a bare filesystem path and aborts. Browsers are unaffected (the web app
- * configures the loader itself; the Playwright conformance spec covers real engines).
+ * to fetch a bare filesystem path and aborts. This file is test-only. No apps/ code
+ * loads argon2-browser yet: wiring its loader in the browser belongs to FE-OPB-1
+ * (t_2d3834a5). The Playwright conformance spec already runs the library in real engines.
  *
  * The library offers a documented hook for exactly this, `loadArgon2WasmModule`
  * (lib/argon2.js, `loadWasmModule`). This setup installs it so the Emscripten module

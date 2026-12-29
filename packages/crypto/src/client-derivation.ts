@@ -145,7 +145,13 @@ function hkdfParams(salt: Uint8Array, info: Uint8Array) {
 }
 
 async function importHkdfIkm(ikm: Uint8Array): Promise<ClientCryptoKey> {
-  return subtle().importKey('raw', copyBytes(ikm), 'HKDF', false, ['deriveBits', 'deriveKey']);
+  // importKey takes its own copy of keyData when called, so this local copy is wiped afterwards.
+  const raw = copyBytes(ikm);
+  try {
+    return await subtle().importKey('raw', raw, 'HKDF', false, ['deriveBits', 'deriveKey']);
+  } finally {
+    raw.fill(0);
+  }
 }
 
 /** HKDF-SHA256 (RFC 5869, extract + expand) over WebCrypto, returning `length` bytes.

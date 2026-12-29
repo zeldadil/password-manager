@@ -8,6 +8,7 @@
  *   - frozen reference vector (password, salt, verifier_secret → vaultKey, authProof)
  *                                                    ........ "reference vector"
  *   - NFC and NFD password give the same keys ............ "Unicode normalization"
+ *     (NFC is also pinned against NFKC with U+FB01, which only NFKC folds)
  *   - no key exported in clear outside the functions ..... "key confinement"
  *
  * AR-3: positive + negative tests. AR-4: public RFC vector + synthetic inputs only;
@@ -245,6 +246,42 @@ describe('Unicode normalization (ADR-008 C §1 — NFC before Argon2id)', () => 
     const raw = await deriveVaultKey(Buffer.from(REF.passphraseNfd, 'utf8'), Buffer.from(REF.salt));
     expect(toHex(raw)).not.toBe(toHex(REF.argon2Output));
   }, KDF_TIMEOUT);
+
+  // Pins NFC against its nearest alternative, NFKC (A §1.4). U+FB01 LATIN SMALL
+  // LIGATURE FI is kept by NFC and turned into "fi" by NFKC. The combining acute
+  // (e + U+0301) is composed by both, so only the ligature tells them apart.
+  const COMPAT_PASSPHRASE = 'pm-v1 synthetic compat \ufb01 cafe\u0301';
+  const COMPAT_SALT = REF.salt;
+
+  it('the compatibility password has distinct NFC and NFKC forms (U+FB01 survives NFC only)', () => {
+    const nfc = COMPAT_PASSPHRASE.normalize('NFC');
+    const nfkc = COMPAT_PASSPHRASE.normalize('NFKC');
+    expect(nfc).toContain('\ufb01');
+    expect(nfkc).not.toContain('\ufb01');
+    expect(nfkc).toContain(' fi ');
+    expect(toHex(utf8(nfc))).not.toBe(toHex(utf8(nfkc)));
+  });
+
+  it('encodeMasterPassword keeps U+FB01 (bytes ef ac 81): NFC, not NFKC', () => {
+    const encoded = encodeMasterPassword(COMPAT_PASSPHRASE);
+    expect(toHex(encoded)).toBe(toHex(utf8(COMPAT_PASSPHRASE.normalize('NFC'))));
+    expect(toHex(encoded)).not.toBe(toHex(utf8(COMPAT_PASSPHRASE.normalize('NFKC'))));
+    expect(toHex(encoded)).toContain('efac81');
+  });
+
+  it('deriveClientKeys over a U+FB01 password matches the NFC bytes, not the NFKC bytes (independent path)', async () => {
+    const independentProof = async (s: string) => {
+      const a = await deriveVaultKey(Buffer.from(s, 'utf8'), Buffer.from(COMPAT_SALT));
+      const avk = hkdfSync('sha256', a, COMPAT_SALT, 'pm-v1/auth-verifier', 32);
+      return toHex(createHmac('sha256', Buffer.from(avk)).update(REF.verifierBytes).digest());
+    };
+    const { authProof } = await deriveClientKeys(COMPAT_PASSPHRASE, COMPAT_SALT, REF.verifierBytes);
+    const nfcProof = await independentProof(COMPAT_PASSPHRASE.normalize('NFC'));
+    const nfkcProof = await independentProof(COMPAT_PASSPHRASE.normalize('NFKC'));
+    expect(nfcProof).not.toBe(nfkcProof);
+    expect(toHex(authProof)).toBe(nfcProof);
+    expect(toHex(authProof)).not.toBe(nfkcProof);
+  }, KDF_TIMEOUT);
 });
 
 // ─── Vault-key wrap ─────────────────────────────────────────────────────────
@@ -315,6 +352,15 @@ describe('wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2)', () =>
     await expect(unwrapVaultKey(k, { ...w, vaultKeyIv: flipBit(w.vaultKeyIv) })).rejects.toThrow('unwrap failed');
     const otherKey = await subtle.importKey('raw', flipBit(kekBytes), { name: 'AES-GCM' }, false, ['unwrapKey']);
     await expect(unwrapVaultKey(otherKey, w)).rejects.toThrow('unwrap failed');
+  });
+
+  it('negative: the unwrap error is opaque (no WebCrypto cause attached)', async () => {
+    const k = await kek();
+    const w = await wrapVaultKey(k, PLAINTEXT_VAULT_KEY);
+    const err = await unwrapVaultKey(k, { ...w, vaultKeyTag: flipBit(w.vaultKeyTag) }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).message).toBe('pm-v1: vault key unwrap failed');
+    expect((err as Error).cause).toBeUndefined();
   });
 
   it('negative: wrong sizes are rejected (truncated tag, short IV, non-32-byte key)', async () => {

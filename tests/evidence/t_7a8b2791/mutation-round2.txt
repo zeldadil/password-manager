@@ -1,0 +1,17 @@
+CONTROL (no mutation): SURVIVED rc=0 [Tests  40 passed (40)]
+    NFKC occurrences in src: 1
+M18 NFKC instead of NFC: KILLED rc=1 [Tests  2 failed | 38 passed (40)]
+    × deriveClientKeys over a U+FB01 password matches the NFC bytes, not the NFKC bytes (independent path) 766ms
+    × encodeMasterPassword keeps U+FB01 (bytes ef ac 81): NFC, not NFKC 9ms
+    FAIL  tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > deriveClientKeys over a U+FB01 password matches the NFC bytes, not the NFKC bytes (independent path)
+    FAIL  tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > encodeMasterPassword keeps U+FB01 (bytes ef ac 81): NFC, not NFKC
+    cause occurrences in src: 1
+M14 unwrap error carries cause: KILLED rc=1 [Tests  1 failed | 39 passed (40)]
+    FAIL  tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > negative: the unwrap error is opaque (no WebCrypto cause attached)
+    × negative: the unwrap error is opaque (no WebCrypto cause attached) 9ms
+M19 NFKD then NFC (compat-folding): KILLED rc=1 [Tests  2 failed | 38 passed (40)]
+    × deriveClientKeys over a U+FB01 password matches the NFC bytes, not the NFKC bytes (independent path) 766ms
+    × encodeMasterPassword keeps U+FB01 (bytes ef ac 81): NFC, not NFKC 9ms
+    FAIL  tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > deriveClientKeys over a U+FB01 password matches the NFC bytes, not the NFKC bytes (independent path)
+    FAIL  tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > encodeMasterPassword keeps U+FB01 (bytes ef ac 81): NFC, not NFKC
+src restored to working-tree edit:  1 file changed, 7 insertions(+), 1 deletion(-)
