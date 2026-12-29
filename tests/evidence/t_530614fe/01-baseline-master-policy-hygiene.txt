@@ -1,0 +1,25 @@
+# master eb3138b, validator from master, BEFORE this PR
+$ node scripts/qa/validate-docs.mjs --checks=policy-hygiene --all-md
+targets:   34 file(s)
+ERROR [ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: line 181: non-reserved / non-allowlisted domain "www.passbolt.com"; line 182: non-reserved / non-allowlisted domain "www.passbolt.com"; line 183: non-reserved / non-allowlisted domain "www.passbolt.com"; line 185: non-reserved / non-allowlisted domain "www.passbolt.com"; line 186: non-reserved / non-allowlisted domain "www.passbolt.com"; line 187: non-reserved / non-allowlisted domain "passbolt.com"
+ERROR [CLAUDE.md] policy-hygiene: line 48: non-reserved / non-allowlisted domain "example.com"; line 181: non-reserved / non-allowlisted domain "example.com"
+ERROR [README.md] policy-hygiene: line 125: non-reserved / non-allowlisted domain "learn.microsoft.com"
+ERROR [SECURITY.md] policy-hygiene: line 93: non-reserved / non-allowlisted domain "disclose.io"
+ERROR [apps/web/THIRD_PARTY_NOTICES.md] policy-hygiene: line 7: non-reserved / non-allowlisted domain "www.eff.org"; line 10: non-reserved / non-allowlisted domain "www.eff.org"; line 12: non-reserved / non-allowlisted domain "creativecommons.org"
+ERROR [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: line 181: non-reserved / non-allowlisted domain "www.passbolt.com"; line 182: non-reserved / non-allowlisted domain "www.passbolt.com"; line 183: non-reserved / non-allowlisted domain "www.passbolt.com"; line 185: non-reserved / non-allowlisted domain "www.passbolt.com"; line 186: non-reserved / non-allowlisted domain "www.passbolt.com"; line 187: non-reserved / non-allowlisted domain "passbolt.com"
+ERROR [architecture/adr/ADR-002-overall-architecture.md] policy-hygiene: line 469: secret-shaped material (inline credential assignment)
+ERROR [architecture/adr/SEC-001-threat-model.md] policy-hygiene: line 510: non-reserved / non-allowlisted domain "vault.example.com"
+ERROR [docs/process/lessons-learned.md] policy-hygiene: line 110: non-reserved / non-allowlisted domain "example.com"; line 116: non-reserved / non-allowlisted domain "example.com"
+summary: 25 ok, 0 warning(s), 9 error(s)
+RESULT: FAIL
+exit=1
+
+# tests/evidence/** on master (validator from master, explicit file list)
+targets:   133 file(s)
+ERROR [tests/evidence/t_6fd0c4e6/README.d577aa4.md] policy-hygiene: line 120: non-reserved / non-allowlisted domain "learn.microsoft.com"
+ERROR [tests/evidence/t_6fd0c4e6/README.master.md] policy-hygiene: line 120: non-reserved / non-allowlisted domain "learn.microsoft.com"
+ERROR [tests/evidence/t_6fd0c4e6/README.md] policy-hygiene: line 27: non-reserved / non-allowlisted domain "githubstatus.com"; line 38: non-reserved / non-allowlisted domain "microsoft.com"; line 88: non-reserved / non-allowlisted domain "cdn.jsdelivr.net"
+ERROR [tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md] policy-hygiene: line 27: non-reserved / non-allowlisted domain "githubstatus.com"; line 38: non-reserved / non-allowlisted domain "microsoft.com"; line 88: non-reserved / non-allowlisted domain "cdn.jsdelivr.net"; line 216: non-reserved / non-allowlisted domain "learn.microsoft.com"; line 259: non-reserved / non-allowlisted domain "learn.microsoft.com"; line 269: non-reserved / non-allowlisted domain "viewscreen.githubusercontent.com"; line 269: non-reserved / non-allowlisted domain "viewscreen.githubusercontent.com"
+summary: 129 ok, 0 warning(s), 4 error(s)
+RESULT: FAIL
+exit=1

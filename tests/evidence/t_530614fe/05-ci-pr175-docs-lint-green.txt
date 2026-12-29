@@ -1,0 +1,857 @@
+# CI run 52585949259 (pull_request, PR #175), head eee079ce9ecf3024e20962563e65ffb53ce4161b, job docs-lint (162714752632): success
+# Captured with: gh run view 52585949259 --job 162714752632 --log
+docs-lint	Set up job	﻿2026-12-29T18:28:48.5004669Z Current runner version: '2.338.2'
+docs-lint	Set up job	2026-12-29T18:28:48.5027651Z ##[group]Runner Image Provisioner
+docs-lint	Set up job	2026-12-29T18:28:48.5028412Z Hosted Compute Agent
+docs-lint	Set up job	2026-12-29T18:28:48.5029021Z Version: 20261207.648
+docs-lint	Set up job	2026-12-29T18:28:48.5029538Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+docs-lint	Set up job	2026-12-29T18:28:48.5030153Z Build Date: 2026-12-07T12:11:09Z
+docs-lint	Set up job	2026-12-29T18:28:48.5030719Z Worker ID: {a9401e06-82de-41a3-90fe-e00b594e5d5a}
+docs-lint	Set up job	2026-12-29T18:28:48.5031297Z Region: eastus2
+docs-lint	Set up job	2026-12-29T18:28:48.5031822Z Cloud: Azure
+docs-lint	Set up job	2026-12-29T18:28:48.5032271Z ##[endgroup]
+docs-lint	Set up job	2026-12-29T18:28:48.5033586Z ##[group]Operating System
+docs-lint	Set up job	2026-12-29T18:28:48.5034180Z Ubuntu
+docs-lint	Set up job	2026-12-29T18:28:48.5034617Z 26.04.1
+docs-lint	Set up job	2026-12-29T18:28:48.5035146Z LTS
+docs-lint	Set up job	2026-12-29T18:28:48.5035573Z ##[endgroup]
+docs-lint	Set up job	2026-12-29T18:28:48.5036153Z ##[group]Runner Image
+docs-lint	Set up job	2026-12-29T18:28:48.5036723Z Image: ubuntu-26.04
+docs-lint	Set up job	2026-12-29T18:28:48.5037188Z Version: 20261214.36.1
+docs-lint	Set up job	2026-12-29T18:28:48.5038072Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+docs-lint	Set up job	2026-12-29T18:28:48.5039458Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+docs-lint	Set up job	2026-12-29T18:28:48.5040295Z ##[endgroup]
+docs-lint	Set up job	2026-12-29T18:28:48.5041217Z ##[group]GITHUB_TOKEN Permissions
+docs-lint	Set up job	2026-12-29T18:28:48.5043017Z Contents: read
+docs-lint	Set up job	2026-12-29T18:28:48.5043515Z Metadata: read
+docs-lint	Set up job	2026-12-29T18:28:48.5044024Z ##[endgroup]
+docs-lint	Set up job	2026-12-29T18:28:48.5045723Z Secret source: Actions
+docs-lint	Set up job	2026-12-29T18:28:48.5046920Z Cache mode: write
+docs-lint	Set up job	2026-12-29T18:28:48.5047683Z Prepare workflow directory
+docs-lint	Set up job	2026-12-29T18:28:48.5379137Z Prepare all required actions
+docs-lint	Set up job	2026-12-29T18:28:48.5435167Z Getting action download info
+docs-lint	Set up job	2026-12-29T18:28:48.7915050Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+docs-lint	Set up job	2026-12-29T18:28:48.9319158Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+docs-lint	Set up job	2026-12-29T18:28:49.0971075Z Complete job name: docs-lint
+docs-lint	Run actions/checkout@v4	﻿2026-12-29T18:28:49.1707153Z ##[group]Run actions/checkout@v4
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1707864Z with:
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1708243Z   repository: zeldadil/password-manager
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1711378Z   token: ***
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1711736Z   ssh-strict: true
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1712100Z   ssh-user: git
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1712464Z   persist-credentials: true
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1712857Z   clean: true
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1713218Z   sparse-checkout-cone-mode: true
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1713694Z   fetch-depth: 1
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1714041Z   fetch-tags: false
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1714403Z   show-progress: true
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1714769Z   lfs: false
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1715101Z   submodules: false
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1715460Z   set-safe-directory: true
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1715986Z   allow-unsafe-pr-checkout: false
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1716548Z env:
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1716873Z   NODE_VERSION: 22
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1717237Z   PNPM_VERSION: 9.12.0
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.1717602Z ##[endgroup]
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2557452Z Syncing repository: zeldadil/password-manager
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2559744Z ##[group]Getting Git version info
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2560723Z Working directory is '/home/runner/work/password-manager/password-manager'
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2562115Z [command]/usr/bin/git version
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2562744Z git version 2.56.1
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2568436Z ##[endgroup]
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2573281Z Temporarily overriding HOME='/home/runner/work/_temp/6a349246-17b6-4995-a0f8-93b04b84bbc2' before making global git config changes
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2575172Z Adding repository directory to the temporary git global config as a safe directory
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2577993Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/password-manager/password-manager
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2638375Z Deleting the contents of '/home/runner/work/password-manager/password-manager'
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2645760Z ##[group]Initializing the repository
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.2657101Z [command]/usr/bin/git init /home/runner/work/password-manager/password-manager
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3706765Z hint: Using 'master' as the name for the initial branch. This default branch name
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3707843Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3708580Z hint: to use in all of your new repositories, which will suppress this warning,
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3709158Z hint: call:
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3709486Z hint:
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3709914Z hint: 	git config --global init.defaultBranch <name>
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3710420Z hint:
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3710884Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3711611Z hint: 'development'. The just-created branch can be renamed via this command:
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3712204Z hint:
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3712536Z hint: 	git branch -m <name>
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3712918Z hint:
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3713481Z hint: Disable this message with "git config set advice.defaultBranchName false"
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3714931Z Initialized empty Git repository in /home/runner/work/password-manager/password-manager/.git/
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3726329Z [command]/usr/bin/git remote add origin https://github.com/zeldadil/password-manager
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3776940Z ##[endgroup]
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3777946Z ##[group]Disabling automatic garbage collection
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3780022Z [command]/usr/bin/git config --local gc.auto 0
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3840556Z ##[endgroup]
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3841521Z ##[group]Setting up auth
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3847285Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.3877152Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.4237589Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.4266935Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.4498796Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.4529087Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.4769690Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.4890031Z ##[endgroup]
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.4891070Z ##[group]Fetching the repository
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.4899073Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +45557348048e64f0c78871e58ac1859158995822:refs/remotes/pull/175/merge
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.9785210Z From https://github.com/zeldadil/password-manager
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.9803260Z  * [new ref]         45557348048e64f0c78871e58ac1859158995822 -> pull/175/merge
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.9812784Z ##[endgroup]
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.9813977Z ##[group]Determining the checkout info
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.9815390Z ##[endgroup]
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:49.9816794Z [command]/usr/bin/git sparse-checkout disable
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0031841Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0059118Z ##[group]Checking out the ref
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0061251Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/175/merge
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0719675Z Note: switching to 'refs/remotes/pull/175/merge'.
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0720364Z 
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0720782Z You are in 'detached HEAD' state. You can look around, make experimental
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0721777Z changes and commit them, and you can discard any commits you make in this
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0722905Z state without impacting any branches by switching back to a branch.
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0723589Z 
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0724083Z If you want to create a new branch to retain commits you create, you may
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0725801Z do so (now or later) by using -c with the switch command. Example:
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0726963Z 
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0727368Z   git switch -c <new-branch-name>
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0728025Z 
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0728433Z Or undo this operation with:
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0729014Z 
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0729359Z   git switch -
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0729859Z 
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0731256Z Turn off this advice by setting config variable advice.detachedHead to false
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0732479Z 
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0733710Z HEAD is now at 4555734 Merge eee079ce9ecf3024e20962563e65ffb53ce4161b into bbe2a40547a986b5dd3c0d90527dc91179bb2aa3
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0738628Z ##[endgroup]
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0778680Z [command]/usr/bin/git log -1 --format=%H
+docs-lint	Run actions/checkout@v4	2026-12-29T18:28:50.0800873Z 45557348048e64f0c78871e58ac1859158995822
+docs-lint	Run actions/setup-node@v4	﻿2026-12-29T18:28:50.1183641Z ##[group]Run actions/setup-node@v4
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.1184568Z with:
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.1185225Z   node-version: 22
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.1186086Z   always-auth: false
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.1186826Z   check-latest: false
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.1194885Z   token: ***
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.1195534Z env:
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.1196366Z   NODE_VERSION: 22
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.1197079Z   PNPM_VERSION: 9.12.0
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.1197802Z ##[endgroup]
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.2378070Z Found in cache @ /opt/hostedtoolcache/node/22.24.0/x64
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.2381396Z (node:2598) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.2384087Z (Use `node --trace-deprecation ...` to show where the warning was created)
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:50.2386575Z ##[group]Environment details
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:51.0535201Z node: v22.24.0
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:51.0537258Z npm: 10.9.9
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:51.0537794Z yarn: 1.22.22
+docs-lint	Run actions/setup-node@v4	2026-12-29T18:28:51.0538974Z ##[endgroup]
+docs-lint	Lint Markdown (markdownlint-cli2 0.14.0)	﻿2026-12-29T18:28:51.0690908Z ##[group]Run npx --yes markdownlint-cli2@0.14.0
+docs-lint	Lint Markdown (markdownlint-cli2 0.14.0)	2026-12-29T18:28:51.0691324Z [36;1mnpx --yes markdownlint-cli2@0.14.0[0m
+docs-lint	Lint Markdown (markdownlint-cli2 0.14.0)	2026-12-29T18:28:51.0736397Z shell: /usr/bin/bash -e {0}
+docs-lint	Lint Markdown (markdownlint-cli2 0.14.0)	2026-12-29T18:28:51.0736693Z env:
+docs-lint	Lint Markdown (markdownlint-cli2 0.14.0)	2026-12-29T18:28:51.0736901Z   NODE_VERSION: 22
+docs-lint	Lint Markdown (markdownlint-cli2 0.14.0)	2026-12-29T18:28:51.0737123Z   PNPM_VERSION: 9.12.0
+docs-lint	Lint Markdown (markdownlint-cli2 0.14.0)	2026-12-29T18:28:51.0737351Z ##[endgroup]
+docs-lint	Lint Markdown (markdownlint-cli2 0.14.0)	2026-12-29T18:28:54.7839455Z markdownlint-cli2 v0.14.0 (markdownlint v0.35.0)
+docs-lint	Lint Markdown (markdownlint-cli2 0.14.0)	2026-12-29T18:28:54.7840276Z Finding: **/*.md !**/node_modules/** !.worktrees/** !**/tests/evidence/** !scripts/qa/fixtures/**
+docs-lint	Lint Markdown (markdownlint-cli2 0.14.0)	2026-12-29T18:28:54.8292495Z Linting: 34 file(s)
+docs-lint	Lint Markdown (markdownlint-cli2 0.14.0)	2026-12-29T18:28:55.6487716Z Summary: 0 error(s)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	﻿2026-12-29T18:28:55.7111473Z ##[group]Run node scripts/qa/validate-docs.mjs --checks=links --all-md
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7111967Z [36;1mnode scripts/qa/validate-docs.mjs --checks=links --all-md[0m
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7146647Z shell: /usr/bin/bash -e {0}
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7146868Z env:
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7147041Z   NODE_VERSION: 22
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7147227Z   PNPM_VERSION: 9.12.0
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7147412Z ##[endgroup]
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7513108Z doc-validation — Secure Password Manager
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7514158Z repo root: /home/runner/work/password-manager/password-manager
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7514640Z checks:    links
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7514977Z targets:   35 file(s)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7515175Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7517187Z --- ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7531048Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7534006Z --- CLAUDE.md (20436 bytes, 362 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7539544Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7543016Z --- PROJECT_BRIEF.md (20462 bytes, 295 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7551547Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7556158Z --- QA_SIGN_OFF_GATE.md (104002 bytes, 949 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7570872Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7573074Z --- README.md (14932 bytes, 285 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7627244Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7628457Z --- SECURITY.md (10575 bytes, 200 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7633119Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7636941Z --- TEST_STRATEGY.md (42358 bytes, 684 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7644547Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7646381Z --- WORKTREE_STRATEGY.md (5790 bytes, 160 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7648098Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7649179Z --- apps/web/README.md (3101 bytes, 77 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7649960Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7650842Z --- apps/web/THIRD_PARTY_NOTICES.md (831 bytes, 17 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7651185Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7652484Z --- architecture/adr/ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7656303Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7659804Z --- architecture/adr/ADR-002-overall-architecture.md (42837 bytes, 725 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7670086Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7672388Z --- architecture/adr/ADR-003-data-model.md (41678 bytes, 671 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7681958Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7684292Z --- architecture/adr/ADR-005-extension-bridge-protocol.md (30027 bytes, 450 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7690121Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7691075Z --- architecture/adr/ADR-006-workspace-manifest-crypto-path.md (3174 bytes, 70 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7691655Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7693506Z --- architecture/adr/ADR-007-vault-key-client-availability.md (23224 bytes, 377 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7698609Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7701868Z --- architecture/adr/ADR-008-auth-protocol-pm-v1.md (25447 bytes, 600 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7707887Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7709471Z --- architecture/adr/ADR-009-browser-argon2id-library.md (8529 bytes, 121 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7710280Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7711311Z --- architecture/adr/PROJECT_BRIEF.md (4222 bytes, 81 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7711794Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7713782Z --- architecture/adr/SEC-001-threat-model.md (36405 bytes, 666 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7718503Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7719981Z --- architecture/kanban/backlog.md (35363 bytes, 1025 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7727960Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7728741Z --- docs/decisions/ARCH-DECISION-t_18230e85.md (4027 bytes, 56 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7729185Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7730053Z --- docs/decisions/SEC-001-gate-policy-2026-09-18.md (2074 bytes, 40 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7730578Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7731160Z --- docs/decisions/pre-epoch-grandfathering-t_4f872624.md (4062 bytes, 59 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7731645Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7732661Z --- docs/decisions/qa-signoff-gate-followups-t_527d4720.md (5490 bytes, 70 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7733134Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7734712Z --- docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md (33654 bytes, 446 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7739365Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7740478Z --- docs/development/setup.md (23617 bytes, 517 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7753337Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7754247Z --- docs/process/lessons-learned.md (11826 bytes, 240 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7755685Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7756891Z --- docs/process/synthetic-examples-policy.md (4856 bytes, 91 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7759372Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7761054Z --- docs/security/gitleaks-baseline.md (41020 bytes, 520 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7763723Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7764809Z --- scripts/qa/fixtures/t_75180b28-comment-551.md (3512 bytes, 52 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7765315Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7766132Z --- tests/coverage-gates/README.md (3911 bytes, 100 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7766796Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7767628Z --- tests/e2e/README.md (4003 bytes, 84 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7768123Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7768897Z --- tests/fixtures/README.md (3347 bytes, 70 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7769373Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7770895Z --- tests/security/NEGATIVE_TEST_CHECKLIST.md (30839 bytes, 326 lines) ---
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7773768Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7774524Z OK    [ADR-001-functional-patterns-from-passbolt.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7775730Z OK    [CLAUDE.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7776898Z OK    [PROJECT_BRIEF.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7778196Z OK    [QA_SIGN_OFF_GATE.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7779182Z OK    [README.md] links: 27 relative link(s) resolved, 1 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7780123Z OK    [SECURITY.md] links: 4 relative link(s) resolved, 2 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7781045Z OK    [TEST_STRATEGY.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7782025Z OK    [WORKTREE_STRATEGY.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7783025Z OK    [apps/web/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7784057Z OK    [apps/web/THIRD_PARTY_NOTICES.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7785386Z OK    [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7787013Z OK    [architecture/adr/ADR-002-overall-architecture.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7788279Z OK    [architecture/adr/ADR-003-data-model.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7789610Z OK    [architecture/adr/ADR-005-extension-bridge-protocol.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7791061Z OK    [architecture/adr/ADR-006-workspace-manifest-crypto-path.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7792562Z OK    [architecture/adr/ADR-007-vault-key-client-availability.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7793943Z OK    [architecture/adr/ADR-008-auth-protocol-pm-v1.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7795259Z OK    [architecture/adr/ADR-009-browser-argon2id-library.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7796681Z OK    [architecture/adr/PROJECT_BRIEF.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7797881Z OK    [architecture/adr/SEC-001-threat-model.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7799061Z OK    [architecture/kanban/backlog.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7800436Z OK    [docs/decisions/ARCH-DECISION-t_18230e85.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7801722Z OK    [docs/decisions/SEC-001-gate-policy-2026-09-18.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7803083Z OK    [docs/decisions/pre-epoch-grandfathering-t_4f872624.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7804503Z OK    [docs/decisions/qa-signoff-gate-followups-t_527d4720.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7806100Z OK    [docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7807377Z OK    [docs/development/setup.md] links: 6 relative link(s) resolved, 1 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7808633Z OK    [docs/process/lessons-learned.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7809860Z OK    [docs/process/synthetic-examples-policy.md] links: 6 relative link(s) resolved, 2 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7811116Z OK    [docs/security/gitleaks-baseline.md] links: 0 relative link(s) resolved, 4 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7812358Z OK    [scripts/qa/fixtures/t_75180b28-comment-551.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7813839Z OK    [tests/coverage-gates/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7814895Z OK    [tests/e2e/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7816109Z OK    [tests/fixtures/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7817300Z OK    [tests/security/NEGATIVE_TEST_CHECKLIST.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7817915Z 
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7818150Z summary: 35 ok, 0 warning(s), 0 error(s)
+docs-lint	Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T18:28:55.7818509Z RESULT: PASS
+docs-lint	Self-test of the link check (non-vacuity)	﻿2026-12-29T18:28:55.8029678Z ##[group]Run node scripts/qa/validate-docs.links.selftest.mjs
+docs-lint	Self-test of the link check (non-vacuity)	2026-12-29T18:28:55.8030084Z [36;1mnode scripts/qa/validate-docs.links.selftest.mjs[0m
+docs-lint	Self-test of the link check (non-vacuity)	2026-12-29T18:28:55.8064357Z shell: /usr/bin/bash -e {0}
+docs-lint	Self-test of the link check (non-vacuity)	2026-12-29T18:28:55.8064601Z env:
+docs-lint	Self-test of the link check (non-vacuity)	2026-12-29T18:28:55.8064779Z   NODE_VERSION: 22
+docs-lint	Self-test of the link check (non-vacuity)	2026-12-29T18:28:55.8064965Z   PNPM_VERSION: 9.12.0
+docs-lint	Self-test of the link check (non-vacuity)	2026-12-29T18:28:55.8065153Z ##[endgroup]
+docs-lint	Self-test of the link check (non-vacuity)	2026-12-29T18:28:58.1685792Z validate-docs links selftest: 39/39 passed
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	﻿2026-12-29T18:28:58.1751088Z ##[group]Run node scripts/qa/validate-docs.mjs --checks=policy-hygiene --all-md --include-evidence
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.1751690Z [36;1mnode scripts/qa/validate-docs.mjs --checks=policy-hygiene --all-md --include-evidence[0m
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.1784649Z shell: /usr/bin/bash -e {0}
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.1784876Z env:
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.1785039Z   NODE_VERSION: 22
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.1785217Z   PNPM_VERSION: 9.12.0
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.1785399Z ##[endgroup]
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2138331Z doc-validation — Secure Password Manager
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2139307Z repo root: /home/runner/work/password-manager/password-manager
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2139791Z checks:    policy-hygiene
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2140134Z targets:   173 file(s)
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2140298Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2142159Z --- ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2178714Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2180983Z --- CLAUDE.md (20436 bytes, 362 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2202506Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2205595Z --- PROJECT_BRIEF.md (20462 bytes, 295 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2227647Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2232980Z --- QA_SIGN_OFF_GATE.md (104002 bytes, 949 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2298375Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2300083Z --- README.md (14932 bytes, 285 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2317058Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2318265Z --- SECURITY.md (10575 bytes, 200 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2330089Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2332432Z --- TEST_STRATEGY.md (42358 bytes, 684 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2375575Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2376669Z --- WORKTREE_STRATEGY.md (5790 bytes, 160 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2387894Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2389438Z --- apps/web/README.md (3101 bytes, 77 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2395411Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2396394Z --- apps/web/THIRD_PARTY_NOTICES.md (831 bytes, 17 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2398304Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2399830Z --- apps/web/tests/evidence/t_2cc2d094/README.md (2814 bytes, 80 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2405647Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2430267Z --- architecture/adr/ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2435102Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2435477Z --- architecture/adr/ADR-002-overall-architecture.md (42837 bytes, 725 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2463112Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2486643Z --- architecture/adr/ADR-003-data-model.md (41678 bytes, 671 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2505084Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2506814Z --- architecture/adr/ADR-005-extension-bridge-protocol.md (30027 bytes, 450 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2532715Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2533656Z --- architecture/adr/ADR-006-workspace-manifest-crypto-path.md (3174 bytes, 70 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2537199Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2538766Z --- architecture/adr/ADR-007-vault-key-client-availability.md (23224 bytes, 377 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2559419Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2561656Z --- architecture/adr/ADR-008-auth-protocol-pm-v1.md (25447 bytes, 600 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2584497Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2585506Z --- architecture/adr/ADR-009-browser-argon2id-library.md (8529 bytes, 121 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2591148Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2591837Z --- architecture/adr/PROJECT_BRIEF.md (4222 bytes, 81 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2595300Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2597103Z --- architecture/adr/SEC-001-threat-model.md (36405 bytes, 666 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2624199Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2626069Z --- architecture/kanban/backlog.md (35363 bytes, 1025 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2661781Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2662629Z --- docs/decisions/ARCH-DECISION-t_18230e85.md (4027 bytes, 56 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2665417Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2666257Z --- docs/decisions/SEC-001-gate-policy-2026-09-18.md (2074 bytes, 40 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2668160Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2669043Z --- docs/decisions/pre-epoch-grandfathering-t_4f872624.md (4062 bytes, 59 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2672904Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2673801Z --- docs/decisions/qa-signoff-gate-followups-t_527d4720.md (5490 bytes, 70 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2677481Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2679016Z --- docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md (33654 bytes, 446 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2698378Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2699594Z --- docs/development/setup.md (23617 bytes, 517 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2720325Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2721348Z --- docs/process/lessons-learned.md (11826 bytes, 240 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2730873Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2731669Z --- docs/process/synthetic-examples-policy.md (4856 bytes, 91 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2735571Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2737358Z --- docs/security/gitleaks-baseline.md (41020 bytes, 520 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2759674Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2760566Z --- scripts/qa/fixtures/t_75180b28-comment-551.md (3512 bytes, 52 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2763084Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2763846Z --- tests/coverage-gates/README.md (3911 bytes, 100 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2768013Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2768706Z --- tests/e2e/README.md (4003 bytes, 84 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2772249Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2773081Z --- tests/evidence/t_03612cd7/README.md (6020 bytes, 114 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2778043Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2778736Z --- tests/evidence/t_0e20920b/README.md (3357 bytes, 48 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2781174Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2781800Z --- tests/evidence/t_11c01f92/README.md (1090 bytes, 23 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2783093Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2783733Z --- tests/evidence/t_11c01f92/negative-control.md (735 bytes, 18 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2784648Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2785392Z --- tests/evidence/t_12f540bf/README.md (4726 bytes, 87 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2789346Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2790000Z --- tests/evidence/t_143990ec/README.md (896 bytes, 32 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2792473Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2793270Z --- tests/evidence/t_16f8ad84/README.md (3310 bytes, 59 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2796046Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2796788Z --- tests/evidence/t_1708dc86/README.md (2908 bytes, 36 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2798846Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2799561Z --- tests/evidence/t_18ae13ea/README.md (5827 bytes, 106 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2804020Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2806761Z --- tests/evidence/t_19128fb2/README.md (3883 bytes, 50 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2809416Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2810252Z --- tests/evidence/t_1c17cfc8/README.md (3602 bytes, 63 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2813198Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2813874Z --- tests/evidence/t_204ae591/README.md (3880 bytes, 82 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2817571Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2818309Z --- tests/evidence/t_28951254/README.md (4972 bytes, 128 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2823101Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2823909Z --- tests/evidence/t_30e17642/README.md (8822 bytes, 99 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2829165Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2830427Z --- tests/evidence/t_338f47fd/README.md (12695 bytes, 153 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2838047Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2839007Z --- tests/evidence/t_338f47fd/verdict-comment-onboard.md (4865 bytes, 18 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2841161Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2842020Z --- tests/evidence/t_339a0d02/README.md (3900 bytes, 59 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2846184Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2847197Z --- tests/evidence/t_33b8bbd3/README.md (7928 bytes, 145 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2853065Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2853761Z --- tests/evidence/t_347b66a1/README.md (3820 bytes, 70 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2857102Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2857857Z --- tests/evidence/t_372385ea/README.md (7714 bytes, 110 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2862886Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2863557Z --- tests/evidence/t_39a7e9eb/README.md (3882 bytes, 57 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2866619Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2867391Z --- tests/evidence/t_4278a1dc/README.md (6274 bytes, 100 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2871724Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2872407Z --- tests/evidence/t_430aa9a3/README.md (4494 bytes, 56 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2875282Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2876062Z --- tests/evidence/t_478d4b9e/README.md (2820 bytes, 55 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2878511Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2879600Z --- tests/evidence/t_4ccd2652/README.md (4203 bytes, 76 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2882798Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2883486Z --- tests/evidence/t_4d0c8439/README.md (4671 bytes, 90 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2887481Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2889457Z --- tests/evidence/t_4e1b6937/README.md (11504 bytes, 151 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2896741Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2897466Z --- tests/evidence/t_4f872624/README.md (163 bytes, 3 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2897793Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2898438Z --- tests/evidence/t_5303ac51/README.md (4798 bytes, 68 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2902742Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2903470Z --- tests/evidence/t_530614fe/README.md (3685 bytes, 39 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2906247Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2907443Z --- tests/evidence/t_5455942d/README.md (10275 bytes, 129 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2913767Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2914492Z --- tests/evidence/t_55c28180/README.md (3849 bytes, 81 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2918131Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2918882Z --- tests/evidence/t_58280940/README.md (7463 bytes, 75 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2922994Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2923760Z --- tests/evidence/t_5b5b61e2/README.md (8710 bytes, 123 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2929653Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2930610Z --- tests/evidence/t_5b5b61e2/workflow/F-pr-job.step_summary.md (10741 bytes, 105 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2935694Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2936631Z --- tests/evidence/t_5c4529f3/README.md (5615 bytes, 101 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2941916Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2942637Z --- tests/evidence/t_5fe41426/README.md (2566 bytes, 55 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2945103Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2946066Z --- tests/evidence/t_63323ce5/README.md (9759 bytes, 179 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2953405Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2954085Z --- tests/evidence/t_694c9e37/README.md (3748 bytes, 69 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2957441Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2958369Z --- tests/evidence/t_6fd0c4e6/README.d577aa4.md (13272 bytes, 251 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2968753Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2969746Z --- tests/evidence/t_6fd0c4e6/README.master.md (13779 bytes, 265 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2981593Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2982430Z --- tests/evidence/t_6fd0c4e6/README.md (7969 bytes, 109 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2987833Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.2988855Z --- tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md (15077 bytes, 309 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3000837Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3001548Z --- tests/evidence/t_76461419/README.md (3862 bytes, 58 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3004541Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3005228Z --- tests/evidence/t_76755bb3/README.md (4762 bytes, 107 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3009771Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3010648Z --- tests/evidence/t_782802ac/README.md (12244 bytes, 163 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3018345Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3019062Z --- tests/evidence/t_78b46688/README.md (5632 bytes, 89 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3024061Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3024894Z --- tests/evidence/t_7a8b2791/README.md (7146 bytes, 87 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3029485Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3030501Z --- tests/evidence/t_7dd3b960-retrofit/README.md (16125 bytes, 222 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3040440Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3041256Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_08b02da9.md (3218 bytes, 15 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3042584Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3043303Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_3ca45da2.md (2898 bytes, 15 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3044618Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3045337Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_5fe41426.md (3153 bytes, 26 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3047465Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3048268Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_9840ccdd.md (5440 bytes, 24 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3050307Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3051037Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_a2cf1744.md (3587 bytes, 31 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3052996Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3053694Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_ac6a1f3f.md (2455 bytes, 23 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3055172Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3056018Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_08b02da9.md (3218 bytes, 15 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3057330Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3058013Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_3ca45da2.md (2898 bytes, 15 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3059390Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3060023Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_5fe41426.md (3124 bytes, 26 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3061717Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3062425Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_9840ccdd.md (5435 bytes, 24 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3064486Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3065153Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_a2cf1744.md (3565 bytes, 31 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3067287Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3068006Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_ac6a1f3f.md (2452 bytes, 23 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3069467Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3070138Z --- tests/evidence/t_7dd3b960/README.md (4798 bytes, 55 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3073164Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3073874Z --- tests/evidence/t_7f8643d9/README.md (6297 bytes, 88 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3078283Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3079092Z --- tests/evidence/t_875f36cf/README.md (5822 bytes, 100 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3085080Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3086127Z --- tests/evidence/t_8a64c3dd/README.md (8817 bytes, 98 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3091237Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3091901Z --- tests/evidence/t_8a64c3dd/realrun/cron-output.md (411 bytes, 10 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3092374Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3093374Z --- tests/evidence/t_8a64c3dd/rehearsal-1/cron-output.md (412 bytes, 11 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3093838Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3094471Z --- tests/evidence/t_8a64c3dd/rehearsal-2/cron-output.md (414 bytes, 11 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3094918Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3095600Z --- tests/evidence/t_8aad13f5/README.md (1149 bytes, 17 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3096814Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3097686Z --- tests/evidence/t_8d52bcc9/README.md (3596 bytes, 96 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3101781Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3102600Z --- tests/evidence/t_90a4bd73/README.md (9839 bytes, 134 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3108960Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3109817Z --- tests/evidence/t_90a4bd73/before-after-no-epoch.md (9628 bytes, 97 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3114454Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3133020Z --- tests/evidence/t_90a4bd73/before-after.md (9657 bytes, 97 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3133469Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3133738Z --- tests/evidence/t_91964616/README.md (4477 bytes, 98 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3133968Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3134165Z --- tests/evidence/t_99248680/README.md (7235 bytes, 116 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3134373Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3134568Z --- tests/evidence/t_99e408c5/README.md (10948 bytes, 132 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3137922Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3138741Z --- tests/evidence/t_9ae2bc23/README.md (7891 bytes, 95 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3143377Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3144134Z --- tests/evidence/t_a2cf1744/README.md (5476 bytes, 102 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3148579Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3149242Z --- tests/evidence/t_a352d5a3/README.md (1804 bytes, 29 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3150850Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3151476Z --- tests/evidence/t_a526419e/README.md (2428 bytes, 57 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3153906Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3154564Z --- tests/evidence/t_a7b64b39/README.md (5122 bytes, 99 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3158907Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3159641Z --- tests/evidence/t_a9d5cb1b/README.md (5530 bytes, 112 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3164160Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3164808Z --- tests/evidence/t_aa91ee35/README.md (2302 bytes, 50 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3167333Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3168032Z --- tests/evidence/t_ac6a1f3f/README.md (4429 bytes, 74 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3171384Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3172044Z --- tests/evidence/t_aca6ed13/README.md (4017 bytes, 88 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3176813Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3177604Z --- tests/evidence/t_aeb2617e/README.md (4625 bytes, 103 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3181777Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3182492Z --- tests/evidence/t_b037ed46/README.md (3556 bytes, 60 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3185257Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3186181Z --- tests/evidence/t_b102b100/README.md (6549 bytes, 111 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3190940Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3191743Z --- tests/evidence/t_b102b100/workflow/A-fixture-a11-only.step_summary.md (2644 bytes, 39 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3193586Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3194308Z --- tests/evidence/t_b102b100/workflow/B-fixture-no-a11.step_summary.md (1204 bytes, 30 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3195643Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3197831Z --- tests/evidence/t_b102b100/workflow/C-live-board-github-live.step_summary.md (52153 bytes, 358 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3215742Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3218871Z --- tests/evidence/t_b102b100/workflow/D-live-board-github-off.step_summary.md (56875 bytes, 375 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3238185Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3239032Z --- tests/evidence/t_b2588ee7/README.md (4015 bytes, 56 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3241847Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3242538Z --- tests/evidence/t_b51bf4b9/README.md (3841 bytes, 83 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3246196Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3246917Z --- tests/evidence/t_b6f633c3/README.md (3508 bytes, 75 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3250110Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3250808Z --- tests/evidence/t_b8001b55/README.md (6150 bytes, 81 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3254836Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3255589Z --- tests/evidence/t_bc53fc06/README.md (7280 bytes, 113 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3261710Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3262430Z --- tests/evidence/t_c015bda7/README.md (1883 bytes, 39 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3264329Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3265133Z --- tests/evidence/t_c2e34c24/README.md (9753 bytes, 127 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3271387Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3272065Z --- tests/evidence/t_cb30e3ef/README.md (3197 bytes, 49 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3274561Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3275193Z --- tests/evidence/t_cc570a8b/README.md (3019 bytes, 70 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3278335Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3279142Z --- tests/evidence/t_cdd23d35/README.md (8931 bytes, 139 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3285151Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3286051Z --- tests/evidence/t_d136be82/README.md (5016 bytes, 101 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3290200Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3290957Z --- tests/evidence/t_d20787de/README.md (8090 bytes, 107 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3296186Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3296906Z --- tests/evidence/t_d20787de/drafts/t_2162d273.md (2272 bytes, 23 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3298458Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3299124Z --- tests/evidence/t_d20787de/drafts/t_28951254.md (3329 bytes, 20 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3300756Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3301408Z --- tests/evidence/t_d20787de/drafts/t_527d4720.md (3413 bytes, 19 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3303054Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3303679Z --- tests/evidence/t_d20787de/drafts/t_80fc0326.md (2079 bytes, 15 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3304869Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3305489Z --- tests/evidence/t_d20787de/drafts/t_c3cb6842.md (3739 bytes, 21 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3307302Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3307979Z --- tests/evidence/t_d20787de/drafts/t_d20787de.md (3180 bytes, 32 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3309863Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3310486Z --- tests/evidence/t_d20787de/drafts/t_e348e0b7.md (3052 bytes, 20 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3312055Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3312666Z --- tests/evidence/t_d20787de/readback/t_2162d273.md (2275 bytes, 23 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3315015Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3315788Z --- tests/evidence/t_d20787de/readback/t_28951254.md (3329 bytes, 20 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3317559Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3318228Z --- tests/evidence/t_d20787de/readback/t_527d4720.md (3395 bytes, 19 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3319851Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3320465Z --- tests/evidence/t_d20787de/readback/t_80fc0326.md (2079 bytes, 15 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3321642Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3322303Z --- tests/evidence/t_d20787de/readback/t_c3cb6842.md (3739 bytes, 21 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3323944Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3324579Z --- tests/evidence/t_d20787de/readback/t_d20787de-followup-note.md (727 bytes, 6 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3325016Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3326023Z --- tests/evidence/t_d20787de/readback/t_d20787de.md (3180 bytes, 32 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3328278Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3328829Z --- tests/evidence/t_d20787de/readback/t_e348e0b7.md (3052 bytes, 20 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3330392Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3331090Z --- tests/evidence/t_d31b31ee/README.md (2602 bytes, 46 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3333309Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3334000Z --- tests/evidence/t_d3d7ac3d/README.md (6490 bytes, 98 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3338759Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3339497Z --- tests/evidence/t_d4cbe6c1/README.md (7229 bytes, 85 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3343939Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3344685Z --- tests/evidence/t_d696f175/README.md (6441 bytes, 123 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3349966Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3350608Z --- tests/evidence/t_d8a84fe2/README.md (2213 bytes, 36 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3352521Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3353187Z --- tests/evidence/t_dbecf24d/README.md (4290 bytes, 57 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3356276Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3356967Z --- tests/evidence/t_ddd8fb1e/README.md (4127 bytes, 87 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3360633Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3361410Z --- tests/evidence/t_e348e0b7/README.md (8240 bytes, 171 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3369563Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3370404Z --- tests/evidence/t_e4341d18/README.md (6963 bytes, 142 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3376202Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3377011Z --- tests/evidence/t_e4a349d2/README.md (7576 bytes, 131 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3382660Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3383591Z --- tests/evidence/t_ea0783c5/README.md (12306 bytes, 179 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3391797Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3392556Z --- tests/evidence/t_f443682a/README.md (3447 bytes, 52 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3395343Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3396285Z --- tests/evidence/t_f4daddb9/README.md (2771 bytes, 27 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3398418Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3399058Z --- tests/evidence/t_f4f3ec16/README.md (5356 bytes, 93 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3403116Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3403797Z --- tests/evidence/t_f666adb9/README.md (3985 bytes, 90 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3407708Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3408350Z --- tests/evidence/t_f93d4d46/README.md (4165 bytes, 45 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3410881Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3411544Z --- tests/evidence/t_fdd2548e/README.md (4542 bytes, 92 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3416652Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3417402Z --- tests/evidence/t_fe3b76ea/README.md (3620 bytes, 64 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3420330Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3420941Z --- tests/fixtures/README.md (3347 bytes, 70 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3424054Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3425405Z --- tests/security/NEGATIVE_TEST_CHECKLIST.md (30839 bytes, 326 lines) ---
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3440922Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3451343Z OK    [ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3453264Z OK    [ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: 6 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "www.passbolt.com", domain "passbolt.com"
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3454190Z OK    [CLAUDE.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3455258Z OK    [CLAUDE.md] policy-hygiene: 2 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "example.com"
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3456624Z OK    [PROJECT_BRIEF.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3457766Z OK    [QA_SIGN_OFF_GATE.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3458858Z OK    [README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3460196Z OK    [README.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "learn.microsoft.com"
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3461682Z OK    [SECURITY.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3462973Z OK    [SECURITY.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "disclose.io"
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3463758Z OK    [TEST_STRATEGY.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3464347Z OK    [WORKTREE_STRATEGY.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3464930Z OK    [apps/web/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3465565Z OK    [apps/web/THIRD_PARTY_NOTICES.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3466579Z OK    [apps/web/THIRD_PARTY_NOTICES.md] policy-hygiene: 3 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "www.eff.org", domain "creativecommons.org"
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3467461Z OK    [apps/web/tests/evidence/t_2cc2d094/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3468270Z OK    [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3469435Z OK    [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: 6 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "www.passbolt.com", domain "passbolt.com"
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3470515Z OK    [architecture/adr/ADR-002-overall-architecture.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3471529Z OK    [architecture/adr/ADR-002-overall-architecture.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: secret (inline credential assignment)
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3472465Z OK    [architecture/adr/ADR-003-data-model.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3473336Z OK    [architecture/adr/ADR-005-extension-bridge-protocol.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3474266Z OK    [architecture/adr/ADR-006-workspace-manifest-crypto-path.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3475166Z OK    [architecture/adr/ADR-007-vault-key-client-availability.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3476227Z OK    [architecture/adr/ADR-008-auth-protocol-pm-v1.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3477245Z OK    [architecture/adr/ADR-009-browser-argon2id-library.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3478068Z OK    [architecture/adr/PROJECT_BRIEF.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3478805Z OK    [architecture/adr/SEC-001-threat-model.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3479529Z OK    [architecture/kanban/backlog.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3480255Z OK    [docs/decisions/ARCH-DECISION-t_18230e85.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3481206Z OK    [docs/decisions/SEC-001-gate-policy-2026-09-18.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3482624Z OK    [docs/decisions/pre-epoch-grandfathering-t_4f872624.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3483736Z OK    [docs/decisions/qa-signoff-gate-followups-t_527d4720.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3484781Z OK    [docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3485499Z OK    [docs/development/setup.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3486315Z OK    [docs/process/lessons-learned.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3487104Z OK    [docs/process/lessons-learned.md] policy-hygiene: 2 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "example.com"
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3487908Z OK    [docs/process/synthetic-examples-policy.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3488609Z OK    [docs/security/gitleaks-baseline.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3489322Z OK    [scripts/qa/fixtures/t_75180b28-comment-551.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3490015Z OK    [tests/coverage-gates/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3490632Z OK    [tests/e2e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3491273Z OK    [tests/evidence/t_03612cd7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3491937Z OK    [tests/evidence/t_0e20920b/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3492604Z OK    [tests/evidence/t_11c01f92/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3493295Z OK    [tests/evidence/t_11c01f92/negative-control.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3493988Z OK    [tests/evidence/t_12f540bf/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3494636Z OK    [tests/evidence/t_143990ec/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3495287Z OK    [tests/evidence/t_16f8ad84/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3496112Z OK    [tests/evidence/t_1708dc86/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3496774Z OK    [tests/evidence/t_18ae13ea/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3497591Z OK    [tests/evidence/t_19128fb2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3498246Z OK    [tests/evidence/t_1c17cfc8/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3498907Z OK    [tests/evidence/t_204ae591/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3499555Z OK    [tests/evidence/t_28951254/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3500201Z OK    [tests/evidence/t_30e17642/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3500849Z OK    [tests/evidence/t_338f47fd/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3501569Z OK    [tests/evidence/t_338f47fd/verdict-comment-onboard.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3502290Z OK    [tests/evidence/t_339a0d02/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3503052Z OK    [tests/evidence/t_33b8bbd3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3503735Z OK    [tests/evidence/t_347b66a1/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3504389Z OK    [tests/evidence/t_372385ea/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3505077Z OK    [tests/evidence/t_39a7e9eb/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3505733Z OK    [tests/evidence/t_4278a1dc/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3506590Z OK    [tests/evidence/t_430aa9a3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3507254Z OK    [tests/evidence/t_478d4b9e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3507949Z OK    [tests/evidence/t_4ccd2652/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3508652Z OK    [tests/evidence/t_4d0c8439/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3509679Z OK    [tests/evidence/t_4e1b6937/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3510828Z OK    [tests/evidence/t_4f872624/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3511907Z OK    [tests/evidence/t_5303ac51/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3512949Z OK    [tests/evidence/t_530614fe/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3513663Z OK    [tests/evidence/t_5455942d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3514331Z OK    [tests/evidence/t_55c28180/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3514986Z OK    [tests/evidence/t_58280940/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3515638Z OK    [tests/evidence/t_5b5b61e2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3516854Z OK    [tests/evidence/t_5b5b61e2/workflow/F-pr-job.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3517584Z OK    [tests/evidence/t_5c4529f3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3518395Z OK    [tests/evidence/t_5fe41426/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3519053Z OK    [tests/evidence/t_63323ce5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3519711Z OK    [tests/evidence/t_694c9e37/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3520399Z OK    [tests/evidence/t_6fd0c4e6/README.d577aa4.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3521262Z OK    [tests/evidence/t_6fd0c4e6/README.d577aa4.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "learn.microsoft.com"
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3522087Z OK    [tests/evidence/t_6fd0c4e6/README.master.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3522945Z OK    [tests/evidence/t_6fd0c4e6/README.master.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "learn.microsoft.com"
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3523728Z OK    [tests/evidence/t_6fd0c4e6/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3524798Z OK    [tests/evidence/t_6fd0c4e6/README.md] policy-hygiene: 3 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "githubstatus.com", domain "microsoft.com", domain "cdn.jsdelivr.net"
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3525752Z OK    [tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3527207Z OK    [tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md] policy-hygiene: 7 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "githubstatus.com", domain "microsoft.com", domain "cdn.jsdelivr.net", domain "learn.microsoft.com", domain "viewscreen.githubusercontent.com"
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3528368Z OK    [tests/evidence/t_76461419/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3529036Z OK    [tests/evidence/t_76755bb3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3529700Z OK    [tests/evidence/t_782802ac/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3530370Z OK    [tests/evidence/t_78b46688/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3531025Z OK    [tests/evidence/t_7a8b2791/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3531720Z OK    [tests/evidence/t_7dd3b960-retrofit/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3532505Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_08b02da9.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3533346Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_3ca45da2.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3534169Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_5fe41426.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3534985Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_9840ccdd.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3535803Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_a2cf1744.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3536800Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_ac6a1f3f.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3537637Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_08b02da9.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3538555Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_3ca45da2.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3539349Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_5fe41426.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3540138Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_9840ccdd.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3540945Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_a2cf1744.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3541733Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_ac6a1f3f.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3542479Z OK    [tests/evidence/t_7dd3b960/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3543136Z OK    [tests/evidence/t_7f8643d9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3543899Z OK    [tests/evidence/t_875f36cf/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3544556Z OK    [tests/evidence/t_8a64c3dd/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3545271Z OK    [tests/evidence/t_8a64c3dd/realrun/cron-output.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3546235Z OK    [tests/evidence/t_8a64c3dd/rehearsal-1/cron-output.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3547014Z OK    [tests/evidence/t_8a64c3dd/rehearsal-2/cron-output.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3547730Z OK    [tests/evidence/t_8aad13f5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3548390Z OK    [tests/evidence/t_8d52bcc9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3549050Z OK    [tests/evidence/t_90a4bd73/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3549767Z OK    [tests/evidence/t_90a4bd73/before-after-no-epoch.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3550504Z OK    [tests/evidence/t_90a4bd73/before-after.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3551179Z OK    [tests/evidence/t_91964616/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3551827Z OK    [tests/evidence/t_99248680/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3552477Z OK    [tests/evidence/t_99e408c5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3553139Z OK    [tests/evidence/t_9ae2bc23/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3553784Z OK    [tests/evidence/t_a2cf1744/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3554437Z OK    [tests/evidence/t_a352d5a3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3555089Z OK    [tests/evidence/t_a526419e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3555743Z OK    [tests/evidence/t_a7b64b39/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3556933Z OK    [tests/evidence/t_a9d5cb1b/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3557590Z OK    [tests/evidence/t_aa91ee35/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3558247Z OK    [tests/evidence/t_ac6a1f3f/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3558897Z OK    [tests/evidence/t_aca6ed13/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3559652Z OK    [tests/evidence/t_aeb2617e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3560311Z OK    [tests/evidence/t_b037ed46/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3560987Z OK    [tests/evidence/t_b102b100/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3561780Z OK    [tests/evidence/t_b102b100/workflow/A-fixture-a11-only.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3562650Z OK    [tests/evidence/t_b102b100/workflow/B-fixture-no-a11.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3563667Z OK    [tests/evidence/t_b102b100/workflow/C-live-board-github-live.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3564579Z OK    [tests/evidence/t_b102b100/workflow/D-live-board-github-off.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3565357Z OK    [tests/evidence/t_b2588ee7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3566199Z OK    [tests/evidence/t_b51bf4b9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3566872Z OK    [tests/evidence/t_b6f633c3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3567528Z OK    [tests/evidence/t_b8001b55/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3568223Z OK    [tests/evidence/t_bc53fc06/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3568876Z OK    [tests/evidence/t_c015bda7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3569530Z OK    [tests/evidence/t_c2e34c24/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3570182Z OK    [tests/evidence/t_cb30e3ef/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3570831Z OK    [tests/evidence/t_cc570a8b/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3571487Z OK    [tests/evidence/t_cdd23d35/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3572143Z OK    [tests/evidence/t_d136be82/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3572801Z OK    [tests/evidence/t_d20787de/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3573494Z OK    [tests/evidence/t_d20787de/drafts/t_2162d273.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3574208Z OK    [tests/evidence/t_d20787de/drafts/t_28951254.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3574917Z OK    [tests/evidence/t_d20787de/drafts/t_527d4720.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3575633Z OK    [tests/evidence/t_d20787de/drafts/t_80fc0326.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3576670Z OK    [tests/evidence/t_d20787de/drafts/t_c3cb6842.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3577392Z OK    [tests/evidence/t_d20787de/drafts/t_d20787de.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3578100Z OK    [tests/evidence/t_d20787de/drafts/t_e348e0b7.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3578826Z OK    [tests/evidence/t_d20787de/readback/t_2162d273.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3579552Z OK    [tests/evidence/t_d20787de/readback/t_28951254.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3580273Z OK    [tests/evidence/t_d20787de/readback/t_527d4720.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3581005Z OK    [tests/evidence/t_d20787de/readback/t_80fc0326.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3581731Z OK    [tests/evidence/t_d20787de/readback/t_c3cb6842.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3582632Z OK    [tests/evidence/t_d20787de/readback/t_d20787de-followup-note.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3583409Z OK    [tests/evidence/t_d20787de/readback/t_d20787de.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3584125Z OK    [tests/evidence/t_d20787de/readback/t_e348e0b7.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3584819Z OK    [tests/evidence/t_d31b31ee/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3585492Z OK    [tests/evidence/t_d3d7ac3d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3586354Z OK    [tests/evidence/t_d4cbe6c1/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3587023Z OK    [tests/evidence/t_d696f175/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3587677Z OK    [tests/evidence/t_d8a84fe2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3588333Z OK    [tests/evidence/t_dbecf24d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3588986Z OK    [tests/evidence/t_ddd8fb1e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3589633Z OK    [tests/evidence/t_e348e0b7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3590295Z OK    [tests/evidence/t_e4341d18/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3590951Z OK    [tests/evidence/t_e4a349d2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3591606Z OK    [tests/evidence/t_ea0783c5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3592254Z OK    [tests/evidence/t_f443682a/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3592900Z OK    [tests/evidence/t_f4daddb9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3593550Z OK    [tests/evidence/t_f4f3ec16/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3594203Z OK    [tests/evidence/t_f666adb9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3594972Z OK    [tests/evidence/t_f93d4d46/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3595629Z OK    [tests/evidence/t_fdd2548e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3596435Z OK    [tests/evidence/t_fe3b76ea/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3597071Z OK    [tests/fixtures/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3597743Z OK    [tests/security/NEGATIVE_TEST_CHECKLIST.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3598083Z 
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3598216Z summary: 185 ok, 0 warning(s), 0 error(s)
+docs-lint	Policy hygiene (validate-docs.mjs, synthetic examples only)	2026-12-29T18:28:58.3598441Z RESULT: PASS
+docs-lint	Self-test of the policy hygiene check (non-vacuity)	﻿2026-12-29T18:28:58.3625686Z ##[group]Run node scripts/qa/validate-docs.hygiene.selftest.mjs
+docs-lint	Self-test of the policy hygiene check (non-vacuity)	2026-12-29T18:28:58.3626360Z [36;1mnode scripts/qa/validate-docs.hygiene.selftest.mjs[0m
+docs-lint	Self-test of the policy hygiene check (non-vacuity)	2026-12-29T18:28:58.3658897Z shell: /usr/bin/bash -e {0}
+docs-lint	Self-test of the policy hygiene check (non-vacuity)	2026-12-29T18:28:58.3659106Z env:
+docs-lint	Self-test of the policy hygiene check (non-vacuity)	2026-12-29T18:28:58.3659269Z   NODE_VERSION: 22
+docs-lint	Self-test of the policy hygiene check (non-vacuity)	2026-12-29T18:28:58.3659446Z   PNPM_VERSION: 9.12.0
+docs-lint	Self-test of the policy hygiene check (non-vacuity)	2026-12-29T18:28:58.3659626Z ##[endgroup]
+docs-lint	Self-test of the policy hygiene check (non-vacuity)	2026-12-29T18:29:01.0125231Z validate-docs hygiene selftest: 42/42 passed
+docs-lint	Post Run actions/setup-node@v4	﻿2026-12-29T18:29:01.0244700Z Post job cleanup.
+docs-lint	Post Run actions/setup-node@v4	2026-12-29T18:29:01.1207743Z (node:3804) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+docs-lint	Post Run actions/setup-node@v4	2026-12-29T18:29:01.1208492Z (Use `node --trace-deprecation ...` to show where the warning was created)
+docs-lint	Post Run actions/checkout@v4	﻿2026-12-29T18:29:01.1363808Z Post job cleanup.
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2086749Z [command]/usr/bin/git version
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2137561Z git version 2.56.1
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2159424Z Temporarily overriding HOME='/home/runner/work/_temp/aaddd1e3-73f2-4dec-bbff-3e9fa0ea9e12' before making global git config changes
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2160610Z Adding repository directory to the temporary git global config as a safe directory
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2164468Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/password-manager/password-manager
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2200663Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2233866Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2518863Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2542111Z http.https://github.com/.extraheader
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2551818Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2592722Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2860903Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+docs-lint	Post Run actions/checkout@v4	2026-12-29T18:29:01.2895232Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+docs-lint	Complete job	﻿2026-12-29T18:29:01.3273056Z Cleaning up orphan processes
+docs-lint	Complete job	2026-12-29T18:29:01.3589425Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

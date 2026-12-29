@@ -403,3 +403,14 @@ jobs:
       - name: Self-test of the link check (non-vacuity)
         if: ${{ !cancelled() }}
         run: node scripts/qa/validate-docs.links.selftest.mjs
+      # DOC-001e.3 (t_530614fe): synthetic-examples policy
+      # (docs/process/synthetic-examples-policy.md). Every tracked `.md`,
+      # tests/evidence/** included, is scanned for secret-shaped strings,
+      # non-reserved hosts and e-mail addresses. Known false positives live in
+      # scripts/qa/validate-docs.hygiene-exceptions.json, each with a reason.
+      - name: Policy hygiene (validate-docs.mjs, synthetic examples only)
+        if: ${{ !cancelled() }}
+        run: node scripts/qa/validate-docs.mjs --checks=policy-hygiene --all-md --include-evidence
+      - name: Self-test of the policy hygiene check (non-vacuity)
+        if: ${{ !cancelled() }}
+        run: node scripts/qa/validate-docs.hygiene.selftest.mjs

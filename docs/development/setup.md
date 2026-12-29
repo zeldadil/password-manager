@@ -454,12 +454,13 @@ WebKit needs `libgtk-4.so.1`). Run `pnpm test:e2e:install`, which uses
 <!-- markdownlint-disable-next-line MD036 -->
 **8. Documentation checks (only if you changed a `.md` file)**
 
-The CI job `docs-lint` runs these two checks. Neither needs `pnpm install`, and
-the link check never goes to the network:
+The CI job `docs-lint` runs these three checks. None needs `pnpm install`, and
+none goes to the network:
 
 ```bash
 npx --yes markdownlint-cli2@0.14.0                       # Markdown style, config in .markdownlint-cli2.jsonc
 node scripts/qa/validate-docs.mjs --checks=links --all-md # relative links and #anchors
+node scripts/qa/validate-docs.mjs --checks=policy-hygiene --all-md --include-evidence # synthetic examples only
 ```
 
 The link check reads every `.md` file tracked by git, except `tests/evidence/`.
@@ -470,6 +471,14 @@ example, `## 7.3 Web UI ↔ API` becomes `#73-web-ui--api`), or an explicit
 skipped. Expected: `RESULT: PASS` and exit code 0. A broken link prints the file,
 the line and the reason, then `RESULT: FAIL` with exit code 1. A new or
 untracked file is only checked after `git add`.
+
+The hygiene check applies
+[the synthetic-examples policy](../process/synthetic-examples-policy.md) to every
+tracked `.md` file, `tests/evidence/` included. It fails on a secret-shaped
+string, or on a host or e-mail address that is not on a reserved TLD (`.test`,
+`.invalid`, `.example`, `.localhost`) or on its short list of reference sites.
+A real false positive goes in `scripts/qa/validate-docs.hygiene-exceptions.json`,
+with a reason; the policy page explains when that is acceptable.
 
 ---
 

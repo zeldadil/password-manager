@@ -21,18 +21,31 @@
  *   node scripts/qa/validate-docs.mjs TEST_STRATEGY.md [more.md ...]
  *   node scripts/qa/validate-docs.mjs            # defaults to TEST_STRATEGY.md
  *   node scripts/qa/validate-docs.mjs --checks=links --all-md
+ *   node scripts/qa/validate-docs.mjs --checks=policy-hygiene --all-md --include-evidence
  *
  * Options
- *   --checks=a,b,...  run only the named checks: completeness, references, board-alignment, policy-hygiene,
- *                     traceability, links. Default: the first five (the TEST_STRATEGY.md verdict, unchanged).
- *   --all-md          targets = every `*.md` file tracked by git, except `tests/evidence/**` (raw run outputs
- *                     stored verbatim). Explicit file arguments are added to that set.
+ *   --checks=a,b,...    run only the named checks: completeness, references, board-alignment, policy-hygiene,
+ *                       traceability, links. Default: the first five (the TEST_STRATEGY.md verdict, unchanged).
+ *   --all-md            targets = every `*.md` file tracked by git, except `tests/evidence/**` (raw run outputs
+ *                       stored verbatim). Explicit file arguments are added to that set.
+ *   --include-evidence  with --all-md, keep `tests/evidence/**` in the set (DOC-001e.3: the hygiene check covers
+ *                       every tracked `.md`, evidence included, because raw logs are where real data leaks).
  *
- * Exit codes: 0 = all checks passed (warnings allowed), 1 = at least one hard error.
+ * Exit codes: 0 = all checks passed (warnings allowed), 1 = at least one hard error, 2 = bad option or a bad
+ * exceptions file.
  *
  * Hygiene skip rule: a line containing one of FORBIDDEN_HINTS is treated as documentation *about* an anti-pattern
  * (e.g. the "Forbidden" table in TEST_STRATEGY.md §7) and is exempt from domain/PII matching. Secret-shaped
- * material (keys, tokens) is never exempt.
+ * material (keys, tokens) is never exempt from that rule.
+ *
+ * Hygiene reserved names (docs/process/synthetic-examples-policy.md): only the RFC 2606 / RFC 6761 TLDs `.test`,
+ * `.example`, `.invalid`, `.localhost`. The RFC 2606 §3 names `example.com/.net/.org` are deliberately NOT accepted
+ * (docs/process/lessons-learned.md §8: they are registered and resolve; use `example.test`).
+ *
+ * Hygiene exceptions (DOC-001e.3): scripts/qa/validate-docs.hygiene-exceptions.json lists known false positives.
+ * Each entry names one file, one finding kind (domain | email | secret) and the exact matched value, with a
+ * written reason. A finding is waived only when all three match. An entry that waives nothing is reported as a
+ * warning (stale entry) so the list does not rot.
  */
 
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -204,30 +217,90 @@ function checkBoardAlignment(name, text, root) {
   }
 }
 
-function checkHygiene(name, text) {
+// Matching rules unchanged from master: reserved = ends with a RESERVED_TLDS entry; allowlist = exact name.
+const isReservedDomain = (domain) => RESERVED_TLDS.some((tld) => domain.endsWith(tld));
+const isAllowedDocDomain = (domain) => ALLOWED_DOC_DOMAINS.has(domain);
+
+// ---------------------------------------------------------------- hygiene exceptions (DOC-001e.3)
+const EXCEPTIONS_FILE = 'scripts/qa/validate-docs.hygiene-exceptions.json';
+const EXCEPTION_KINDS = ['domain', 'email', 'secret'];
+let hygieneExceptions = null; // loaded lazily, only when policy-hygiene runs
+
+function loadHygieneExceptions(root) {
+  if (hygieneExceptions) return hygieneExceptions;
+  const abs = path.join(root, EXCEPTIONS_FILE);
+  hygieneExceptions = [];
+  if (!existsSync(abs)) return hygieneExceptions;
+  const fail = (msg) => {
+    console.error(`invalid ${EXCEPTIONS_FILE}: ${msg}`);
+    process.exit(2);
+  };
+  let data;
+  try {
+    data = JSON.parse(readFileSync(abs, 'utf8'));
+  } catch (e) {
+    fail(`not valid JSON (${e.message})`);
+  }
+  if (!data || !Array.isArray(data.exceptions)) fail('top-level "exceptions" array is missing');
+  data.exceptions.forEach((e, i) => {
+    const where = `exceptions[${i}]`;
+    if (!e || typeof e !== 'object') fail(`${where} is not an object`);
+    for (const key of ['file', 'kind', 'value', 'reason']) {
+      if (typeof e[key] !== 'string' || !e[key].trim()) fail(`${where}.${key} must be a non-empty string`);
+    }
+    if (!EXCEPTION_KINDS.includes(e.kind)) fail(`${where}.kind must be one of ${EXCEPTION_KINDS.join(', ')}`);
+    if (e.reason.trim().length < 20) fail(`${where}.reason is too short: say why this is a false positive`);
+    if (path.isAbsolute(e.file) || e.file.includes('\\')) fail(`${where}.file must be a repo-relative POSIX path`);
+    hygieneExceptions.push({ ...e, used: 0 });
+  });
+  return hygieneExceptions;
+}
+
+function findException(file, kind, value) {
+  const v = kind === 'secret' ? value : value.toLowerCase();
+  return hygieneExceptions.find((e) => e.file === file && e.kind === kind
+    && (kind === 'secret' ? e.value === v : e.value.toLowerCase() === v));
+}
+
+function checkHygiene(name, text, root) {
+  loadHygieneExceptions(root);
   const findings = [];
+  const waived = [];
+  const report = (kind, value, message, label) => {
+    const ex = findException(name, kind, value);
+    if (ex) {
+      ex.used += 1;
+      waived.push(kind === 'secret' ? `secret (${label})` : `${kind} "${value}"`); // never echo a secret value
+    } else findings.push(message);
+  };
   const lines = text.split('\n');
   lines.forEach((line, i) => {
     const n = i + 1;
     for (const [re, label] of SECRET_SHAPES) {
-      if (re.test(line)) findings.push(`line ${n}: secret-shaped material (${label})`);
+      // Every match on the line, not only the first: a waived value must not hide a second value of
+      // the same shape on the same line.
+      for (const m of line.matchAll(new RegExp(re.source, `${re.flags}g`))) {
+        report('secret', m[0], `line ${n}: secret-shaped material (${label})`, label);
+      }
     }
     if (FORBIDDEN_HINTS.test(line)) return; // documentation about an anti-pattern
     for (const m of line.matchAll(DOMAIN_RE)) {
       const domain = (m[1] || m[2] || '').toLowerCase();
       if (!domain) continue;
-      if (ALLOWED_DOC_DOMAINS.has(domain)) continue;
-      if (RESERVED_TLDS.some((tld) => domain.endsWith(tld))) continue;
-      findings.push(`line ${n}: non-reserved / non-allowlisted domain "${domain}"`);
+      if (isAllowedDocDomain(domain)) continue;
+      if (isReservedDomain(domain)) continue;
+      report('domain', domain, `line ${n}: non-reserved / non-allowlisted domain "${domain}"`);
     }
     for (const m of line.matchAll(EMAIL_RE)) {
-      const tld = m[1].toLowerCase();
-      if (RESERVED_TLDS.some((t) => tld.endsWith(t) || tld === t)) continue;
-      findings.push(`line ${n}: non-reserved email domain "${m[0]}"`);
+      if (isReservedDomain(m[1].toLowerCase())) continue;
+      report('email', m[0], `line ${n}: non-reserved email domain "${m[0]}"`);
     }
   });
   if (findings.length) errors.push(`[${name}] policy-hygiene: ${findings.join('; ')}`);
   else info.push(`[${name}] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found`);
+  if (waived.length) {
+    info.push(`[${name}] policy-hygiene: ${waived.length} finding(s) waived by ${EXCEPTIONS_FILE}: ${[...new Set(waived)].join(', ')}`);
+  }
 }
 
 function checkTraceability(name, text) {
@@ -380,6 +453,7 @@ const DEFAULT_CHECKS = ALL_CHECKS.slice(0, 5);
 const argv = process.argv.slice(2);
 let checks = DEFAULT_CHECKS;
 let allMd = false;
+let includeEvidence = false;
 const fileArgs = [];
 for (const arg of argv) {
   if (arg.startsWith('--checks=')) {
@@ -390,6 +464,7 @@ for (const arg of argv) {
       process.exit(2);
     }
   } else if (arg === '--all-md') allMd = true;
+  else if (arg === '--include-evidence') includeEvidence = true;
   else if (arg.startsWith('--')) {
     console.error(`unknown option: ${arg}`);
     process.exit(2);
@@ -400,9 +475,13 @@ let targets = fileArgs;
 if (allMd) {
   const tracked = execFileSync('git', ['ls-files', '-z', '--', '*.md'], { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
     .split('\0')
-    .filter((p) => p && !/(^|\/)tests\/evidence\//.test(p));
+    .filter((p) => p && (includeEvidence || !/(^|\/)tests\/evidence\//.test(p)));
   targets = [...new Set([...tracked, ...fileArgs])];
 } else if (!targets.length) targets = ['TEST_STRATEGY.md'];
+if (includeEvidence && !allMd) {
+  console.error('--include-evidence only applies together with --all-md');
+  process.exit(2);
+}
 
 console.log('doc-validation — Secure Password Manager');
 console.log(`repo root: ${root}`);
@@ -427,10 +506,21 @@ for (const target of targets) {
   if (checks.includes('completeness')) checkCompleteness(name, text);
   if (checks.includes('references')) checkReferences(name, text, root);
   if (checks.includes('board-alignment')) checkBoardAlignment(name, text, root);
-  if (checks.includes('policy-hygiene')) checkHygiene(name, text);
+  if (checks.includes('policy-hygiene')) checkHygiene(name, text, root);
   if (checks.includes('traceability')) checkTraceability(name, text);
   if (checks.includes('links')) checkLinks(name, text, root, abs);
   console.log('');
+}
+
+// Stale hygiene exceptions: an entry for a checked file that waived nothing, or an entry whose file is gone.
+if (hygieneExceptions) {
+  const checked = new Set(targets.map((t) => path.relative(root, path.isAbsolute(t) ? t : path.join(root, t))));
+  for (const e of hygieneExceptions) {
+    const gone = !existsSync(path.join(root, e.file));
+    if (e.used || !(gone || checked.has(e.file))) continue;
+    const shown = e.kind === 'secret' ? '(value not shown)' : `"${e.value}"`;
+    warnings.push(`policy-hygiene: stale entry in ${EXCEPTIONS_FILE} (${gone ? 'file not found' : 'waives nothing'}): ${e.file} ${e.kind} ${shown}`);
+  }
 }
 
 for (const line of info) console.log(`OK    ${line}`);

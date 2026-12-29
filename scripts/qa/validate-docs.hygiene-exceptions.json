@@ -1,0 +1,138 @@
+{
+  "$comment": [
+    "Known false positives of the policy-hygiene check in scripts/qa/validate-docs.mjs (DOC-001e.3, t_530614fe).",
+    "Policy: docs/process/synthetic-examples-policy.md. One entry waives one finding kind (domain | email | secret)",
+    "with one exact matched value, in one file only. 'reason' says why the match is not real data in an example.",
+    "Domains are compared case-insensitively. A 'domain' value is what the check reports: for a bare host such as",
+    "learn.microsoft.com written without https://, the check reports the last two labels (microsoft.com).",
+    "Adding an entry needs the same review as a code change. An entry that waives nothing is printed as a WARN."
+  ],
+  "exceptions": [
+    {
+      "file": "ADR-001-functional-patterns-from-passbolt.md",
+      "kind": "domain",
+      "value": "www.passbolt.com",
+      "reason": "Citation, not an example: the References section links the public Passbolt docs that the ADR studies for functional inspiration (PROJECT_BRIEF.md section 4)."
+    },
+    {
+      "file": "ADR-001-functional-patterns-from-passbolt.md",
+      "kind": "domain",
+      "value": "passbolt.com",
+      "reason": "Citation, not an example: link to the public Passbolt security whitepaper in the References section."
+    },
+    {
+      "file": "architecture/adr/ADR-001-functional-patterns-from-passbolt.md",
+      "kind": "domain",
+      "value": "www.passbolt.com",
+      "reason": "Citation, not an example: same References section as the root copy of ADR-001 (public Passbolt docs)."
+    },
+    {
+      "file": "architecture/adr/ADR-001-functional-patterns-from-passbolt.md",
+      "kind": "domain",
+      "value": "passbolt.com",
+      "reason": "Citation, not an example: same whitepaper link as the root copy of ADR-001."
+    },
+    {
+      "file": "architecture/adr/ADR-002-overall-architecture.md",
+      "kind": "secret",
+      "value": "password: \"generated-password-test\"",
+      "reason": "Synthetic payload in the bridge message table (column 'Payload (synthetic example)'). The value is a descriptive placeholder string, not a credential; the line matches only the generic inline-assignment pattern."
+    },
+    {
+      "file": "README.md",
+      "kind": "domain",
+      "value": "learn.microsoft.com",
+      "reason": "Citation, not an example: setup note links the public WSL2 documentation for Windows users."
+    },
+    {
+      "file": "SECURITY.md",
+      "kind": "domain",
+      "value": "disclose.io",
+      "reason": "Citation, not an example: the disclosure policy credits the public disclose.io framework it follows."
+    },
+    {
+      "file": "apps/web/THIRD_PARTY_NOTICES.md",
+      "kind": "domain",
+      "value": "www.eff.org",
+      "reason": "License attribution: source URL and author page of the EFF Large Wordlist, required by its CC BY 3.0 US license."
+    },
+    {
+      "file": "apps/web/THIRD_PARTY_NOTICES.md",
+      "kind": "domain",
+      "value": "creativecommons.org",
+      "reason": "License attribution: link to the CC BY 3.0 US license text of the EFF Large Wordlist."
+    },
+    {
+      "file": "tests/evidence/t_6fd0c4e6/README.d577aa4.md",
+      "kind": "domain",
+      "value": "learn.microsoft.com",
+      "reason": "Evidence snapshot of README.md at commit d577aa4, stored verbatim; contains the same WSL2 documentation link."
+    },
+    {
+      "file": "tests/evidence/t_6fd0c4e6/README.master.md",
+      "kind": "domain",
+      "value": "learn.microsoft.com",
+      "reason": "Evidence snapshot of README.md on master, stored verbatim; contains the same WSL2 documentation link."
+    },
+    {
+      "file": "tests/evidence/t_6fd0c4e6/README.md",
+      "kind": "domain",
+      "value": "githubstatus.com",
+      "reason": "Evidence record: names the public GitHub status page that the QA run reached while reviewing the render."
+    },
+    {
+      "file": "tests/evidence/t_6fd0c4e6/README.md",
+      "kind": "domain",
+      "value": "microsoft.com",
+      "reason": "Evidence record: lists the absolute URLs found in README.md, including the WSL2 documentation host."
+    },
+    {
+      "file": "tests/evidence/t_6fd0c4e6/README.md",
+      "kind": "domain",
+      "value": "cdn.jsdelivr.net",
+      "reason": "Evidence record: the exact public CDN import used to render the mermaid diagram during the QA run."
+    },
+    {
+      "file": "tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md",
+      "kind": "domain",
+      "value": "githubstatus.com",
+      "reason": "QA evidence copy of the same record: public GitHub status page reached during the review."
+    },
+    {
+      "file": "tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md",
+      "kind": "domain",
+      "value": "microsoft.com",
+      "reason": "QA evidence copy of the same record: list of absolute URLs found in README.md (WSL2 documentation host)."
+    },
+    {
+      "file": "tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md",
+      "kind": "domain",
+      "value": "cdn.jsdelivr.net",
+      "reason": "QA evidence copy of the same record: public CDN import used to render the mermaid diagram."
+    },
+    {
+      "file": "tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md",
+      "kind": "domain",
+      "value": "learn.microsoft.com",
+      "reason": "QA evidence copy of the same record: raw link-extraction output that includes the WSL2 documentation URL."
+    },
+    {
+      "file": "tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md",
+      "kind": "domain",
+      "value": "viewscreen.githubusercontent.com",
+      "reason": "Raw HTML captured from the GitHub render of README.md: the host GitHub itself uses to render mermaid diagrams."
+    },
+    {
+      "file": "CLAUDE.md",
+      "kind": "domain",
+      "value": "example.com",
+      "reason": "Describes the fix, not an example: agent instruction says to replace example.com by example.test when a scanner flags it."
+    },
+    {
+      "file": "docs/process/lessons-learned.md",
+      "kind": "domain",
+      "value": "example.com",
+      "reason": "Describes the anti-pattern itself (section 8: a fixture used example.com and was flagged); the rule produced is to use example.test."
+    }
+  ]
+}
