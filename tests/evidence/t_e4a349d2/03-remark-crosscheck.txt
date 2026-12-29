@@ -1,0 +1,3 @@
+# independent cross-check, local only (not in CI): remark-cli@12.0.1 + remark-validate-links@13.0.2
+$ remark --use remark-validate-links=repository:false --frail --quiet --ignore-pattern "tests/evidence/**" --ignore-pattern "node_modules/**" .
+exit=0 (no output above = no warning)

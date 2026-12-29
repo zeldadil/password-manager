@@ -12,10 +12,21 @@
  *   3. board-alignment — the doc's test-type vocabulary covers every `Test Types:` label used in backlog.md
  *   4. policy-hygiene  — no real-looking secret material, non-reserved domains, or PII in the doc itself
  *   5. traceability  — SEC-001 absolute rules AR-1..AR-6 are each referenced
+ *   6. links         — (opt-in, DOC-001e.2) every *relative* Markdown link and image resolves to a file or
+ *                      directory in the working tree, and every `#fragment` matches a heading (GitHub slug) or an
+ *                      explicit `id`/`name` anchor of the target Markdown file. Offline: URLs with a scheme
+ *                      (https:, mailto:, ...) and protocol-relative `//host` links are skipped, never fetched.
  *
  * Usage
  *   node scripts/qa/validate-docs.mjs TEST_STRATEGY.md [more.md ...]
  *   node scripts/qa/validate-docs.mjs            # defaults to TEST_STRATEGY.md
+ *   node scripts/qa/validate-docs.mjs --checks=links --all-md
+ *
+ * Options
+ *   --checks=a,b,...  run only the named checks: completeness, references, board-alignment, policy-hygiene,
+ *                     traceability, links. Default: the first five (the TEST_STRATEGY.md verdict, unchanged).
+ *   --all-md          targets = every `*.md` file tracked by git, except `tests/evidence/**` (raw run outputs
+ *                     stored verbatim). Explicit file arguments are added to that set.
  *
  * Exit codes: 0 = all checks passed (warnings allowed), 1 = at least one hard error.
  *
@@ -225,13 +236,178 @@ function checkTraceability(name, text) {
   else info.push(`[${name}] traceability: all SEC-001 absolute rules ${REQUIRED_RULES.join(', ')} referenced`);
 }
 
+// ---------------------------------------------------------------- links (check 6, opt-in)
+// GitHub heading slug (same rules as github-slugger): lower-case, drop punctuation except `-` and `_`,
+// spaces become `-`, and a repeated slug gets `-1`, `-2`, ... in document order.
+function githubSlug(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
+    .replace(/ /g, '-');
+}
+
+// Plain text of a heading as GitHub renders it: inline code keeps its content, links keep their text,
+// emphasis markers and inline HTML tags are dropped.
+function headingText(raw) {
+  // Code spans keep their content verbatim (a `<tag>` inside code is text); the rest loses its markup.
+  return raw
+    .replace(/\s+#+\s*$/, '') // closing ATX hashes
+    .split(/(`+[^`]*?`+)/)
+    .map((part, i) => (i % 2 ? part.replace(/^`+|`+$/g, '') : stripInline(part)))
+    .join('')
+    .trim();
+}
+
+function stripInline(s) {
+  return s
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/!?\[([^\]]*)\]\[[^\]]*\]/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\\([\\`*_{}[\]()#+\-.!|<>~])/g, '$1')
+    .replace(/(\*\*|__|\*|~~)(?=\S)([\s\S]*?\S)\1/g, '$2')
+    .replace(/(^|[^\p{L}\p{N}])_(?=\S)([\s\S]*?\S)_(?![\p{L}\p{N}])/gu, '$1$2');
+}
+
+// Lines outside fenced code blocks. `text` has inline code spans blanked (links inside code are not links);
+// `raw` keeps them (a heading slug includes the code text).
+function proseLines(text) {
+  const out = [];
+  let fence = null;
+  text.split('\n').forEach((line, i) => {
+    const m = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (fence) {
+      if (m && m[1][0] === fence[0] && m[1].length >= fence.length && !line.slice(m[0].length).trim()) fence = null;
+      return;
+    }
+    if (m) {
+      fence = m[1];
+      return;
+    }
+    // Indented code blocks are not detected on purpose: they cannot be told apart from list continuation
+    // lines without a full parser, and skipping them would hide links. The failure mode is safe: a link
+    // written inside an indented block is checked like any other (possible false positive, never a hidden
+    // broken link). markdownlint MD046 runs with its default style (`consistent`), so it does not forbid them.
+    out.push({ n: i + 1, raw: line, text: line.replace(/(`+)[^`]*?\1/g, (s) => ' '.repeat(s.length)), blank: !line.trim() });
+  });
+  return out;
+}
+
+const anchorCache = new Map();
+function anchorsOf(absFile) {
+  if (anchorCache.has(absFile)) return anchorCache.get(absFile);
+  const anchors = new Set();
+  const seen = new Map();
+  const lines = proseLines(readFileSync(absFile, 'utf8'));
+  lines.forEach((l, idx) => {
+    let raw = null;
+    const atx = l.raw.match(/^ {0,3}#{1,6}(?:\s+(.*))?$/);
+    if (atx) raw = atx[1] || '';
+    else if (/^ {0,3}(=+|-+)\s*$/.test(l.text) && idx > 0 && !lines[idx - 1].blank) {
+      const prev = lines[idx - 1].raw;
+      if (!/^ {0,3}([-*+]|\d+[.)])\s|^ {0,3}#|^\s*\|/.test(prev)) raw = prev; // setext heading
+    }
+    if (raw !== null) {
+      const base = githubSlug(headingText(raw));
+      const count = seen.get(base) || 0;
+      seen.set(base, count + 1);
+      anchors.add(count ? `${base}-${count}` : base);
+    }
+    for (const m of l.text.matchAll(/<[a-z][^>]*\s(?:id|name)\s*=\s*["']([^"']+)["']/gi)) anchors.add(m[1]);
+  });
+  anchorCache.set(absFile, anchors);
+  return anchors;
+}
+
+// [text](dest "title"), ![alt](dest), [text](<dest with spaces>) and reference definitions `[id]: dest`.
+const INLINE_LINK_RE = /!?\[(?:[^\][]|\[[^\][]*\])*\]\(\s*(<[^>\n]*>|[^\s)]+(?:\([^\s)]*\)[^\s)]*)*)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g;
+const REF_DEF_RE = /^ {0,3}\[[^\]]+\]:\s*(<[^>\n]*>|\S+)/;
+
+function checkLinks(name, text, root, absFile) {
+  const broken = [];
+  let checked = 0;
+  let external = 0;
+  const lines = proseLines(text);
+  for (const l of lines) {
+    const dests = [...l.text.matchAll(INLINE_LINK_RE)].map((m) => m[1]);
+    const def = l.text.match(REF_DEF_RE);
+    if (def) dests.push(def[1]);
+    for (let dest of dests) {
+      if (dest.startsWith('<') && dest.endsWith('>')) dest = dest.slice(1, -1);
+      if (/^[a-z][a-z0-9+.-]*:/i.test(dest) || dest.startsWith('//')) {
+        external += 1; // offline check: never fetched
+        continue;
+      }
+      checked += 1;
+      const hashAt = dest.indexOf('#');
+      const rawPath = hashAt === -1 ? dest : dest.slice(0, hashAt);
+      const rawFrag = hashAt === -1 ? null : dest.slice(hashAt + 1);
+      let relPath;
+      let frag;
+      try {
+        relPath = decodeURIComponent(rawPath.split('?')[0]);
+        frag = rawFrag === null ? null : decodeURIComponent(rawFrag);
+      } catch {
+        broken.push(`line ${l.n}: "${dest}" (malformed percent-encoding)`);
+        continue;
+      }
+      const target = relPath === ''
+        ? absFile
+        : relPath.startsWith('/')
+          ? path.join(root, relPath)
+          : path.resolve(path.dirname(absFile), relPath);
+      const relTarget = path.relative(root, target);
+      if (relTarget.startsWith('..') || path.isAbsolute(relTarget)) {
+        broken.push(`line ${l.n}: "${dest}" (points outside the repository)`);
+        continue;
+      }
+      if (!existsSync(target)) {
+        broken.push(`line ${l.n}: "${dest}" (no such file or directory: ${relTarget})`);
+        continue;
+      }
+      if (frag === null || frag === '' || !statSync(target).isFile() || !/\.md$/i.test(target)) continue;
+      if (!anchorsOf(target).has(frag) && !anchorsOf(target).has(frag.toLowerCase())) {
+        broken.push(`line ${l.n}: "${dest}" (no heading or anchor "#${frag}" in ${relTarget || name})`);
+      }
+    }
+  }
+  if (broken.length) errors.push(`[${name}] links: ${broken.length} broken relative link(s): ${broken.join('; ')}`);
+  else info.push(`[${name}] links: ${checked} relative link(s) resolved, ${external} external link(s) skipped (offline)`);
+}
+
 // ---------------------------------------------------------------- main
-const targets = process.argv.slice(2).length ? process.argv.slice(2) : ['TEST_STRATEGY.md'];
+const ALL_CHECKS = ['completeness', 'references', 'board-alignment', 'policy-hygiene', 'traceability', 'links'];
+const DEFAULT_CHECKS = ALL_CHECKS.slice(0, 5);
+const argv = process.argv.slice(2);
+let checks = DEFAULT_CHECKS;
+let allMd = false;
+const fileArgs = [];
+for (const arg of argv) {
+  if (arg.startsWith('--checks=')) {
+    checks = arg.slice('--checks='.length).split(',').map((c) => c.trim()).filter(Boolean);
+    const unknown = checks.filter((c) => !ALL_CHECKS.includes(c));
+    if (unknown.length || !checks.length) {
+      console.error(`unknown or empty --checks value: ${unknown.join(', ') || '(empty)'}; valid: ${ALL_CHECKS.join(', ')}`);
+      process.exit(2);
+    }
+  } else if (arg === '--all-md') allMd = true;
+  else if (arg.startsWith('--')) {
+    console.error(`unknown option: ${arg}`);
+    process.exit(2);
+  } else fileArgs.push(arg);
+}
 const root = repoRoot();
+let targets = fileArgs;
+if (allMd) {
+  const tracked = execFileSync('git', ['ls-files', '-z', '--', '*.md'], { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+    .split('\0')
+    .filter((p) => p && !/(^|\/)tests\/evidence\//.test(p));
+  targets = [...new Set([...tracked, ...fileArgs])];
+} else if (!targets.length) targets = ['TEST_STRATEGY.md'];
 
 console.log('doc-validation — Secure Password Manager');
 console.log(`repo root: ${root}`);
-console.log(`targets:   ${targets.join(', ')}`);
+console.log(`checks:    ${checks.join(', ')}`);
+console.log(`targets:   ${targets.length > 10 ? `${targets.length} file(s)` : targets.join(', ')}`);
 console.log('');
 
 for (const target of targets) {
@@ -248,11 +424,12 @@ for (const target of targets) {
   }
   const text = readFileSync(abs, 'utf8');
   console.log(`--- ${name} (${st.size} bytes, ${text.split('\n').length} lines) ---`);
-  checkCompleteness(name, text);
-  checkReferences(name, text, root);
-  checkBoardAlignment(name, text, root);
-  checkHygiene(name, text);
-  checkTraceability(name, text);
+  if (checks.includes('completeness')) checkCompleteness(name, text);
+  if (checks.includes('references')) checkReferences(name, text, root);
+  if (checks.includes('board-alignment')) checkBoardAlignment(name, text, root);
+  if (checks.includes('policy-hygiene')) checkHygiene(name, text);
+  if (checks.includes('traceability')) checkTraceability(name, text);
+  if (checks.includes('links')) checkLinks(name, text, root, abs);
   console.log('');
 }
 

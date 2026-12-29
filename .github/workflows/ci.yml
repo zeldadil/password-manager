@@ -33,6 +33,8 @@ name: CI
 #
 # DOC-001e.1 (t_d4cbe6c1) added the `docs-lint` job (markdownlint-cli2,
 # pinned 0.14.0). Like `sast`, it is independent of `install-lockfile`.
+# DOC-001e.2 (t_e4a349d2) added the offline relative-link check to it
+# (scripts/qa/validate-docs.mjs --checks=links --all-md + its self-test).
 #
 # NOTE: the root `pnpm -r --parallel --filter '**' run <script>` delegation
 # (inherited from ARC-001e) silently skips workspaces that do not define the
@@ -389,3 +391,15 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Lint Markdown (markdownlint-cli2 0.14.0)
         run: npx --yes markdownlint-cli2@0.14.0
+      # DOC-001e.2 (t_e4a349d2): relative links and #anchors of every tracked
+      # `.md` (minus tests/evidence/**) must resolve. Offline on purpose: links
+      # with a scheme (https:, mailto:, ...) are skipped, never fetched, so a
+      # remote site being down cannot turn this job red. No install needed:
+      # validate-docs.mjs only uses Node built-ins. `!cancelled()` lets this
+      # step report even when the lint step above has already failed.
+      - name: Check relative links and anchors (validate-docs.mjs, offline)
+        if: ${{ !cancelled() }}
+        run: node scripts/qa/validate-docs.mjs --checks=links --all-md
+      - name: Self-test of the link check (non-vacuity)
+        if: ${{ !cancelled() }}
+        run: node scripts/qa/validate-docs.links.selftest.mjs
