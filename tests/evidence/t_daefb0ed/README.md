@@ -6,7 +6,7 @@ Commands run on branch `backend/t_daefb0ed-resource-secret`, based on master `1b
 
 - `mutants.sh` — mutation script: back up `packages/crypto/src/resource-secret.ts`, apply one sed edit, run
   `tests/resource-secret.test.ts`, restore. It ends by checking that the source matches the backup.
-- `mutants.out` — the output of `bash tests/evidence/t_daefb0ed/mutants.sh`: 13 mutants, 13 killed, 0 survived,
+- `mutants.out` — the output of `bash tests/evidence/t_daefb0ed/mutants.sh`: 14 mutants, 14 killed, 0 survived,
   source restored. Each kill lists the tests that caught it, so every kill comes from behaviour, not from a compile error.
 
 ## Mutants required by the card (AC4)
