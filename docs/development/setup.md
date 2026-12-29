@@ -3,16 +3,24 @@
 A step-by-step guide that takes you from a fresh clone to a running API and Web UI,
 with a database, and with the tests passing.
 
-- **Verified against:** `master` at `dd7ec14`, on Ubuntu 24.04 (Linux 6.8) with
-  Node.js v22.23.3 and pnpm 9.12.0, on 2026-10-10. Every command in this guide was
-  run from a fresh clone. Where a command printed something, the output is quoted.
-  §7.3 (Vite dev proxy) was updated on 2026-10-11 against `master` at `0930d9f`:
-  with `PORT=3311 pnpm dev`, the proxy forwarded `POST /auth/register` and
-  `POST /auth/unlock` from port 5173 to the API (201 and 200, with the auth bodies of
-  the time, before pm-v1).
-  The auth steps (§3 pitfalls, §7.3, §7.4, §8 steps 3 to 5) were re-verified on
-  2026-12-29 against `master` at `e607256`, after the API moved to protocol pm-v1
-  (BE-OPB-3/4/5, [ADR-008](../../architecture/adr/ADR-008-auth-protocol-pm-v1.md)).
+- **Verified against:** every command in this guide was run from a fresh clone, on
+  Ubuntu 24.04 (Linux 6.8) with Node.js 22 and pnpm 9.12.0. Where a command printed
+  something, the output is quoted. The table gives the latest verification of each
+  section: the `master` commit it ran against, and the date.
+
+  | Section | Latest verification | What was run |
+  |---|---|---|
+  | §1 Prerequisites, §2 Clone and install | `c587a89`, 2026-12-29 | System-wide Node 22.23.4 in `/usr/bin`, non-root user, `PATH=/usr/bin:/bin`, empty `HOME`, cold pnpm store: `corepack enable` and `npm install -g pnpm@9.12.0` fail with `EACCES`; each of the three rootless pnpm routes gives pnpm 9.12.0 and a working `pnpm install` (better-sqlite3 compiled by node-gyp); the same install with no C++ compiler fails. The first-call prompts of routes 1 and 3, and their non-interactive forms, were captured on a real terminal (pseudo-terminal) on 2026-12-29. The nvm route (`nvm use`): `b8e2c3d`, 2026-12-29. |
+  | §3 Environment variables | `dd7ec14`, 2026-10-10 | Table and `.env.local` loading. Later checks: the `JWT_SECRET` pitfall at `e607256`, and the `PRELOGIN_FAKE_KEY` row and pitfalls at `8433f69`, both 2026-12-29. |
+  | §4 Database, §5 Migrations, §6 Seed data | `c587a89`, 2026-12-29 | `migrate` twice, the table list, `rm dev.db` then `migrate`, `migrate:generate` on an unchanged tree, no `db:seed` script. |
+  | §7.1 Everything at once | `b8e2c3d`, 2026-12-29 | `pnpm dev`, API `/health` 200, Web UI `/` 200. |
+  | §7.2 One app at a time | `dd7ec14`, 2026-10-10 | `pnpm --filter` dev commands for each app. |
+  | §7.3 Vite dev proxy, §7.4 Production mode | `e607256`, 2026-12-29 | pm-v1 auth through the proxy and in production mode. Not re-checked since `c587a89` (FE-OPB-1) changed the login page. |
+  | §8 steps 1 to 4 | `b8e2c3d`, 2026-12-29 | health, OpenAPI, pm-v1 prelogin, register, unlock, folders. |
+  | §8 step 5 (Web UI) | `e607256`, 2026-12-29 | Not re-checked since `c587a89` (FE-OPB-1). |
+  | §8 steps 6 and 7 (tests, E2E) | `dd7ec14`, 2026-10-10 | The test counts quoted in step 6 come from that run. |
+  | §8 step 8 (documentation checks) | `c587a89`, 2026-12-29 | The four `docs-lint` checks, on this version of the guide. |
+
 - **Example values:** all emails, passwords and secrets in this guide are
   **synthetic**. Never put real credentials into examples, `.env` files or issues.
 
@@ -48,7 +56,7 @@ with a database, and with the tests passing.
 | **git** | any recent version | to clone |
 | **curl** | any | used in the verification steps |
 | Docker / Docker Compose | **not required** | the development database is a SQLite file (see [§4](#4-database)) |
-| C/C++ build toolchain | normally **not** required | `better-sqlite3` ships prebuilt binaries for Node 22 on common platforms. If `pnpm install` falls back to compiling it, install `python3`, `make` and `g++` (Debian/Ubuntu: `build-essential`). |
+| C/C++ build toolchain | **required**: `python3`, `make`, `g++` (Debian/Ubuntu: `sudo apt install build-essential python3`) | The pinned `better-sqlite3` 9.6.0 ships no prebuilt binary for Node 22 (ABI v127): its v9.6.0 release has Node prebuilds only for ABI v108, v115 and v120 (Node 18, 20 and 21), on every platform. A cold `pnpm install` therefore prints `prebuild-install warn install No prebuilt binaries found` and compiles the module with node-gyp. Without a C++ compiler, `pnpm install` fails (see [Troubleshooting](#troubleshooting)). |
 
 ### Install Node 22 (example using nvm)
 
@@ -71,8 +79,86 @@ corepack enable
 pnpm --version   # -> 9.12.0 (run inside the repository)
 ```
 
-If `corepack enable` fails with a permissions error (for example, with a
-system-wide Node), run `npm install -g pnpm@9.12.0` instead.
+With Node from nvm (above), `corepack enable` works without root, because nvm
+installs Node in your home directory. The first `pnpm` call may ask
+`? Do you want to continue? [Y/n]` before Corepack downloads pnpm. Answer `Y`
+(see route 1 below).
+
+#### pnpm without root on a system-wide Node
+
+If Node is installed system-wide (in `/usr/bin`, from a distribution or NodeSource
+package) and you have no root rights, `corepack enable` fails because it writes
+into `/usr/bin`:
+
+```text
+Internal Error: EACCES: permission denied, symlink '../lib/node_modules/corepack/dist/pnpm.js' -> '/usr/bin/pnpm'
+```
+
+Do **not** fall back to `npm install -g pnpm@9.12.0`: it writes into the same
+root-owned prefix and fails too (`EACCES: permission denied, mkdir
+'/usr/lib/node_modules/pnpm'`). Use one of these routes instead, in this order.
+Each one was run as a non-root user with `/usr/bin/node` 22 (see the header).
+
+1. **Corepack, into a directory you own.** The directory must be on your `PATH`:
+
+   ```bash
+   mkdir -p ~/.local/bin
+   export PATH="$HOME/.local/bin:$PATH"   # add this line to ~/.bashrc or ~/.profile to keep it
+   corepack enable --install-directory ~/.local/bin
+   pnpm --version   # -> 9.12.0 (run inside the repository)
+   ```
+
+   On a terminal, the first `pnpm` call stops and asks before it downloads pnpm.
+   Answer `Y`. It then prints the version (the download URL is shortened here):
+
+   ```text
+   ! Corepack is about to download https://…/pnpm/-/pnpm-9.12.0.tgz
+   ? Do you want to continue? [Y/n] Y
+   9.12.0
+   ```
+
+   To skip the question (in a script, for example), set
+   `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` before the first call. The download then
+   happens without a question, and the call prints only `9.12.0`. Without a
+   terminal (a CI job, or input from `/dev/null`), Corepack does not ask either.
+   It prints the `! Corepack is about to download ...` line and goes on.
+
+2. **npm, with a user prefix.** npm puts the `pnpm` command in `~/.local/bin`,
+   which must be on your `PATH` as above:
+
+   ```bash
+   npm install -g --prefix ~/.local pnpm@9.12.0
+   export PATH="$HOME/.local/bin:$PATH"
+   pnpm --version   # -> 9.12.0
+   ```
+
+3. **npx, with nothing installed.** Put `npx pnpm@9.12.0` wherever this guide says
+   `pnpm`:
+
+   ```bash
+   npx pnpm@9.12.0 --version   # -> 9.12.0
+   npx pnpm@9.12.0 install
+   ```
+
+   On a terminal, the first call stops and asks before it installs pnpm in the
+   npm cache. Answer `y`. It then prints the version:
+
+   ```text
+   Need to install the following packages:
+   pnpm@9.12.0
+   Ok to proceed? (y) y
+   9.12.0
+   ```
+
+   npm may then add an `npm notice` block about a newer npm version. It does not
+   affect pnpm, and you can ignore it.
+
+   To skip the question, use `npx --yes pnpm@9.12.0 …`. Without a terminal, npx
+   does not ask. It prints
+   `npm warn exec The following package was not found and will be installed: pnpm@9.12.0`
+   and goes on.
+
+The nvm route avoids the problem entirely.
 
 ---
 
@@ -82,7 +168,7 @@ system-wide Node), run `npm install -g pnpm@9.12.0` instead.
 git clone https://github.com/zeldadil/password-manager.git
 cd password-manager
 nvm use            # only if you use nvm
-corepack enable
+corepack enable    # without root on a system-wide Node: see §1 for the rootless routes
 pnpm install
 ```
 
@@ -229,7 +315,7 @@ Expected output (last line):
   nothing and prints the same success line. It exits with code 0 both times
   (verified).
 - Applied migrations are recorded in the `__drizzle_migrations` table. On current
-  `master` there are 3 migrations (`apps/services/api/migrations/`).
+  `master` there are 5 migrations (`apps/services/api/migrations/`).
 - After migrating, the database contains these tables: `users`, `sessions`,
   `refresh_tokens`, `vaults`, `folders`, `resources`, `secrets`, `tags`,
   `resource_tags`, `groups`, `group_members`, `permissions` (plus
@@ -596,7 +682,9 @@ a diagram that passes here can still look different on github.com.
 | Changes in `.env.local` have no effect | The file is not loaded automatically. Run `set -a; . ./.env.local; set +a` in the shell where you run pnpm (§3). |
 | `Unsupported engine` / wrong Node version warnings | Use Node 22 (`nvm use`). |
 | `pnpm test` (web) stops at once with *"Unsupported Node.js version for the apps/web tests: found Node 26 ..."*, or (without the guard) ~65 tests fail with `RequestInit: Expected signal ("AbortSignal {}") to be an instance of AbortSignal` | Tests are running on Node 26, often the Hermes tools binary first on `PATH`. Use Node 22: `nvm use`, or `PATH=/usr/bin:$PATH pnpm test` (§8, step 6). |
-| `pnpm: command not found` or the wrong pnpm version | Run `corepack enable` (§1). |
+| `pnpm: command not found` or the wrong pnpm version | Run `corepack enable` (§1). On a system-wide Node without root, use a rootless route from §1: `corepack enable --install-directory ~/.local/bin`, or `npm install -g --prefix ~/.local pnpm@9.12.0` (with `~/.local/bin` on your `PATH`), or `npx pnpm@9.12.0`. |
+| `corepack enable` fails with `EACCES: permission denied, symlink ... -> '/usr/bin/pnpm'`, or `npm install -g pnpm@9.12.0` fails with `EACCES: permission denied, mkdir '/usr/lib/node_modules/pnpm'` | Node is installed system-wide and both commands write into root-owned directories. Do not use `sudo`. Use a rootless route from §1, or install Node with nvm. |
+| `pnpm install` fails in `better-sqlite3`: `prebuild-install warn install No prebuilt binaries found (target=22.x ...)`, then a node-gyp error (for example `make: g++: No such file or directory`, `gyp ERR! build error`, `ELIFECYCLE Command failed with exit code 1`) | better-sqlite3 9.6.0 has no Node 22 prebuild, so pnpm compiles it, and the C/C++ toolchain is missing. Install it (Debian/Ubuntu: `sudo apt install build-essential python3`), then run `pnpm install` again (§1). The `No prebuilt binaries found` line alone is expected: it is followed by a successful build when the toolchain is present. |
 | Unlock fails with HTTP 500 when `NODE_ENV=production` | `JWT_SECRET` is not set (§3). |
 | API exits at startup with `[api] startup refused: PRELOGIN_FAKE_KEY must be set in production` | `NODE_ENV=production` and `PRELOGIN_FAKE_KEY` is not set. Set it to the output of `openssl rand -base64 32`, from your env or secret store (§3). |
 | API exits at startup with `PRELOGIN_FAKE_KEY must be the standard base64 encoding of exactly 32 bytes` | The value is malformed: wrong length, hex, base64url, missing `=` padding or extra whitespace. This check applies in every environment. Generate a new value with `openssl rand -base64 32` (§3). |
