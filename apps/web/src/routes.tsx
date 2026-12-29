@@ -1,5 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router'
 import A11yLayout from './a11y/A11yLayout'
+import RequireAuth from './auth/RequireAuth'
+import type { SessionState } from './auth/SessionProvider'
 import AppShell from './components/layout/AppShell'
 import FoldersPage from './pages/FoldersPage'
 import GeneratorPage from './pages/GeneratorPage'
@@ -10,34 +12,54 @@ import TagsPage from './pages/TagsPage'
 import UnlockPage from './pages/UnlockPage'
 import VaultPage from './pages/VaultPage'
 
+export interface BuildRoutesOptions {
+  /**
+   * Seed for the in-memory session. Production never passes it (the app starts
+   * with no session); tests use it to render authenticated screens without
+   * driving the unlock flow.
+   */
+  initialSession?: SessionState
+}
+
 // Single source of truth for the app's route table. Auxiliary routes (`/` and the
 // `*` catch-all) redirect to /login so unknown paths fail closed — the app never
 // renders a screen for a route it does not own.
 //
 // Every screen is nested under the A11yLayout root route, which mounts the
-// accessibility baseline (skip link + route focus/announcement manager) once.
-// Authenticated screens render inside the AppShell layout route (header + sidebar
-// + main). Login and Unlock are standalone pre-auth screens and stay outside the
-// shell but still inside the A11yLayout.
-export const routes: RouteObject[] = [
-  {
-    element: <A11yLayout />,
-    children: [
-      { path: '/', element: <Navigate to="/login" replace /> },
-      { path: '/login', element: <LoginPage /> },
-      { path: '/unlock', element: <UnlockPage /> },
-      {
-        element: <AppShell />,
-        children: [
-          { path: '/vault', element: <VaultPage /> },
-          { path: '/resources/:id', element: <ResourcePage /> },
-          { path: '/folders', element: <FoldersPage /> },
-          { path: '/tags', element: <TagsPage /> },
-          { path: '/settings', element: <SettingsPage /> },
-          { path: '/generator', element: <GeneratorPage /> },
-        ],
-      },
-      { path: '*', element: <Navigate to="/login" replace /> },
-    ],
-  },
-]
+// accessibility baseline (skip link + route focus/announcement manager) and the
+// session provider once. Authenticated screens sit behind the RequireAuth
+// session guard (t_a96da1c1), which redirects to /login when no session is
+// active, and render inside the AppShell layout route (header + sidebar + main).
+// Login and Unlock are standalone pre-auth screens and stay outside the guard
+// and the shell but still inside the A11yLayout.
+export function buildRoutes({ initialSession }: BuildRoutesOptions = {}): RouteObject[] {
+  return [
+    {
+      element: <A11yLayout initialSession={initialSession} />,
+      children: [
+        { path: '/', element: <Navigate to="/login" replace /> },
+        { path: '/login', element: <LoginPage /> },
+        { path: '/unlock', element: <UnlockPage /> },
+        {
+          element: <RequireAuth />,
+          children: [
+            {
+              element: <AppShell />,
+              children: [
+                { path: '/vault', element: <VaultPage /> },
+                { path: '/resources/:id', element: <ResourcePage /> },
+                { path: '/folders', element: <FoldersPage /> },
+                { path: '/tags', element: <TagsPage /> },
+                { path: '/settings', element: <SettingsPage /> },
+                { path: '/generator', element: <GeneratorPage /> },
+              ],
+            },
+          ],
+        },
+        { path: '*', element: <Navigate to="/login" replace /> },
+      ],
+    },
+  ]
+}
+
+export const routes: RouteObject[] = buildRoutes()

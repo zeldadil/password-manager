@@ -38,7 +38,7 @@ export function vaultColumns() {
 }
 
 export default function VaultPage() {
-  const { accessToken } = useSession()
+  const { accessToken, expire } = useSession()
   const theme = useThemeStore((s) => s.theme)
 
   const [searchInput, setSearchInput] = useState('')
@@ -64,6 +64,8 @@ export default function VaultPage() {
           setTokens: () => {},
           clear: () => {},
         },
+        // App-level subscriber: an unrecoverable session ends at /login.
+        onUnauthorized: expire,
       })
       // `search` is a virtual filter field the API resolves as a
       // case-insensitive substring match across name/username/uri

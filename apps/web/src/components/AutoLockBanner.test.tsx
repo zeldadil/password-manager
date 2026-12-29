@@ -5,7 +5,7 @@
  *  - banner is hidden when no session or >60s remain
  *  - countdown decrements when the session expiry approaches the 60s window
  *  - "Extend session" POSTs /auth/refresh and re-arms the countdown
- *  - server error surfaces in the banner
+ *  - a rejected refresh ends the session and lands on /login (t_a96da1c1)
  *  - aria attributes and roles are correct
  *
  * SessionProvider calls useNavigate() internally so every render must be
@@ -36,10 +36,12 @@ function mountBanner({ expirySecondsFromNow = 45, onShow = vi.fn() }: MountOptio
           </SessionProvider>
         ),
       },
+      { path: '/login', element: <h1>Login</h1> },
     ],
     { initialEntries: ['/'] },
   )
-  return render(<RouterProvider router={router} />)
+  render(<RouterProvider router={router} />)
+  return router
 }
 
 /** Mount point that establishes a session expiring in `expirySecondsFromNow`
@@ -185,7 +187,7 @@ describe('AutoLockBanner', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
   })
 
-  it('surfaces an error message when /auth/refresh returns a non-2xx', async () => {
+  it('ends the session and lands on /login when /auth/refresh returns a non-2xx', async () => {
     const user = userEvent.setup()
     vi.stubGlobal(
       'fetch',
@@ -196,11 +198,15 @@ describe('AutoLockBanner', () => {
       } as unknown as Response),
     )
 
-    mountBanner({ expirySecondsFromNow: 45 })
+    const router = mountBanner({ expirySecondsFromNow: 45 })
 
     await user.click(screen.getByRole('button', { name: 'Extend session' }))
-    const errorEl = await screen.findByText(/session expired/i)
-    expect(errorEl).toBeTruthy()
+    // A rejected refresh is unrecoverable: the session is cleared and the user
+    // is sent to sign in again (replace — the dead screen leaves history).
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    expect(router.state.historyAction).toBe('REPLACE')
+    expect(screen.getByRole('heading', { name: 'Login' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Extend session' })).toBeNull()
   })
 
   it('disables the extend button during the refresh in-flight', async () => {

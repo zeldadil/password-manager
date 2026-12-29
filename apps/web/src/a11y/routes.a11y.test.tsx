@@ -5,6 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
 import { routes } from '../routes'
 import { SessionProvider } from '../auth/SessionProvider'
+import { authenticatedTestSession } from '../auth/testSession'
 import { createQueryClient } from '../queryClient'
 import { HTML_LANG, INDEX_HTML, JSDOM_UNAVAILABLE_RULES, formatViolations, runAxe } from './axe'
 
@@ -19,7 +20,10 @@ function wrapRoutes(routeList: RouteObject[]): RouteObject[] {
   const root = routeList[0]
   const wrappedChildren: RouteObject[] | undefined = root.children?.map((child) => ({
     ...child,
-    element: <SessionProvider>{child.element}</SessionProvider>,
+    // Authenticated: the screens under test sit behind RequireAuth (t_a96da1c1).
+    element: (
+      <SessionProvider initialSession={authenticatedTestSession()}>{child.element}</SessionProvider>
+    ),
   }))
   return [
     {
