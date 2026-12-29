@@ -584,3 +584,4 @@ ab33fba34e020ae46fd2878a1181377cd7eb23a4:apps/services/api/tests/auth/security.t
 eb6044b8bb263182953dedd5af817cb01eeba6ad:tests/evidence/t_e348e0b7/trufflehog-origin-master-output.txt:telegram-token:22
 eb6044b8bb263182953dedd5af817cb01eeba6ad:tests/evidence/t_e348e0b7/trufflehog-origin-master-output.txt:telegram-token:36
 eb6044b8bb263182953dedd5af817cb01eeba6ad:tests/evidence/t_e348e0b7/trufflehog-origin-master-output.txt:telegram-token:8
+f38587f42f32319f965d80b4040a4f406b731014:tests/evidence/t_cb30e3ef/evidence-run.sh:generic-api-key:24

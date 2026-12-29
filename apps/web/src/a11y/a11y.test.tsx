@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes'
 
 import { SessionProvider } from '../auth/SessionProvider'
+import { authenticatedTestSession } from '../auth/testSession'
 import { createQueryClient } from '../queryClient'
 
 /** Wraps every child route in SessionProvider so components that call useSession()
@@ -19,7 +20,10 @@ function wrapRoutes(routeList: RouteObject[]): RouteObject[] {
   const root = routeList[0]
   const wrappedChildren: RouteObject[] | undefined = root.children?.map((child) => ({
     ...child,
-    element: <SessionProvider>{child.element}</SessionProvider>,
+    // Authenticated: the screens under test sit behind RequireAuth (t_a96da1c1).
+    element: (
+      <SessionProvider initialSession={authenticatedTestSession()}>{child.element}</SessionProvider>
+    ),
   }))
   return [
     {
@@ -97,8 +101,12 @@ describe('accessibility baseline', () => {
   describe('status announcement (WCAG 4.1.3 Status Messages)', () => {
     it('exposes a polite live region announcing the current page', () => {
       renderAt('/vault')
-      const status = screen.getByRole('status')
-      expect(status.textContent).toContain('Vault')
+      // With a session the Vault screen also shows its own loading status, so
+      // pick the route announcer (the atomic polite region) explicitly.
+      const status = screen
+        .getAllByRole('status')
+        .find((el) => el.getAttribute('aria-atomic') === 'true')
+      expect(status?.textContent).toContain('Vault')
     })
   })
 

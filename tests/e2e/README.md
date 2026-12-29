@@ -2,7 +2,7 @@
 
 This directory is the E2E root for the Secure Password Manager. QA-001c configures the
 Playwright browser matrix and the Playwright MCP server; QA-002 adds the real
-E2E-WEB-* / E2E-EXT-* / E2E-CROSS-* flows on top of this scaffold.
+E2E-WEB-\* / E2E-EXT-\* / E2E-CROSS-\* flows on top of this scaffold.
 
 ## Browser matrix
 

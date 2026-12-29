@@ -1,0 +1,31 @@
+// markdownlint-cli2 configuration (DOC-001e.1, t_d4cbe6c1).
+// CI runs: npx markdownlint-cli2@0.14.0   (job `docs-lint`, .github/workflows/ci.yml)
+// Every rule of the markdownlint default set stays enabled. Only the options below are changed.
+{
+  "config": {
+    "default": true,
+
+    // Line length: 120 characters. Tables and code blocks are excluded:
+    // a table row and a code line cannot be wrapped without changing what they render.
+    "MD013": { "line_length": 120, "tables": false, "code_blocks": false },
+
+    // Duplicate headings: only checked between sibling headings. The backlog repeats
+    // "Acceptance Criteria" under each story heading, which is the intended structure.
+    "MD024": { "siblings_only": true },
+
+    // Inline HTML: still reported, except <details>/<summary>. docs/security/gitleaks-baseline.md
+    // uses them for collapsible evidence blocks. Markdown has no equivalent.
+    "MD033": { "allowed_elements": ["details", "summary"] }
+  },
+
+  // Markdown files checked: the whole repository, minus the paths below.
+  "globs": ["**/*.md"],
+  "ignores": [
+    "**/node_modules/**",
+    ".worktrees/**",
+    // Evidence files are raw run outputs and logs, stored verbatim.
+    "**/tests/evidence/**",
+    // Fixture of the validate-docs.mjs self-test: invalid on purpose.
+    "scripts/qa/fixtures/**"
+  ]
+}

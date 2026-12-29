@@ -13,7 +13,9 @@ gone unnoticed.
 
 The baseline is `.gitleaksignore`, **one commit-scoped fingerprint per line**:
 
-    <commit sha>:<file>:<rule id>:<line>
+```text
+<commit sha>:<file>:<rule id>:<line>
+```
 
 * No file-wide, rule-wide or commit-less (`file:rule:line`) exclusion: a new
   finding in a file that already has baselined findings has a different commit
@@ -112,7 +114,7 @@ expression (`tokens.accessToken`, `process.env.JWT_SECRET`).
 
 <details><summary>fingerprints</summary>
 
-```
+```text
 09b91f34befd5f39554164699bc637b724604f03:tests/integration/web/auth-flow.integration.test.tsx:generic-api-key:73
 09b91f34befd5f39554164699bc637b724604f03:tests/integration/web/rate-limit.integration.test.tsx:generic-api-key:65
 09b91f34befd5f39554164699bc637b724604f03:tests/integration/web/rate-limit.integration.test.tsx:generic-api-key:66
@@ -276,7 +278,7 @@ d5eeacb76ad84455bdd984f7aaacc98ff83ecc9e:apps/services/api/tests/auth/unlock.tes
 
 <details><summary>fingerprints</summary>
 
-```
+```text
 0f750820fb5422cf1682ce3f2598f797c84a8b6e:apps/web/src/api/client.ts:generic-api-key:126
 0f750820fb5422cf1682ce3f2598f797c84a8b6e:apps/web/src/api/client.ts:generic-api-key:182
 0f750820fb5422cf1682ce3f2598f797c84a8b6e:apps/web/src/api/tokenStore.ts:generic-api-key:23
@@ -323,7 +325,7 @@ f74fb094edc6d02807cd8c7ad6b9fd1d5c8f2e7f:scripts/qa/signoff-gate.mjs:generic-api
 
 <details><summary>fingerprints</summary>
 
-```
+```text
 4bfc7ccac8bfa7ec1939a97af090d617f8f3f5a7:docs/development/setup.md:generic-api-key:277
 ad01bb48e3a83d84e77f469b96465476b40a9ab8:architecture/adr/ADR-002-overall-architecture.md:generic-api-key:409
 ```
@@ -346,7 +348,7 @@ ad01bb48e3a83d84e77f469b96465476b40a9ab8:architecture/adr/ADR-002-overall-archit
 
 <details><summary>fingerprints</summary>
 
-```
+```text
 247dc22c6ad58c62b54a494a82a3c3386180efab:tests/evidence/t_7dd3b960/gate-master.mjs:generic-api-key:199
 247dc22c6ad58c62b54a494a82a3c3386180efab:tests/evidence/t_7dd3b960/gate-master.mjs:generic-api-key:212
 247dc22c6ad58c62b54a494a82a3c3386180efab:tests/evidence/t_7dd3b960/gate-master.mjs:generic-api-key:228
@@ -384,7 +386,7 @@ fa55051f19562eaf96bae463282439d3d0c6dc5e:tests/evidence/t_4e1b6937/qa/probeSecre
 
 <details><summary>fingerprints</summary>
 
-```
+```text
 48b89a359b5771153bcbd267f6c0bc03bcb92d9f:tests/evidence/t_b51a1ff3/live-fire.txt:aws-access-key-id:26
 732bc559fa33c327d20ad7364283283ddbda5a90:tests/evidence/t_b51a1ff3/live-fire.txt:aws-access-key-id:26
 9f5daab3b9f664985c5e838ffd782de0e1a779c8:scripts/qa/secret-guard.selftest.mjs:aws-access-key-id:182
@@ -408,7 +410,7 @@ f9f38eb419740f862662be5c11477adcc5ac9e11:scripts/qa/secret-guard.selftest.mjs:aw
 | `telegram-token` | `tests/evidence/t_b51a1ff3/reproduce-review.sh` | 1 |
 | `telegram-token` | `tests/evidence/t_e348e0b7/trufflehog-origin-master-output.txt` | 3 |
 
-| fingerprint | sha256(value)[:16] | getMe HTTP (2026-10-10) | identification |
+| fingerprint | sha256(value)\[:16] | getMe HTTP (2026-10-10) | identification |
 |---|---|---|---|
 | `40280562b11fe21291dd9bd13621b09e332678db:tests/evidence/t_b51a1ff3/reproduce-review.sh:telegram-token:77` | `6d51c6b0d4706124` | 401 | not identified in board evidence; dead (401) |
 | `433181e890fb0a9bd1f6cd0e374ee6140c3af937:tests/evidence/t_0af5aa3e/scan-final-gitleaks.txt:telegram-token:40` | `62fe6fe5053a50ec` | 401 | original incident token (t_0af5aa3e / t_930fddbe / t_80fc0326); sha256 matches tests/evidence/t_e348e0b7/README.md |
@@ -424,7 +426,7 @@ f9f38eb419740f862662be5c11477adcc5ac9e11:scripts/qa/secret-guard.selftest.mjs:aw
 
 <details><summary>fingerprints</summary>
 
-```
+```text
 40280562b11fe21291dd9bd13621b09e332678db:tests/evidence/t_b51a1ff3/reproduce-review.sh:telegram-token:77
 433181e890fb0a9bd1f6cd0e374ee6140c3af937:tests/evidence/t_0af5aa3e/scan-final-gitleaks.txt:telegram-token:40
 433181e890fb0a9bd1f6cd0e374ee6140c3af937:tests/evidence/t_0af5aa3e/scan-final-gitleaks.txt:telegram-token:41
@@ -440,6 +442,32 @@ eb6044b8bb263182953dedd5af817cb01eeba6ad:tests/evidence/t_e348e0b7/trufflehog-or
 
 </details>
 
+## Groups added after t_76461419
+
+### G7 — QA evidence: fake credential in a failure-simulation script (1 fingerprint)
+
+`t_cb30e3ef` (PR #171). The first commit of
+`tests/evidence/t_cb30e3ef/evidence-run.sh` held a deliberately invalid
+credential inside a clone URL
+(`https://x-access-token:<fake>@github.com/zeldadil/qa-no-such-repo.git`). The
+URL points at a repository that does not exist, so that GitHub answers `Invalid
+username or token` the way the weekly audit cron saw it during the 7-week
+outage. The value has never been a credential. gitleaks flags it as
+`generic-api-key`. The next commit of the same PR assembles the value at run
+time, so no later commit carries the literal. This single commit-scoped
+fingerprint covers the first commit only.
+
+| rule | file | fingerprints |
+|---|---|---|
+| `generic-api-key` | `tests/evidence/t_cb30e3ef/evidence-run.sh` | 1 |
+
+<details><summary>fingerprints</summary>
+
+```text
+f38587f42f32319f965d80b4040a4f406b731014:tests/evidence/t_cb30e3ef/evidence-run.sh:generic-api-key:24
+```
+
+</details>
 
 ## Maintenance
 
@@ -489,4 +517,3 @@ same version and the same baseline. GitHub only dispatches a workflow that
 exists on the default branch, so its first live run can only happen after the
 merge (`gh workflow run secret-scan-full-history.yml --ref master`); until then
 it was validated with `actionlint` (clean).
-

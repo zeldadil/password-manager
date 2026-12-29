@@ -6,7 +6,7 @@ import { tagApi, resourceTagApi, type Tag } from '../api/tags'
 import './TagsPage.css'
 
 export default function TagsPage() {
-  const { accessToken } = useSession()
+  const { accessToken, expire } = useSession()
   const queryClient = useQueryClient()
   const nameInputRef = useRef<HTMLInputElement>(null)
   const [createName, setCreateName] = useState('')
@@ -27,8 +27,10 @@ export default function TagsPage() {
           setTokens: () => {},
           clear: () => {},
         },
+        // App-level subscriber: an unrecoverable session ends at /login.
+        onUnauthorized: expire,
       }),
-    [accessToken],
+    [accessToken, expire],
   )
 
   const tagClient = tagApi(client())

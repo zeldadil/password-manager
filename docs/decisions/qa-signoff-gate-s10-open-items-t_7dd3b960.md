@@ -14,7 +14,7 @@ are in §7 and the transcripts in `tests/evidence/t_7dd3b960/`.
 | second revision measured | master's copy, sha256 `44e15f95fcf133367d14f633ab1d2d812ccbe8f1b7666d78d762b65a73bc604b` (PR #24) — what the CI job checks out **today** |
 | repo state | `master@f74fb09`; open gate PRs: **#16** `feature/t_430aa9a3`, **#17** `feature/t_ea0783c5`, **#18** `feat/t_527d4720-runner`, **#25** `qa/t_58280940-r8-stale-deferral` |
 
-### What this card does *not* claim
+## What this card does *not* claim
 
 * No GitHub Actions run was triggered by this card, and **no scheduled `qa-signoff-audit` run has been observed
   at all** (see §2.3/S5). CI-side claims are either the other cards' recorded live-run URLs or local replays of the
@@ -44,8 +44,9 @@ are in §7 and the transcripts in `tests/evidence/t_7dd3b960/`.
 
 Both halves of item 1 landed:
 
-* **`t_ea0783c5` (CI-001h, PR #17)** delivered `.github/workflows/qa-signoff-audit.yml`: weekly `schedule: 17 6 * * 1`
-  + `workflow_dispatch`, its own file so `ci.yml` (the known hotspot) gains no hunk, **not** a required check, audit
+* **`t_ea0783c5` (CI-001h, PR #17)** delivered `.github/workflows/qa-signoff-audit.yml`: weekly
+  `schedule: 17 6 * * 1` + `workflow_dispatch`, its own file so `ci.yml` (the known hotspot) gains no hunk, **not** a
+  required check, audit
   output + exit code surfaced in the job summary, artifact uploaded, and a deliberate **"AUDIT NOT RUN" red** when no
   board is present (a green job that audited nothing would be worse than no job). The card's QA verdict is `pass` with
   a live run URL and a 4-scenario local replay.
@@ -105,8 +106,8 @@ claim; a green Monday run (or a documented `workflow_dispatch` with `board_db`) 
 **S6 — the `t_527d4720` decision doc's merge-order note is stale.** It says PR #16 must land first *"otherwise the job
 fails at its Verify the gate script is present step"*. Since PR #24, `master` itself carries
 `scripts/qa/signoff-gate.mjs`, so a rebase of #17 onto current master makes that step pass — **but then it runs
-master's revision, which is exactly S2.** The correct ordering is: **#16 (policy + gate) → #25 (gate R8 fix) →
-#17/#18 (workflow)**, or a rebase that takes the gate from #25.
+master's revision, which is exactly S2.** The correct ordering is: **#16 (policy + gate) → #25 (gate R8 fix)
+→ #17/#18 (workflow)**, or a rebase that takes the gate from #25.
 
 **S7 — minor: the board-candidate list omits `$HERMES_HOME/kanban.db`.** The workflow tries `board_db` input →
 `$HERMES_KANBAN_DB` → `$HOME/.hermes/kanban.db`; the gate's own default is `defaultDbPath()`, which resolves under
@@ -211,7 +212,7 @@ and recorded *"Evidence attached: `docs/decisions/qa-signoff-gate-followups-t_33
 
 | claim | verification | result |
 |---|---|---|
-| decision recorded in `PROJECT_BRIEF.md` §9 | `git show origin/master:PROJECT_BRIEF.md`; §9 is *"Decisions Log (from kickoff — 2026-09-16)"*; grep for `grandfather|pre-epoch|sign-off gate` → **no hit** | **not there** |
+| decision recorded in `PROJECT_BRIEF.md` §9 | `git show origin/master:PROJECT_BRIEF.md`; §9 is *"Decisions Log (from kickoff — 2026-09-16)"*; grep for `grandfather\|pre-epoch\|sign-off gate` → **no hit** | **not there** |
 | decision artifact committed | `git log --all` / `git rev-list --all -- docs/decisions/qa-signoff-gate-followups-t_33dcad7d.md` → **empty on every ref**; also `git rev-list --all -- tests/evidence/t_33dcad7d/` → empty (only the *later* `…-t_527d4720.md` exists, on PR #18) | **never committed** |
 | artifact attached to the card | `kanban_attachments t_33dcad7d` → `[]` | **not attached** |
 
@@ -330,7 +331,7 @@ BR-002d item), `t_83dc1b35` BR-002a (`postMessage`, lock/unlock sync). A latent 
 
 * **B** conflates "has security tests" with "is crypto/bridge code": it newly flags docs cards whose only signal is a
   `security` test type, i.e. it manufactures false positives (cleared only by an architect comment or an exception
-  marker). 
+  marker).
 * **D** is barely an improvement — it keeps the wrong AND.
 * **C** flags exactly the crypto/bridge surface (plus the two diagram cards that legitimately touch
   `packages/crypto` geometry) and **does not break history**: of the 3 done cards it flags, `t_08b02da9` and
@@ -394,7 +395,7 @@ ADR-005's item and DOC-001e owns the bridge gate). Either answer is fine; leavin
 
 everything re-runs from a clone of the repo plus the local board:
 
-```
+```text
 node scripts/qa/signoff-gate.mjs audit --db ~/.hermes/kanban.db --repo <clone>                 # 6 FAIL
 node scripts/qa/signoff-gate.mjs audit --db ~/.hermes/kanban.db --repo <clone> --strict-history # 30 FAIL
 node scripts/qa/signoff-gate.mjs audit --db ~/.hermes/kanban.db --repo <shallow-clone>          # 8 FAIL (§2.3 S1)

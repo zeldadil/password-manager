@@ -1,8 +1,10 @@
 # QA_SIGN_OFF_GATE.md — QA Verdict & Evidence Sign-off Gate
 
-**Maintained by:** `qa` · **Consumed by:** all profiles (`architect`, `backend`, `frontend`, `browser`, `docs`, `product`, `qa`)
+**Maintained by:** `qa` · **Consumed by:** all profiles (`architect`, `backend`, `frontend`, `browser`, `docs`,
+`product`, `qa`)
 **Task:** QA-001h (`t_430aa9a3`) · **Status:** Active — enforced from `2026-09-17T15:00:00Z`
-**Normative source:** `TEST_STRATEGY.md` §11 (evidence) + §12 (verdict/sign-off gate) — this document is their **operational annex**: the exact rules, the recording format, and the tooling that enforces them.
+**Normative source:** `TEST_STRATEGY.md` §11 (evidence) + §12 (verdict/sign-off gate) — this document is their
+**operational annex**: the exact rules, the recording format, and the tooling that enforces them.
 
 ---
 
@@ -12,15 +14,22 @@
 
 Stated exactly, one card may only complete when **all** of the following hold:
 
-1. **A verdict is recorded on the card** in the §12 vocabulary — `pass`, `pass-with-conditions`, `fail`, `blocked` — recorded by the `qa` profile, **or** the card carries a valid **deferral** to a QA-owned downstream card (§5.4).
-2. **Evidence is attached to the card** — a Kanban attachment, a CI run URL, or a committed path that actually exists in the repo (`tests/evidence/<task-id>/…`).
+1. **A verdict is recorded on the card** in the §12 vocabulary — `pass`, `pass-with-conditions`, `fail`, `blocked` —
+   recorded by the `qa` profile, **or** the card carries a valid **deferral** to a QA-owned downstream card (§5.4).
+2. **Evidence is attached to the card** — a Kanban attachment, a CI run URL, or a committed path that actually exists in
+   the repo (`tests/evidence/<task-id>/…`).
 3. For **crypto / bridge / auth cards** the Architect half of the AR-6 sign-off is recorded too (§5.5).
-4. The verdict is **terminal-consistent** (`fail`/`blocked` never sits on a `done` card) and, for `pass-with-conditions`, its conditions are tracked.
-5. For a **code card**, a linked pull request is **merged into `master`** and every required CI check is **green on its merge commit**, read from GitHub at check time (§5.9, `t_75180b28`).
+4. The verdict is **terminal-consistent** (`fail`/`blocked` never sits on a `done` card) and, for
+   `pass-with-conditions`, its conditions are tracked.
+5. For a **code card**, a linked pull request is **merged into `master`** and every required CI check is **green on its
+   merge commit**, read from GitHub at check time (§5.9, `t_75180b28`).
 
-The gate is mechanical: `scripts/qa/signoff-gate.mjs` evaluates it, a Hermes `pre_tool_call` shell hook **blocks `kanban_complete`** while a rule fails, and the same script audits the whole board on demand.
+The gate is mechanical: `scripts/qa/signoff-gate.mjs` evaluates it, a Hermes `pre_tool_call` shell hook **blocks
+`kanban_complete`** while a rule fails, and the same script audits the whole board on demand.
 
-**Why:** verification must be evidence-based, never a claim. TEST_STRATEGY §2 already says a card "may not be marked `done` on a claim alone"; SEC-001's absolute rules (AR-2 no secrets, AR-3 crypto tests, AR-5 migrations, AR-6 crypto review) are only real if something refuses the transition when they are missing. The gate is the mechanism that refuses.
+**Why:** verification must be evidence-based, never a claim. TEST_STRATEGY §2 already says a card "may not be marked
+`done` on a claim alone"; SEC-001's absolute rules (AR-2 no secrets, AR-3 crypto tests, AR-5 migrations, AR-6 crypto
+review) are only real if something refuses the transition when they are missing. The gate is the mechanism that refuses.
 
 ---
 
@@ -34,7 +43,11 @@ The gate is mechanical: `scripts/qa/signoff-gate.mjs` evaluates it, a Hermes `pr
 
 ### What the gate is *not*
 
-The board database and the profile configs live on the trusted host, and the hook runs with the worker's own credentials. The gate therefore guarantees **no accidental or silent non-compliant completion, plus a durable audit trail** — it is a process control, not a tamper-proof boundary against a hostile agent (any agent with shell access could edit the board or touch the kill switch). Tamper *detection* is the audit layer's job: `hermes hooks doctor` flags hook-script drift, and the verifier below compares the installed gate against the reviewed repo copy by SHA-256.
+The board database and the profile configs live on the trusted host, and the hook runs with the worker's own
+credentials. The gate therefore guarantees **no accidental or silent non-compliant completion, plus a durable audit
+trail** — it is a process control, not a tamper-proof boundary against a hostile agent (any agent with shell access
+could edit the board or touch the kill switch). Tamper *detection* is the audit layer's job: `hermes hooks doctor` flags
+hook-script drift, and the verifier below compares the installed gate against the reviewed repo copy by SHA-256.
 
 ---
 
@@ -71,7 +84,8 @@ were passing on a non-QA record now surface as `R1` failures rather than passing
 
 ## 4. Rules
 
-`R*` failures block; `A*` findings are advisory. Rule ids are stable and appear verbatim in the block message and the audit JSON.
+`R*` failures block; `A*` findings are advisory. Rule ids are stable and appear verbatim in the block message and the
+audit JSON.
 
 | Rule | Check | How to satisfy |
 |---|---|---|
@@ -116,26 +130,30 @@ heuristic are scoped to the operative verdict, and a task id must have the shape
 
 ### 5.1 Command and shape
 
-```
+```text
 hermes kanban comment <task-id> --author qa --body "QA-VERDICT: <token> — <one-line basis>. Evidence: <artifact>"
 ```
 
-The **evidence pointer must be in the same comment** (or attached via `kanban attach`) — "tests pass" alone is not evidence (TEST_STRATEGY §11). Keep the `Evidence:` label: it is what the gate reads as *this card's own* evidence (§5.7), and it is what lets the same comment quote another card's path without claiming it. The **author is normative too** (§3): the comment must be written by the `qa` profile — a `QA-VERDICT:` marker written by any other profile is discounted as `A7_VERDICT_AUTHOR_IGNORED` and leaves `R1` unsatisfied.
+The **evidence pointer must be in the same comment** (or attached via `kanban attach`) — "tests pass" alone is not
+evidence (TEST_STRATEGY §11). Keep the `Evidence:` label: it is what the gate reads as *this card's own* evidence
+(§5.7), and it is what lets the same comment quote another card's path without claiming it. The **author is normative
+too** (§3): the comment must be written by the `qa` profile — a `QA-VERDICT:` marker written by any other profile is
+discounted as `A7_VERDICT_AUTHOR_IGNORED` and leaves `R1` unsatisfied.
 
 ### 5.2 Examples
 
-```
+```text
 QA-VERDICT: pass — unit 42/42 + integration 11/11 green at 6660601.
 Evidence: https://github.com/zeldadil/password-manager/actions/runs/35234119567
 ```
 
-```
+```text
 QA-VERDICT: pass-with-conditions — CI artifacts wired but inert until the lockfile bootstrap
 lands. Follow-ups: t_ee24fd37 (lockfile), t_18ae13ea (scanner versions).
 Evidence: tests/evidence/t_78b46688/README.md
 ```
 
-```
+```text
 QA-VERDICT: fail — AR-3 negative case missing for tag verification (CRY-04).
 Defect card: t_1234abcd. Evidence: tests/security/NEGATIVE_TEST_CHECKLIST.md
 ```
@@ -163,11 +181,13 @@ a broken evidence pointer on another card stays completable, which is the whole 
 
 Legal **only** when the QA review genuinely happens in another card (a pre-created QA/review child, e.g. QA-002 aggregation):
 
-```
+```text
 hermes kanban comment <task-id> --author qa --body "QA-VERDICT: deferred — t_xxxxxxxx (QA-002 release verification). Evidence: tests/evidence/<task-id>/README.md"
 ```
 
-The named card must exist and be assigned to a QA profile. The gate then requires **that** card to carry the verdict + evidence; while it is open the audit reports `A2_DEFERRAL_OPEN`. A deferral is not a way to skip QA — it is a way to move the verdict to the card that actually performs it.
+The named card must exist and be assigned to a QA profile. The gate then requires **that** card to carry the verdict +
+evidence; while it is open the audit reports `A2_DEFERRAL_OPEN`. A deferral is not a way to skip QA — it is a way to
+move the verdict to the card that actually performs it.
 
 **Only the `qa` profile may record a deferral marker** (§3, `t_338f47fd`): `QA-VERDICT: deferred — …` written by
 another profile is discounted (`A7_VERDICT_AUTHOR_IGNORED`). It neither satisfies `R1` nor is judged by `R8` — which
@@ -184,30 +204,49 @@ marker always wins.
 
 ### 5.5 Architect sign-off (crypto / bridge / auth)
 
-AR-6 requires Architect **and** QA sign-off on anything touching the crypto boundary. The Architect records it as a comment on the same card, e.g.
+AR-6 requires Architect **and** QA sign-off on anything touching the crypto boundary. The Architect records it as a
+comment on the same card, e.g.
 `AR-6 review — nonce handling and key-wrap interface reviewed; signed off (architect, 2026-09-17)`.
-The gate treats a comment authored by `architect` containing `signed off` / `approved` / `ARCH-VERDICT:` / `LGTM` as that sign-off. A §5.6 exception no longer clears it (`t_b8001b55`): on a security-track card exceptions are refused (`A10_EXCEPTION_IGNORED`).
+The gate treats a comment authored by `architect` containing `signed off` / `approved` / `ARCH-VERDICT:` / `LGTM` as
+that sign-off. A §5.6 exception no longer clears it (`t_b8001b55`): on a security-track card exceptions are refused
+(`A10_EXCEPTION_IGNORED`).
 
-**Which cards are security-track: scope-v2 (`t_90a4bd73`).** The decision is `docs/decisions/ARCH-DECISION-t_18230e85.md`, option C, with dual architect + qa sign-off. The architect half is in the record itself. The qa half is the `QA-VERDICT: pass` comment by `qa` on `t_18230e85` (2026-10-05), because the record's own "qa:" line was written by architect. A card is security-track when its title or body names an artifact inside the crypto or bridge boundary, **and** it is not assigned to `qa`. The `security` Test Type is no longer read. v1 required it, and that AND hid in-scope cards such as a "KDF + Vault Key Storage" card that declared `Test Types: unit`. The boundary tokens are `SCOPE_V2_TOKENS` in `scripts/qa/signoff-gate.mjs`, each with its ADR reference:
+**Which cards are security-track: scope-v2 (`t_90a4bd73`).** The decision is
+`docs/decisions/ARCH-DECISION-t_18230e85.md`, option C, with dual architect + qa sign-off. The architect half is in the
+record itself. The qa half is the `QA-VERDICT: pass` comment by `qa` on `t_18230e85` (2026-10-05), because the record's
+own "qa:" line was written by architect. A card is security-track when its title or body names an artifact inside the
+crypto or bridge boundary, **and** it is not assigned to `qa`. The `security` Test Type is no longer read. v1 required
+it, and that AND hid in-scope cards such as a "KDF + Vault Key Storage" card that declared `Test Types: unit`. The
+boundary tokens are `SCOPE_V2_TOKENS` in `scripts/qa/signoff-gate.mjs`, each with its ADR reference:
 
 - `packages/crypto` and the crypto module boundary;
 - KDF, AEAD, Argon2id, AES-256-GCM, GCM tag, nonce, IV;
 - key wrapping, vault key, master key, sub-key, recovery kit/key, encrypted backup/export;
 - lock/unlock, `randomBytes`, `getRandomValues`, `node:crypto`, `crypto.subtle`;
-- `packages/shared`, bridge protocol/message, autofill (including `AUTOFILL_REQUEST`/`_RESPONSE`), `LOCK_STATE_CHANGED`, `VAULT_SEARCH`, vault session sync;
+- `packages/shared`, bridge protocol/message, autofill (including `AUTOFILL_REQUEST`/`_RESPONSE`), `LOCK_STATE_CHANGED`,
+  `VAULT_SEARCH`, vault session sync;
 - origin validation, allowed origin, `sender.origin`, `postMessage`.
 
-Bridge and origin-validation work is in scope: the decision record (§2) closes ADR-005 §9.2's AR-6 gap this way. Tokens carry no trailing word boundary, so `AUTOFILL_REQUEST`, `bridge messages`, `bridge_message` and `crypto boundaries` match. `nonce` must not sit inside a word (French "annonce"). `vault key` and `master key` do not match `…keyboard`. A false positive is cleared by the Architect commenting.
+Bridge and origin-validation work is in scope: the decision record (§2) closes ADR-005 §9.2's AR-6 gap this way. Tokens
+carry no trailing word boundary, so `AUTOFILL_REQUEST`, `bridge messages`, `bridge_message` and `crypto boundaries`
+match. `nonce` must not sit inside a word (French "annonce"). `vault key` and `master key` do not match `…keyboard`. A
+false positive is cleared by the Architect commenting.
 
-**Cut-over (`R7_V2_EPOCH_ISO`, `--r7-v2-epoch-iso`).** Open cards, and cards completed at or after the epoch, are judged by scope-v2. A card completed before the epoch keeps its v1 obligation: if v1 classified it, `R7` still applies. A card that only v2 classifies is reported as `A17_R7_SCOPE_V2_UNGATED` and is never failed. The decision assumed there would be no retroactive cliff. On the 2026-10-10 board, scope-v2 without the epoch would turn 11 already-completed post-gate cards red (`tests/evidence/t_90a4bd73/README.md`).
+**Cut-over (`R7_V2_EPOCH_ISO`, `--r7-v2-epoch-iso`).** Open cards, and cards completed at or after the epoch, are judged
+by scope-v2. A card completed before the epoch keeps its v1 obligation: if v1 classified it, `R7` still applies. A card
+that only v2 classifies is reported as `A17_R7_SCOPE_V2_UNGATED` and is never failed. The decision assumed there would
+be no retroactive cliff. On the 2026-10-10 board, scope-v2 without the epoch would turn 11 already-completed post-gate
+cards red (`tests/evidence/t_90a4bd73/README.md`).
 
 ### 5.6 Exceptions (audited, never silent)
 
-```
+```text
 hermes kanban comment <task-id> --author qa --body "qa-signoff-exception: <reason> (approved by <who>, expires <when>)"
 ```
 
-An applied exception marker (see the three conditions below) bypasses `R1`–`R8` for that card and is reported as `X1_EXCEPTION` in **every** audit, so it cannot be forgotten. It never bypasses `R9`/`R10` (§5.9). Exceptions are for incidents and hotfixes, not for routine work.
+An applied exception marker (see the three conditions below) bypasses `R1`–`R8` for that card and is reported as
+`X1_EXCEPTION` in **every** audit, so it cannot be forgotten. It never bypasses `R9`/`R10` (§5.9). Exceptions are for
+incidents and hotfixes, not for routine work.
 
 **Who may record one, and where it never applies** (added 2026-10-05, `t_b8001b55`). Until then the gate displayed
 the exception's author but never checked it. An exception is applied only when all three conditions hold:
@@ -232,7 +271,7 @@ gate kept the first one and nothing could replace it, so an exception recorded i
 over) waived the card forever. Everything else in the gate is corrected by a *newer* comment, never by editing or
 deleting one — the immutable thread is what makes the audit trustworthy — so a withdrawal is a new comment too:
 
-```
+```text
 hermes kanban comment <task-id> --author qa --body "qa-signoff-exception withdrawn: <reason>"
 ```
 
@@ -293,7 +332,7 @@ pointer, quote the path freely — the audit shows it as `A6_EVIDENCE_CITED`.
 word `verdict` is followed by a **colon**: `verdict: <token>`. The loose path now carries exactly the marker's
 separator rule and nothing else:
 
-```
+```text
 VERDICT_MARKER_RE = /(?:^|[\s(])qa[\s_-]*verdict\s*:\s*([a-z][a-z-]*)/i;
 VERDICT_LOOSE_RE  =               /verdict\s*:\s*([a-z][a-z-]*)/i;
 ```
@@ -303,7 +342,8 @@ name it does not record was read as a verdict record: `tests/evidence/t_0af5aa3e
 matched as `VERDICT-ROTATION` → token `rotation` → `R2_QA_VERDICT_INVALID` on the citing card. Reproduced on
 the live board — `qa` comment 49 on `t_80fc0326` — as the residual half of `t_c3cb6842`, which had already
 fixed the marker path. The gate must never read *a path it is shown* as a verdict token; this was the third
-instance of that class (the earlier two are `t_5455942d` and `t_c3cb6842`). A colon is what §5.1 records and what a file name
+instance of that class (the earlier two are `t_5455942d` and `t_c3cb6842`). A colon is what §5.1 records and what a file
+name
 never carries, so the **separator**, not the surrounding markup, is what separates a record from a path:
 plain, backticked and fenced citations are equally inert with no code-span rule needed.
 
@@ -462,7 +502,8 @@ after the card) — `WORKTREE_STRATEGY.md` §5 step 3.
 - **Time budget**: all GitHub reads of one run share `QA_GATE_GH_BUDGET_MS` (default 20 000 ms, each call ≤ 10 s), far
   inside the hook's 30 s timeout; a full live lookup measured 2–7 s (`tests/evidence/t_75180b28/degradation.txt`).
 - **Effective date**: `PR_RULE_EPOCH_ISO = 2026-10-06T00:00:00Z` (override `--pr-epoch-iso`). Every pre-completion check
-  and every card completed at/after it is judged; earlier `done` cards are not looked up at all (`facts.pr_rule.in_scope = false`).
+  and every card completed at/after it is judged; earlier `done` cards are not looked up at all
+  (`facts.pr_rule.in_scope = false`).
 - **Switch off** for an offline run: `--no-github` or `QA_GATE_GITHUB=off` (every in-scope card then reports `A11`).
   The selftest uses `QA_GATE_GITHUB_FIXTURE=<json>` and never calls the network.
 - **A11 in the board audit** (`t_b102b100`). A11 stays an advisory per card — never a violation, so a GitHub outage
@@ -599,7 +640,8 @@ All paths are relative to the repo root.
 | `scripts/qa/hooks/install-signoff-gate.sh --all [--apply]` | install / refresh the hook in every profile (dry-run by default, config backed up) |
 | `scripts/qa/hooks/verify-signoff-gate.sh --all --live --fixture-db … --fixture-noncompliant … --fixture-compliant …` | verify wiring, consent, hash, `hermes hooks doctor`, and fire both paths live |
 
-Board DB resolution: `$HERMES_KANBAN_DB` → `~/.hermes/kanban.db`. Reads go through the `sqlite3` CLI (present on the host and on ubuntu runners) with a `node:sqlite` fallback.
+Board DB resolution: `$HERMES_KANBAN_DB` → `~/.hermes/kanban.db`. Reads go through the `sqlite3` CLI (present on the
+host and on ubuntu runners) with a `node:sqlite` fallback.
 
 ### 6.1 Installed hook (per profile)
 
@@ -613,21 +655,25 @@ hooks:
 hooks_auto_accept: true
 ```
 
-- `fail_closed: true` — a missing `node`, a missing gate script, an unparseable payload or an unreadable board **blocks** completion (with the reason) instead of silently allowing it.
-- `hooks_auto_accept: true` — dispatcher-spawned workers are non-TTY; without it Hermes skips un-allowlisted hooks (documented behaviour), which would make the gate silently inert.
-- After changing `scripts/qa/signoff-gate.mjs`, **re-run the installer** (the profile copy is what executes) and re-run the verifier — it fails on hash drift.
+- `fail_closed: true` — a missing `node`, a missing gate script, an unparseable payload or an unreadable board
+  **blocks** completion (with the reason) instead of silently allowing it.
+- `hooks_auto_accept: true` — dispatcher-spawned workers are non-TTY; without it Hermes skips un-allowlisted hooks
+  (documented behaviour), which would make the gate silently inert.
+- After changing `scripts/qa/signoff-gate.mjs`, **re-run the installer** (the profile copy is what executes) and re-run
+  the verifier — it fails on hash drift.
 
 ### 6.2 Kill switch (operational escape)
 
-```
+```text
 touch ~/.hermes/signoff-gate.disabled     # every completion is allowed again, hook logs why
 ```
 
-Use only while the gate itself is being repaired; remove immediately afterwards. The file is checked on every fire, and allowed completions are written to the hook's stderr log.
+Use only while the gate itself is being repaired; remove immediately afterwards. The file is checked on every fire, and
+allowed completions are written to the hook's stderr log.
 
 ### 6.3 Rollback
 
-```
+```text
 cp <profile>/config.yaml.bak.<timestamp> <profile>/config.yaml   # per profile
 rm -rf <profile>/agent-hooks
 ```
@@ -667,9 +713,10 @@ is meaningful. There is no extra token and no runner.
 | Piece | What it does |
 |---|---|
 | Hermes cron job `qa-weekly-signoff-audit` (profile `qa`) | `17 6 * * 1` (Monday 06:17 UTC), `no_agent` (no LLM, the script *is* the job), `deliver=local`, `failure_deliver=local` — **nothing is sent to Telegram** |
-| `scripts/qa/cron/qa-weekly-signoff-audit.sh` (installed copy: `~/.hermes/profiles/qa/scripts/`) | keeps its own clone under `~/.hermes/profiles/qa/cache/signoff-audit/`, fetches, audits a **throwaway detached worktree of `origin/master`** (removed on exit; the shared clone `/home/sap/password-manager` is never touched), one run at a time (`flock`); sets `QA_GATE_GH_BUDGET_MS=600000` — the gate's 20 s default is sized for the hook and, on a whole-board audit, turned 13 cards into A11 "time budget exhausted" in the rehearsal |
+| `scripts/qa/cron/qa-weekly-signoff-audit.sh` (installed copy: `~/.hermes/profiles/qa/scripts/`) | keeps its own clone under `~/.hermes/profiles/qa/cache/signoff-audit/`, fetches, audits a **throwaway detached worktree of `origin/master`** (removed on exit; the shared clone `/home/sap/password-manager` is never touched), one run at a time (`flock`); a failure **before** the reporter (clone, fetch, worktree — e.g. an invalid GitHub token) still posts `AUDIT-RUN-FAILED: <ISO8601>` with the cause, credentials redacted, on the maintenance card (`t_cb30e3ef`); sets `QA_GATE_GH_BUDGET_MS=600000` — the gate's 20 s default is sized for the hook and, on a whole-board audit, turned 13 cards into A11 "time budget exhausted" in the rehearsal |
 | `node scripts/qa/signoff-audit-local.mjs run --db … --maintenance-card … --out-dir … --fail-on-a11` | runs `signoff-gate.mjs audit --json-out`, then reports **to the agents, on the board** (below). Exit 0 whatever the audit found; 2 = operational failure; 3 = usage |
-| `node scripts/qa/signoff-audit-local.mjs check-stale --db … --maintenance-card … [--max-age-days 8]` | exit 1 + `AUDIT MISSING: …` when the newest `AUDIT-RUN:` stamp written by `qa` on the maintenance card is older than 8 days or absent — for **another** mechanism (architect's review cron): a job that did not run cannot report its own absence |
+| `node scripts/qa/signoff-audit-local.mjs check-stale --db … --maintenance-card … [--max-age-days 8]` | exit 1 + `AUDIT MISSING: …` when the newest `AUDIT-RUN:` stamp written by `qa` on the maintenance card is older than 8 days or absent — for **another** mechanism: a job that did not run cannot report its own absence |
+| Hermes cron job `qa-audit-stale-check` (profile `qa`) → `scripts/qa/cron/qa-audit-stale-check.sh` (installed copy: `~/.hermes/profiles/qa/scripts/`) | daily, `no_agent`, `deliver=local`. Runs `check-stale` from the weekly job's own clone **without fetching** (so it keeps working during a GitHub outage), falls back to a direct board read when no clone exists, and posts one comment per day whose first line is `AUDIT MISSING <YYYY-MM-DD>` on the maintenance card while the stamp is stale. Replaces the architect review cron as the alarm (`t_cb30e3ef`; that cron is retired) |
 | `node scripts/qa/signoff-audit-local.selftest.mjs` | 41-case fixture proof (stub `hermes`, real gate audit, GitHub off); also run by `qa-signoff-audit.yml` on PRs that touch these files and on `workflow_dispatch` |
 
 What each run writes — and nothing else (`hermes kanban comment` / `hermes kanban attach`, author `qa`; it never
@@ -683,7 +730,10 @@ unblocks, completes, reassigns or edits a card):
    same-day re-run does not repeat it;
 3. on the maintenance card, **last**: a synthesis whose first line is the machine-readable stamp
    `AUDIT-RUN: <ISO8601>` (counts, bypass block, revision audited, cards with findings). A run that could not finish
-   posts `AUDIT-RUN-FAILED: <ISO8601>` instead, which `check-stale` does not count as a run.
+   posts `AUDIT-RUN-FAILED: <ISO8601>` instead — the reporter when it fails itself, the wrapper when the clone, fetch
+   or worktree step fails before it — which `check-stale` does not count as a run.
+4. separately, every day: `AUDIT MISSING <YYYY-MM-DD>` on the maintenance card from `qa-audit-stale-check` while no
+   `AUDIT-RUN:` stamp is newer than 8 days.
 
 The `AUDIT` comments are **inert for the gate**: they carry no verdict marker, no loose `verdict:` path, no
 sign-off-exception key and no evidence label (`assertInertForGate` refuses to post otherwise), and the selftest
@@ -736,11 +786,17 @@ says **"le merge revient à architect"**, citing §5.9. Logic and selftest:
 
 ## 7. Effective date and grandfathering
 
-Enforcement starts at **`2026-09-17T15:00:00Z`** (`GATE_EPOCH_ISO` in `scripts/qa/signoff-gate.mjs`; override with `--epoch-iso`). Cards already `done` before that instant are **grandfathered**: the audit lists them with `A1_HISTORY_UNGATED` advisories but does not fail the run.
+Enforcement starts at **`2026-09-17T15:00:00Z`** (`GATE_EPOCH_ISO` in `scripts/qa/signoff-gate.mjs`; override with
+`--epoch-iso`). Cards already `done` before that instant are **grandfathered**: the audit lists them with
+`A1_HISTORY_UNGATED` advisories but does not fail the run.
 
-Grandfathering is not an amnesty: `node scripts/qa/signoff-gate.mjs audit --strict-history` reports the full pre-epoch backlog (26 cards at activation) so it can be retrofitted by decision rather than by habit.
+Grandfathering is not an amnesty: `node scripts/qa/signoff-gate.mjs audit --strict-history` reports the full pre-epoch
+backlog (26 cards at activation) so it can be retrofitted by decision rather than by habit.
 
-`R9`/`R10` (§5.9) have their own effective date, **`2026-10-06T00:00:00Z`** (`PR_RULE_EPOCH_ISO`; override with `--pr-epoch-iso`): cards completed earlier are not looked up on GitHub at all. Measured before activation with the epoch moved back to `2026-09-25`: 34 cards in scope, 18 of them code cards, **0** `R9`/`R10` failures (`tests/evidence/t_75180b28/audit-epoch-0925.txt`).
+`R9`/`R10` (§5.9) have their own effective date, **`2026-10-06T00:00:00Z`** (`PR_RULE_EPOCH_ISO`; override with
+`--pr-epoch-iso`): cards completed earlier are not looked up on GitHub at all. Measured before activation with the epoch
+moved back to `2026-09-25`: 34 cards in scope, 18 of them code cards, **0** `R9`/`R10` failures
+(`tests/evidence/t_75180b28/audit-epoch-0925.txt`).
 
 ---
 
@@ -749,9 +805,11 @@ Grandfathering is not an amnesty: `node scripts/qa/signoff-gate.mjs audit --stri
 1. Read the rule ids in the block message — they name the exact gap.
 2. Fix the gap **on the card** (record the verdict, attach/named evidence, deferral, exception).
 3. Re-issue `kanban_complete`.
-4. If the block itself looks wrong (false positive), do **not** touch the kill switch: comment the card and route it to `qa` — a rule defect is a gate defect, and gate defects are P1 for QA.
+4. If the block itself looks wrong (false positive), do **not** touch the kill switch: comment the card and route it to
+   `qa` — a rule defect is a gate defect, and gate defects are P1 for QA.
 
-Repeated blocking for the same non-compliance is not an infrastructure failure; it is the gate doing its job. The default fix is to record what you actually verified — not to lower the bar.
+Repeated blocking for the same non-compliance is not an infrastructure failure; it is the gate doing its job. The
+default fix is to record what you actually verified — not to lower the bar.
 
 ### 8.1 Troubleshooting the hook itself
 
@@ -762,7 +820,7 @@ session id in the payload's `extra.task_id`, and the resolver used to trust it. 
 (`$HERMES_KANBAN_WORKSPACE`, the checkout `cwd`, `$HERMES_KANBAN_BRANCH`), see §6.4. **If you still see it**, the
 workaround is one argument:
 
-```
+```text
 kanban_complete(task_id="t_xxxxxxxx", summary=..., metadata=...)
 ```
 
@@ -780,7 +838,7 @@ sentence that named it.
 **The installed copy may be stale.** The hook executes `<profile>/agent-hooks/signoff-gate.mjs`, not the repo file.
 Any gate change must be re-installed, or you are debugging old logic:
 
-```
+```text
 scripts/qa/hooks/install-signoff-gate.sh --all --apply
 scripts/qa/hooks/verify-signoff-gate.sh --all --live
 hermes hooks doctor
@@ -798,9 +856,17 @@ verifier reads `doctor` **per hook section** (t_39a7e9eb): only the `qa-signoff-
 sign-off hook at all) is a FAIL. Issues in another hook's section (e.g. `secret-guard.sh` drift) are printed as
 `info` and never counted; that hook has its own verifier (`verify-secret-guard.sh`).
 
+**An installer `WARN — hermes config get hooks …` is a real failure since t_c2e34c24.** The post-install check of
+`install-signoff-gate.sh` / `install-secret-guard.sh` used to run `hermes config get hooks | grep -q` under
+`set -o pipefail`: hermes writes its output in two `write()` calls, `grep -q` could exit after the first one, hermes then
+exited 120 on the broken pipe and the installer reported a configured hook as missing (3 false FAILs in the field). The
+check now captures the output first, then filters it; `does not list the hook` means the hook is really absent, and
+`failed (exit N)` means hermes itself failed. Neither is to be waved through as flaky. No script under
+`scripts/qa/hooks/` may decide on the status of a `… | grep -q` pipeline (`tests/evidence/t_c2e34c24/no-pipe-grep-q.sh`).
+
 **Confirm what the gate would decide, without touching the kill switch:**
 
-```
+```text
 node scripts/qa/signoff-gate.mjs check --task t_xxxxxxxx --pre-complete --repo "$PWD"
 ```
 
@@ -818,7 +884,8 @@ node scripts/qa/signoff-gate.mjs check --task t_xxxxxxxx --pre-complete --repo "
 | `product` | ✅ | ✅ | ✅ |
 | `qa` | ✅ | ✅ | ✅ |
 
-Verified by `scripts/qa/hooks/verify-signoff-gate.sh --all --live` → **91 checks, 0 failures** (transcript in `tests/evidence/t_430aa9a3/`). Config backups: `<profile>/config.yaml.bak.20260917*`.
+Verified by `scripts/qa/hooks/verify-signoff-gate.sh --all --live` → **91 checks, 0 failures** (transcript in
+`tests/evidence/t_430aa9a3/`). Config backups: `<profile>/config.yaml.bak.20260917*`.
 
 **Re-installed 2026-09-17 (post `t_5455942d`)** with the fixed gate + hook in all 7 profiles
 (`install-signoff-gate.sh --all --apply`), followed by `verify-signoff-gate.sh --all --live` and
@@ -878,3 +945,4 @@ is a repo path, because the live payload's `cwd` was the verifier's own checkout
 | 2026-11-03 | `t_d8a84fe2` — **§5.8.1 the loose path reads only qa's own verdict**: an occurrence of `verdict: <token>` inside a code span/fence, on a block-quote line, or right after another actor's name (`ARCH-`, `architect`, `frontend`, `worker`, …) is skipped. Live: qa note #954 on `t_93cf5611` was read as a QA verdict `approved`; a quoted foreign `verdict: pass` was read as a QA pass. Selftest 230 → 240 (RED against the master gate: 6 of the 10 new cases fail, the 4 controls pass; this table said 207, already stale). Board snapshot: 6 of 490 qa comments change reading, all mentions; 171-card audit: 4 cards change, failures 54 → 56, both new rows true findings. Evidence in `tests/evidence/t_d8a84fe2/` |
 | 2026-11-03 | `t_a352d5a3` — **§5.8.2 the marker path skips a quoted or code-wrapped `QA-VERDICT`**: a marker on a `>` line, in a fence or in a code span is documentation; the first remaining marker is the verdict. Before, a qa comment quoting another card's `QA-VERDICT: pass` counted as qa's verdict. Selftest 240 → 248 (RED against the master gate: 5 of the 8 new cases fail, the 3 controls pass). Board snapshot: 0 of 164 qa marker comments change reading; 172-card audit: 0 changes. Evidence in `tests/evidence/t_a352d5a3/` |
 | 2026-12-29 | `t_478d4b9e` — **R3 blocks the completion itself**: R3 was evaluated only when the card was already `done`, while the completion hook evaluates the card while it is still `running` (`--pre-complete`). A card whose latest qa record was `fail` or `blocked` therefore completed, and R3 surfaced only in the weekly audit afterwards (found on `t_dbecf24d`, comment 1085). R3 now fires when the card is being completed (`--pre-complete`) or is already `done`, like the other rules of the same scope; a plain `check` of an open card stays silent. Selftest 248 → 254 cases (section 13; RED on the master gate: the 3 behaviour cases fail, the 3 controls pass). Board snapshot: 190 done cards, 0 rule-set change; 60 open cards under `--pre-complete`, 3 now refused (`t_c2e34c24`, `t_d4cbe6c1`, `t_dbecf24d`, each with a qa `fail`/`blocked` as latest record). Replay of `r3-fail-verdict-probe.sh` through the real installed hook: allow before, block after. Evidence in `tests/evidence/t_478d4b9e/` |
+| 2026-12-29 | `t_cb30e3ef` — **§6.5 a failed weekly audit is visible on the board**: for 7 weeks (2026-11-16 → 2026-12-28) the wrapper stopped at `git fetch` (exit 128, invalid token) under `set -e`, before the reporter, so nothing reached `t_9c3f521a`; and `check-stale` ran only in the architect review cron, paused and now retired. The wrapper now posts `AUDIT-RUN-FAILED` (cause, credentials redacted) when the clone, fetch or worktree step fails, and a new daily qa cron `qa-audit-stale-check` posts `AUDIT MISSING <date>` while the stamp is older than 8 days (no fetch needed; board-read fallback without a clone). Evidence on a board snapshot: invalid credential with and without an existing clone → `AUDIT-RUN-FAILED`; success path → `AUDIT-RUN` and no failure notice; `check-stale` real on the live board → OK; clock +10 days → one `AUDIT MISSING` per day. `tests/evidence/t_cb30e3ef/` |

@@ -119,15 +119,18 @@ for profile in "${PROFILES[@]}"; do
     fail=1
   fi
 
+  # Capture, then filter — never `hermes … | grep -q` under pipefail (t_c2e34c24): grep -q
+  # exits on the first match, hermes' next write() hits a closed pipe, Python exits 120 and
+  # pipefail reports the configured hook as missing.
   if command -v hermes >/dev/null 2>&1; then
-    # Capture first, then match without a pipe: under pipefail, `hermes … | grep -q`
-    # fails whenever grep -q closes the pipe before hermes exits (hermes then exits
-    # 120), which produced the intermittent false WARN below (t_5303ac51).
-    hooks_out="$(HERMES_HOME="${pd}" hermes config get hooks 2>/dev/null || true)"
-    if grep -qF "secret-guard.sh" <<<"${hooks_out}"; then
+    cfg_hooks_out="$(HERMES_HOME="${pd}" hermes config get hooks 2>/dev/null)"; cfg_hooks_rc=$?
+    if [ "${cfg_hooks_rc}" -ne 0 ]; then
+      echo "   WARN — hermes config get hooks failed (exit ${cfg_hooks_rc}); hook presence not confirmed"
+      [ "${APPLY}" -eq 1 ] && fail=1
+    elif grep -qF "secret-guard.sh" <<<"${cfg_hooks_out}"; then
       echo "   verified: hermes config get hooks lists the hook"
     elif [ "${APPLY}" -eq 1 ]; then
-      echo "   WARN — hermes config get hooks does not list the hook yet"
+      echo "   WARN — hermes config get hooks does not list the hook"
       fail=1
     fi
   fi

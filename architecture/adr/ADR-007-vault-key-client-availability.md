@@ -97,6 +97,7 @@ key itself is never transmitted to the client, ever — only the already-
 decrypted secret, per request, at the moment it's needed.
 
 **Files touched (estimate):**
+
 - `apps/services/api/src/auth/unlock.ts` — persist `vaultKey` server-side
   keyed by session id (in-memory map, or a sessions-table column if it must
   survive process restart — SEC-001 Decision 6 says "in-process memory only,
@@ -123,6 +124,7 @@ decrypted secret, per request, at the moment it's needed.
   detail.
 
 **Acceptance criteria that need rewriting:**
+
 - FE-003d (t_79831815): "'Reveal' button (fetches + **decrypts client-side**)" —
   the "decrypts client-side" clause becomes false; would read "fetches
   already-decrypted plaintext" instead. This is a criterion rewrite, not just
@@ -159,6 +161,7 @@ server already derived the key; A2 only needs a browser **AEAD** (Web Crypto)
 implementation, not a browser KDF.
 
 **Files touched (estimate):**
+
 - `apps/services/api/src/auth/unlock.ts` — include `vaultKey` (base64) in the
   `UnlockResponse` body. This is the one line that most directly reverses
   ADR-002 §4.2 step 8's explicit "no vault key in response" — worth the
@@ -183,6 +186,7 @@ implementation, not a browser KDF.
   and must be corrected either way.
 
 **Acceptance criteria that need rewriting:**
+
 - FE-003d: "decrypts client-side" — **true under A2**, no rewrite needed.
 - FE-003i: "vault key from unlock" — **true under A2**, matches as written;
   this AC was seemingly written assuming A2 (or B) already existed.
@@ -218,6 +222,7 @@ or transmits the vault key" (ADR-002 §4.2 step 8, SEC-001) stays true without
 qualification.
 
 **Files touched (estimate):**
+
 - `packages/crypto/` — needs a second, browser-safe implementation of
   Argon2id (a WASM binding — candidates would need real evaluation, not a
   reflexive pick: bundle size, audit history, whether it matches the exact
@@ -252,6 +257,7 @@ qualification.
 - SEC-001 — no amendment needed; this is the option SEC-001 already assumes.
 
 **Acceptance criteria that need rewriting:**
+
 - FE-003d: "decrypts client-side" — **true under B**, no rewrite needed.
 - FE-003i: "vault key from unlock" — **true under B** in spirit, though
   technically the key comes from the client's own local derivation *triggered

@@ -7,7 +7,7 @@
  * lock request is never a reason to keep holding tokens in memory.
  */
 
-import { useCallback } from 'react'
+import { startTransition, useCallback } from 'react'
 import { useNavigate } from 'react-router'
 import { useSession } from '../auth/SessionProvider'
 
@@ -37,8 +37,15 @@ export function useLock() {
     } catch {
       // Network error — same treatment: discard local tokens, move on.
     } finally {
-      clear()
-      navigate('/unlock', { replace: true })
+      // Navigate away from the guarded screen before dropping the session, and
+      // clear inside a transition queued after it: the router commits inside
+      // React.startTransition, so an urgent clear would let the RequireAuth
+      // guard (t_a96da1c1) redirect the still-mounted screen to /login first.
+      try {
+        await navigate('/unlock', { replace: true })
+      } finally {
+        startTransition(clear)
+      }
     }
   }, [accessToken, navigate, clear])
 }

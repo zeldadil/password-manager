@@ -1,7 +1,12 @@
 import { Outlet } from 'react-router'
 import RouteFocusManager from './RouteFocusManager'
 import SkipLink from './SkipLink'
-import { SessionProvider } from '../auth/SessionProvider'
+import { SessionProvider, type SessionState } from '../auth/SessionProvider'
+
+export interface A11yLayoutProps {
+  /** Optional session seed, forwarded to SessionProvider (tests only). */
+  initialSession?: SessionState
+}
 
 /**
  * Root layout route. Mounts the accessibility baseline once for every screen —
@@ -17,9 +22,9 @@ import { SessionProvider } from '../auth/SessionProvider'
  * the router context — this is the outermost point in the tree that already
  * is one, since A11yLayout is itself a layout route under RouterProvider.
  */
-export default function A11yLayout() {
+export default function A11yLayout({ initialSession }: A11yLayoutProps = {}) {
   return (
-    <SessionProvider>
+    <SessionProvider initialSession={initialSession}>
       <SkipLink />
       <RouteFocusManager />
       <Outlet />
