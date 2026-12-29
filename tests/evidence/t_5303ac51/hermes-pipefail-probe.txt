@@ -1,0 +1,2 @@
+pipefail false negatives (grep -q matched, hermes non-zero): 3/30 run14:hermes=120,grep=0 run16:hermes=120,grep=0 run26:hermes=120,grep=0
+control, grep without -q (reads to EOF): 0/30
