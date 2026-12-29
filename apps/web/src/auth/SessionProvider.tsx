@@ -8,10 +8,11 @@
  *  - `session` — current tokens + expiry + active flag
  *  - `login({ accessToken, refreshToken, expiresIn })` — called after POST /auth/unlock
  *  - `lock()` — POST /auth/lock + clear + navigate to /unlock
- *  - `extend()` — POST /auth/refresh + rotate tokens + reset expiry; on failure
- *    the session is unrecoverable, so it ends it via `expire()` and rethrows
- *  - `expire()` — clear + navigate to /login (t_a96da1c1); the app-level
- *    subscriber for ApiClient's `onUnauthorized` callback
+ *  - `extend()` — POST /auth/refresh + rotate tokens + reset expiry, resolving
+ *    with the new access token; on failure the session is unrecoverable, so it
+ *    ends it via `expire()` and rethrows. Data screens call it when the API
+ *    answers 401 (useSessionRequest, t_347b66a1)
+ *  - `expire()` — clear + navigate to /login (t_a96da1c1)
  */
 
 import { createContext, startTransition, useContext, useState, useCallback } from 'react'
@@ -28,7 +29,8 @@ export interface SessionState {
 export interface SessionContextValue extends SessionState {
   login: (accessToken: string, refreshToken: string, expiresInSeconds: number) => void
   lock: () => Promise<void>
-  extend: () => Promise<void>
+  /** Resolves with the new access token. */
+  extend: () => Promise<string>
   clear: () => void
   expire: () => void
 }
@@ -117,6 +119,9 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
       throw error
     }
     login(res.accessToken, res.refreshToken, res.expiresIn)
+    // Callers retrying a rejected request need the new token now; the context
+    // value only carries it after the next render.
+    return res.accessToken
   }, [state.refreshToken, login, expire])
 
   const value: SessionContextValue = {

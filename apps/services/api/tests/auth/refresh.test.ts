@@ -25,6 +25,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq, and, desc, isNull } from 'drizzle-orm';
+import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be002d-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -54,11 +55,11 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
     const regRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: {
+      payload: await legacyUnlockCompatRegisterBody({
         masterPassword: 'test-refresh-password-98765',
         email: 'refresh.test@example.test',
         username: 'refreshtest',
-      },
+      }),
     });
     expect(regRes.statusCode).toBe(201);
     const rb = regRes.json() as { id: string; email: string; username: string };

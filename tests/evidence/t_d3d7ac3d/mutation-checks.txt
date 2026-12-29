@@ -1,0 +1,13 @@
+killed:   plain SHA-256 instead of HMAC
+killed:   swapped HMAC key/message
+killed:   constant serverSalt
+killed:   16-byte serverSalt
+killed:   store authProof as verifierHash
+killed:   log the request body
+killed:   no password/unknown-field rejection
+killed:   loose kdfParams equality
+killed:   no canonical round-trip
+killed:   iv size 16
+killed:   race -> 500
+SURVIVED: no email pre-check (constraint still 409)
+killed:   serverSalt leaked in 201

@@ -1,0 +1,13 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_d3d7ac3d/repo/apps/services/api
+
+
+ Test Files  29 passed (29)
+      Tests  726 passed (726)
+   Start at  17:35:23
+   Duration  60.16s (tests 76%, import 22%, transform 2%)
+
+    Isolate  29 workers spawned · ~120ms startup each (spawn + environment, per file)
+             at least ~3.36s faster with isolate: false — reuses workers across files instead of one per file
+
+exit=0
