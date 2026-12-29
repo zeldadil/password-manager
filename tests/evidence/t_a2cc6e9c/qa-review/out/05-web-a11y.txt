@@ -1,0 +1,14 @@
+
+> @password-manager/web@0.1.0 test:a11y <ws>/qa-repo/apps/web
+> vitest run --config vitest.a11y.config.ts
+
+
+ RUN  v3.2.7 <ws>/qa-repo/apps/web
+
+ ✓ src/a11y/routes.a11y.test.tsx (23 tests) 1355ms
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  22:09:30
+   Duration  3.07s (transform 434ms, setup 0ms, collect 898ms, tests 1.35s, environment 439ms, prepare 89ms)
+

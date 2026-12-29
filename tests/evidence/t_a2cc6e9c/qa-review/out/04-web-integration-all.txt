@@ -1,0 +1,136 @@
+
+> password-manager@0.1.0 test:integration:web <ws>/qa-repo
+> vitest run --config tests/integration/web/vitest.config.ts
+
+
+ RUN  v3.2.7 <ws>/qa-repo
+
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a wrong current password shows the generic message, sends no change request and keeps the session
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file://<ws>/qa-repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key
+Warning: An update to VaultPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at VaultPage (<ws>/qa-repo/apps/web/src/pages/VaultPage.tsx:33:63)
+    at RenderedRoute (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at main
+    at div
+    at AppShell (<ws>/qa-repo/apps/web/src/components/layout/AppShell.tsx:22:21)
+    at RenderedRoute (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (<ws>/qa-repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (<ws>/qa-repo/apps/web/src/auth/SessionProvider.tsx:54:28)
+    at A11yLayout
+    at RenderedRoute (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file://<ws>/qa-repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key
+Warning: An update to VaultPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at VaultPage (<ws>/qa-repo/apps/web/src/pages/VaultPage.tsx:33:63)
+    at RenderedRoute (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at main
+    at div
+    at AppShell (<ws>/qa-repo/apps/web/src/components/layout/AppShell.tsx:22:21)
+    at RenderedRoute (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (<ws>/qa-repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (<ws>/qa-repo/apps/web/src/auth/SessionProvider.tsx:54:28)
+    at A11yLayout
+    at RenderedRoute (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file://<ws>/qa-repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+ ✓ tests/integration/web/auth-flow.integration.test.tsx (10 tests) 7160ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > login runs prelogin → client derivation → unlock (no master password on the wire) and redirects to /vault  1264ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > lock navigates to /unlock after clicking the lock button on the vault page  1293ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > re-unlock after lock returns to /vault  1935ms
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC1 + AC2: one C §6 request without password or key; session ended, tokens revoked; unlock with the new password gives the same vault key
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file://<ws>/qa-repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+ ✓ tests/integration/web/pm-v1-register-unlock.integration.test.tsx (6 tests) 10478ms
+   ✓ FE-OPB-1: pm-v1 registration through the web UI (AC1) > registers with a client-derived A §2.1 body, shows "deriving", and no request carries the master password  2972ms
+   ✓ FE-OPB-1: pm-v1 registration through the web UI (AC1) > a second registration with the same email shows the fixed conflict message  1377ms
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key  1759ms
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it  2176ms
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > a wrong password shows one generic message (no server detail) and leaves no session  945ms
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > an unknown account gets the same generic message (prelogin answers with stable fake parameters)  985ms
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a real server 401 (account locked by failed unlocks) shows the same generic message without server text
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file://<ws>/qa-repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+ ✓ tests/integration/web/token-refresh.integration.test.ts (4 tests) 825ms
+ ✓ tests/integration/web/rate-limit.integration.test.tsx (4 tests) 7915ms
+   ✓ AC-3: rate-limit UI (backend + frontend) > UI shows rate-limit countdown after 5 consecutive failed attempts  4151ms
+   ✓ AC-3: rate-limit UI (backend + frontend) > countdown decrements and form re-enables when it expires  3472ms
+ ✓ tests/integration/web/pm-v1-change-password.integration.test.tsx (3 tests) 17018ms
+   ✓ FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a wrong current password shows the generic message, sends no change request and keeps the session  3247ms
+   ✓ FE-OPB-2: master-password change through the web UI (pm-v1) > AC1 + AC2: one C §6 request without password or key; session ended, tokens revoked; unlock with the new password gives the same vault key  4631ms
+   ✓ FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a real server 401 (account locked by failed unlocks) shows the same generic message without server text  6008ms
+
+ Test Files  5 passed (5)
+      Tests  27 passed (27)
+   Start at  22:09:09
+   Duration  20.01s (transform 887ms, setup 771ms, collect 6.65s, tests 43.40s, environment 3.04s, prepare 662ms)
+

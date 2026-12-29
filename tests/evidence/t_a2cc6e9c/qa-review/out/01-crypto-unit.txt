@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 <ws>/qa-repo/packages/crypto
+
+
+ Test Files  4 passed (4)
+      Tests  119 passed (119)
+   Start at  22:08:00
+   Duration  7.44s (tests 95%, transform 3%, import 1%)
+

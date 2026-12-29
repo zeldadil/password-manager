@@ -1,0 +1,7 @@
+Scope: 5 of 6 workspace projects
+packages/crypto typecheck$ tsc --noEmit
+packages/crypto typecheck: Done
+apps/services/api typecheck$ tsc --noEmit
+apps/web typecheck$ tsc -b
+apps/services/api typecheck: Done
+apps/web typecheck: Done

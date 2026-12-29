@@ -1,0 +1,65 @@
+Q1-new-keys-random-salt: KILLED (exit 1) Tests  3 failed | 7 passed (10)
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > derives oldAuthProof from the OLD password and newAuthProof from the NEW one, same salt, new random verifierSecret 1913ms
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > re-wraps the SAME vault key under the new password (fresh IV); the old password no longer opens it 1855ms
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > after the change, unlock works with the new password and fails with the old one 1892ms
+    FAIL  src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > derives oldAuthProof from the OLD password and newAuthProof from the NEW one, same salt, new
+    FAIL  src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > re-wraps the SAME vault key under the new password (fresh IV); the old password no longer op
+    FAIL  src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > after the change, unlock works with the new password and fails with the old one
+Q2-newAuthProof-from-old-keys: KILLED (exit 1) Tests  2 failed | 8 passed (10)
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > derives oldAuthProof from the OLD password and newAuthProof from the NEW one, same salt, new random verifierSecret 1905ms
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > after the change, unlock works with the new password and fails with the old one 1907ms
+    FAIL  src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > derives oldAuthProof from the OLD password and newAuthProof from the NEW one, same salt, new
+    FAIL  src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > after the change, unlock works with the new password and fails with the old one
+Q3-refresh-drops-account: SURVIVED (exit 0) Tests  553 passed (553)
+Q3b-refresh-drops-account-integration: SURVIVED (exit 0) Tests  27 passed (27)
+Q4-clear-keeps-account: KILLED (exit 1) Tests  1 failed | 552 passed (553)
+    × ChangePasswordPage — happy path (AC1, AC2) > sends ONE C §6 request (no password), ends the session without /auth/lock and goes to /unlock 467ms
+    FAIL  src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — happy path (AC1, AC2) > sends ONE C §6 request (no password), ends the session without /auth/lock and goes to /unlock
+Q5-confirm-mismatch-not-checked: KILLED (exit 1) Tests  3 failed | 8 passed (11)
+    × ChangePasswordPage — form and accessibility > has no axe violations (idle and error states) 1486ms
+    × ChangePasswordPage — form and accessibility > links the error to the field it is about and moves focus there 1289ms
+    × ChangePasswordPage — failures (AC3) > a confirmation mismatch is refused before any request 1254ms
+    FAIL  src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — form and accessibility > has no axe violations (idle and error states)
+    FAIL  src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — form and accessibility > links the error to the field it is about and moves focus there
+    FAIL  src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — failures (AC3) > a confirmation mismatch is refused before any request
+Q6-no-passwordChanged-navState: KILLED (exit 1) Tests  1 failed | 552 passed (553)
+    × ChangePasswordPage — happy path (AC1, AC2) > sends ONE C §6 request (no password), ends the session without /auth/lock and goes to /unlock 446ms
+    FAIL  src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — happy path (AC1, AC2) > sends ONE C §6 request (no password), ends the session without /auth/lock and goes to /unlock
+Q7-after-change-goes-to-login: KILLED (exit 1) Tests  2 failed | 551 passed (553)
+    × ChangePasswordPage — happy path (AC1, AC2) > sends ONE C §6 request (no password), ends the session without /auth/lock and goes to /unlock 1403ms
+    × ChangePasswordPage — happy path (AC1, AC2) > shows the deriving status and disables the form while Argon2id runs 1543ms
+    FAIL  src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — happy path (AC1, AC2) > sends ONE C §6 request (no password), ends the session without /auth/lock and goes to /unlock
+    FAIL  src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — happy path (AC1, AC2) > shows the deriving status and disables the form while Argon2id runs
+Q8-non-ok-not-checked: KILLED (exit 1) Tests  1 failed | 9 passed (10)
+    × changeMasterPassword — failures (AC3) > a server 401 maps to the generic invalid-credentials error (body never surfaced) 1363ms
+    FAIL  src/auth/changePassword.test.ts > changeMasterPassword — failures (AC3) > a server 401 maps to the generic invalid-credentials error (body never surfaced)
+Q9-rewrap-seals-under-old-key: KILLED (exit 1) Tests  3 failed | 46 passed (49)
+    × round trip: unwrap with the NEW key gives the same functional vault key 11ms
+    × negative: the OLD key is refused after rotation 7ms
+    × works on keys from deriveClientKeys: old password → new password, same salt (B §2) 656ms
+    FAIL  tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > round trip: unwrap with the NEW key gives the same functional vault key
+    FAIL  tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > negative: the OLD key is refused after rotation
+    FAIL  tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > works on keys from deriveClientKeys: old password → new password, same salt (B §2)
+Q10-vaultKey-without-decrypt-usage: KILLED (exit 1) Tests  2 failed | 47 passed (49)
+    × works on keys from deriveClientKeys: old password → new password, same salt (B §2) 670ms
+    × vaultKey is a non-extractable AES-GCM-256 key and exportKey refuses it 5ms
+    FAIL  tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > works on keys from deriveClientKeys: old password → new password, same salt (B §2)
+    FAIL  tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > vaultKey is a non-extractable AES-GCM-256 key and exportKey refuses it
+Q11-proofs-zeroed-before-body: KILLED (exit 1) Tests  4 failed | 6 passed (10)
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > sends prelogin then ONE change-password request with exactly the C §6 body, and no password 1375ms
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > derives oldAuthProof from the OLD password and newAuthProof from the NEW one, same salt, new random verifierSecret 1330ms
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > re-wraps the SAME vault key under the new password (fresh IV); the old password no longer opens it 1320ms
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > after the change, unlock works with the new password and fails with the old one 1305ms
+    FAIL  src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > sends prelogin then ONE change-password request with exactly the C §6 body, and no password
+    FAIL  src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > derives oldAuthProof from the OLD password and newAuthProof from the NEW one, same salt, new
+Q12-wrong-identifier-sent: KILLED (exit 1) Tests  4 failed | 6 passed (10)
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > sends prelogin then ONE change-password request with exactly the C §6 body, and no password 1326ms
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > derives oldAuthProof from the OLD password and newAuthProof from the NEW one, same salt, new random verifierSecret 1299ms
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > re-wraps the SAME vault key under the new password (fresh IV); the old password no longer opens it 1310ms
+    × changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > after the change, unlock works with the new password and fails with the old one 1325ms
+    FAIL  src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > sends prelogin then ONE change-password request with exactly the C §6 body, and no password
+    FAIL  src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > derives oldAuthProof from the OLD password and newAuthProof from the NEW one, same salt, new
+Q13-success-notice-hidden: KILLED (exit 1) Tests  1 failed | 552 passed (553)
+    × ChangePasswordPage — happy path (AC1, AC2) > sends ONE C §6 request (no password), ends the session without /auth/lock and goes to /unlock 683ms
+    FAIL  src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — happy path (AC1, AC2) > sends ONE C §6 request (no password), ends the session without /auth/lock and goes to /unlock
+killed 12/14

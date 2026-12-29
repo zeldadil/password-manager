@@ -1,0 +1,55 @@
+
+ RUN  v3.2.7 <ws>/qa-repo
+
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a wrong current password shows the generic message, sends no change request and keeps the session
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file://<ws>/qa-repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC1 + AC2: one C §6 request without password or key; session ended, tokens revoked; unlock with the new password gives the same vault key
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file://<ws>/qa-repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a real server 401 (account locked by failed unlocks) shows the same generic message without server text
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (<ws>/qa-repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file://<ws>/qa-repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+ ✓ tests/integration/web/pm-v1-change-password.integration.test.tsx (3 tests) 14257ms
+   ✓ FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a wrong current password shows the generic message, sends no change request and keeps the session  2774ms
+   ✓ FE-OPB-2: master-password change through the web UI (pm-v1) > AC1 + AC2: one C §6 request without password or key; session ended, tokens revoked; unlock with the new password gives the same vault key  4075ms
+   ✓ FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a real server 401 (account locked by failed unlocks) shows the same generic message without server text  5817ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  22:08:52
+   Duration  16.85s (transform 625ms, setup 130ms, collect 1.67s, tests 14.26s, environment 469ms, prepare 86ms)
+

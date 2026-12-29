@@ -1,0 +1,10 @@
+head=96a2127fdd38a614e7a5cfc4b3102de25d73a25d master=c587a8995ffed68dcdcfc8e054b150d7a84ee36a node=v22.23.5 pnpm=9.12.0
+01-crypto-unit rc=0
+02-web-unit rc=0
+03-web-integration-change-pw rc=0
+04-web-integration-all rc=0
+05-web-a11y rc=0
+06-typecheck rc=0
+07-web-lint rc=0
+08-web-build rc=0
+09-gitleaks rc=0

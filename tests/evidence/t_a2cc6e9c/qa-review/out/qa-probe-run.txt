@@ -1,0 +1,14 @@
+### control (PR head 96a2127)
+ ✓ src/auth/qaProbe.refreshKeepsAccount.test.tsx (1 test) 51ms
+      Tests  1 passed (1)
+control rc=0
+1
+### mutant Q3 (account ?? null)
+   × QA probe: extend() (token refresh) keeps the account context needed by the password change 43ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected null to deeply equal { …(2) }
+- Expected: 
++ Received: 
+      Tests  1 failed (1)
+mutant rc=1
+tree-clean-check-done
