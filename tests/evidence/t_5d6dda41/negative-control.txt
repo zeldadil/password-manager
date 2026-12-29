@@ -1,0 +1,126 @@
+# 2026-12-29T19:12:15Z · HEAD fe7bc54 (+ working tree) · node v22.23.4 · negative controls on SessionProvider.tsx
+== [N1 no promise sharing (single-flight removed)] ==
+@@ -125,7 +125,6 @@
+   // a refresh already rotated the tokens) must present the rotated token,
+   // never the revoked one.
+   const extend = useCallback((): Promise<string> => {
+-    if (inFlightRef.current) return inFlightRef.current
+     const { current: refreshToken } = refreshTokenRef
+     if (!refreshToken) {
+       // Nothing to refresh with: the session cannot be recovered.
+
+ RUN  v3.2.7 <repo>/apps/web
+
+ ❯ src/auth/sessionExtend.test.tsx (3 tests | 1 failed) 308ms
+   × SessionProvider.extend() — single-flight > two concurrent 401s share ONE POST /auth/refresh and both replay with the new token 70ms
+     → expected [ { refreshToken: 'refresh-1' }, …(1) ] to deeply equal [ { refreshToken: 'refresh-1' } ]
+   ✓ SessionProvider.extend() — single-flight > a 401 that arrives after the refresh completed uses the rotated refresh token, not the revoked one 159ms
+   ✓ SessionProvider.extend() — no refresh token > calls expire(): /login with replace and an empty session 77ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/sessionExtend.test.tsx > SessionProvider.extend() — single-flight > two concurrent 401s share ONE POST /auth/refresh and both replay with the new token
+AssertionError: expected [ { refreshToken: 'refresh-1' }, …(1) ] to deeply equal [ { refreshToken: 'refresh-1' } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "refreshToken": "refresh-1",
+    },
++   {
++     "refreshToken": "refresh-1",
++   },
+  ]
+
+ ❯ src/auth/sessionExtend.test.tsx:138:53
+    136| 
+    137|     // Exactly one refresh, with the session's refresh token.
+    138|     expect(refreshBodies.map((b) => JSON.parse(b))).toEqual([{ refresh…
+       |                                                     ^
+    139|     // Both requests went out with the old token, got 401, and were re…
+    140|     for (const path of ['/api/v1/resources', '/api/v1/tags']) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  19:12:15
+   Duration  1.34s (transform 122ms, setup 105ms, collect 177ms, tests 308ms, environment 439ms, prepare 85ms)
+
+exit=1
+
+== [N2 no expire() when there is no refresh token] ==
+@@ -129,7 +129,6 @@
+     const { current: refreshToken } = refreshTokenRef
+     if (!refreshToken) {
+       // Nothing to refresh with: the session cannot be recovered.
+-      expire()
+       return Promise.reject(new Error('No refresh token'))
+     }
+     const run = async () => {
+
+ RUN  v3.2.7 <repo>/apps/web
+
+ ❯ src/auth/sessionExtend.test.tsx (3 tests | 1 failed) 1267ms
+   ✓ SessionProvider.extend() — single-flight > two concurrent 401s share ONE POST /auth/refresh and both replay with the new token 84ms
+   ✓ SessionProvider.extend() — single-flight > a 401 that arrives after the refresh completed uses the rotated refresh token, not the revoked one 158ms
+   × SessionProvider.extend() — no refresh token > calls expire(): /login with replace and an empty session 1023ms
+     → expected '/screen' to be '/login' // Object.is equality
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <h1>
+        Screen
+      </h1>
+    </div>
+  </body>
+</html>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/sessionExtend.test.tsx > SessionProvider.extend() — no refresh token > calls expire(): /login with replace and an empty session
+AssertionError: expected '/screen' to be '/login' // Object.is equality
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <h1>
+        Screen
+      </h1>
+    </div>
+  </body>
+</html>
+
+Expected: "/login"
+Received: "/screen"
+
+ ❯ src/auth/sessionExtend.test.tsx:215:64
+    213|     expect(rejection).toBeInstanceOf(Error)
+    214|     expect((rejection as Error).message).toBe('No refresh token')
+    215|     await waitFor(() => expect(router.state.location.pathname).toBe('/…
+       |                                                                ^
+    216|     expect(router.state.historyAction).toBe('REPLACE')
+    217|     await screen.findByRole('heading', { name: 'Login', level: 1 })
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  19:12:18
+   Duration  2.30s (transform 116ms, setup 102ms, collect 181ms, tests 1.27s, environment 440ms, prepare 82ms)
+
+exit=1
+
+tree restored: yes

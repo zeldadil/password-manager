@@ -1,0 +1,16 @@
+# 2026-12-29T19:12:12Z · HEAD fe7bc54 (+ working tree) · node v22.23.4 · qa-race-probe.test.tsx (attachment 259, sha256 22a1f232233a945d)
+
+ RUN  v3.2.7 <repo>/apps/web
+
+stdout | src/auth/qa-race-probe.test.tsx > two concurrent 401s: how many refreshes, and where does the user land?
+QA-PROBE refreshes=1 bodies=["{\"refreshToken\":\"refresh-1\"}"] landed=/p
+
+ ✓ src/auth/qa-race-probe.test.tsx (1 test) 386ms
+   ✓ two concurrent 401s: how many refreshes, and where does the user land?  385ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:12:13
+   Duration  1.42s (transform 119ms, setup 105ms, collect 170ms, tests 386ms, environment 443ms, prepare 78ms)
+
+exit=0
