@@ -1795,10 +1795,19 @@ export function evaluateCard(board, task, opts = {}) {
     }
   }
 
-  // R3 — `fail`/`blocked` must not sit on a `done` card.
+  // R3 — `fail`/`blocked` must not sit on a `done` card. Under --pre-complete
+  // (the kanban_complete hook) the card is still `running`, so R3 must fire
+  // there too: otherwise a card qa failed completes and R3 only shows up in
+  // the audit afterwards (t_478d4b9e). A plain `check` of an open card stays
+  // silent — a fail on a card under review is not a violation.
   const terminalVerdict = valid.length ? valid[valid.length - 1].token : null;
-  if (terminalVerdict && TERMINAL_BAD_VERDICTS.has(terminalVerdict) && task.status === "done" && postEpoch) {
-    add("R3_VERDICT_NOT_TERMINAL", `card is done but its latest QA verdict is "${terminalVerdict}"`);
+  if (terminalVerdict && TERMINAL_BAD_VERDICTS.has(terminalVerdict) && (preComplete || task.status === "done") && postEpoch) {
+    add(
+      "R3_VERDICT_NOT_TERMINAL",
+      task.status === "done"
+        ? `card is done but its latest QA verdict is "${terminalVerdict}"`
+        : `card cannot complete: its latest QA verdict is "${terminalVerdict}" — qa must post a new verdict (pass or pass-with-conditions) first`,
+    );
   }
 
   // R4 — evidence must be attached or named.
