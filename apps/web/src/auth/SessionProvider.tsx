@@ -17,6 +17,9 @@
  *  - `expire()` — clear + navigate to /login (t_a96da1c1)
  *  - `signOut()` — POST /auth/lock (best effort) + clear + navigate to /login
  *    (FE-OPB-1, t_2d3834a5)
+ *  - `endAfterPasswordChange()` — clear + navigate to /unlock, WITHOUT
+ *    POST /auth/lock: a master-password change already revoked every token
+ *    server-side (ADR-008 B §5) (FE-OPB-2, t_a2cc6e9c)
  *
  * Vault key (FE-OPB-1, ADR-008 A §3.2, architect decision 2 on t_2d3834a5):
  * `vaultKey` is the NON-extractable AES-256-GCM CryptoKey returned by
@@ -24,11 +27,16 @@
  * raw bytes, never localStorage/sessionStorage/IndexedDB. `clear()` drops it, so
  * it is gone after lock(), signOut() and expire(). A token refresh (extend())
  * keeps it: rotating tokens does not lock the vault.
+ *
+ * `account` (FE-OPB-2) is the identifier + wrapped vault key (ciphertext) from
+ * the same unlock, which the master-password change re-wraps. Same lifetime and
+ * same storage rule as `vaultKey`.
  */
 
 import { createContext, startTransition, useContext, useState, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { postLock, postRefresh } from './api'
+import type { SessionAccount } from './pmV1'
 
 export interface SessionState {
   accessToken: string | null
@@ -37,22 +45,40 @@ export interface SessionState {
   active: boolean
   /** Unwrapped vault key (non-extractable CryptoKey), in memory only; null when locked. */
   vaultKey: CryptoKey | null
+  /**
+   * Identifier + wrapped vault key (ciphertext) from the unlock that opened this
+   * session, for the master-password change (FE-OPB-2). Memory only; null when
+   * locked or when the session was not opened by a pm-v1 unlock.
+   */
+  account: SessionAccount | null
+}
+
+/** Navigation state the unlock screen reads after a master-password change. */
+export interface PasswordChangedState {
+  passwordChanged: true
 }
 
 export interface SessionContextValue extends SessionState {
   /**
-   * Start (or rotate) the session. `vaultKey` is passed by the unlock flow;
-   * when omitted (token refresh) the current vault key is kept.
+   * Start (or rotate) the session. `vaultKey` and `account` are passed by the
+   * unlock flow; when omitted (token refresh) the current ones are kept.
    */
   login: (
     accessToken: string,
     refreshToken: string,
     expiresInSeconds: number,
     vaultKey?: CryptoKey,
+    account?: SessionAccount,
   ) => void
   lock: () => Promise<void>
   /** Revoke the session (best effort), drop tokens + vault key, go to /login. */
   signOut: () => Promise<void>
+  /**
+   * The server already revoked every token (master-password change, ADR-008
+   * B §5): drop tokens + vault key locally, without calling /auth/lock, and go
+   * to /unlock so the user unlocks with the new password.
+   */
+  endAfterPasswordChange: () => Promise<void>
   /** Resolves with the new access token. */
   extend: () => Promise<string>
   clear: () => void
@@ -65,6 +91,7 @@ const EMPTY_SESSION: SessionState = {
   expiresAt: null,
   active: false,
   vaultKey: null,
+  account: null,
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null)
@@ -89,7 +116,13 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
   const inFlightRef = useRef<Promise<string> | null>(null)
 
   const login = useCallback(
-    (accessToken: string, refreshToken: string, expiresInSeconds: number, vaultKey?: CryptoKey) => {
+    (
+      accessToken: string,
+      refreshToken: string,
+      expiresInSeconds: number,
+      vaultKey?: CryptoKey,
+      account?: SessionAccount,
+    ) => {
       refreshTokenRef.current = refreshToken
       setState((prev) => ({
         accessToken,
@@ -97,6 +130,7 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
         expiresAt: Date.now() + expiresInSeconds * 1000,
         active: true,
         vaultKey: vaultKey ?? prev.vaultKey,
+        account: account ?? prev.account,
       }))
     },
     [],
@@ -115,10 +149,13 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
   }, [clear, navigate])
 
   const endSession = useCallback(
-    async (target: '/unlock' | '/login') => {
+    async (
+      target: '/unlock' | '/login',
+      { revoke = true, navState }: { revoke?: boolean; navState?: PasswordChangedState } = {},
+    ) => {
       const { accessToken } = state
       try {
-        if (accessToken) await postLock(accessToken)
+        if (revoke && accessToken) await postLock(accessToken)
       } catch {
         // Even if the lock request fails (network, token already invalid), we
         // discard local tokens and the vault key, and leave the screen.
@@ -131,7 +168,7 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
         // React commit both together (or the navigation first). The session is
         // cleared even if navigation throws.
         try {
-          await navigate(target, { replace: true })
+          await navigate(target, { replace: true, state: navState })
         } finally {
           startTransition(clear)
         }
@@ -142,6 +179,12 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
 
   const lock = useCallback(() => endSession('/unlock'), [endSession])
   const signOut = useCallback(() => endSession('/login'), [endSession])
+  // Tokens are already revoked server-side (token_gen, ADR-008 B §5): calling
+  // /auth/lock would only earn a 401, so the session is just dropped here.
+  const endAfterPasswordChange = useCallback(
+    () => endSession('/unlock', { revoke: false, navState: { passwordChanged: true } }),
+    [endSession],
+  )
 
   // Single-flight refresh (t_5d6dda41). The API rotates refresh tokens and
   // revokes the old one, so two concurrent POST /auth/refresh with the same
@@ -183,6 +226,7 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
     login,
     lock,
     signOut,
+    endAfterPasswordChange,
     extend,
     clear,
     expire,

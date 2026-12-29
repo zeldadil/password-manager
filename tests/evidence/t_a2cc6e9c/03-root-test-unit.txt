@@ -1,0 +1,260 @@
+
+> password-manager@0.1.0 test:unit /home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo
+> pnpm -r --parallel --filter '**' run test:unit
+
+Scope: 5 of 6 workspace projects
+apps/services/api test:unit$ vitest run
+apps/web test:unit$ vitest run --exclude '**/node_modules/**' --exclude '**/dist/**' --exclude 'src/**/*.integration.test.{ts,tsx}'
+packages/crypto test:unit$ vitest run
+apps/services/api test:unit:  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/apps/services/api
+packages/crypto test:unit:  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/packages/crypto
+apps/web test:unit:  RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/apps/web
+apps/web test:unit:  ✓ dev-proxy.test.ts (8 tests) 796ms
+apps/web test:unit:  ✓ vitest.node-guard.test.ts (7 tests) 16ms
+packages/crypto test:unit:  Test Files  4 passed (4)
+packages/crypto test:unit:       Tests  119 passed (119)
+packages/crypto test:unit:    Start at  21:58:26
+packages/crypto test:unit:    Duration  11.34s (tests 93%, transform 5%, import 2%)
+packages/crypto test:unit: Done
+apps/web test:unit:  ✓ src/pages/VaultPage.test.tsx (14 tests) 5057ms
+apps/web test:unit:    ✓ VaultPage — authenticated > renders the heading and the six column headers  850ms
+apps/web test:unit:    ✓ VaultPage — authenticated > shows a loading state while the vault query is in flight  417ms
+apps/web test:unit:    ✓ VaultPage — authenticated > renders a row per resource with the six columns  348ms
+apps/web test:unit:    ✓ VaultPage — authenticated > links each name to /resources/:id and each Edit action to /resources/:id  304ms
+apps/web test:unit:    ✓ VaultPage — search bar (FE-003c) > debounces: does not refetch on every keystroke, only once typing settles  537ms
+apps/web test:unit:    ✓ VaultPage — search bar (FE-003c) > shows the matching resources returned by a search  516ms
+apps/web test:unit:    ✓ VaultPage — search bar (FE-003c) > shows a search-specific empty message when no resources match  568ms
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > renders the heading and create form
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > renders the tag list section with count
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > renders each tag as a card with name and delete button
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > creates a tag and clears the form on success
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > shows a form error when creating with an empty name
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > shows a form error on API failure
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > deletes a tag on confirm
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > shows a loading state while tags are fetching
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > shows an error state when the tags API fails
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > renders resource items with current tags
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > expands a resource to show tag assignment controls
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > assigns tags to a resource by name
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit:  ✓ src/auth/pmV1.test.ts (19 tests) 16040ms
+apps/web test:unit:    ✓ registration body (ADR-008 A §2.1) > has exactly the A §2.1 fields with the A §2.1 byte sizes, and no master-password field  2155ms
+apps/web test:unit:    ✓ registration body (ADR-008 A §2.1) > draws salt, verifierSecret and the vault key from crypto.getRandomValues and zeroes the vault-key buffer after wrapping  2751ms
+apps/web test:unit:    ✓ registration body (ADR-008 A §2.1) > POSTs the body to /auth/register, reports deriving → registering, and never sends the master password  1166ms
+apps/web test:unit:    ✓ registration body (ADR-008 A §2.1) > maps a 409 from /auth/register to AuthError(conflict)  860ms
+apps/web test:unit:    ✓ registration body (ADR-008 A §2.1) > maps a 400 from /auth/register to AuthError(bad-request)  949ms
+apps/web test:unit:    ✓ registration body (ADR-008 A §2.1) > maps a 429 from /auth/register to AuthError(rate-limited)  787ms
+apps/web test:unit:    ✓ registration body (ADR-008 A §2.1) > maps a 500 from /auth/register to AuthError(server)  816ms
+apps/web test:unit:    ✓ registration body (ADR-008 A §2.1) > maps a rejected fetch to AuthError(network)  683ms
+apps/web test:unit:    ✓ two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey  1422ms
+apps/web test:unit:    ✓ two-step unlock (ADR-008 A §3) > the same password in NFD form unlocks an account registered in NFC (ADR-008 C §1)  1440ms
+apps/web test:unit:    ✓ two-step unlock (ADR-008 A §3) > a wrong password gets AuthError(invalid-credentials) from the 401, without sending the password  1387ms
+apps/web test:unit:    ✓ two-step unlock (ADR-008 A §3) > a 200 whose wrapped key does not unwrap under the derived key is a protocol error (no session)  1609ms
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > removes a tag from a resource
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > clears the assign input after a successful assign
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:unit:  ✓ src/pages/TagsPage.test.tsx (14 tests) 4357ms
+apps/web test:unit:    ✓ TagsPage > renders the heading and create form  546ms
+apps/web test:unit:    ✓ TagsPage > creates a tag and clears the form on success  321ms
+apps/web test:unit:    ✓ TagsPage > shows an error state when the tags API fails  304ms
+apps/web test:unit:    ✓ TagsPage — resource tag assignment > assigns tags to a resource by name  357ms
+apps/web test:unit:    ✓ TagsPage — resource tag assignment > removes a tag from a resource  359ms
+apps/web test:unit:    ✓ TagsPage — resource tag assignment > clears the assign input after a successful assign  377ms
+apps/web test:unit:  ✓ src/auth/changePassword.test.ts (10 tests) 19858ms
+apps/web test:unit:    ✓ unlockAccount keeps what a later password change needs (memory only) > returns the identifier and the wrapped vault key exactly as the unlock reply carried it  3817ms
+apps/web test:unit:    ✓ changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > sends prelogin then ONE change-password request with exactly the C §6 body, and no password  2692ms
+apps/web test:unit:    ✓ changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > derives oldAuthProof from the OLD password and newAuthProof from the NEW one, same salt, new random verifierSecret  2762ms
+apps/web test:unit:    ✓ changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > re-wraps the SAME vault key under the new password (fresh IV); the old password no longer opens it  2947ms
+apps/web test:unit:    ✓ changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > after the change, unlock works with the new password and fails with the old one  2887ms
+apps/web test:unit:    ✓ changeMasterPassword — failures (AC3) > a wrong old password is caught client-side by the AES-GCM tag: generic error, NO change request sent  1623ms
+apps/web test:unit:    ✓ changeMasterPassword — failures (AC3) > a server 401 maps to the generic invalid-credentials error (body never surfaced)  1632ms
+apps/web test:unit:    ✓ changeMasterPassword — failures (AC3) > a malformed 200 reply is a protocol error  1494ms
+apps/web test:unit:  ✓ src/pages/RegisterPage.test.tsx (8 tests) 3462ms
+apps/web test:unit:    ✓ RegisterPage > POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in  632ms
+apps/web test:unit:    ✓ RegisterPage > refuses mismatched master passwords without calling the API  421ms
+apps/web test:unit:    ✓ RegisterPage > shows the "deriving" state while Argon2id runs  436ms
+apps/web test:unit:    ✓ RegisterPage > shows a fixed message on 409 (never the server text) and clears both passwords  447ms
+apps/web test:unit:    ✓ RegisterPage > shows a fixed message on 400 (never the server text) and clears both passwords  453ms
+apps/web test:unit:    ✓ RegisterPage > shows a fixed message on 500 (never the server text) and clears both passwords  492ms
+apps/web test:unit:    ✓ RegisterPage > shows a network message when the request cannot be sent  415ms
+apps/web test:unit:  ✓ src/pages/ChangePasswordPage.test.tsx (11 tests) 4730ms
+apps/web test:unit:    ✓ ChangePasswordPage — form and accessibility > has no axe violations (idle and error states)  746ms
+apps/web test:unit:    ✓ ChangePasswordPage — form and accessibility > links the error to the field it is about and moves focus there  413ms
+apps/web test:unit:    ✓ ChangePasswordPage — happy path (AC1, AC2) > sends ONE C §6 request (no password), ends the session without /auth/lock and goes to /unlock  515ms
+apps/web test:unit:    ✓ ChangePasswordPage — happy path (AC1, AC2) > shows the deriving status and disables the form while Argon2id runs  472ms
+apps/web test:unit:    ✓ ChangePasswordPage — failures (AC3) > a server 401 shows one generic message (no server text), clears the fields and keeps the session  460ms
+apps/web test:unit:    ✓ ChangePasswordPage — failures (AC3) > a wrong old password caught locally (re-wrap tag failure) shows the same message and sends no change request  509ms
+apps/web test:unit:    ✓ ChangePasswordPage — failures (AC3) > maps 429 and network failures to fixed messages  439ms
+apps/web test:unit:    ✓ ChangePasswordPage — failures (AC3) > maps a rejected fetch to the network message  571ms
+apps/web test:unit:    ✓ ChangePasswordPage — failures (AC3) > a confirmation mismatch is refused before any request  377ms
+apps/web test:unit:  ✓ src/auth/MasterPasswordForm.test.tsx (8 tests) 2613ms
+apps/web test:unit:    ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session  498ms
+apps/web test:unit:    ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on lock  419ms
+apps/web test:unit:    ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on sign-out and lands on /login  328ms
+apps/web test:unit:    ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > keeps the vault key across a token refresh (rotation is not a lock)  311ms
+apps/web test:unit:    ✓ pm-v1 unlock form — UI states (AC3) > shows the "deriving" state while Argon2id runs, then proceeds  312ms
+apps/web test:unit:  ✓ src/a11y/routes.a11y.test.tsx (23 tests) 2018ms
+apps/web test:unit:  ✓ src/a11y/a11y.test.tsx (29 tests) 3116ms
+apps/web test:unit:    ✓ accessibility baseline > login form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > submits the form on Enter from either input (keyboard-only operable)  306ms
+apps/web test:unit:    ✓ accessibility baseline > login form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > keeps the submit button keyboard-reachable and disabled only while loading  423ms
+apps/web test:unit:    ✓ accessibility baseline > unlock form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > keeps the submit button keyboard-reachable and disabled only while loading  335ms
+apps/web test:unit:  ✓ src/pages/LoginPage.test.tsx (9 tests) 2040ms
+apps/web test:unit:    ✓ LoginPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  496ms
+apps/web test:unit:    ✓ LoginPage > disables the submit button while loading  336ms
+apps/web test:unit:  ✓ src/components/layout/FolderTree.test.tsx (39 tests) 948ms
+apps/web test:unit:  ✓ src/pages/UnlockPage.test.tsx (9 tests) 2136ms
+apps/web test:unit:    ✓ UnlockPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  427ms
+apps/web test:unit:    ✓ UnlockPage > disables the submit button while loading  449ms
+apps/web test:unit:  ✓ src/components/PasswordGeneratorPanel.test.tsx (20 tests) 1920ms
+apps/web test:unit:    ✓ PasswordGeneratorPanel — accessibility > has no axe violations or undecided checks in either mode or in the error state  460ms
+apps/web test:unit:  ✓ src/components/layout/layout.contract.test.tsx (15 tests) 451ms
+apps/web test:unit:  ✓ src/generator/generator.test.ts (25 tests) 776ms
+apps/web test:unit:  ✓ src/auth/RequireAuth.test.tsx (24 tests) 720ms
+apps/web test:unit:  ✓ src/components/layout/TagsList.test.tsx (11 tests) 489ms
+apps/web test:unit:  ✓ src/components/AutoLockBanner.test.tsx (9 tests) 603ms
+apps/web test:unit:  ✓ src/routes.guards.test.tsx (19 tests) 540ms
+apps/web test:unit:  ✓ src/components/layout/FolderNameDialog.test.tsx (20 tests) 599ms
+apps/web test:unit:  ✓ src/components/layout/Header.test.tsx (8 tests) 502ms
+apps/web test:unit:  ✓ src/components/layout/FolderContextMenu.test.tsx (17 tests) 429ms
+apps/web test:unit:  ✓ src/auth/sessionRejection.test.tsx (4 tests) 426ms
+apps/web test:unit:  ✓ src/auth/sessionExtend.test.tsx (3 tests) 389ms
+apps/web test:unit:  ✓ src/routes.test.tsx (14 tests) 431ms
+apps/web test:unit:  ✓ src/components/layout/Sidebar.test.tsx (9 tests) 315ms
+apps/web test:unit:  ✓ src/components/layout/AppShell.test.tsx (5 tests) 344ms
+apps/web test:unit:  ✓ src/App.test.tsx (1 test) 166ms
+apps/web test:unit:  ✓ src/crypto/argon2Loader.test.ts (5 tests) 33ms
+apps/web test:unit:  ✓ src/hooks/useDebouncedValue.test.ts (5 tests) 96ms
+apps/web test:unit:  ✓ src/api/client.test.ts (20 tests) 42ms
+apps/web test:unit:  ✓ src/stores/themeToggle.test.ts (8 tests) 29ms
+apps/web test:unit:  ✓ src/api/envelope.test.ts (11 tests) 24ms
+apps/web test:unit:  ✓ src/api/folders.test.ts (11 tests) 20ms
+apps/web test:unit:  ✓ src/api/tags.test.ts (9 tests) 37ms
+apps/web test:unit:  ✓ src/theme.test.ts (3 tests) 15ms
+apps/web test:unit:  ✓ src/api/errors.test.ts (9 tests) 8ms
+apps/web test:unit:  ✓ src/api/tokenStore.test.ts (6 tests) 15ms
+apps/web test:unit:  ✓ src/queryClient.test.ts (4 tests) 5ms
+apps/web test:unit:  ✓ src/stores/themeStore.test.ts (4 tests) 9ms
+apps/web test:unit:  ✓ src/stores/uiStore.test.ts (3 tests) 5ms
+apps/web test:unit:  Test Files  43 passed (43)
+apps/web test:unit:       Tests  510 passed (510)
+apps/web test:unit:    Start at  21:58:26
+apps/web test:unit:    Duration  46.59s (transform 2.26s, setup 8.20s, collect 9.39s, tests 76.63s, environment 25.87s, prepare 6.51s)
+apps/web test:unit: Done
+apps/services/api test:unit:  Test Files  39 passed (39)
+apps/services/api test:unit:       Tests  929 passed (929)
+apps/services/api test:unit:    Start at  21:58:26
+apps/services/api test:unit:    Duration  67.59s (tests 58%, import 37%, transform 4%, setup 1%)
+apps/services/api test:unit:      Import  86 modules were evaluated 124 times · 23.05s total, 37% of tracked time
+apps/services/api test:unit:              ~7.06s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+apps/services/api test:unit:              learn more: https://vitest.dev/guide/improving-performance#test-isolation
+apps/services/api test:unit: Done
