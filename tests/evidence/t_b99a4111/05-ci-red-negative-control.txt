@@ -1,0 +1,44 @@
+# CI red, negative control: run 52602451511 (workflow_dispatch on throwaway branch neg/t_b99a4111-mermaid-red,
+# head 7e73a86 = de5cd70 + 1 commit: README.md line 86 ORM["Drizzle ORM"] -> ORM["Drizzle ORM] (unclosed label)). Never merged.
+# https://github.com/zeldadil/password-manager/actions/runs/52602451511
+# conclusion: failure
+# jobs:
+#   sast: success
+#   secret-scan: success
+#   install-lockfile: success
+#   docs-lint: failure
+#   lint-typecheck: success
+#   build: success
+#   unit: success
+#   dependency-audit: success
+#   integration: success
+#   e2e: success
+# docs-lint steps (only the render step fails; the self-test still passes, it does not read README.md):
+#   Set up job: success
+#   Run actions/checkout@v4: success
+#   Run actions/setup-node@v4: success
+#   Lint Markdown (markdownlint-cli2 0.14.0): success
+#   Check relative links and anchors (validate-docs.mjs, offline): success
+#   Self-test of the link check (non-vacuity): success
+#   Policy hygiene (validate-docs.mjs, synthetic examples only): success
+#   Self-test of the policy hygiene check (non-vacuity): success
+#   Render Mermaid diagrams (validate-mermaid.mjs, mermaid-cli pinned): failure
+#   Self-test of the Mermaid render check (non-vacuity): success
+#   Post Run actions/setup-node@v4: skipped
+#   Post Run actions/checkout@v4: success
+#   Complete job: success
+# docs-lint failed step log (gh run view 52602451511 --log-failed):
+$ Run node scripts/qa/validate-mermaid.mjs
+[36;1mnode scripts/qa/validate-mermaid.mjs[0m
+validate-mermaid: 35 Markdown file(s) scanned, 2 mermaid block(s) found
+engine: @mermaid-js/mermaid-cli@12.2.0 + mermaid@12.4.1 + puppeteer@25.19.0
+FAIL README.md:75 — mmdc exit 1, no SVG written
+     | Error: Parse error on line 14:
+     | ...("SQLite dev.db<br/>(implemented, dev)")
+     | -----------------------^
+     | Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
+     | Parser.parseError (https://mermaid-cli-intercept.invalid/home/runner/.npm/_npx/d61813a6fa7084ab/node_modules/mermaid/dist/chunks/mermaid.esm/chunk-JHD7RVRK.mjs:1721:21)
+     | Parser.parse (https://mermaid-cli-intercept.invalid/home/runner/.npm/_npx/d61813a6fa7084ab/node_modules/mermaid/dist/chunks/mermaid.esm/chunk-JHD7RVRK.mjs:1793:16)
+ok   architecture/kanban/backlog.md:901 — rendered (331067 bytes of SVG)
+validate-mermaid: 1 failure(s)
+##[error]Process completed with exit code 1.

@@ -1,0 +1,37 @@
+# Negative control 1, local: the committed broken fixture
+$ node scripts/qa/validate-mermaid.mjs scripts/qa/fixtures/mermaid-broken.md
+validate-mermaid: 1 Markdown file(s) scanned, 1 mermaid block(s) found
+engine: @mermaid-js/mermaid-cli@12.2.0 + mermaid@12.4.1 + puppeteer@25.19.0
+FAIL scripts/qa/fixtures/mermaid-broken.md:7 — mmdc exit 1, no SVG written
+     | Error: Parse error on line 2:
+     | ...ed label| B["Server"]    B -->
+     | -----------------------^
+     | Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'STR'
+     | Parser.parseError (https://mermaid-cli-intercept.invalid~/.hermes/kanban/workspaces/t_b99a4111/npmcache/_npx/d61813a6fa7084ab/node_modules/mermaid/dist/chunks/mermaid.esm/chunk-JHD7RVRK.mjs:1721:21)
+     | Parser.parse (https://mermaid-cli-intercept.invalid~/.hermes/kanban/workspaces/t_b99a4111/npmcache/_npx/d61813a6fa7084ab/node_modules/mermaid/dist/chunks/mermaid.esm/chunk-JHD7RVRK.mjs:1793:16)
+validate-mermaid: 1 failure(s)
+exit=1
+
+# Negative control 2, local: README.md diagram broken in the working tree
+# (line 86: the node label of ORM loses its closing quote), then restored
+diff --git a/README.md b/README.md
+index 1998d7d..d35ee93 100644
+--- a/README.md
++++ b/README.md
+@@ -86 +86 @@ flowchart LR
+-        ORM["Drizzle ORM"]
++        ORM["Drizzle ORM]
+$ node scripts/qa/validate-mermaid.mjs
+validate-mermaid: 35 Markdown file(s) scanned, 2 mermaid block(s) found
+engine: @mermaid-js/mermaid-cli@12.2.0 + mermaid@12.4.1 + puppeteer@25.19.0
+FAIL README.md:75 — mmdc exit 1, no SVG written
+     | Error: Parse error on line 14:
+     | ...("SQLite dev.db<br/>(implemented, dev)")
+     | -----------------------^
+     | Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
+     | Parser.parseError (https://mermaid-cli-intercept.invalid~/.hermes/kanban/workspaces/t_b99a4111/npmcache/_npx/d61813a6fa7084ab/node_modules/mermaid/dist/chunks/mermaid.esm/chunk-JHD7RVRK.mjs:1721:21)
+     | Parser.parse (https://mermaid-cli-intercept.invalid~/.hermes/kanban/workspaces/t_b99a4111/npmcache/_npx/d61813a6fa7084ab/node_modules/mermaid/dist/chunks/mermaid.esm/chunk-JHD7RVRK.mjs:1793:16)
+ok   architecture/kanban/backlog.md:901 — rendered (331067 bytes of SVG)
+validate-mermaid: 1 failure(s)
+exit=1
+# restored: git status --short README.md -> ''
