@@ -21,7 +21,10 @@ MAINT=t_9c3f521a
 # production failure byte for byte ("remote: Invalid username or token ... Authentication failed",
 # what the cron logged for 7 weeks while the repo was private), the fake credential is sent to a
 # repository that does not exist: GitHub then answers exactly as it did for the private repo.
-FAKE="https://x-access-token:FAKE-invalid-credential@github.com/zeldadil/qa-no-such-repo.git"
+# Assembled at run time so that no credential-shaped literal sits in the file (a gitleaks
+# generic-api-key false positive on the first version, baselined in docs/security/gitleaks-baseline.md G7).
+FAKE_USER="x-access-token"; FAKE_PASS="not-a-real-$(printf %s credential)"
+FAKE="https://${FAKE_USER}:${FAKE_PASS}@github.com/zeldadil/qa-no-such-repo.git"
 last_qa() { sqlite3 "${SNAP}" "SELECT id||' | '||replace(body,char(10),' / ') FROM task_comments WHERE task_id='${MAINT}' AND author='qa' ORDER BY id DESC LIMIT 1" | cut -c1-400; }
 count() { sqlite3 "${SNAP}" "SELECT count(*) FROM task_comments WHERE task_id='${MAINT}' AND author='qa' AND body LIKE '$1%'"; }
 # The failure must come from the credential, not from the host's gh helper or a prompt.
@@ -33,7 +36,7 @@ echo
 echo "=== A1: invalid credential, no clone yet ==="
 QA_AUDIT_BOARD="${SNAP}" QA_AUDIT_STATE_DIR="${SCR}/stateA1" QA_AUDIT_REPO_URL="${FAKE}" bash "$W"; echo "wrapper exit=$?"
 echo "newest qa comment: $(last_qa)"
-echo "credential leaked into the notice: $(sqlite3 "${SNAP}" "SELECT count(*) FROM task_comments WHERE body LIKE '%FAKE-invalid-credential%'")"
+echo "credential leaked into the notice: $(sqlite3 "${SNAP}" "SELECT count(*) FROM task_comments WHERE body LIKE '%not-a-real-credential%'")"
 echo
 echo "=== A2: invalid credential, existing clone (fetch fails) ==="
 mkdir -p "${SCR}/stateA2"
@@ -41,7 +44,7 @@ git clone --quiet --no-checkout /home/sap/password-manager "${SCR}/stateA2/clone
 git -C "${SCR}/stateA2/clone" remote set-url origin "${FAKE}"
 QA_AUDIT_BOARD="${SNAP}" QA_AUDIT_STATE_DIR="${SCR}/stateA2" bash "$W"; echo "wrapper exit=$?"
 echo "newest qa comment: $(last_qa)"
-echo "credential leaked into the notice: $(sqlite3 "${SNAP}" "SELECT count(*) FROM task_comments WHERE body LIKE '%FAKE-invalid-credential%'")"
+echo "credential leaked into the notice: $(sqlite3 "${SNAP}" "SELECT count(*) FROM task_comments WHERE body LIKE '%not-a-real-credential%'")"
 echo "AUDIT-RUN-FAILED count now: $(count 'AUDIT-RUN-FAILED:') (expected before+2)"
 echo
 echo "=== B: success path (gate with QA_GATE_GITHUB=off), real clone URL ==="
