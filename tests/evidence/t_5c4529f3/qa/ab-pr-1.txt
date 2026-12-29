@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/profiles/qa/cache/scratch/t_5c4529f3/repo/apps/services/api
+
+
+ Test Files  28 passed (28)
+      Tests  635 passed (635)
+   Start at  16:04:09
+   Duration  120.11s (tests 86%, import 13%, transform 1%)
+

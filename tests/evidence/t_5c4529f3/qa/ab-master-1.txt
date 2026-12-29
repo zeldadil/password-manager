@@ -1,0 +1,28 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/profiles/qa/cache/scratch/t_5c4529f3/repo/apps/services/api
+
+ ❯ tests/auth/security.test.ts (39 tests | 1 failed) 26500ms
+   ❯ BE-002h: Security — brute-force protection (8)
+     × after lockout expiry, counter resets and a new wrong attempt starts from 1 5123ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth/security.test.ts > BE-002h: Security — brute-force protection > after lockout expiry, counter resets and a new wrong attempt starts from 1
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/auth/security.test.ts:287:3
+    285|   });
+    286|
+    287|   it('after lockout expiry, counter resets and a new wrong attempt sta…
+       |   ^
+    288|     const freshEmail3 = `expiry-${Date.now()}-${Math.random().toString…
+    289|     await server.inject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 27 passed (28)
+      Tests  1 failed | 634 passed (635)
+   Start at  16:02:13
+   Duration  115.11s (tests 76%, import 22%, transform 2%)
+

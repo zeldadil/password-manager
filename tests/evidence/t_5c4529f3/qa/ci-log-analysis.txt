@@ -1,0 +1,73 @@
+Source logs (fetched via gh api repos/zeldadil/password-manager/actions/jobs/<id>/logs, sha256 of raw download):
+ff5a9cfcea6ac221d7eb0e3de0e8fc0bcdfa515f49ec56ee2ee579f89aa36407  att1.txt
+520d0784330becaf966245b302dac1a731d7a20c35a01c2acec5ac783d8fdf2a  att2.txt
+att1.txt = run 52542860182 attempt 1 job 162565161168 (integration, failure)
+att2.txt = run 52542860182 attempt 2 job 162567075824 (integration, success)
+pri.txt/pru.txt = PR #172 run 52557371967 integration job 162615546231 / unit job 162615546184 (ANSI-stripped, sha256 of stripped file)
+141e0b34564048bac1414981e008e1ffe50a7b7e70479d77c0014a32f9e17b6c  pri.txt
+722e5d6519b50091f1ee65f9844ecf8f752dc228cbde7bfb3b4bb44aff0e4911  pru.txt
+
+== attempt 1: failure kinds (12 failed tests)
+12
+     12 ::Error: Test timed out in 5000ms.
+
+== per-file durations: file  attempt1  attempt2 (same SHA c1e7cc8, same config)
+tests/auth/fullflow.integration.test.ts  7070ms    6306ms
+tests/auth/jwt.test.ts                   14ms      9ms
+tests/auth/kdf-validation.unit.test.ts   956ms     852ms
+tests/auth/lock.test.ts                  1372ms    1084ms
+tests/auth/lock-unit.test.ts             95ms      185ms
+tests/auth/rate-limit.unit.test.ts       11ms      7ms
+tests/auth/refresh-jwt-secret.test.ts    745ms     622ms
+tests/auth/refresh.test.ts               1362ms    1565ms
+tests/auth/refresh-unit.test.ts          77ms      68ms
+tests/auth/register.test.ts              794ms     608ms
+tests/auth/security.test.ts              27804ms   4696ms
+tests/auth/unlock.test.ts                1987ms    1566ms
+tests/auth/wrong-password.test.ts        57699ms   3860ms
+tests/be001h.integration.test.ts         196ms     135ms
+tests/envelope.test.ts                   226ms     200ms
+tests/error-handler.test.ts              231ms     188ms
+tests/folders.test.ts                    96336ms   15179ms
+tests/health.test.ts                     151ms     113ms
+tests/migration-be-opb2.test.ts          51ms      68ms
+tests/migration.test.ts                  37ms      26ms
+tests/openapi.test.ts                    158ms     125ms
+tests/permissions.test.ts                343ms     283ms
+tests/query.test.ts                      26ms      19ms
+tests/resources-helpers.test.ts          11ms      28ms
+tests/resources.test.ts                  104327ms  21371ms
+tests/schema-indexes.test.ts             33ms      40ms
+tests/security-be003.test.ts             4370ms    3612ms
+tests/tags.test.ts                       7958ms    7190ms
+
+== per-test durations reported by vitest (tests over the slow threshold only)
+a1.txt tests_with_dur=137 max=25684ms p99=18819ms >1s=44 >2s=36
+a2.txt tests_with_dur=98 max=1052ms p99=994ms >1s=1 >2s=0
+pri.txt tests_with_dur=38 max=1322ms p99=691ms >1s=1 >2s=0
+pru.txt tests_with_dur=51 max=2093ms p99=1894ms >1s=4 >2s=1
+
+== folders.test.ts same tests, attempt 1 vs attempt 2
+× returns 400 when parentId would create a cycle (moving a folder under its own descendant) 5118ms
+✓ soft-deletes a folder; it then 404s on GET 4305ms
+✓ re-parents child folders to root (parentId=null) instead of cascading 4916ms
+× a non-member of the group gets no access at all (404) 17707ms
+✓ soft-deletes a resource; it then 404s on GET 2209ms
+✓ a non-member of the group gets no access at all (404) 1132ms
+✓ soft-deletes a tag; it then 404s on GET 325ms
+✓ returns 400 when parentId would create a cycle (moving a folder under its own descendant) 345ms
+✓ soft-deletes a folder; it then 404s on GET 339ms
+✓ re-parents child folders to root (parentId=null) instead of cascading 316ms
+✓ a non-member of the group gets no access at all (404) 953ms
+✓ a non-member of the group gets no access at all (404) 817ms
+✓ soft-deletes a tag; it then 404s on GET 370ms
+
+== api totals
+apps/services/api test:integration:       Tests  12 failed | 623 passed (635)
+apps/services/api test:integration:    Duration  112.88s (tests 94%, import 5%, transform 1%)
+apps/services/api test:integration:       Tests  635 passed (635)
+apps/services/api test:integration:    Duration  29.01s (tests 84%, import 13%, transform 2%)
+apps/services/api test:integration:       Tests  635 passed (635)
+apps/services/api test:integration:    Duration  51.90s (tests 81%, import 18%, transform 2%)
+apps/services/api test:unit:       Tests  635 passed (635)
+apps/services/api test:unit:    Duration  63.65s (tests 82%, import 16%, transform 2%)

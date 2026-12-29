@@ -1,0 +1,4 @@
+master run1 rc=1 wall=116s timeouts=1       Tests  1 failed | 634 passed (635)
+pr run1 rc=0 wall=121s timeouts=0       Tests  635 passed (635)
+master run2 rc=1 wall=116s timeouts=2       Tests  2 failed | 633 passed (635)
+pr run2 rc=0 wall=134s timeouts=0       Tests  635 passed (635)

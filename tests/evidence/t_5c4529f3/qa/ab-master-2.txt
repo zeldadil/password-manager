@@ -1,0 +1,44 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/profiles/qa/cache/scratch/t_5c4529f3/repo/apps/services/api
+
+ ❯ tests/auth/security.test.ts (39 tests | 1 failed) 25893ms
+   ❯ BE-002h: Security — brute-force protection (8)
+     × after lockout expiry, counter resets and a new wrong attempt starts from 1 5080ms
+ ❯ tests/auth/wrong-password.test.ts (16 tests | 1 failed) 23124ms
+   ❯ BE-002e: Wrong-password handling (16)
+     × AC1: failed-attempts counter resets after successful unlock (separate user) 5105ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth/security.test.ts > BE-002h: Security — brute-force protection > after lockout expiry, counter resets and a new wrong attempt starts from 1
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/auth/security.test.ts:287:3
+    285|   });
+    286|
+    287|   it('after lockout expiry, counter resets and a new wrong attempt sta…
+       |   ^
+    288|     const freshEmail3 = `expiry-${Date.now()}-${Math.random().toString…
+    289|     await server.inject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/auth/wrong-password.test.ts > BE-002e: Wrong-password handling > AC1: failed-attempts counter resets after successful unlock (separate user)
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/auth/wrong-password.test.ts:229:3
+    227|   // ── AC1: Lockout expiry — counter resets after lockout period ────…
+    228|
+    229|   it('AC1: failed-attempts counter resets after successful unlock (sep…
+       |   ^
+    230|     // Register a fresh user and immediately succeed — counter should …
+    231|     const registerRes = await server.inject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 26 passed (28)
+      Tests  2 failed | 633 passed (635)
+   Start at  16:06:10
+   Duration  114.38s (tests 78%, import 20%, transform 2%)
+

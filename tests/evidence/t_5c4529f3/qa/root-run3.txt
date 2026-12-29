@@ -1,0 +1,54 @@
+
+> password-manager@0.1.0 test:integration /home/sap/.hermes/profiles/qa/cache/scratch/t_5c4529f3/repo
+> pnpm -r --parallel --filter '**' run test:integration && pnpm run test:integration:web
+
+Scope: 5 of 6 workspace projects
+apps/services/api test:integration$ vitest run
+apps/web test:integration$ vitest run --passWithNoTests --config vitest.integration.config.ts
+apps/services/api test:integration:  RUN  v5.0.1 /home/sap/.hermes/profiles/qa/cache/scratch/t_5c4529f3/repo/apps/services/api
+apps/web test:integration:  RUN  v3.2.7 /home/sap/.hermes/profiles/qa/cache/scratch/t_5c4529f3/repo/apps/web
+apps/web test:integration:  ✓ src/components/layout/FolderTree.integration.test.tsx (16 tests) 608ms
+apps/web test:integration: stderr | src/App.integration.test.tsx > App — route transitions (integration) > back from a guarded path lands on the previous real screen
+apps/web test:integration: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:integration: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:integration: act(() => {
+apps/web test:integration:   /* fire events that update state */
+apps/web test:integration: });
+apps/web test:integration: /* assert on the output */
+apps/web test:integration: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:integration:     at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/t_5c4529f3/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:integration:     at QueryClientProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/t_5c4529f3/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+apps/web test:integration:  ✓ src/App.integration.test.tsx (27 tests) 919ms
+apps/web test:integration:  Test Files  2 passed (2)
+apps/web test:integration:       Tests  43 passed (43)
+apps/web test:integration:    Start at  16:12:59
+apps/web test:integration:    Duration  2.75s (transform 555ms, setup 337ms, collect 953ms, tests 1.53s, environment 1.05s, prepare 277ms)
+apps/web test:integration: Done
+apps/services/api test:integration:  Test Files  28 passed (28)
+apps/services/api test:integration:       Tests  635 passed (635)
+apps/services/api test:integration:    Start at  16:12:59
+apps/services/api test:integration:    Duration  71.31s (tests 79%, import 19%, transform 2%)
+apps/services/api test:integration: Done
+
+> password-manager@0.1.0 test:integration:web /home/sap/.hermes/profiles/qa/cache/scratch/t_5c4529f3/repo
+> vitest run --config tests/integration/web/vitest.config.ts
+
+
+ RUN  v3.2.7 /home/sap/.hermes/profiles/qa/cache/scratch/t_5c4529f3/repo
+
+ ✓ tests/integration/web/token-refresh.integration.test.ts (4 tests) 1995ms
+   ✓ AC-f: refresh token rotation chain (multi-hop) > three consecutive refreshes each rotate; all prior tokens rejected  311ms
+   ✓ AC-f: refresh token rotation chain (multi-hop) > rotation chain works under concurrent sessions — refreshing A does not break B  623ms
+   ✓ lock → refresh fails; re-unlock → refresh works > refresh works after re-unlock following a lock  430ms
+ ✓ tests/integration/web/rate-limit.integration.test.tsx (4 tests) 1646ms
+   ✓ AC-3: rate-limit UI (backend + frontend) > backend locks out after 5 consecutive failed attempts  768ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx (10 tests) 3672ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > login POSTs masterPassword + email to /auth/unlock and redirects to /vault  782ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > lock navigates to /unlock after clicking the lock button on the vault page  551ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > re-unlock after lock returns to /vault  713ms
+
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Start at  16:14:11
+   Duration  6.24s (transform 766ms, setup 460ms, collect 4.00s, tests 7.31s, environment 1.68s, prepare 369ms)
+
