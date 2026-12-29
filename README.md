@@ -282,3 +282,5 @@ See [architecture/kanban/backlog.md](architecture/kanban/backlog.md) for the tas
 ## License
 
 AGPLv3 is the intended license. The `LICENSE` file has **not been added yet**.
+
+See [broken on purpose](docs/development/does-not-exist.md).
