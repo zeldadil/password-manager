@@ -1,5 +1,5 @@
 
- RUN  v5.0.1 /home/sap/.hermes/profiles/qa/cache/scratch/rv-ee73-r1/apps/services/api
+ RUN  v5.0.1 <clone>/apps/services/api
 
 
  Test Files  33 passed (33)
