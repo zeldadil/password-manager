@@ -1,0 +1,24 @@
+# stub-cases.sh — 2026-12-29T15:33:47Z — installers from: working tree at 00f4c95, uncommitted installer changes: 0
+install-signoff-gate.sh · present: exit 0 (expected 0) — as expected
+    | verified: hermes config get hooks lists the hook
+install-signoff-gate.sh · rerun: exit 0 (expected 0) — as expected
+    | verified: hermes config get hooks lists the hook
+install-signoff-gate.sh · comment-marker-repaired: exit 0 (expected 0) — as expected
+    | verified: hermes config get hooks lists the hook
+install-signoff-gate.sh · absent-for-hermes: exit 1 (expected != 0) — as expected
+    | WARN — hermes config get hooks does not list the hook
+install-signoff-gate.sh · hermes-fails: exit 1 (expected != 0) — as expected
+    | WARN — hermes config get hooks failed (exit 120); hook presence not confirmed
+install-signoff-gate.sh · dry-run: exit 0 (expected 0) — as expected
+install-secret-guard.sh · present: exit 0 (expected 0) — as expected
+    | verified: hermes config get hooks lists the hook
+install-secret-guard.sh · rerun: exit 0 (expected 0) — as expected
+    | verified: hermes config get hooks lists the hook
+install-secret-guard.sh · comment-marker-repaired: exit 0 (expected 0) — as expected
+    | verified: hermes config get hooks lists the hook
+install-secret-guard.sh · absent-for-hermes: exit 1 (expected != 0) — as expected
+    | WARN — hermes config get hooks does not list the hook
+install-secret-guard.sh · hermes-fails: exit 1 (expected != 0) — as expected
+    | WARN — hermes config get hooks failed (exit 120); hook presence not confirmed
+install-secret-guard.sh · dry-run: exit 0 (expected 0) — as expected
+cases misbehaving: 0

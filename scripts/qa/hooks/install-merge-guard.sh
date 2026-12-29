@@ -131,7 +131,7 @@ for profile in "${PROFILES[@]}"; do
     line="$(HERMES_HOME="${pd}" hermes hooks list 2>/dev/null | grep -F "merge-guard.sh" || true)"
     if [ -z "${line}" ]; then
       echo "   FAIL — hermes hooks list does not show merge-guard.sh"; fail=1
-    elif printf '%s' "${line}" | grep -q "✓ allowed"; then
+    elif grep -q "✓ allowed" <<<"${line}"; then
       echo "   verified: hermes hooks list → ${line# *}"
     else
       echo "   WARN — listed but not allowlisted: ${line# *}"; [ "${APPROVE}" -eq 1 ] && fail=1

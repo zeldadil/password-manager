@@ -856,6 +856,14 @@ verifier reads `doctor` **per hook section** (t_39a7e9eb): only the `qa-signoff-
 sign-off hook at all) is a FAIL. Issues in another hook's section (e.g. `secret-guard.sh` drift) are printed as
 `info` and never counted; that hook has its own verifier (`verify-secret-guard.sh`).
 
+**An installer `WARN — hermes config get hooks …` is a real failure since t_c2e34c24.** The post-install check of
+`install-signoff-gate.sh` / `install-secret-guard.sh` used to run `hermes config get hooks | grep -q` under
+`set -o pipefail`: hermes writes its output in two `write()` calls, `grep -q` could exit after the first one, hermes then
+exited 120 on the broken pipe and the installer reported a configured hook as missing (3 false FAILs in the field). The
+check now captures the output first, then filters it; `does not list the hook` means the hook is really absent, and
+`failed (exit N)` means hermes itself failed. Neither is to be waved through as flaky. No script under
+`scripts/qa/hooks/` may decide on the status of a `… | grep -q` pipeline (`tests/evidence/t_c2e34c24/no-pipe-grep-q.sh`).
+
 **Confirm what the gate would decide, without touching the kill switch:**
 
 ```text

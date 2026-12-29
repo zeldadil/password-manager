@@ -1,0 +1,19 @@
+scripts/qa/hooks/install-merge-guard.sh:134:    elif printf '%s' "${line}" | grep -q "✓ allowed"; then
+scripts/qa/hooks/install-secret-guard.sh:115:    if HERMES_HOME="${pd}" hermes config get hooks 2>/dev/null | grep -q "secret-guard.sh"; then
+scripts/qa/hooks/install-signoff-gate.sh:115:    if HERMES_HOME="${pd}" hermes config get hooks 2>/dev/null | grep -q "qa-signoff-gate.sh"; then
+scripts/qa/hooks/verify-merge-guard.sh:84:    printf '%s' "${entry}" | grep -q "fail_closed: true" && ok "entry sets fail_closed: true" || bad "entry does not s
+scripts/qa/hooks/verify-merge-guard.sh:85:    printf '%s' "${entry}" | grep -qF 'terminal|process_manage|execute_code|tool_call|mcp__.*merge.*' && ok "matcher c
+scripts/qa/hooks/verify-merge-guard.sh:93:    elif printf '%s' "${line}" | grep -q "✓ allowed"; then ok "hermes hooks list: listed, ✓ allowed"
+scripts/qa/hooks/verify-merge-guard.sh:97:    elif printf '%s' "${doc}" | grep -qE '⚠|✗|FAIL'; then bad "hermes hooks doctor flags the hook: $(printf '%s' "
+scripts/qa/hooks/verify-merge-guard.sh:102:      printf '%s' "${out}" | grep -q '"action": "block"' && printf '%s' "${out}" | grep -q "R_GH_PR_MERGE" && ok "liv
+scripts/qa/hooks/verify-merge-guard.sh:104:      printf '%s' "${out}" | grep -q '"action": "block"' && ok "live: gh api -X PUT …/merge blocked" || bad "live: 
+scripts/qa/hooks/verify-merge-guard.sh:106:      printf '%s' "${out}" | grep -q "exit=0" && printf '%s' "${out}" | grep -q "parsed: <none" && ok "live: gh pr vi
+scripts/qa/hooks/verify-merge-guard.sh:108:      printf '%s' "${out}" | grep -q "exit=0" && printf '%s' "${out}" | grep -q "parsed: <none" && ok "live: git merg
+scripts/qa/hooks/verify-merge-guard.sh:120:      HERMES_HOME="${ad}" hermes hooks list 2>/dev/null | grep -q "merge-guard.sh" && bad "hermes hooks list shows me
+scripts/qa/hooks/verify-secret-guard.sh:85:    if HERMES_HOME="${pd}" hermes config get hooks 2>/dev/null | grep -q "secret-guard.sh"; then
+scripts/qa/hooks/verify-secret-guard.sh:90:    if HERMES_HOME="${pd}" hermes hooks list 2>/dev/null | grep -q "secret-guard.sh"; then
+scripts/qa/hooks/verify-secret-guard.sh:92:      if HERMES_HOME="${pd}" hermes hooks list 2>/dev/null | grep "secret-guard.sh" | grep -q "✓ allowed"; then
+scripts/qa/hooks/verify-secret-guard.sh:130:      if printf '%s' "${bad_out}" | grep -q '"action": "block"'; then
+scripts/qa/hooks/verify-secret-guard.sh:137:      if printf '%s' "${good_out}" | grep -q "exit=0" && printf '%s' "${good_out}" | grep -q "parsed: <none"; then
+scripts/qa/hooks/verify-secret-guard.sh:148:      if printf '%s' "${result_out}" | grep -q '"action": "block"'; then
+pipe-to-grep-q status tests in scripts/qa/hooks/*.sh (d0e53ff): 18

@@ -1,0 +1,126 @@
+# positive-real-5x.sh — 2026-12-29T15:31:21Z — Hermes Agent v1.0.6 (2026.9.24) · stable · local bfc3c81caa28
+# repo 00f4c95 (branch fix/t_c2e34c24-installer-pipefail); working tree clean for scripts/: yes
+
+## install-signoff-gate.sh — profiles (8): architect backend browser docs frontend product qa rex-lab
+repo copies:
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  scripts/qa/hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  scripts/qa/signoff-gate.mjs
+before:
+  2f0f8438c3aca369a5b0456260434118cbcb14900bc4655d17997e5bd6d7d4a5  architect/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  architect/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  architect/agent-hooks/signoff-gate.mjs
+  7f04d1863218f9b9f928db2a4cd863d2aaaba8197fd3ca2285d5126820ee12c3  backend/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  backend/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  backend/agent-hooks/signoff-gate.mjs
+  107a81be2f4600b4ddd157a1fcc47139d55b28ac7bbf491df4a5c1ea4b112bd0  browser/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  browser/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  browser/agent-hooks/signoff-gate.mjs
+  4152bdf6a05fb336231624c2340e9a6384fc16e1d7cd46980a3b49e5fc327055  docs/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  docs/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  docs/agent-hooks/signoff-gate.mjs
+  89afb0002ceaca137ff1ec0c02fc24fc23a18f5349b633319d22e1b3c795033d  frontend/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  frontend/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  frontend/agent-hooks/signoff-gate.mjs
+  c7ea74bd762bdd279cd04700e52f4620f6e3381477776fca9bfe07410d17dab7  product/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  product/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  product/agent-hooks/signoff-gate.mjs
+  ba37dfaded1926795b514b926863d5151984c779212aeeff779d768d34d52528  qa/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  qa/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  qa/agent-hooks/signoff-gate.mjs
+  fd1fac9982396ad36b06c6cc5766d2146a74cd7d692cd7e6e69ce8b2b9260718  rex-lab/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  rex-lab/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  rex-lab/agent-hooks/signoff-gate.mjs
+run 1/5: exit 0 · verified 8/8 · WARN 0 · 56s
+run 2/5: exit 0 · verified 8/8 · WARN 0 · 39s
+run 3/5: exit 0 · verified 8/8 · WARN 0 · 38s
+run 4/5: exit 0 · verified 8/8 · WARN 0 · 40s
+run 5/5: exit 0 · verified 8/8 · WARN 0 · 46s
+after:
+  2f0f8438c3aca369a5b0456260434118cbcb14900bc4655d17997e5bd6d7d4a5  architect/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  architect/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  architect/agent-hooks/signoff-gate.mjs
+  7f04d1863218f9b9f928db2a4cd863d2aaaba8197fd3ca2285d5126820ee12c3  backend/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  backend/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  backend/agent-hooks/signoff-gate.mjs
+  107a81be2f4600b4ddd157a1fcc47139d55b28ac7bbf491df4a5c1ea4b112bd0  browser/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  browser/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  browser/agent-hooks/signoff-gate.mjs
+  4152bdf6a05fb336231624c2340e9a6384fc16e1d7cd46980a3b49e5fc327055  docs/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  docs/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  docs/agent-hooks/signoff-gate.mjs
+  89afb0002ceaca137ff1ec0c02fc24fc23a18f5349b633319d22e1b3c795033d  frontend/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  frontend/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  frontend/agent-hooks/signoff-gate.mjs
+  c7ea74bd762bdd279cd04700e52f4620f6e3381477776fca9bfe07410d17dab7  product/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  product/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  product/agent-hooks/signoff-gate.mjs
+  ba37dfaded1926795b514b926863d5151984c779212aeeff779d768d34d52528  qa/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  qa/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  qa/agent-hooks/signoff-gate.mjs
+  fd1fac9982396ad36b06c6cc5766d2146a74cd7d692cd7e6e69ce8b2b9260718  rex-lab/config.yaml
+  4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  rex-lab/agent-hooks/qa-signoff-gate.sh
+  f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1  rex-lab/agent-hooks/signoff-gate.mjs
+config.yaml + installed files byte-identical before/after: yes
+
+## install-secret-guard.sh — profiles (8): architect backend browser docs frontend product qa rex-lab
+repo copies:
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  scripts/qa/hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  scripts/qa/secret-guard.mjs
+before:
+  2f0f8438c3aca369a5b0456260434118cbcb14900bc4655d17997e5bd6d7d4a5  architect/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  architect/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  architect/agent-hooks/secret-guard.mjs
+  7f04d1863218f9b9f928db2a4cd863d2aaaba8197fd3ca2285d5126820ee12c3  backend/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  backend/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  backend/agent-hooks/secret-guard.mjs
+  107a81be2f4600b4ddd157a1fcc47139d55b28ac7bbf491df4a5c1ea4b112bd0  browser/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  browser/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  browser/agent-hooks/secret-guard.mjs
+  4152bdf6a05fb336231624c2340e9a6384fc16e1d7cd46980a3b49e5fc327055  docs/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  docs/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  docs/agent-hooks/secret-guard.mjs
+  89afb0002ceaca137ff1ec0c02fc24fc23a18f5349b633319d22e1b3c795033d  frontend/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  frontend/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  frontend/agent-hooks/secret-guard.mjs
+  c7ea74bd762bdd279cd04700e52f4620f6e3381477776fca9bfe07410d17dab7  product/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  product/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  product/agent-hooks/secret-guard.mjs
+  ba37dfaded1926795b514b926863d5151984c779212aeeff779d768d34d52528  qa/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  qa/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  qa/agent-hooks/secret-guard.mjs
+  fd1fac9982396ad36b06c6cc5766d2146a74cd7d692cd7e6e69ce8b2b9260718  rex-lab/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  rex-lab/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  rex-lab/agent-hooks/secret-guard.mjs
+run 1/5: exit 0 · verified 8/8 · WARN 0 · 52s
+run 2/5: exit 0 · verified 8/8 · WARN 0 · 38s
+run 3/5: exit 0 · verified 8/8 · WARN 0 · 38s
+run 4/5: exit 0 · verified 8/8 · WARN 0 · 38s
+run 5/5: exit 0 · verified 8/8 · WARN 0 · 39s
+after:
+  2f0f8438c3aca369a5b0456260434118cbcb14900bc4655d17997e5bd6d7d4a5  architect/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  architect/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  architect/agent-hooks/secret-guard.mjs
+  7f04d1863218f9b9f928db2a4cd863d2aaaba8197fd3ca2285d5126820ee12c3  backend/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  backend/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  backend/agent-hooks/secret-guard.mjs
+  107a81be2f4600b4ddd157a1fcc47139d55b28ac7bbf491df4a5c1ea4b112bd0  browser/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  browser/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  browser/agent-hooks/secret-guard.mjs
+  4152bdf6a05fb336231624c2340e9a6384fc16e1d7cd46980a3b49e5fc327055  docs/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  docs/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  docs/agent-hooks/secret-guard.mjs
+  89afb0002ceaca137ff1ec0c02fc24fc23a18f5349b633319d22e1b3c795033d  frontend/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  frontend/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  frontend/agent-hooks/secret-guard.mjs
+  c7ea74bd762bdd279cd04700e52f4620f6e3381477776fca9bfe07410d17dab7  product/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  product/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  product/agent-hooks/secret-guard.mjs
+  ba37dfaded1926795b514b926863d5151984c779212aeeff779d768d34d52528  qa/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  qa/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  qa/agent-hooks/secret-guard.mjs
+  fd1fac9982396ad36b06c6cc5766d2146a74cd7d692cd7e6e69ce8b2b9260718  rex-lab/config.yaml
+  271a65a18e5a60d24ad3c19f271f38024d23145c696a22b71ff3cb0797ad9470  rex-lab/agent-hooks/secret-guard.sh
+  2e60bb23d0a2c858ff25be1408741115e1b7d9472773eede33706f0d748a0f2e  rex-lab/agent-hooks/secret-guard.mjs
+config.yaml + installed files byte-identical before/after: yes
+
+failed runs / mismatches: 0

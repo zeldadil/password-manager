@@ -82,14 +82,24 @@ for profile in "${PROFILES[@]}"; do
   fi
 
   if command -v hermes >/dev/null 2>&1 && [ -f "${cfg}" ]; then
-    if HERMES_HOME="${pd}" hermes config get hooks 2>/dev/null | grep -q "secret-guard.sh"; then
+    # Capture each hermes command's output in full, THEN filter it (t_c2e34c24, same class
+    # as t_39a7e9eb): `hermes … | grep -q` under pipefail reads hermes' exit 120 (broken
+    # pipe after grep -q quit on the first match) as "hook not shown".
+    cfg_hooks_out="$(HERMES_HOME="${pd}" hermes config get hooks 2>/dev/null)"; cfg_hooks_rc=$?
+    if [ "${cfg_hooks_rc}" -ne 0 ]; then
+      bad "hermes config get hooks failed (exit ${cfg_hooks_rc})"
+    elif grep -qF "secret-guard.sh" <<<"${cfg_hooks_out}"; then
       ok "hermes config get hooks resolves the hook for this profile"
     else
       bad "hermes config get hooks does not resolve the hook for this profile"
     fi
-    if HERMES_HOME="${pd}" hermes hooks list 2>/dev/null | grep -q "secret-guard.sh"; then
+    hooks_list_out="$(HERMES_HOME="${pd}" hermes hooks list 2>/dev/null)"; hooks_list_rc=$?
+    hook_line="$(grep -m 1 -F "secret-guard.sh" <<<"${hooks_list_out}")"
+    if [ "${hooks_list_rc}" -ne 0 ]; then
+      bad "hermes hooks list failed (exit ${hooks_list_rc})"
+    elif [ -n "${hook_line}" ]; then
       ok "hermes hooks list shows the hook"
-      if HERMES_HOME="${pd}" hermes hooks list 2>/dev/null | grep "secret-guard.sh" | grep -q "✓ allowed"; then
+      if grep -qF "✓ allowed" <<<"${hook_line}"; then
         ok "consent granted (headless workers do not need the interactive prompt)"
       elif grep -q "hooks_auto_accept: true" "${cfg}" 2>/dev/null; then
         ok "not yet allowlisted — will self-approve on first dispatch (hooks_auto_accept: true in config.yaml)"
@@ -127,14 +137,14 @@ for profile in "${PROFILES[@]}"; do
         "${FIXTURE_GOOD}" "${FIXTURE_DB}" > "${good_payload}"
 
       bad_out="$(HERMES_HOME="${pd}" HERMES_KANBAN_DB="${FIXTURE_DB}" hermes hooks test pre_tool_call --for-tool kanban_comment --payload-file "${bad_payload}" 2>&1)"
-      if printf '%s' "${bad_out}" | grep -q '"action": "block"'; then
+      if grep -q '"action": "block"' <<<"${bad_out}"; then
         ok "live fire — payload with Telegram bot token blocked (action:block)"
       else
         bad "live fire did not block the bad payload: $(printf '%s' "${bad_out}" | tail -3 | tr '\n' ' ')"
       fi
 
       good_out="$(HERMES_HOME="${pd}" HERMES_KANBAN_DB="${FIXTURE_DB}" hermes hooks test pre_tool_call --for-tool kanban_comment --payload-file "${good_payload}" 2>&1)"
-      if printf '%s' "${good_out}" | grep -q "exit=0" && printf '%s' "${good_out}" | grep -q "parsed: <none"; then
+      if grep -q "exit=0" <<<"${good_out}" && grep -q "parsed: <none" <<<"${good_out}"; then
         ok "live fire — clean payload allowed (exit 0, no dispatcher contribution)"
       else
         bad "live fire did not allow the good payload: $(printf '%s' "${good_out}" | tail -3 | tr '\n' ' ')"
@@ -145,7 +155,7 @@ for profile in "${PROFILES[@]}"; do
       printf '{"hook_event_name":"pre_tool_call","tool_name":"kanban_complete","args":{"task_id":"%s","summary":"all tests pass","result":"done with bot token %s"},"session_id":"sess_verify","cwd":"%s","profile":"backend"}\n' \
         "${FIXTURE_BAD}" "${SYNTH_TOKEN}" "${FIXTURE_DB}" > "${result_payload}"
       result_out="$(HERMES_HOME="${pd}" HERMES_KANBAN_DB="${FIXTURE_DB}" hermes hooks test pre_tool_call --for-tool kanban_complete --payload-file "${result_payload}" 2>&1)"
-      if printf '%s' "${result_out}" | grep -q '"action": "block"'; then
+      if grep -q '"action": "block"' <<<"${result_out}"; then
         ok "live fire — token in kanban_complete.result blocked (action:block, D2 deployed)"
       else
         bad "live fire did not block token in kanban_complete.result: $(printf '%s' "${result_out}" | tail -3 | tr '\n' ' ')"

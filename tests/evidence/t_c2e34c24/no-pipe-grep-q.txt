@@ -1,0 +1,1 @@
+pipe-to-grep-q status tests in scripts/qa/hooks/*.sh (working tree): 0
