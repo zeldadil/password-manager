@@ -1,0 +1,44 @@
+$ node scripts/qa/validate-docs.hygiene.selftest.mjs --verbose
+PASS  A e-mail on .test
+PASS  A URL on .test
+PASS  A .invalid, .example and .localhost
+PASS  A localhost and loopback
+PASS  A allowlisted reference site
+PASS  A anti-pattern line is exempt from domain/e-mail matching
+PASS  A anti-pattern line may name example.com
+PASS  B e-mail on a non-reserved domain
+PASS  B URL on a non-reserved domain
+PASS  B bare non-reserved .net host
+PASS  B example.com is refused (project rule: use example.test)
+PASS  B e-mail on example.com is refused
+PASS  B lookalike: label ending in "test"
+PASS  B lookalike: reserved name as a left label
+PASS  B lookalike: allowlisted name as a left label
+PASS  B allowlist is exact: a subdomain of an allowlisted site is not covered
+PASS  B GitHub-token shape
+PASS  B private key block
+PASS  B anti-pattern hint does not exempt a secret shape
+PASS  B finding on line 3 reports line 3
+PASS  C exact (file, kind, value) entry waives the finding
+PASS  C domain values compare case-insensitively
+PASS  C entry is scoped to its file: same value elsewhere still fails
+PASS  C kind must match (an email entry does not waive a domain)
+PASS  C value must match exactly (a parent domain does not waive a subdomain)
+PASS  C email entry waives that address
+PASS  C secret entry waives it and the value is never printed
+PASS  C stale entry (waives nothing) is a warning, not a failure
+PASS  C entry for a missing file is reported
+PASS  C bad exceptions file (missing reason) exits 2
+PASS  C bad exceptions file (too-short reason) exits 2
+PASS  C bad exceptions file (unknown kind) exits 2
+PASS  C bad exceptions file (absolute file path) exits 2
+PASS  C bad exceptions file (invalid JSON) exits 2
+PASS  C bad exceptions file (no exceptions array) exits 2
+PASS  D --include-evidence checks tests/evidence/**
+PASS  D without --include-evidence, tests/evidence/** is skipped
+PASS  D --include-evidence without --all-md exits 2
+PASS  D untracked Markdown is not checked
+PASS  D every tracked .md is checked, at any depth
+PASS  D no exceptions file is fine
+validate-docs hygiene selftest: 41/41 passed
+exit=0

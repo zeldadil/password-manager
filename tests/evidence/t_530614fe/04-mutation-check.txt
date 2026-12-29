@@ -1,0 +1,32 @@
+# Mutation check: each sed mutation of scripts/qa/validate-docs.mjs must make the hygiene self-test fail (exit=1).
+# Script: copies validate-docs.mjs + selftest to a scratch dir, applies one mutation, runs the selftest.
+== mutation: s/const isReservedDomain = (domain) => RESERVED_TLDS.some((tld) => domain.endsWith(tld));/const isReservedDomain = (domain) => RESERVED_TLDS.some((tld) => domain.includes(tld.replace('.', '')));/
+FAIL  B e-mail on a non-reserved domain
+FAIL  B URL on a non-reserved domain
+FAIL  B bare non-reserved .net host
+FAIL  B example.com is refused (project rule: use example.test)
+   exit=1
+== mutation: s/    if (ex) {/    if (false) {/
+FAIL  C exact (file, kind, value) entry waives the finding
+FAIL  C domain values compare case-insensitively
+FAIL  C entry is scoped to its file: same value elsewhere still fails
+FAIL  C email entry waives that address
+   exit=1
+== mutation: s/const isAllowedDocDomain = (domain) => ALLOWED_DOC_DOMAINS.has(domain);/const isAllowedDocDomain = (domain) => [...ALLOWED_DOC_DOMAINS].some((d) => domain.endsWith(d));/
+FAIL  B allowlist is exact: a subdomain of an allowlisted site is not covered
+validate-docs hygiene selftest: 40/41 passed
+   exit=1
+== mutation: s/(includeEvidence || !/(false || !/
+FAIL  D --include-evidence checks tests/evidence/**
+validate-docs hygiene selftest: 40/41 passed
+   exit=1
+== mutation: s/if (e.reason.trim().length < 20)/if (false)/
+FAIL  C bad exceptions file (too-short reason) exits 2
+validate-docs hygiene selftest: 40/41 passed
+   exit=1
+== mutation: s/for (const m of line.matchAll(EMAIL_RE)) {/for (const m of [].values()) {/
+FAIL  B e-mail on a non-reserved domain
+FAIL  B e-mail on example.com is refused
+FAIL  B finding on line 3 reports line 3
+FAIL  D --include-evidence checks tests/evidence/**
+   exit=1
