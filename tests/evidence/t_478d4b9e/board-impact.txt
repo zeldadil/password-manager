@@ -1,0 +1,13 @@
+# 2026-12-29T14:31:35Z · snapshot of ~/.hermes/kanban.db · base b4a2a48984e3420509eab60cbea961990fde107c
+# gate-master sha256 56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2
+# gate-fixed  sha256 f8f80bb81e2c0b69c6e97ee2b04ca7a9eca8ecf762641d6e918b9c131a7dd3d1
+# tasks: 267 · done: 190 · not done (excl. archived): 60
+(a) board-wide audit, master: exit=1 {"done_cards":190,"enforced":163,"failures":35,"grandfathered":27}
+(a) board-wide audit, fixed: exit=1 {"done_cards":190,"enforced":163,"failures":35,"grandfathered":27}
+(a) done cards compared: 190 · per-card rule-set changes: 0
+
+(b) not-done cards under --pre-complete (hook view), R3 master → fixed:
+  t_c2e34c24 [todo @qa] master=0 fixed=1 · latest qa marker: 1126 QA-VERDICT: blocked  This comm
+  t_d4cbe6c1 [blocked @architect] master=0 fixed=1 · latest qa marker: 1122 QA-VERDICT: fail  Independent 
+  t_dbecf24d [todo @qa] master=0 fixed=1 · latest qa marker: 1084 QA-VERDICT: fail  Evidence: at
+  checked 60 not-done cards · R3 changed on 3 (each one: the hook now refuses kanban_complete while qa's latest record is fail/blocked)

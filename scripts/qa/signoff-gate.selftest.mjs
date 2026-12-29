@@ -902,6 +902,21 @@ const MQ_BARE = MQ("BE-980f control: bare marker on its own line", "QA-VERDICT: 
 const MQ_BOLD = MQ("BE-980g control: bold marker on its own line", "**QA-VERDICT: pass**\nEvidence: tests/evidence/__ID__/README.md");
 const MQ_PROSE = MQ("BE-980h control: marker mid-line in plain prose", "Round 2 done, QA-VERDICT: pass.\nEvidence: tests/evidence/__ID__/README.md");
 
+// ── t_478d4b9e: R3 must block the completion itself, not only show up in the
+// audit once the card is done. The hook evaluates a card that is still
+// `running` (preComplete), so R3 has to fire on `running` too.
+const R3_RUN = (title, texts) => {
+  const id = card({ title, body: "**Test Types:** unit", status: "running", completed: null, comments: texts.map((t) => qaVerdict(t)) });
+  fixtureFile(`tests/evidence/${id}/README.md`);
+  return id;
+};
+const R3_RUN_FAIL = R3_RUN("BE-990a running card, latest qa verdict fail", ["QA-VERDICT: fail\nEvidence: tests/evidence/__ID__/README.md"]);
+const R3_RUN_BLOCKED = R3_RUN("BE-990b running card, latest qa verdict blocked", ["QA-VERDICT: blocked — waiting on the DB\nEvidence: tests/evidence/__ID__/README.md"]);
+const R3_RUN_FAIL_THEN_PASS = R3_RUN("BE-990c running card, qa fail then a later qa pass", [
+  "QA-VERDICT: fail\nEvidence: tests/evidence/__ID__/README.md",
+  "QA-VERDICT: pass\nEvidence: tests/evidence/__ID__/README.md",
+]);
+
 // Run metadata remains the one author-independent source (§3 row 3, AC 1c):
 // accepted — but a non-QA run self-declaring its verdict is reported as A8 so
 // the residual, documented hole is never invisible.
@@ -3370,6 +3385,54 @@ console.log("\n12. The marker path skips a QA-VERDICT in a quote, fence or code 
   check("(7) control: bold `**QA-VERDICT: pass**` is read", clean(x), show(x));
   x = v(MQ_PROSE);
   check("(8) control: a marker mid-line in plain prose is read", clean(x), show(x));
+}
+
+console.log("\n13. R3 blocks the completion of a card whose latest qa verdict is fail/blocked (--pre-complete and hook, t_478d4b9e):");
+{
+  const pre = (taskId, extra = []) => {
+    const r = runGate(["check", "--task", taskId, "--db", db, "--repo", repo, "--json", ...extra]);
+    let parsed = null;
+    try {
+      parsed = JSON.parse(r.out);
+    } catch {
+      parsed = null;
+    }
+    return { code: r.code, rules: parsed ? parsed.violations.map((v) => v.rule) : null, verdict: parsed ? parsed.facts.verdict : undefined };
+  };
+  const show = (x) => `exit=${x.code} verdict=${x.verdict} rules=[${(x.rules || []).join(",")}]`;
+  let x = pre(R3_RUN_FAIL, ["--pre-complete"]);
+  check("(1) running card, latest qa `fail`, --pre-complete → R3 [old gate: 0 violations, completes]", x.code === 1 && x.rules && x.rules.includes("R3_VERDICT_NOT_TERMINAL"), show(x));
+  x = pre(R3_RUN_BLOCKED, ["--pre-complete"]);
+  check("(2) running card, latest qa `blocked`, --pre-complete → R3 [old gate: 0 violations, completes]", x.code === 1 && x.rules && x.rules.includes("R3_VERDICT_NOT_TERMINAL"), show(x));
+
+  const hookPayload = JSON.stringify({
+    hook_event_name: "pre_tool_call",
+    tool_name: "kanban_complete",
+    tool_input: { task_id: R3_RUN_FAIL, summary: "done" },
+    session_id: "sess_fixture",
+    cwd: repo,
+    profile: "backend",
+    extra: { task_id: R3_RUN_FAIL, tool_call_id: "tc_r3" },
+  });
+  const h = runGate(["hook", "--db", db], hookPayload, { HERMES_KANBAN_DB: db });
+  let directive = null;
+  try {
+    directive = JSON.parse(h.out.split("\n")[0]);
+  } catch {
+    directive = null;
+  }
+  check(
+    "(3) hook kanban_complete on that running `fail` card → block + exit 2, reason R3 [old gate: {} allow]",
+    h.code === 2 && directive && directive.decision === "block" && /R3_VERDICT_NOT_TERMINAL/.test(directive.reason),
+    `exit=${h.code} out=${h.out.slice(0, 200).replace(/\n/g, " ")}`,
+  );
+
+  x = pre(R3_RUN_FAIL_THEN_PASS, ["--pre-complete"]);
+  check("(4) control: qa `fail` superseded by a later qa `pass`, --pre-complete → no R3, 0 violations", x.code === 0 && x.verdict === "pass" && x.rules && x.rules.length === 0, show(x));
+  x = pre(R3_RUN_FAIL);
+  check("(5) control: same running `fail` card, plain check (no --pre-complete) → no R3 (an open card under review is not a violation)", x.rules !== null && !x.rules.includes("R3_VERDICT_NOT_TERMINAL"), show(x));
+  x = pre(FAIL_ON_DONE);
+  check("(6) control: `fail` on a done card, plain check → R3 still (audit path unchanged)", x.code === 1 && x.rules && x.rules.includes("R3_VERDICT_NOT_TERMINAL"), show(x));
 }
 
 console.log(`\n${cases - failures.length}/${cases} cases passed`);
