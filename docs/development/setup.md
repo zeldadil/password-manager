@@ -112,6 +112,7 @@ default. Skip this section unless you want to override a default.
 | `DATABASE_URL` | `./dev.db` | no | SQLite **file path**, relative to `apps/services/api` | `./dev.db` |
 | `AUTO_LOCK_TIMEOUT_MS` | `900000` (15 min) | no | Vault auto-lock idle timeout, in milliseconds | `900000` |
 | `JWT_SECRET` | built-in development fallback | **yes when `NODE_ENV=production`** | Signing secret for access tokens | generate one: `openssl rand -hex 32` |
+| `PRELOGIN_FAKE_KEY` | random key per process (outside production only) | **yes when `NODE_ENV=production`** | Server secret for the fake parameters that `POST /auth/prelogin` returns for unknown accounts (ADR-008 A §3.1.1). Standard padded base64 of exactly 32 bytes. See the pitfalls below. | generate one: `openssl rand -base64 32` |
 | `E2E_BASE_URL` | unset | no | Base URL for Playwright (only for future app-level E2E flows) | `http://localhost:5173` |
 | `API_PROXY_TARGET` | unset | no | Read by the **Web UI dev server** (Vite), not by the API. URL the dev proxy forwards `/auth/*` and `/api/v1/*` to. When unset, the proxy uses `http://HOST:PORT`, else `http://127.0.0.1:3000` (§7.3). | `http://127.0.0.1:4000` |
 
@@ -153,6 +154,28 @@ answered `/health` on port 3101.
   `JWT_SECRET must be set in production`. Outside production, the API uses a
   hard-coded development fallback. That fallback is **only** for local
   development.
+- `PRELOGIN_FAKE_KEY` in production: if it is not set (or empty) when
+  `NODE_ENV=production`, the API **refuses to start**. It prints
+  `[api] startup refused: PRELOGIN_FAKE_KEY must be set in production` and exits
+  with code 1. Set it before you start the API.
+- `PRELOGIN_FAKE_KEY` format: it must be the **standard, padded** base64 encoding
+  of **exactly 32 bytes** (44 characters ending in `=`). `openssl rand -base64 32`
+  produces that. A wrong length, a hex string (such as `openssl rand -hex 32`), the
+  base64url alphabet (`-`, `_`), missing padding or surrounding whitespace is
+  refused **in every environment**, not only in production:
+  `[api] startup refused: PRELOGIN_FAKE_KEY must be the standard base64 encoding of exactly 32 bytes`,
+  exit code 1. Watch for a trailing newline when you load the value from a file.
+- `PRELOGIN_FAKE_KEY` outside production: if it is unset, the API generates a
+  random key for that process and logs a warning (the variable name only, never a
+  value; the request logger, and so the warning, is only on when
+  `NODE_ENV=development`). The fake prelogin parameters for unknown accounts are then stable while
+  the process runs, but **change on every restart**. That is fine for development
+  and tests, not for a deployment.
+- `PRELOGIN_FAKE_KEY` handling: treat it like `JWT_SECRET`. Keep it in the
+  environment or a secret store, never in the repository and never in logs.
+  ADR-008 C §2: there is **no scheduled rotation**. Rotate it only on suspected
+  compromise, and record that as a security incident: a rotation changes the
+  response for every unknown account.
 
 ---
 
@@ -303,11 +326,15 @@ The fix is tracked as task `t_76755bb3`. Until it lands, use the `curl` checks i
 
 ```bash
 NODE_ENV=production JWT_SECRET="$(openssl rand -hex 32)" \
+  PRELOGIN_FAKE_KEY="$(openssl rand -base64 32)" \
   pnpm --filter @password-manager/api start
 ```
 
-This generates a throw-away random secret for the session (tokens become invalid
-when you restart). Never commit a secret value.
+This generates throw-away random secrets for the session: tokens become invalid,
+and the fake prelogin parameters for unknown accounts change, when you restart.
+Never commit a secret value. Without `PRELOGIN_FAKE_KEY`, this command stops at
+once with `[api] startup refused: PRELOGIN_FAKE_KEY must be set in production`
+(§3).
 
 Verified: the API logs `listening at http://127.0.0.1:3000 (production)`, register
 and unlock work, and on `SIGTERM` it logs `[api] SIGTERM received — closing server`
@@ -494,6 +521,8 @@ with a reason; the policy page explains when that is acceptable.
 | `pnpm test` (web) stops at once with *"Unsupported Node.js version for the apps/web tests: found Node 26 ..."*, or (without the guard) ~65 tests fail with `RequestInit: Expected signal ("AbortSignal {}") to be an instance of AbortSignal` | Tests are running on Node 26, often the Hermes tools binary first on `PATH`. Use Node 22: `nvm use`, or `PATH=/usr/bin:$PATH pnpm test` (§8, step 6). |
 | `pnpm: command not found` or the wrong pnpm version | Run `corepack enable` (§1). |
 | Unlock fails with HTTP 500 when `NODE_ENV=production` | `JWT_SECRET` is not set (§3). |
+| API exits at startup with `[api] startup refused: PRELOGIN_FAKE_KEY must be set in production` | `NODE_ENV=production` and `PRELOGIN_FAKE_KEY` is not set. Set it to the output of `openssl rand -base64 32`, from your env or secret store (§3). |
+| API exits at startup with `PRELOGIN_FAKE_KEY must be the standard base64 encoding of exactly 32 bytes` | The value is malformed: wrong length, hex, base64url, missing `=` padding or extra whitespace. This check applies in every environment. Generate a new value with `openssl rand -base64 32` (§3). |
 | Browser unlock fails under `pnpm dev`: POST `/auth/unlock` (or any `/api/v1/*` request) returns HTTP 502 `text/plain`, and the Vite log shows `[vite] http proxy error: /auth/unlock` | The request is not reaching the API through the dev proxy. Check that the API is running, and that the proxy target matches it: `HOST`/`PORT` in the shell that runs `pnpm dev`, or `API_PROXY_TARGET` (§7.3). |
 | After unlock, `/vault` shows "Failed to load resources." with a Retry button (after a brief "Loading resources…") | Known limitation, task `t_76755bb3` (§7.3). Use `curl` (§8) for resources until it is fixed. |
 

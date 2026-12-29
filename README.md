@@ -206,6 +206,7 @@ variables and falls back to the defaults shown:
 | `DATABASE_URL` | `./dev.db` | SQLite **file path**, relative to `apps/services/api` |
 | `AUTO_LOCK_TIMEOUT_MS` | `900000` (15 min) | Auto-lock idle timeout |
 | `JWT_SECRET` | built-in development fallback | Token signing secret. **Required when `NODE_ENV=production`** (the API refuses to sign tokens without it). |
+| `PRELOGIN_FAKE_KEY` | random key per process (outside production only) | Server secret for the fake parameters that `POST /auth/prelogin` returns for unknown accounts ([ADR-008](architecture/adr/ADR-008-auth-protocol-pm-v1.md) A §3.1.1). Standard padded base64 of exactly 32 bytes: generate it with `openssl rand -base64 32`. **Required when `NODE_ENV=production`**: without it the API refuses to start (exit 1). A malformed value is refused in every environment. Same handling as `JWT_SECRET`: env or secret store, never in the repo, never in logs. Details: [setup guide §3](docs/development/setup.md#3-environment-variables). |
 
 The Web UI dev server (Vite) reads one more variable, only under `pnpm dev`:
 
