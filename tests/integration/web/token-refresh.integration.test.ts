@@ -24,6 +24,7 @@ import { createServer } from '../../../apps/services/api/src/server';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { legacyUnlockCompatRegisterBody } from '../../../apps/services/api/tests/helpers/pm-v1-register';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-fe002g-refresh-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -51,7 +52,7 @@ beforeAll(async () => {
   const regRes = await serverInstance.inject({
     method: 'POST',
     url: '/auth/register',
-    payload: { masterPassword: TEST_PASSWORD, email: TEST_EMAIL, username: 'refreshuser' },
+    payload: await legacyUnlockCompatRegisterBody({ masterPassword: TEST_PASSWORD, email: TEST_EMAIL, username: 'refreshuser' }),
   });
   expect(regRes.statusCode).toBe(201);
 });

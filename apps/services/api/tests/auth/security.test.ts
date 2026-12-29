@@ -22,6 +22,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHmac } from 'node:crypto';
+import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 function mkTempDir(prefix: string) {
@@ -60,7 +61,7 @@ async function createTestServer(dbPathParam: string): Promise<ReturnType<typeof 
 async function registerUser(server: ReturnType<typeof createServer>) {
   const res = await server.inject({
     method: 'POST', url: '/auth/register',
-    payload: { masterPassword: MASTER_PASSWORD, email: EMAIL, username: USERNAME },
+    payload: await legacyUnlockCompatRegisterBody({ masterPassword: MASTER_PASSWORD, email: EMAIL, username: USERNAME }),
   });
   if (res.statusCode !== 201) throw new Error(`Register failed: ${res.statusCode}`);
   return res.json() as { id: string; email: string; username: string };
@@ -189,7 +190,7 @@ describe('BE-002h: Security — brute-force protection', () => {
     freshUsername = `bfuser-${Date.now()}`;
     await server.inject({
       method: 'POST', url: '/auth/register',
-      payload: { masterPassword: MASTER_PASSWORD, email: freshEmail, username: freshUsername },
+      payload: await legacyUnlockCompatRegisterBody({ masterPassword: MASTER_PASSWORD, email: freshEmail, username: freshUsername }),
     });
   });
 
@@ -265,7 +266,7 @@ describe('BE-002h: Security — brute-force protection', () => {
     const freshEmail2 = `reset-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
     await server.inject({
       method: 'POST', url: '/auth/register',
-      payload: { masterPassword: MASTER_PASSWORD, email: freshEmail2, username: `ruser-${Date.now()}` },
+      payload: await legacyUnlockCompatRegisterBody({ masterPassword: MASTER_PASSWORD, email: freshEmail2, username: `ruser-${Date.now()}` }),
     });
     await server.inject({
       method: 'POST', url: '/auth/unlock',
@@ -288,7 +289,7 @@ describe('BE-002h: Security — brute-force protection', () => {
     const freshEmail3 = `expiry-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
     await server.inject({
       method: 'POST', url: '/auth/register',
-      payload: { masterPassword: MASTER_PASSWORD, email: freshEmail3, username: `euser-${Date.now()}` },
+      payload: await legacyUnlockCompatRegisterBody({ masterPassword: MASTER_PASSWORD, email: freshEmail3, username: `euser-${Date.now()}` }),
     });
     for (let i = 0; i < 5; i++) {
       await server.inject({

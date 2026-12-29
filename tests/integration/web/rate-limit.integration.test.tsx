@@ -40,6 +40,7 @@ const dbPath = join(tmpDir, 'test.db');
 import { routes } from '../../../apps/web/src/routes';
 import { SessionProvider } from '../../../apps/web/src/auth/SessionProvider';
 import { createQueryClient } from '../../../apps/web/src/queryClient';
+import { legacyUnlockCompatRegisterBody } from '../../../apps/services/api/tests/helpers/pm-v1-register';
 
 function wrapRoutes(routeList: RouteObject[]): RouteObject[] {
   const root = routeList[0];
@@ -85,7 +86,7 @@ beforeAll(async () => {
   const regRes = await serverInstance.inject({
     method: 'POST',
     url: '/auth/register',
-    payload: { masterPassword: TEST_PASSWORD, email: TEST_EMAIL, username: 'ratelimituser' },
+    payload: await legacyUnlockCompatRegisterBody({ masterPassword: TEST_PASSWORD, email: TEST_EMAIL, username: 'ratelimituser' }),
   });
   expect(regRes.statusCode).toBe(201);
 });

@@ -39,6 +39,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq, and, isNull } from 'drizzle-orm';
+import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be002g-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -67,11 +68,11 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
     const regRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: {
+      payload: await legacyUnlockCompatRegisterBody({
         masterPassword: 'test-fullflow-password-2024',
         email: 'fullflow.test@example.test',
         username: 'fullflowuser',
-      },
+      }),
     });
     expect(regRes.statusCode).toBe(201);
     const rb = regRes.json() as { id: string; email: string; username: string };
