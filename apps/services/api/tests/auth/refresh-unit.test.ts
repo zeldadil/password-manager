@@ -46,14 +46,14 @@ const REFRESH_TOKEN_TTL_DAYS = 30;
 // ─── Refresh token helpers ─────────────────────────────────────────────────────
 
 describe('BE-002f: token refresh — refresh token helpers', () => {
-  it('generateRefreshToken produces a 64-char lowercase hex string', () => {
-    const token = generateRefreshToken();
-    expect(token).toMatch(/^[0-9a-f]{64}$/);
+  it('generateRefreshToken produces <token_gen>.<64-char lowercase hex> (BE-OPB-6)', () => {
+    const token: string = generateRefreshToken(0);
+    expect(token).toMatch(/^0\.[0-9a-f]{64}$/);
   });
 
   it('generateRefreshToken produces different tokens on each call', () => {
-    const t1 = generateRefreshToken();
-    const t2 = generateRefreshToken();
+    const t1 = generateRefreshToken(0);
+    const t2 = generateRefreshToken(0);
     expect(t1).not.toBe(t2);
   });
 
@@ -61,30 +61,30 @@ describe('BE-002f: token refresh — refresh token helpers', () => {
     // Generate 1000 tokens and verify no collisions.
     const tokens = new Set<string>();
     for (let i = 0; i < 1000; i++) {
-      tokens.add(generateRefreshToken());
+      tokens.add(generateRefreshToken(0));
     }
     expect(tokens.size).toBe(1000);
   });
 
   it('hashRefreshToken is deterministic', () => {
-    const token = generateRefreshToken();
+    const token: string = generateRefreshToken(0);
     expect(hashRefreshToken(token)).toBe(hashRefreshToken(token));
   });
 
   it('hashRefreshToken produces a 64-char lowercase hex string', () => {
-    const token = generateRefreshToken();
+    const token: string = generateRefreshToken(0);
     const hash = hashRefreshToken(token);
     expect(hash).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it('different tokens produce different hashes', () => {
-    const h1 = hashRefreshToken(generateRefreshToken());
-    const h2 = hashRefreshToken(generateRefreshToken());
+    const h1 = hashRefreshToken(generateRefreshToken(0));
+    const h2 = hashRefreshToken(generateRefreshToken(0));
     expect(h1).not.toBe(h2);
   });
 
   it('hashRefreshToken is not reversible (one-way)', () => {
-    const token = generateRefreshToken();
+    const token: string = generateRefreshToken(0);
     const hash = hashRefreshToken(token);
     // The hash should not contain the original token.
     expect(hash).not.toContain(token);
@@ -92,7 +92,7 @@ describe('BE-002f: token refresh — refresh token helpers', () => {
 
   it('refresh token HMAC salt is constant (deterministic hashing)', () => {
     // Same token always produces same hash regardless of when called.
-    const token = generateRefreshToken();
+    const token: string = generateRefreshToken(0);
     const h1 = hashRefreshToken(token);
     // Call again — must be identical.
     const h2 = hashRefreshToken(token);
@@ -107,7 +107,7 @@ describe('BE-002f: token refresh — access token issuance', () => {
 
   it('signAccessToken produces a valid JWT with correct claims', () => {
     const userId = 'user-refresh-test-001';
-    const token = signAccessToken(userId, TEST_SECRET, ACCESS_TOKEN_TTL_SEC, 'sess-001');
+    const token = signAccessToken(userId, TEST_SECRET, ACCESS_TOKEN_TTL_SEC, 'sess-001', 0);
     const decoded = verifyAccessToken(token, TEST_SECRET);
 
     expect(decoded.userId).toBe(userId);
@@ -119,7 +119,7 @@ describe('BE-002f: token refresh — access token issuance', () => {
 
   it('access token expires in exactly ACCESS_TOKEN_TTL_SEC seconds', () => {
     const before = Math.floor(Date.now() / 1000);
-    const token = signAccessToken('user-1', TEST_SECRET, ACCESS_TOKEN_TTL_SEC, 'sess-002');
+    const token = signAccessToken('user-1', TEST_SECRET, ACCESS_TOKEN_TTL_SEC, 'sess-002', 0);
     const decoded = verifyAccessToken(token, TEST_SECRET);
     const after = Math.floor(Date.now() / 1000);
     expect(decoded.exp).toBeGreaterThanOrEqual(before + ACCESS_TOKEN_TTL_SEC - 1);
@@ -141,12 +141,12 @@ describe('BE-002f: token refresh — access token issuance', () => {
   });
 
   it('access token with wrong secret fails verification', () => {
-    const token = signAccessToken('user-1', TEST_SECRET, ACCESS_TOKEN_TTL_SEC, 'sess-wrong');
+    const token = signAccessToken('user-1', TEST_SECRET, ACCESS_TOKEN_TTL_SEC, 'sess-wrong', 0);
     expect(() => verifyAccessToken(token, 'wrong-secret')).toThrow('AUTH_INVALID_TOKEN');
   });
 
   it('tampered access token fails verification', () => {
-    const token = signAccessToken('user-1', TEST_SECRET, ACCESS_TOKEN_TTL_SEC, 'sess-tamper');
+    const token = signAccessToken('user-1', TEST_SECRET, ACCESS_TOKEN_TTL_SEC, 'sess-tamper', 0);
     const parts = token.split('.');
     parts[1] = parts[1].slice(0, -4) + 'XXXX';
     const tampered = parts.join('.');
@@ -161,7 +161,7 @@ describe('BE-002f: token refresh — access token issuance', () => {
 
   it('access token signature uses constant-time comparison', () => {
     // Verify that sigEquals in jwt.ts is used (indirect test — we test the behavior).
-    const token = signAccessToken('user-1', TEST_SECRET, ACCESS_TOKEN_TTL_SEC, 'sess-1');
+    const token = signAccessToken('user-1', TEST_SECRET, ACCESS_TOKEN_TTL_SEC, 'sess-1', 0);
     // A token with a signature that differs by 1 char should fail.
     const parts = token.split('.');
     const sigChars = parts[2].split('');
@@ -176,24 +176,24 @@ describe('BE-002f: token refresh — access token issuance', () => {
 
 describe('BE-002f: token refresh — rotation invariants', () => {
   it('refresh token rotation: new token differs from old token', () => {
-    const oldToken = generateRefreshToken();
-    const newToken = generateRefreshToken();
+    const oldToken: string = generateRefreshToken(0);
+    const newToken: string = generateRefreshToken(0);
     expect(newToken).not.toBe(oldToken);
     expect(hashRefreshToken(newToken)).not.toBe(hashRefreshToken(oldToken));
   });
 
   it('refresh token rotation: new token hash is not the same as old token hash', () => {
-    const oldToken = generateRefreshToken();
-    const newToken = generateRefreshToken();
+    const oldToken: string = generateRefreshToken(0);
+    const newToken: string = generateRefreshToken(0);
     const oldHash = hashRefreshToken(oldToken);
     const newHash = hashRefreshToken(newToken);
     expect(newHash).not.toBe(oldHash);
   });
 
   it('refresh token rotation preserves token format', () => {
-    const tokens = [generateRefreshToken(), generateRefreshToken(), generateRefreshToken()];
+    const tokens = [generateRefreshToken(0), generateRefreshToken(0), generateRefreshToken(0)];
     for (const token of tokens) {
-      expect(token).toMatch(/^[0-9a-f]{64}$/);
+      expect(token).toMatch(/^0\.[0-9a-f]{64}$/);
     }
   });
 });
@@ -342,7 +342,7 @@ describe('BE-002f: token refresh — DB-backed token lifecycle', () => {
 
   it('refresh token record expires after 30 days', async () => {
     const now = new Date();
-    const tokenHash = hashRefreshToken(generateRefreshToken());
+    const tokenHash = hashRefreshToken(generateRefreshToken(0));
     const expiresAt = new Date(now.getTime() + 30 * 86400000);
 
     await db.insert(refreshTokens).values({
@@ -374,7 +374,7 @@ describe('BE-002f: token refresh — DB-backed token lifecycle', () => {
 
   it('refresh token can be revoked', async () => {
     const now = new Date();
-    const tokenHash = hashRefreshToken(generateRefreshToken());
+    const tokenHash = hashRefreshToken(generateRefreshToken(0));
 
     await db.insert(refreshTokens).values({
       id: 'rt-rev-' + Math.random().toString(36).slice(2),

@@ -75,7 +75,7 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
     accessToken = ub.accessToken;
     refreshToken = ub.refreshToken;
     expect(accessToken).toBeTruthy();
-    expect(refreshToken).toMatch(/^[0-9a-f]{64}$/);
+    expect(refreshToken).toMatch(/^0\.[0-9a-f]{64}$/);
   });
 
   afterAll(async () => {
@@ -130,7 +130,7 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
       tokenType: string;
     };
     expect(body.accessToken).toBeTruthy();
-    expect(body.refreshToken).toMatch(/^[0-9a-f]{64}$/);
+    expect(body.refreshToken).toMatch(/^0\.[0-9a-f]{64}$/);
     expect(body.expiresIn).toBe(900);
     expect(body.tokenType).toBe('Bearer');
     // Rotation: new refresh token differs from the one we sent.
@@ -325,7 +325,7 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
     expect(res.statusCode).toBe(200);
     const body = res.json() as { accessToken: string; refreshToken: string };
     expect(body.accessToken).toBeTruthy();
-    expect(body.refreshToken).toMatch(/^[0-9a-f]{64}$/);
+    expect(body.refreshToken).toMatch(/^0\.[0-9a-f]{64}$/);
 
     await server2.close();
 
