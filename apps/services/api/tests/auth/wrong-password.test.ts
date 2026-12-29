@@ -24,6 +24,7 @@ import { eq } from 'drizzle-orm';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be002e-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -58,11 +59,11 @@ describe('BE-002e: Wrong-password handling', () => {
     const registerRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: {
+      payload: await legacyUnlockCompatRegisterBody({
         masterPassword: 'test-wrong-password-12345',
         email: 'wrongpw.test@example.test',
         username: 'wrongpwtest',
-      },
+      }),
     });
 
     expect(registerRes.statusCode).toBe(201);
@@ -231,11 +232,11 @@ describe('BE-002e: Wrong-password handling', () => {
     const registerRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: {
+      payload: await legacyUnlockCompatRegisterBody({
         masterPassword: 'fresh-user-password-999',
         email: 'fresh-wrongpw@example.test',
         username: 'freshwrongpw',
-      },
+      }),
     });
     expect(registerRes.statusCode).toBe(201);
 
@@ -315,11 +316,11 @@ describe('BE-002e: Wrong-password handling', () => {
     const registerRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: {
+      payload: await legacyUnlockCompatRegisterBody({
         masterPassword: 'vault-key-test-password',
         email: 'vaultkeystest@example.test',
         username: 'vaultkeystest',
-      },
+      }),
     });
     expect(registerRes.statusCode).toBe(201);
 
@@ -427,11 +428,11 @@ describe('BE-002e: Wrong-password handling', () => {
     const throwawayRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: {
+      payload: await legacyUnlockCompatRegisterBody({
         masterPassword: 'throwaway-pw-99999',
         email: 'throwaway-comp@example.test',
         username: 'throwawaycomp',
-      },
+      }),
     });
     expect(throwawayRes.statusCode).toBe(201);
 
@@ -455,11 +456,11 @@ describe('BE-002e: Wrong-password handling', () => {
     const freshRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: {
+      payload: await legacyUnlockCompatRegisterBody({
         masterPassword: 'shape-test-pw-12345',
         email: 'shapetest@example.test',
         username: 'shapetestuser',
-      },
+      }),
     });
     expect(freshRes.statusCode).toBe(201);
     const shapeEmail = 'shapetest@example.test';
@@ -500,11 +501,11 @@ describe('BE-002e: Wrong-password handling', () => {
     const registerRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: {
+      payload: await legacyUnlockCompatRegisterBody({
         masterPassword: 'happy-path-unlock-zzzz',
         email: 'happyunlock@example.test',
         username: 'happyunlock',
-      },
+      }),
     });
     expect(registerRes.statusCode).toBe(201);
 

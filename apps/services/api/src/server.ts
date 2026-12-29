@@ -31,8 +31,10 @@ import { resourcesPlugin } from './routes/resources';
 import { tagsPlugin } from './routes/tags';
 
 export interface CreateServerOptions {
-  /** Override the logger (tests pass { logger: false } for clean output). */
-  logger?: boolean;
+  /** Override the logger (tests pass { logger: false } for clean output).
+   * Security tests pass `{ level, stream }` to capture every log line and
+   * assert that no secret is ever written (BE-OPB-3, ADR-008 A §2.2). */
+  logger?: boolean | { level?: string; stream?: { write(msg: string): void } };
 }
 
 /**

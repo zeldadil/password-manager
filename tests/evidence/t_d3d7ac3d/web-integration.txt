@@ -1,0 +1,24 @@
+
+> password-manager@0.1.0 test:integration:web /home/sap/.hermes/kanban/workspaces/t_d3d7ac3d/repo
+> vitest run --config tests/integration/web/vitest.config.ts
+
+
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_d3d7ac3d/repo
+
+ ✓ tests/integration/web/token-refresh.integration.test.ts (4 tests) 2017ms
+   ✓ AC-f: refresh token rotation chain (multi-hop) > three consecutive refreshes each rotate; all prior tokens rejected  308ms
+   ✓ AC-f: refresh token rotation chain (multi-hop) > rotation chain works under concurrent sessions — refreshing A does not break B  674ms
+   ✓ lock → refresh fails; re-unlock → refresh works > refresh works after re-unlock following a lock  471ms
+ ✓ tests/integration/web/rate-limit.integration.test.tsx (4 tests) 1685ms
+   ✓ AC-3: rate-limit UI (backend + frontend) > backend locks out after 5 consecutive failed attempts  786ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx (10 tests) 3542ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > login POSTs masterPassword + email to /auth/unlock and redirects to /vault  805ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > lock navigates to /unlock after clicking the lock button on the vault page  529ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > re-unlock after lock returns to /vault  666ms
+
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Start at  17:36:55
+   Duration  6.02s (transform 814ms, setup 434ms, collect 3.97s, tests 7.24s, environment 1.59s, prepare 353ms)
+
+exit=0

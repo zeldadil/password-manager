@@ -29,6 +29,7 @@ import { setTestDbOverride } from '../src/db';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { legacyUnlockCompatRegisterBody } from './helpers/pm-v1-register';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be003k-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -59,7 +60,7 @@ describe('BE-003k: Security — resource/folder/permission domain', () => {
     const registerRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: { masterPassword, email, username },
+      payload: await legacyUnlockCompatRegisterBody({ masterPassword, email, username }),
     });
     expect(registerRes.statusCode).toBe(201);
     const userId = (registerRes.json() as { id: string }).id;

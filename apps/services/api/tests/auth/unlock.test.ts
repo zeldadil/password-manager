@@ -23,6 +23,7 @@ import { setTestDbOverride } from '../../src/db';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be002b-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -57,11 +58,11 @@ describe('BE-002b: POST /auth/unlock', () => {
     const registerRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: {
+      payload: await legacyUnlockCompatRegisterBody({
         masterPassword: 'test-unlock-password-12345',
         email: 'unlock.test@example.test',
         username: 'unlocktest',
-      },
+      }),
     });
 
     expect(registerRes.statusCode).toBe(201);
