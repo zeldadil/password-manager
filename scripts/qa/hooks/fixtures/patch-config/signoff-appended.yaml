@@ -1,0 +1,13 @@
+# Synthetic profile config (t_5303ac51 fixture) — shape left by the pre-fix
+# patch-config.py on a fresh profile: the sign-off block appended at the end.
+model:
+  default: example-model
+
+# QA-001h QA sign-off gate — see QA_SIGN_OFF_GATE.md
+hooks:
+  pre_tool_call:
+    - matcher: "^kanban_complete$"
+      command: "__PROFILE__/agent-hooks/qa-signoff-gate.sh"
+      timeout: 30
+      fail_closed: true
+hooks_auto_accept: true

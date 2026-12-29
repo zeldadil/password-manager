@@ -90,29 +90,41 @@ for profile in "${PROFILES[@]}"; do
     continue
   fi
 
-  if grep -q "qa-signoff-gate.sh" "${cfg}"; then
+  # The patcher decides (it reads the parsed hooks.pre_tool_call entries, not a
+  # grep that a comment could satisfy) and reports what it did on one stdout line;
+  # "patched" is announced only when that line says the entry was written AND the
+  # entry is now in the file (t_5303ac51).
+  patch_args=("${cfg}" "${hook_dst}")
+  [ "${AUTO_ACCEPT}" -eq 1 ] && patch_args+=(--auto-accept)
+  [ "${APPLY}" -eq 1 ] || patch_args+=(--dry-run)
+  patch_out="$(python3 "${PATCHER}" "${patch_args[@]}" 2>&1)"
+  patch_rc=$?
+  printf '%s\n' "${patch_out}" | sed 's/^/   /'
+  if [ "${patch_rc}" -ne 0 ]; then
+    echo "   FAIL — patcher refused (exit ${patch_rc}); ${cfg} NOT patched"
+    fail=1
+  elif grep -q '^patch-config: hook already present ' <<<"${patch_out}"; then
     echo "   config already carries the hook entry (idempotent no-op)"
-  elif [ "${APPLY}" -eq 1 ]; then
+  elif grep -q '^patch-config: DRY RUN ' <<<"${patch_out}"; then
+    echo "   would patch ${cfg} with pre_tool_call matcher ^kanban_complete$ → ${hook_dst}"
+  elif grep -q '^patch-config: patched ' <<<"${patch_out}" && grep -qF "${hook_dst}" "${cfg}"; then
     if [ "${AUTO_ACCEPT}" -eq 1 ]; then
-      python3 "${PATCHER}" "${cfg}" "${hook_dst}" --auto-accept || fail=1
       echo "   patched ${cfg} (fail_closed: true, hooks_auto_accept: true for non-TTY workers)"
     else
-      python3 "${PATCHER}" "${cfg}" "${hook_dst}" || fail=1
       echo "   patched ${cfg} (fail_closed: true)"
     fi
   else
-    auto_flag=""
-    [ "${AUTO_ACCEPT}" -eq 1 ] && auto_flag="--auto-accept"
-    echo "   would patch ${cfg} with pre_tool_call matcher ^kanban_complete$ → ${hook_dst}"
-    if ! python3 "${PATCHER}" "${cfg}" "${hook_dst}" ${auto_flag} --dry-run >/dev/null 2>&1; then
-      echo "   WARN — dry-run validation failed for ${cfg}"
-      fail=1
-    fi
+    echo "   FAIL — patcher exit 0 but no confirmed write; ${cfg} NOT reported as patched"
+    fail=1
   fi
 
   # Cheap post-check on the effective config.
   if command -v hermes >/dev/null 2>&1; then
-    if HERMES_HOME="${pd}" hermes config get hooks 2>/dev/null | grep -q "qa-signoff-gate.sh"; then
+    # Capture first, then match without a pipe: under pipefail, `hermes … | grep -q`
+    # fails whenever grep -q closes the pipe before hermes exits (hermes then exits
+    # 120), which produced the intermittent false WARN below (t_5303ac51).
+    hooks_out="$(HERMES_HOME="${pd}" hermes config get hooks 2>/dev/null || true)"
+    if grep -qF "qa-signoff-gate.sh" <<<"${hooks_out}"; then
       echo "   verified: hermes config get hooks lists the hook"
     elif [ "${APPLY}" -eq 1 ]; then
       echo "   WARN — hermes config get hooks does not list the hook yet"

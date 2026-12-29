@@ -1,111 +1,141 @@
 #!/usr/bin/env python3
 """Idempotent, comment-preserving editor for a Hermes profile config.yaml.
 
-Adds the QA sign-off gate `pre_tool_call` hook (QA-001h) to a profile config
-without reformatting the file: the `hooks:` mapping is inserted textually and
-the result is validated with a real YAML parse before it is written.
+Adds ONE `hooks.pre_tool_call` entry (by default the QA sign-off gate entry,
+QA-001h) without reformatting the file. Since t_5303ac51 the entry is APPENDED
+to an existing `pre_tool_call` list — a profile that already carries the
+sign-off hook gains the secret-guard entry next to it — and idempotence is
+judged per marker, on the parsed entries' `command` (a comment that merely
+names the script does not count). The insertion planner is the one of
+patch-hook-entry.py (shared, so both installers edit configs the same way);
+the result must parse as exactly the original plus the new entry (plus
+`hooks_auto_accept: true` with --auto-accept) before anything is written.
 
 Usage:
-  patch-config.py <config.yaml> <hook-command-path> [--auto-accept] [--dry-run]
+  patch-config.py <config.yaml> <hook-command-path>
+                  [--hook-marker TEXT]   (default: qa-signoff-gate.sh)
+                  [--matcher REGEX]      (default: ^kanban_complete$)
+                  [--timeout N]          (default: 30)
+                  [--auto-accept] [--dry-run]
 
-Exit codes: 0 = applied (or already present) · 2 = validation failed (file untouched)
+The marker must be a substring of <hook-command-path>, otherwise a second run
+could not recognise the entry it wrote.
 
-Only ever touches a `hooks.pre_tool_call` list entry whose command contains
-`qa-signoff-gate.sh`, plus the single top-level `hooks_auto_accept` key.
+Output contract (read by the installers): exactly one stdout line starting
+  "patch-config: patched "       → the entry was written (and re-verified on disk)
+  "patch-config: hook already present " → nothing written
+  "patch-config: DRY RUN "        → --dry-run, nothing written
+Exit codes: 0 = one of the above · 2 = validation failed (file untouched) ·
+3 = usage error (file untouched).
 """
+import argparse
+import importlib.util
 import re
 import shutil
 import sys
-import time
 from pathlib import Path
+from typing import NoReturn
+
+DEFAULT_MARKER = "qa-signoff-gate.sh"
+DEFAULT_MATCHER = "^kanban_complete$"
+DEFAULT_TIMEOUT = 30
 
 
-def die(msg: str, code: int = 2):
+def die(msg: str, code: int = 2) -> NoReturn:
     print(f"patch-config: {msg}", file=sys.stderr)
     sys.exit(code)
 
 
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str) -> NoReturn:  # usage errors exit 3, not argparse's 2
+        self.print_usage(sys.stderr)
+        die(message, code=3)
+
+
+def _load_planner():
+    path = Path(__file__).resolve().with_name("patch-hook-entry.py")
+    if not path.is_file():
+        die(f"missing {path} (shared insertion planner)", code=3)
+    spec = importlib.util.spec_from_file_location("patch_hook_entry", path)
+    if spec is None or spec.loader is None:
+        die(f"cannot load {path}", code=3)
+    mod = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True  # never leave a __pycache__/ next to the scripts
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def main() -> int:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    flags = {a for a in sys.argv[1:] if a.startswith("--")}
-    if len(args) < 2:
-        die("usage: patch-config.py <config.yaml> <hook-command-path> [--auto-accept] [--dry-run]")
-    cfg_path = Path(args[0])
-    hook_cmd = args[1]
-    auto_accept = "--auto-accept" in flags
-    dry_run = "--dry-run" in flags
+    ap = _Parser(prog="patch-config.py")
+    ap.add_argument("config")
+    ap.add_argument("hook_command")
+    ap.add_argument("--hook-marker", default=DEFAULT_MARKER)
+    ap.add_argument("--matcher", default=DEFAULT_MATCHER)
+    ap.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
+    ap.add_argument("--auto-accept", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+
+    if not a.hook_marker or a.hook_marker not in a.hook_command:
+        die(f"--hook-marker {a.hook_marker!r} is not part of the hook command {a.hook_command!r}", code=3)
+    if not a.matcher:
+        die("--matcher must not be empty", code=3)
+    try:
+        re.compile(a.matcher)
+    except re.error as exc:
+        die(f"--matcher is not a valid regex ({exc})", code=3)
 
     try:
         import yaml  # type: ignore
     except Exception:
         die("python3 PyYAML is required to validate the patched config")
 
+    cfg_path = Path(a.config)
     if not cfg_path.is_file():
         die(f"config not found: {cfg_path}")
 
+    planner = _load_planner()
     original = cfg_path.read_text(encoding="utf-8")
-    text = original
-
-    marker = "qa-signoff-gate.sh"
-    if marker in text:
-        print(f"patch-config: hook already present in {cfg_path} (no change)")
+    if a.hook_marker == DEFAULT_MARKER:
+        header = "# QA-001h QA sign-off gate — see QA_SIGN_OFF_GATE.md"
+    else:
+        header = "# Hermes pre_tool_call hooks — added by scripts/qa/hooks/patch-config.py"
+    try:
+        text, _before, expected = planner.plan_entry(original, a.hook_command, a.matcher, a.hook_marker, a.timeout, header)
+    except planner.PlanError as exc:
+        die(f"{exc} — {cfg_path} left untouched")
+    if text is None:
+        print(f"patch-config: hook already present in {cfg_path} ({a.hook_marker}, no change)")
         return 0
 
-    block = (
-        "hooks:\n"
-        "  pre_tool_call:\n"
-        '    - matcher: "^kanban_complete$"\n'
-        f'      command: "{hook_cmd}"\n'
-        "      timeout: 30\n"
-        "      fail_closed: true\n"
-    )
-
-    if re.search(r"(?m)^hooks:[ \t]*$", text):
-        # Insert the pre_tool_call entry directly under the existing hooks: key
-        # (lambda replacement: never let re.sub interpret escapes in the path).
-        sub = "\n".join("  " + line for line in block.splitlines()[1:])
-        text = re.sub(r"(?m)^hooks:[ \t]*$", lambda _m: "hooks:\n" + sub, text, count=1)
-        # Also handle the (unlikely) inline `hooks: {}` form.
-        text = text.replace("hooks: {}\n", block)
-    else:
-        if not text.endswith("\n"):
-            text += "\n"
-        text += "\n# QA-001h QA sign-off gate — see QA_SIGN_OFF_GATE.md\n" + block
-
-    if auto_accept:
+    if a.auto_accept:
         if re.search(r"(?m)^hooks_auto_accept:", text):
             text = re.sub(r"(?m)^hooks_auto_accept:.*$", "hooks_auto_accept: true", text, count=1)
         else:
             text += "hooks_auto_accept: true\n"
+        expected = dict(expected, hooks_auto_accept=True)
 
-    # Validate before writing: the file must parse and carry the expected keys.
+    # Validate before writing: exactly the original plus the new entry (+ auto-accept).
     try:
         parsed = yaml.safe_load(text)
     except Exception as exc:
         die(f"patched YAML does not parse ({exc}) — {cfg_path} left untouched")
-    try:
-        entry = parsed["hooks"]["pre_tool_call"][0]
-    except Exception:
-        die(f"patched YAML has no hooks.pre_tool_call[0] — {cfg_path} left untouched")
-    if hook_cmd not in str(entry.get("command", "")):
-        die(f"patched hooks.pre_tool_call[0].command does not reference the hook — {cfg_path} left untouched")
-    if entry.get("fail_closed") is not True:
-        die(f"hooks.pre_tool_call[0].fail_closed must be true — {cfg_path} left untouched")
-    if auto_accept and parsed.get("hooks_auto_accept") is not True:
-        die(f"hooks_auto_accept was not set to true — {cfg_path} left untouched")
+    if parsed != expected:
+        die(f"patched config is not exactly the original plus the new entry — {cfg_path} left untouched")
 
-    if dry_run:
-        print(f"patch-config: DRY RUN — would patch {cfg_path} with:\n{block}")
+    entry_desc = f"matcher {a.matcher} → {a.hook_command} (timeout {a.timeout}, fail_closed: true)"
+    if a.dry_run:
+        print(f"patch-config: DRY RUN — would add pre_tool_call entry {entry_desc} to {cfg_path}")
         return 0
 
-    backup = cfg_path.with_suffix(cfg_path.suffix + f".bak.{time.strftime('%Y%m%d%H%M%S')}")
+    backup = planner.backup_path(cfg_path)
     shutil.copy2(cfg_path, backup)
     cfg_path.write_text(text, encoding="utf-8")
     # Re-parse from disk to prove what landed.
-    reparsed = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
-    if hook_cmd not in str(reparsed["hooks"]["pre_tool_call"][0].get("command", "")):
-        die(f"post-write verification failed — restore {backup}", code=2)
-    print(f"patch-config: patched {cfg_path} (backup: {backup})")
+    if yaml.safe_load(cfg_path.read_text(encoding="utf-8")) != expected:
+        shutil.copy2(backup, cfg_path)
+        die(f"post-write verification failed — restored {backup}")
+    print(f"patch-config: patched {cfg_path} with pre_tool_call entry {entry_desc} (backup: {backup})")
     return 0
 
 
