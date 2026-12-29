@@ -282,3 +282,15 @@ export async function unwrapVaultKey(
     throw new Error('pm-v1: vault key unwrap failed');
   }
 }
+
+// ─── Resource secrets (ADR-010) ─────────────────────────────────────────────
+// Re-exported so `@password-manager/crypto/client` (this file) is the one client entry.
+export {
+  PM_V1_RESOURCE_AAD_PREFIX,
+  RESOURCE_SECRET_SIZES,
+  RESOURCE_SECRET_DECRYPTION_FAILED,
+  encryptResourceSecret,
+  decryptResourceSecret,
+  type ResourceSecretPayload,
+  type ResourceSecretBlob,
+} from './resource-secret';

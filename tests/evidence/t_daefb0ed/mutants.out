@@ -1,0 +1,59 @@
+KILLED       M1  AAD removed (encrypt and decrypt)
+               by: × an independent AES-256-GCM (node:crypto) opens it with AAD = ASCII "pm-v1/resource-secret/" + id 9ms
+               by: × the AAD is really applied: the independent open without AAD fails (kills "AAD removed") 4ms
+               by: × decrypts a blob sealed independently with the ADR-010 AAD, and refuses one sealed without AAD 2ms
+               by: × uses the canonical lowercase id: an uppercase id gives the same AAD bytes 1ms
+               Tests  9 failed | 21 passed (30)
+KILLED       M2  AAD removed on encrypt only
+               by: × decrypt(encrypt(payload)) returns the payload (imported vault key) 14ms
+               by: × works with the vault key unwrapped by unwrapVaultKey (the SessionProvider key) 1ms
+               by: × round-trips non-ASCII passwords (UTF-8) 2ms
+               by: × an independent AES-256-GCM (node:crypto) opens it with AAD = ASCII "pm-v1/resource-secret/" + id 2ms
+               Tests  8 failed | 22 passed (30)
+KILLED       M3  fixed IV (zero bytes, no CSPRNG)
+               by: × two encryptions of the same plaintext give different IVs and ciphertexts (kills "fixed IV") 7ms
+               by: × draws the IV from crypto.getRandomValues, 12 bytes, on every call 2ms
+               by: × 100 encryptions give 100 distinct IVs 15ms
+               Tests  3 failed | 27 passed (30)
+KILLED       M4  resource id not lowercased
+               by: × uses the canonical lowercase id: an uppercase id gives the same AAD bytes 6ms
+               Tests  1 failed | 29 passed (30)
+KILLED       M5  AAD prefix without trailing slash
+               by: × an independent AES-256-GCM (node:crypto) opens it with AAD = ASCII "pm-v1/resource-secret/" + id 12ms
+               by: × decrypts a blob sealed independently with the ADR-010 AAD, and refuses one sealed without AAD 2ms
+               by: × uses the canonical lowercase id: an uppercase id gives the same AAD bytes 1ms
+               by: × keeps unknown keys, nested values included, through encrypt and decrypt 1ms
+               Tests  6 failed | 24 passed (30)
+KILLED       M6  wrapKey/unwrapKey usage check removed
+               by: × refuses the HKDF key from deriveClientKeys (usages encrypt + unwrapKey), on encrypt and decrypt 16ms
+               by: × the HKDF-key refusal happens before any AES-GCM call 2ms
+               by: × refuses any AES-GCM key carrying wrapKey or unwrapKey 2ms
+               Tests  3 failed | 27 passed (30)
+KILLED       M7  encrypt plaintext buffer not zeroed
+               by: × encrypt zeroes the plaintext buffer it handed to AES-GCM 5ms
+               Tests  1 failed | 29 passed (30)
+KILLED       M8  decrypt plaintext buffer not zeroed
+               by: × decrypt zeroes the decrypted plaintext buffer, on success and on a v ≠ 1 failure 7ms
+               Tests  1 failed | 29 passed (30)
+KILLED       M9  v = 1 check removed
+               by: × encrypt refuses a payload without v = 1 and a string password 18ms
+               by: × bad tag, other id, invalid JSON, invalid UTF-8, v ≠ 1, malformed blob → identical errors 7ms
+               by: × the error carries no plaintext 1ms
+               by: × decrypt zeroes the decrypted plaintext buffer, on success and on a v ≠ 1 failure 2ms
+               Tests  4 failed | 26 passed (30)
+KILLED       M10 unknown keys dropped on encrypt
+               by: × keeps unknown keys, nested values included, through encrypt and decrypt 18ms
+               Tests  1 failed | 29 passed (30)
+KILLED       M11 JSON SyntaxError escapes the generic error
+               by: × bad tag, other id, invalid JSON, invalid UTF-8, v ≠ 1, malformed blob → identical errors 12ms
+               Tests  1 failed | 29 passed (30)
+KILLED       M12 strict base64 check removed
+               by: × bad tag, other id, invalid JSON, invalid UTF-8, v ≠ 1, malformed blob → identical errors 10ms
+               Tests  1 failed | 29 passed (30)
+KILLED       M13 IV drawn once per module, reused
+               by: × two encryptions of the same plaintext give different IVs and ciphertexts (kills "fixed IV") 11ms
+               by: × draws the IV from crypto.getRandomValues, 12 bytes, on every call 7ms
+               by: × 100 encryptions give 100 distinct IVs 16ms
+               Tests  3 failed | 27 passed (30)
+source restored: identical to backup
+killed=13 survived=0 total=13
