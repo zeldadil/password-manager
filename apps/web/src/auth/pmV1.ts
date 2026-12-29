@@ -1,7 +1,9 @@
-/** @fileoverview pm-v1 web client: registration and two-step unlock (FE-OPB-1, t_2d3834a5).
+/** @fileoverview pm-v1 web client: registration, two-step unlock (FE-OPB-1,
+ * t_2d3834a5) and master-password change (FE-OPB-2, t_a2cc6e9c).
  *
  * Normative reference: architecture/adr/ADR-008-auth-protocol-pm-v1.md (Part C
- * overrides A and B), plus the architect decisions on card t_2d3834a5.
+ * overrides A and B), plus the architect decisions on cards t_2d3834a5 and
+ * t_a2cc6e9c.
  *
  *  - Registration (A §2.1): the client draws `salt` (16 B), `verifierSecret`
  *    (32 B) and the plaintext vault key (32 B) from the CSPRNG
@@ -12,6 +14,12 @@
  *    verifierSecret, POST /auth/unlock with `{ identifier, authProof }`, then
  *    unwrap the returned vault key LOCALLY with `unwrapVaultKey`. The result is a
  *    non-extractable CryptoKey; no raw key bytes ever reach this module's callers.
+ *    The identifier and the wrapped record (ciphertext, as the server returned
+ *    it) are also handed back, for a later password change; they stay in memory.
+ *  - Password change (B §1–§3, C §5/§6): prelogin, derive the OLD keys
+ *    (oldAuthProof) and the NEW keys from the new password with the SAME salt and
+ *    a NEW CSPRNG verifierSecret, move the wrapped vault key from the old to the
+ *    new `vaultKey` with `rewrapVaultKey`, then ONE POST /auth/change-password.
  *
  * No cryptographic construction lives here: every primitive is a call into
  * `@password-manager/crypto/client` (BE-OPB-1, ba14898). This module only does
@@ -25,6 +33,7 @@
 import {
   PM_V1_SIZES,
   deriveClientKeys,
+  rewrapVaultKey,
   unwrapVaultKey,
   wrapVaultKey,
 } from '@password-manager/crypto/client'
@@ -38,7 +47,7 @@ import { KDF_PARAMS } from '@password-manager/crypto/kdf-params'
  * A §3.2).
  */
 export type AuthErrorKind =
-  | 'invalid-credentials' // 401 from /auth/unlock
+  | 'invalid-credentials' // 401 from /auth/unlock or /auth/change-password; wrong old password
   | 'rate-limited' // 429
   | 'conflict' // 409 from /auth/register (email or username taken)
   | 'bad-request' // 400
@@ -160,7 +169,7 @@ async function readJson(res: Response): Promise<Record<string, unknown>> {
 // ─── Registration (A §2) ────────────────────────────────────────────────────
 
 /** Progress reported to the UI. `deriving` covers Argon2id, which takes seconds. */
-export type AuthPhase = 'prelogin' | 'deriving' | 'registering' | 'unlocking'
+export type AuthPhase = 'prelogin' | 'deriving' | 'registering' | 'unlocking' | 'changing'
 
 export interface AuthOptions {
   onPhase?: (phase: AuthPhase) => void
@@ -253,7 +262,45 @@ export async function registerAccount(
   return { id: json.id, email: json.email, username: json.username }
 }
 
+// ─── Prelogin (A §3.1) ──────────────────────────────────────────────────────
+
+interface PreloginParams {
+  salt: Uint8Array
+  verifierSecret: Uint8Array
+}
+
+async function prelogin(fetchImpl: FetchLike, identifier: string): Promise<PreloginParams> {
+  const pre = await postJson(fetchImpl, '/auth/prelogin', JSON.stringify({ identifier }))
+  if (!pre.ok) throw errorForStatus(pre.status)
+  const params = await readJson(pre)
+  // deriveClientKeys always uses the frozen KDF_PARAMS; anything else in the
+  // reply means this client cannot derive for that account.
+  if (!sameKdfParams(params.kdfParams)) throw new AuthError('protocol', pre.status)
+  return {
+    salt: fromBase64(params.salt, PM_V1_SIZES.salt),
+    verifierSecret: fromBase64(params.verifierSecret, PM_V1_SIZES.verifierSecret),
+  }
+}
+
 // ─── Two-step unlock (A §3) ─────────────────────────────────────────────────
+
+/** Wrapped vault key in its wire form (standard padded base64, A §1.4). This is
+ * ciphertext under the password-derived `vaultKey`, not key material. */
+export interface WireWrappedVaultKey {
+  vaultKeyEncrypted: string
+  vaultKeyIv: string
+  vaultKeyTag: string
+}
+
+/**
+ * What a later password change needs from the unlock (FE-OPB-2): the identifier
+ * the user unlocked with and the wrapped vault key exactly as /auth/unlock
+ * returned it. Kept in the in-memory session only, dropped with it.
+ */
+export interface SessionAccount {
+  identifier: string
+  wrappedVaultKey: WireWrappedVaultKey
+}
 
 export interface UnlockResult {
   accessToken: string
@@ -261,6 +308,8 @@ export interface UnlockResult {
   expiresIn: number
   /** The unwrapped vault key: non-extractable AES-256-GCM CryptoKey (decision 2). */
   vaultKey: CryptoKey
+  /** Identifier + wrapped record, for the password change (memory only). */
+  account: SessionAccount
 }
 
 /**
@@ -278,14 +327,7 @@ export async function unlockAccount(
 
   // Step 1 — prelogin (A §3.1).
   options.onPhase?.('prelogin')
-  const pre = await postJson(fetchImpl, '/auth/prelogin', JSON.stringify({ identifier }))
-  if (!pre.ok) throw errorForStatus(pre.status)
-  const params = await readJson(pre)
-  // deriveClientKeys always uses the frozen KDF_PARAMS; anything else in the
-  // reply means this client cannot derive for that account.
-  if (!sameKdfParams(params.kdfParams)) throw new AuthError('protocol', pre.status)
-  const salt = fromBase64(params.salt, PM_V1_SIZES.salt)
-  const verifierSecret = fromBase64(params.verifierSecret, PM_V1_SIZES.verifierSecret)
+  const { salt, verifierSecret } = await prelogin(fetchImpl, identifier)
 
   // Client-side derivation (A §1).
   await enterPhase('deriving', options.onPhase)
@@ -314,15 +356,126 @@ export async function unlockAccount(
 
   // Local unwrap: the server never holds the plaintext vault key (A §3.2).
   let vaultKey: CryptoKey
+  let wrappedVaultKey: WireWrappedVaultKey
   try {
-    vaultKey = await unwrapVaultKey(keys.vaultKey, {
-      vaultKeyEncrypted: fromBase64(json.vaultKeyEncrypted, PM_V1_SIZES.vaultKey),
-      vaultKeyIv: fromBase64(json.vaultKeyIv, PM_V1_SIZES.vaultKeyIv),
-      vaultKeyTag: fromBase64(json.vaultKeyTag, PM_V1_SIZES.vaultKeyTag),
-    })
+    vaultKey = await unwrapVaultKey(keys.vaultKey, decodeWrapped(json))
+    wrappedVaultKey = {
+      vaultKeyEncrypted: json.vaultKeyEncrypted as string,
+      vaultKeyIv: json.vaultKeyIv as string,
+      vaultKeyTag: json.vaultKeyTag as string,
+    }
   } catch {
     throw new AuthError('protocol', res.status)
   }
 
-  return { accessToken, refreshToken, expiresIn, vaultKey }
+  return {
+    accessToken,
+    refreshToken,
+    expiresIn,
+    vaultKey,
+    account: { identifier, wrappedVaultKey },
+  }
+}
+
+/** Strict decode of the three wrapped-vault-key fields (sizes of A §2.1). */
+function decodeWrapped(fields: Partial<Record<keyof WireWrappedVaultKey, unknown>>) {
+  return {
+    vaultKeyEncrypted: fromBase64(fields.vaultKeyEncrypted, PM_V1_SIZES.vaultKey),
+    vaultKeyIv: fromBase64(fields.vaultKeyIv, PM_V1_SIZES.vaultKeyIv),
+    vaultKeyTag: fromBase64(fields.vaultKeyTag, PM_V1_SIZES.vaultKeyTag),
+  }
+}
+
+// ─── Master-password change (B §1–§3, C §5/§6) ─────────────────────────────
+
+export interface ChangePasswordInput {
+  /** From the unlock that opened the current session (memory only). */
+  account: SessionAccount
+  /** As typed; only ever handed to `deriveClientKeys`. */
+  oldMasterPassword: string
+  /** As typed; only ever handed to `deriveClientKeys`. */
+  newMasterPassword: string
+}
+
+/** pm-v1 change-password body, ADR-008 C §6 — no password, no key. */
+export interface ChangePasswordBody {
+  identifier: string
+  oldAuthProof: string
+  newVerifierSecret: string
+  newAuthProof: string
+  newVaultKeyEncrypted: string
+  newVaultKeyIv: string
+  newVaultKeyTag: string
+}
+
+/**
+ * Change the master password (ADR-008 B §1–§3, C §5/§6). Resolves once the
+ * server answered 200; every token of the account is then revoked server-side
+ * (B §5), so the caller must end the session and unlock again with the new
+ * password. Rejects with AuthError:
+ *  - `invalid-credentials` — server 401 (wrong proof, lockout), or the old
+ *    password failed to open the wrapped vault key locally (AES-GCM tag), in
+ *    which case no change request is sent at all;
+ *  - `rate-limited`, `network`, `bad-request`, `server`, `protocol` as elsewhere.
+ */
+export async function changeMasterPassword(
+  input: ChangePasswordInput,
+  options: AuthOptions = {},
+): Promise<void> {
+  const fetchImpl = options.fetch ?? defaultFetch
+  const { identifier, wrappedVaultKey } = input.account
+
+  // Current salt + verifierSecret (A §3.1). The salt stays the same (B §2).
+  options.onPhase?.('prelogin')
+  const { salt, verifierSecret } = await prelogin(fetchImpl, identifier)
+  const wrapped = decodeWrapped(wrappedVaultKey)
+
+  await enterPhase('deriving', options.onPhase)
+  // B §1: old keys from the OLD password — oldAuthProof + old vaultKey.
+  const oldKeys = await deriveClientKeys(input.oldMasterPassword, salt, verifierSecret)
+  let newKeys: Awaited<ReturnType<typeof deriveClientKeys>> | undefined
+  try {
+    // B §3: a NEW verifierSecret (32 B CSPRNG); new keys from the NEW password,
+    // same salt and KDF_PARAMS (B §2, C §5).
+    const newVerifierSecret = randomBytes(PM_V1_SIZES.verifierSecret)
+    newKeys = await deriveClientKeys(input.newMasterPassword, salt, newVerifierSecret)
+
+    // B §2 (architect decision, t_a2cc6e9c): move the wrapped vault key from the
+    // old vaultKey to the new one. A wrong old password fails here, on the
+    // AES-GCM tag, before anything is sent.
+    let rewrapped
+    try {
+      rewrapped = await rewrapVaultKey(oldKeys.vaultKey, newKeys.vaultKey, wrapped)
+    } catch {
+      throw new AuthError('invalid-credentials')
+    }
+
+    // C §6: ONE request carrying the old proof and every new value.
+    const body: ChangePasswordBody = {
+      identifier,
+      oldAuthProof: toBase64(oldKeys.authProof),
+      newVerifierSecret: toBase64(newVerifierSecret),
+      newAuthProof: toBase64(newKeys.authProof),
+      newVaultKeyEncrypted: toBase64(rewrapped.vaultKeyEncrypted),
+      newVaultKeyIv: toBase64(rewrapped.vaultKeyIv),
+      newVaultKeyTag: toBase64(rewrapped.vaultKeyTag),
+    }
+    oldKeys.authProof.fill(0)
+    newKeys.authProof.fill(0)
+
+    options.onPhase?.('changing')
+    const res = await postJson(fetchImpl, '/auth/change-password', JSON.stringify(body))
+    if (!res.ok) throw errorForStatus(res.status)
+    const json = await readJson(res)
+    if (
+      typeof json.id !== 'string' ||
+      typeof json.email !== 'string' ||
+      typeof json.username !== 'string'
+    ) {
+      throw new AuthError('protocol', res.status)
+    }
+  } finally {
+    oldKeys.authProof.fill(0)
+    newKeys?.authProof.fill(0)
+  }
 }

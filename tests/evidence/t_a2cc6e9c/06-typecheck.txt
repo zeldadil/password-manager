@@ -1,0 +1,11 @@
+
+> password-manager@0.1.0 typecheck /home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo
+> pnpm -r --parallel --filter '**' run typecheck
+
+Scope: 5 of 6 workspace projects
+apps/services/api typecheck$ tsc --noEmit
+apps/web typecheck$ tsc -b
+packages/crypto typecheck$ tsc --noEmit
+packages/crypto typecheck: Done
+apps/services/api typecheck: Done
+apps/web typecheck: Done

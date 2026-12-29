@@ -15,5 +15,20 @@ export function authenticatedTestSession(expiresInMs = 15 * 60 * 1000): SessionS
     expiresAt: Date.now() + expiresInMs,
     active: true,
     vaultKey: null,
+    // Synthetic account context (FE-OPB-2): an example.test identifier and
+    // filler bytes for the wrapped record (runs of 0x03 / 0x04 / 0x05).
+    account: {
+      identifier: 'test-user@example.test',
+      wrappedVaultKey: {
+        vaultKeyEncrypted: filler(32, 3),
+        vaultKeyIv: filler(12, 4),
+        vaultKeyTag: filler(16, 5),
+      },
+    },
   }
+}
+
+/** base64 of `length` bytes all equal to `byte`. */
+function filler(length: number, byte: number): string {
+  return btoa(String.fromCharCode(...new Array<number>(length).fill(byte)))
 }

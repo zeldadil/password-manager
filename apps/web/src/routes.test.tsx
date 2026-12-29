@@ -74,6 +74,7 @@ describe('route rendering', () => {
     ['Folders', '/folders'],
     ['Tags', '/tags'],
     ['Settings', '/settings'],
+    ['Change master password', '/settings/change-password'],
     ['Generator', '/generator'],
   ])('renders the %s screen at %s', (heading, path) => {
     renderAt(path)

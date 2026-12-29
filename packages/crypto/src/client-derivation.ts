@@ -24,6 +24,9 @@
  *   - The password bytes and `argon2Output` are zeroed after use (best effort: the
  *     JS string itself and the WASM heap copy inside argon2-browser cannot be wiped).
  *   - The unwrapped vault key is returned as a NON-extractable AES-GCM key.
+ *   - At a password change, `rewrapVaultKey` (B §2) moves the wrapped vault key
+ *     from the old `vaultKey` to the new one; its plaintext bytes never leave the
+ *     function and are zeroed before it returns.
  *
  * AR-1: no home-grown crypto — Argon2id from argon2-browser, HKDF/HMAC/AES-GCM from
  * WebCrypto. AR-4: no real secret appears in this file.
@@ -62,7 +65,8 @@ type SubtleCrypto = typeof globalThis.crypto.subtle;
 /** Output of the client derivation. */
 export interface ClientKeys {
   /** AES-256-GCM key (HKDF info "pm-v1/vault-encryption-key"). Non-extractable;
-   * usages: `encrypt` (wrap) and `unwrapKey`. Never transmitted. */
+   * usages: `encrypt` (wrap), `unwrapKey` (unlock) and `decrypt` (re-wrap at a
+   * password change, B §2). Never transmitted. */
   vaultKey: ClientCryptoKey;
   /** HMAC-SHA256(authVerifierKey, verifierSecret), 32 bytes. The only derived value
    * that leaves the client (A §1.3). Never log it. */
@@ -200,12 +204,13 @@ export async function deriveClientKeys(
     const s = subtle();
 
     // Both HKDF calls use salt = user.salt (A §1.2, C §5). L = 32 bytes each.
+    // 'decrypt' serves rewrapVaultKey only (password change, B §2).
     const vaultKey = await s.deriveKey(
       hkdfParams(salt, encoder.encode(PM_V1_INFO_VAULT_ENCRYPTION_KEY)),
       ikm,
       { name: 'AES-GCM', length: PM_V1_SIZES.vaultKey * 8 },
       false,
-      ['encrypt', 'unwrapKey'],
+      ['encrypt', 'decrypt', 'unwrapKey'],
     );
     // `length` is mandatory: WebCrypto's HMAC default is the hash block size (64 B),
     // while A §1.2 fixes L = 32.
@@ -230,21 +235,15 @@ export async function deriveClientKeys(
 
 const GCM_TAG_BITS = PM_V1_SIZES.vaultKeyTag * 8;
 
-/** Wrap a 32-byte vault key under `vaultKey` with AES-256-GCM: fresh random 12-byte
- * IV, 128-bit tag, no AAD (A §2.1 specifies none). The caller keeps ownership of
- * `plaintextVaultKey` (it is not modified). */
-export async function wrapVaultKey(
+/** AES-256-GCM seal of 32 plaintext bytes under `vaultKey`: fresh random 12-byte
+ * IV, 128-bit tag, no AAD. Does not copy or modify `plaintext`. */
+async function sealVaultKey(
   vaultKey: ClientCryptoKey,
-  plaintextVaultKey: Uint8Array,
+  plaintext: Uint8Array<ArrayBuffer>,
 ): Promise<WrappedVaultKey> {
-  requireBytes('plaintextVaultKey', plaintextVaultKey, PM_V1_SIZES.vaultKey);
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(PM_V1_SIZES.vaultKeyIv));
   const sealed = new Uint8Array(
-    await subtle().encrypt(
-      { name: 'AES-GCM', iv, tagLength: GCM_TAG_BITS },
-      vaultKey,
-      copyBytes(plaintextVaultKey),
-    ),
+    await subtle().encrypt({ name: 'AES-GCM', iv, tagLength: GCM_TAG_BITS }, vaultKey, plaintext),
   );
   // WebCrypto returns ciphertext || tag; the stored record keeps them apart (A §4.1).
   const split = sealed.byteLength - PM_V1_SIZES.vaultKeyTag;
@@ -255,6 +254,65 @@ export async function wrapVaultKey(
   };
 }
 
+/** ciphertext || tag, the input layout WebCrypto AES-GCM expects. */
+function joinSealed(wrapped: WrappedVaultKey): Uint8Array<ArrayBuffer> {
+  requireBytes('vaultKeyEncrypted', wrapped?.vaultKeyEncrypted, PM_V1_SIZES.vaultKey);
+  requireBytes('vaultKeyIv', wrapped.vaultKeyIv, PM_V1_SIZES.vaultKeyIv);
+  requireBytes('vaultKeyTag', wrapped.vaultKeyTag, PM_V1_SIZES.vaultKeyTag);
+  const sealed = new Uint8Array(PM_V1_SIZES.vaultKey + PM_V1_SIZES.vaultKeyTag);
+  sealed.set(wrapped.vaultKeyEncrypted, 0);
+  sealed.set(wrapped.vaultKeyTag, PM_V1_SIZES.vaultKey);
+  return sealed;
+}
+
+/** Wrap a 32-byte vault key under `vaultKey` with AES-256-GCM: fresh random 12-byte
+ * IV, 128-bit tag, no AAD (A §2.1 specifies none). The caller keeps ownership of
+ * `plaintextVaultKey` (it is not modified); the internal copy is zeroed. */
+export async function wrapVaultKey(
+  vaultKey: ClientCryptoKey,
+  plaintextVaultKey: Uint8Array,
+): Promise<WrappedVaultKey> {
+  requireBytes('plaintextVaultKey', plaintextVaultKey, PM_V1_SIZES.vaultKey);
+  const copy = copyBytes(plaintextVaultKey);
+  try {
+    return await sealVaultKey(vaultKey, copy);
+  } finally {
+    copy.fill(0);
+  }
+}
+
+/** Re-wrap the vault key for a password change (ADR-008 B §2; architect decision
+ * on t_a2cc6e9c): AES-256-GCM decrypt of `wrapped` under `oldVaultKey`, then
+ * AES-256-GCM encrypt of the same 32 bytes under `newVaultKey` with a fresh
+ * CSPRNG 12-byte IV. WebCrypto only — no new primitive.
+ *
+ * The session vault key is non-extractable, so `wrapKey` cannot be used; the
+ * plaintext bytes exist only inside this function and the intermediate buffer
+ * is zeroed before it returns, on every path. Rejects — with one generic error,
+ * no cause attached — on a wrong old key or an altered ciphertext, IV or tag.
+ * `wrapped` is not modified. Both keys need the usages `deriveClientKeys` gives
+ * `vaultKey` (`decrypt` on the old one, `encrypt` on the new one). */
+export async function rewrapVaultKey(
+  oldVaultKey: ClientCryptoKey,
+  newVaultKey: ClientCryptoKey,
+  wrapped: WrappedVaultKey,
+): Promise<WrappedVaultKey> {
+  const sealed = joinSealed(wrapped);
+  const iv = copyBytes(wrapped.vaultKeyIv);
+  let plaintext: Uint8Array<ArrayBuffer> | undefined;
+  try {
+    plaintext = new Uint8Array(
+      await subtle().decrypt({ name: 'AES-GCM', iv, tagLength: GCM_TAG_BITS }, oldVaultKey, sealed),
+    );
+    if (plaintext.byteLength !== PM_V1_SIZES.vaultKey) throw new Error('unexpected length');
+    return await sealVaultKey(newVaultKey, plaintext);
+  } catch {
+    throw new Error('pm-v1: vault key rewrap failed');
+  } finally {
+    plaintext?.fill(0);
+  }
+}
+
 /** Unwrap the vault key returned by `POST /auth/unlock` (A §3.2) into a
  * NON-extractable AES-256-GCM key (usages `encrypt`/`decrypt`). Rejects — with one
  * generic error — on a wrong key, an altered ciphertext, IV or tag. */
@@ -262,12 +320,7 @@ export async function unwrapVaultKey(
   vaultKey: ClientCryptoKey,
   wrapped: WrappedVaultKey,
 ): Promise<ClientCryptoKey> {
-  requireBytes('vaultKeyEncrypted', wrapped?.vaultKeyEncrypted, PM_V1_SIZES.vaultKey);
-  requireBytes('vaultKeyIv', wrapped.vaultKeyIv, PM_V1_SIZES.vaultKeyIv);
-  requireBytes('vaultKeyTag', wrapped.vaultKeyTag, PM_V1_SIZES.vaultKeyTag);
-  const sealed = new Uint8Array(PM_V1_SIZES.vaultKey + PM_V1_SIZES.vaultKeyTag);
-  sealed.set(wrapped.vaultKeyEncrypted, 0);
-  sealed.set(wrapped.vaultKeyTag, PM_V1_SIZES.vaultKey);
+  const sealed = joinSealed(wrapped);
   try {
     return await subtle().unwrapKey(
       'raw',
