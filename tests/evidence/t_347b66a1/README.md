@@ -7,7 +7,7 @@ checkout path replaced by `<repo>`.
 
 ## Finding: the behavior did not exist before this PR
 
-`red-before-fix.log` is the new test run against unmodified master (`ba14898`).
+`red-before-fix.txt` is the new test run against unmodified master (`ba14898`).
 Both cases fail at the first assertion: `expected '/vault' to be '/login'` and
 `expected '/tags' to be '/login'`. Cause: both pages built their `ApiClient`
 with `getRefreshToken: () => null`, so on a 401 the client never refreshed and
@@ -33,7 +33,7 @@ heading check, so the matcher change does not affect this result.
   built-in refresh posts an envelope to `/api/v1/auth/refresh`, which the API
   does not serve. That is why it stays disabled.
 
-## Criterion 1 — tests green (`green.log`)
+## Criterion 1 — tests green (`green.txt`)
 
 `Tests  4 passed (4)`. For VaultPage and for TagsPage:
 1. 401 on the screen's read, then a refused refresh: the app lands on `/login`
@@ -44,7 +44,7 @@ heading check, so the matcher change does not affect this result.
 2. 401, then an accepted refresh: the read is retried with `Bearer access-2`,
    the app stays on the screen, and exactly one refresh request goes out.
 
-## Criterion 2 — negative control (`negative-control.log`)
+## Criterion 2 — negative control (`negative-control.txt`)
 
 I deleted the line `      expire()` from the `catch` in `SessionProvider.extend()`
 (line 118) and ran the file. Result: `Tests  2 failed | 2 passed (4)`. Both

@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 <repo>/apps/web
+
+ ✓ src/auth/sessionRejection.test.tsx (4 tests) 269ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  17:31:54
+   Duration  1.87s (transform 397ms, setup 110ms, collect 583ms, tests 269ms, environment 478ms, prepare 88ms)
+
