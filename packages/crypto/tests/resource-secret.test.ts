@@ -73,6 +73,13 @@ async function importVaultKey(raw: Uint8Array, usages: string[] = ['encrypt', 'd
   return subtle.importKey('raw', new Uint8Array(raw), { name: 'AES-GCM' }, false, usages as Parameters<typeof subtle.importKey>[4]);
 }
 
+/** `{"v":1,"password":"pw<byte>"}` as raw bytes. With 0xff the bytes are invalid UTF-8, yet a
+ * lenient (non-fatal) decoder turns them into valid JSON with U+FFFD in the password. */
+function utf8WithInvalidByte(byte = 0xff): Uint8Array {
+  const enc = new TextEncoder();
+  return new Uint8Array([...enc.encode('{"v":1,"password":"pw'), byte, ...enc.encode('"}')]);
+}
+
 /** Expect the generic decryption error; return it for identity comparisons. */
 async function expectDecryptionFailed(p: Promise<unknown>): Promise<Error> {
   const err = await p.then(
@@ -299,6 +306,8 @@ describe('failures (ADR-010 §7): every case gives the same "decryption failed"'
       ['invalid JSON', ID_A, seal('{"v":1,"password":')],
       ['not JSON at all', ID_A, seal('pw-synth-1')],
       ['invalid UTF-8', ID_A, seal(new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]))],
+      // Valid JSON once a lenient decoder swaps 0xff for U+FFFD: pins the fatal decoder.
+      ['invalid UTF-8 inside a valid-JSON password', ID_A, seal(utf8WithInvalidByte())],
       ['v = 2', ID_A, seal('{"v":2,"password":"pw"}')],
       ['v = "1"', ID_A, seal('{"v":"1","password":"pw"}')],
       ['v missing', ID_A, seal('{"password":"pw"}')],
@@ -319,6 +328,15 @@ describe('failures (ADR-010 §7): every case gives the same "decryption failed"'
       seen.add(`${err.name}|${err.message}|${Object.keys(err).join(',')}`);
     }
     expect(seen.size).toBe(1);
+  });
+
+  it('invalid UTF-8 inside an otherwise valid JSON password is refused (fatal decoder, not U+FFFD)', async () => {
+    // Positive control: the same layout with an ASCII byte decrypts.
+    const ok = nodeSeal(rawVaultKey, aadOf(ID_A), utf8WithInvalidByte(0x41));
+    await expect(decryptResourceSecret(vaultKey, ID_A, ok)).resolves.toEqual({ v: 1, password: 'pwA' });
+    // 0xff is never valid UTF-8; a lenient decoder would return password 'pw\uFFFD'.
+    const bad = nodeSeal(rawVaultKey, aadOf(ID_A), utf8WithInvalidByte(0xff));
+    await expectDecryptionFailed(decryptResourceSecret(vaultKey, ID_A, bad));
   });
 
   it('the error carries no plaintext', async () => {

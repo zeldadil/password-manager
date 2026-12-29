@@ -23,6 +23,7 @@ declare -a NAMES=(
   "M11 JSON SyntaxError escapes the generic error"
   "M12 strict base64 check removed"
   "M13 IV drawn once per module, reused"
+  "M14 TextDecoder non-fatal (invalid UTF-8 becomes U+FFFD)"
 )
 declare -a SEDS=(
   's|additionalData: aad, ||'
@@ -38,6 +39,7 @@ declare -a SEDS=(
   's|  } catch {|  } catch (e) { if (e instanceof SyntaxError) throw e;|'
   's|!BASE64_RE.test(text)|false|'
   's|^const GCM_TAG_BITS = .*$|&\nconst MODULE_IV = globalThis.crypto.getRandomValues(new Uint8Array(12));|; s|const iv = globalThis.crypto.getRandomValues(new Uint8Array(RESOURCE_SECRET_SIZES.iv));|const iv = MODULE_IV;|'
+  "s|new TextDecoder('utf-8', { fatal: true })|new TextDecoder('utf-8', { fatal: false })|"
 )
 
 killed=0; survived=0

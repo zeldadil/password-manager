@@ -17,14 +17,15 @@ Commands run on branch `backend/t_daefb0ed-resource-secret`, based on master `1b
 | M2 AAD removed on encrypt only | round trip |
 | M3 fixed IV | two encryptions differ; `getRandomValues` called per call; 100 distinct IVs |
 | M13 IV drawn once, reused | same three tests |
+| M14 TextDecoder `fatal: false` (QA r1) | valid JSON whose password holds byte 0xff → `decryption failed` |
 
 The other mutants (lowercasing, AAD prefix, HKDF-key refusal, zeroing on encrypt/decrypt, `v = 1` check, unknown keys,
 generic error, strict base64) are listed in `mutants.out`.
 
 ## Test runs (local, this branch)
 
-- `packages/crypto`: `pnpm typecheck` clean; `npx vitest run` — 5 files, 140 tests passed
-  (30 in `tests/resource-secret.test.ts`).
+- `packages/crypto`: `pnpm typecheck` clean; `npx vitest run` — 5 files, 141 tests passed
+  (31 in `tests/resource-secret.test.ts`).
 - `apps/services/api`: `pnpm typecheck` clean; `npx vitest run` — 39 files, 929 tests passed.
 - `apps/web`: `pnpm typecheck` clean; `npx vitest run` — 43 files, 529 tests passed.
 - `node scripts/qa/scan-test-data.mjs`: 14 findings, the same as the master baseline. None are in the new files.
