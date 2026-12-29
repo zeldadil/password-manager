@@ -110,7 +110,8 @@ flowchart LR
 | Tool | Version | Notes |
 |---|---|---|
 | **Node.js** | **22.x** (pinned in [`.nvmrc`](.nvmrc) and CI `NODE_VERSION`; `engines.node` is `>=22 <23`) | Quick Start verified with Node **22.23.3**. Node 26 is known to break the web test suites (jsdom `AbortSignal` vs. the `undici`-backed global `fetch`); Node 23–25 are untested. `pnpm install` refuses unsupported versions (`ERR_PNPM_UNSUPPORTED_ENGINE`, `engine-strict=true` in [`.npmrc`](.npmrc)). `nvm use` or `fnm use` reads `.nvmrc`. |
-| **pnpm** | **9.12.0** (pinned via `packageManager`; `engines.pnpm` is `>=9.0.0`) | Enable with `corepack enable`, or run ad hoc with `npx pnpm@9.12.0 …`. |
+| **pnpm** | **9.12.0** (pinned via `packageManager`; `engines.pnpm` is `>=9.0.0`) | Enable with `corepack enable`. Without root on a system-wide Node (where `corepack enable` and `npm install -g` fail with `EACCES`), use a rootless route: `corepack enable --install-directory ~/.local/bin`, or `npm install -g --prefix ~/.local pnpm@9.12.0` (both need `~/.local/bin` on `PATH`), or run ad hoc with `npx pnpm@9.12.0 …`. Details: [setup guide §1](docs/development/setup.md#pnpm-without-root-on-a-system-wide-node). |
+| **C/C++ toolchain** | **required**: `python3`, `make`, `g++` | The pinned `better-sqlite3` 9.6.0 has no prebuilt binary for Node 22 (ABI v127), so `pnpm install` compiles it with node-gyp. Debian/Ubuntu: `sudo apt install build-essential python3`. macOS: `xcode-select --install`. |
 | **Git** | any recent 2.x | For cloning. |
 | **Docker** | **not required** | The V1 dev database is SQLite with zero external infrastructure. There is no Docker / Docker Compose setup on `master`; a PostgreSQL-based setup is **planned**, so no Docker version is pinned yet. |
 | **Firefox** | **no minimum pinned yet** | Only needed for the **planned** WebExtension. The manifest is Manifest V3 and sets no `strict_min_version`; Firefox enables MV3 by default from release 109, so use a current release. A minimum version will be pinned when the extension ships. |
@@ -120,11 +121,12 @@ flowchart LR
 **Platform notes**
 
 - **Linux** (Ubuntu is the team's reference environment): `better-sqlite3` and
-  `argon2` are native modules. They normally install from prebuilt binaries; if no
-  prebuild matches your platform, install a C/C++ toolchain and Python
-  (`sudo apt install build-essential python3`) so they can compile from source.
-- **macOS:** install the Xcode Command Line Tools (`xcode-select --install`) for the
-  same native-module fallback.
+  `argon2` are native modules. `argon2` installs from a bundled prebuilt binary, but
+  `better-sqlite3` 9.6.0 has none for Node 22 and is always compiled from source,
+  so the C/C++ toolchain above is required
+  (`sudo apt install build-essential python3`).
+- **macOS:** install the Xcode Command Line Tools (`xcode-select --install`), for
+  the same reason.
 - **Windows:** use [WSL2](https://learn.microsoft.com/en-us/windows/wsl/) with an
   Ubuntu distribution and follow the Linux notes. Native Windows is untested.
 
@@ -142,7 +144,9 @@ cd password-manager
 # 2. Use the pinned Node version (reads .nvmrc -> 22)
 nvm install && nvm use
 
-# 3. Install dependencies (pnpm 9.12.0 via corepack, or: npx pnpm@9.12.0 install)
+# 3. Install dependencies (pnpm 9.12.0 via corepack, or: npx pnpm@9.12.0 install).
+#    Needs the C/C++ toolchain (Prerequisites): better-sqlite3 is compiled here.
+#    No root on a system-wide Node? Use a rootless pnpm route (Prerequisites).
 corepack enable
 pnpm install
 
