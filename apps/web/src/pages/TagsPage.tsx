@@ -1,12 +1,12 @@
 import { useCallback, useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSession } from '../auth/SessionProvider'
-import { ApiClient } from '../api'
+import { useSessionRequest } from '../auth/useSessionRequest'
 import { tagApi, resourceTagApi, type Tag } from '../api/tags'
 import './TagsPage.css'
 
 export default function TagsPage() {
-  const { accessToken, expire } = useSession()
+  const { accessToken } = useSession()
   const queryClient = useQueryClient()
   const nameInputRef = useRef<HTMLInputElement>(null)
   const [createName, setCreateName] = useState('')
@@ -17,24 +17,18 @@ export default function TagsPage() {
   const [resourceTagInput, setResourceTagInput] = useState<string>('')
   const [patchingResourceId, setPatchingResourceId] = useState<string | null>(null)
 
-  const client = useCallback(
-    () =>
-      new ApiClient({
-        baseUrl: '/api/v1',
-        tokenStore: {
-          getAccessToken: () => accessToken,
-          getRefreshToken: () => null,
-          setTokens: () => {},
-          clear: () => {},
-        },
-        // App-level subscriber: an unrecoverable session ends at /login.
-        onUnauthorized: expire,
-      }),
-    [accessToken, expire],
-  )
-
-  const tagClient = tagApi(client())
-  const resourceTagClient = resourceTagApi(client())
+  // 401 → session refresh → retry once; a refused refresh ends at /login.
+  const sessionRequest = useSessionRequest()
+  const tagClient = {
+    list: () => sessionRequest((c) => tagApi(c).list()),
+    create: (input: { name: string; color: string | null }) =>
+      sessionRequest((c) => tagApi(c).create(input)),
+    delete: (id: string) => sessionRequest((c) => tagApi(c).delete(id)),
+  }
+  const resourceTagClient = {
+    setTags: (resourceId: string, tagIds: string[]) =>
+      sessionRequest((c) => resourceTagApi(c).setTags(resourceId, tagIds)),
+  }
 
   const {
     data: tagsEnvelope,

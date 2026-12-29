@@ -507,7 +507,7 @@ worker memory only, never in storage or content scripts.
 **Rationale:**
 
 - **Origin validation:** The web app and extension communicate via `postMessage`. The extension must verify that the
-  message origin is exactly the web app's origin (e.g., `https://vault.example.com`). The web app must verify that the
+  message origin is exactly the web app's origin (e.g., `https://vault.example.test`). The web app must verify that the
   message comes from the extension (via `moz-extension://` URL or a shared secret token exchanged at install time).
 - **Lock-state sync:** The extension needs to know whether the vault is locked to decide whether to allow
   autofill/search. This can be done via:
