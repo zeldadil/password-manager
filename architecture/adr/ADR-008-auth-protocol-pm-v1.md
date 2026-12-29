@@ -25,8 +25,9 @@ false positive on the word "secret" followed by a separator.
 
 ## Part C — Decisions and amendments (normative)
 
-1. **Unicode normalization (overrides A §1.4).** The client applies NFC (RFC 8265 OpaqueString profile) to
-   the master password before Argon2id, at registration, unlock and password change. It is frozen in
+1. **Unicode normalization (overrides A §1.4).** The client applies NFC (Unicode Normalization Form C)
+   only — not the full RFC 8265 OpaqueString profile — to the master password before Argon2id, at
+   registration, unlock and password change. It is frozen in
    `pm-v1`: changing it requires a new protocol version. A test vector with the same password in NFC and
    NFD form must derive identical keys.
 2. **`preloginFakeKey` lifecycle (A §7, question 1).** No scheduled rotation. Rotate only on suspected
