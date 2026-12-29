@@ -1,8 +1,17 @@
-/** @fileoverview BE-002h: Security tests — timing attacks, brute-force, token replay,
+/** @fileoverview BE-002h: Security tests — timing attacks, token replay,
  * JWT alg confusion, and secret-scan on logs.
  *
  * Test type: integration + unit (mixed).
- * Covers all five acceptance criteria from the task card.
+ *
+ * BE-OPB-5 (t_ee73a91a): the unlock-specific sections of this suite were built
+ * on the legacy master-password unlock and are rewritten for pm-v1 elsewhere:
+ *   - "timing-attack resistance" (unlock part) → tests/auth/unlock-security.test.ts
+ *     (same HMAC + timingSafeEqual shape for wrong proof / unknown account,
+ *     no server-side KDF) and tests/auth/unlock.test.ts (identical 401 bodies);
+ *   - "brute-force protection" → tests/auth/wrong-password.test.ts (lockout,
+ *     expiry, concurrency).
+ * What remains here does not depend on how unlock proves the password; tokens
+ * are obtained with the pm-v1 unlock body ({ identifier, authProof }).
  *
  * AR-3: Positive + negative tests per security concern.
  * AR-4: All data is synthetic (generated at test time).
@@ -22,7 +31,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHmac } from 'node:crypto';
-import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
+import { syntheticAccount } from '../helpers/pm-v1-register';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 function mkTempDir(prefix: string) {
@@ -35,10 +44,8 @@ function dbPathOf(dir: string) {
   return join(dir, 'test.db');
 }
 
-// ─── Shared credentials ────────────────────────────────────────────────────────
-const MASTER_PASSWORD='***' + 'x'.repeat(5);
-const EMAIL = 'security.test@example.test';
-const USERNAME = 'securitytest';
+// ─── Shared account (pm-v1, synthetic proof) ───────────────────────────────────
+const ACCOUNT = syntheticAccount({ email: 'security.test@example.test', username: 'securitytest' });
 
 // ─── Server factory (each suite passes its own db path) ───────────────────────
 async function createTestServer(dbPathParam: string): Promise<ReturnType<typeof createServer>> {
@@ -61,20 +68,16 @@ async function createTestServer(dbPathParam: string): Promise<ReturnType<typeof 
 async function registerUser(server: ReturnType<typeof createServer>) {
   const res = await server.inject({
     method: 'POST', url: '/auth/register',
-    payload: await legacyUnlockCompatRegisterBody({ masterPassword: MASTER_PASSWORD, email: EMAIL, username: USERNAME }),
+    payload: ACCOUNT.registerBody,
   });
   if (res.statusCode !== 201) throw new Error(`Register failed: ${res.statusCode}`);
   return res.json() as { id: string; email: string; username: string };
 }
 
-async function getTokenPair(
-  server: ReturnType<typeof createServer>,
-  email = EMAIL,
-  password = MASTER_PASSWORD,
-) {
+async function getTokenPair(server: ReturnType<typeof createServer>) {
   const res = await server.inject({
     method: 'POST', url: '/auth/unlock',
-    payload: { masterPassword: password, email },
+    payload: ACCOUNT.unlockBody(),
   });
   if (res.statusCode !== 200) throw new Error(`Unlock failed: ${res.statusCode}`);
   return res.json() as { accessToken: string; refreshToken: string; expiresIn: number };
@@ -93,23 +96,9 @@ function buildSignedToken(payload: object, secret: string): string {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// 1. TIMING-ATTACK RESISTANCE
+// 1. TIMING-ATTACK RESISTANCE (JWT part; unlock part → unlock-security.test.ts)
 // ═══════════════════════════════════════════════════════════════════════════════
 describe('BE-002h: Security — timing-attack resistance', () => {
-  let server: ReturnType<typeof createServer>;
-  let dir: string;
-
-  beforeAll(async () => {
-    dir = mkTempDir('pm-be002h-timing-');
-    server = await createTestServer(dbPathOf(dir));
-    await registerUser(server);
-  });
-
-  afterAll(async () => {
-    await server.close();
-    rmTempDir(dir);
-  });
-
   it('verifyAccessToken uses constant-time comparison (same-length wrong sig rejected)', () => {
     const secret = 'timing-test-secret-abc';
     const token = signAccessToken('user-timing', secret, 900, 'sess-timing');
@@ -127,194 +116,9 @@ describe('BE-002h: Security — timing-attack resistance', () => {
     parts[2] = fakeSig;
     expect(() => verifyAccessToken(parts.join('.'), secret)).toThrow('AUTH_INVALID_TOKEN');
   });
-
-  it('wrong password and unknown user return identical 401 (no timing-leaking status diff)', async () => {
-    const wrongPw = await server.inject({
-      method: 'POST', url: '/auth/unlock',
-      payload: { masterPassword: 'wrong-password-here', email: EMAIL },
-    });
-    const unknownUser = await server.inject({
-      method: 'POST', url: '/auth/unlock',
-      payload: { masterPassword: 'any-password', email: 'noone@example.test' },
-    });
-    expect(wrongPw.statusCode).toBe(401);
-    expect(unknownUser.statusCode).toBe(401);
-    expect(wrongPw.json()).toEqual(unknownUser.json());
-    expect(wrongPw.json().message).toBe('Invalid credentials');
-  });
-
-  it('non-existent user returns 401 (not 404) — dummy KDF burn path', async () => {
-    const res = await server.inject({
-      method: 'POST', url: '/auth/unlock',
-      payload: { masterPassword: 'some-password', email: 'nonexistent@example.test' },
-    });
-    expect(res.statusCode).toBe(401);
-    expect(res.json().error).toBe('Unauthorized');
-    expect(res.json().message).toBe('Invalid credentials');
-  });
-
-  it('error message never contains user-enumeration signals', async () => {
-    const scenarios = [
-      { payload: { masterPassword: 'wrongpass', email: EMAIL } },
-      { payload: { masterPassword: 'anypassword', email: 'unknown@example.test' } },
-      { payload: { masterPassword: 'wrongpass', username: 'noone' } },
-    ];
-    const bodies = [];
-    for (const { payload } of scenarios) {
-      const res = await server.inject({ method: 'POST', url: '/auth/unlock', payload });
-      expect(res.statusCode).toBe(401);
-      bodies.push(res.json());
-    }
-    for (let i = 1; i < bodies.length; i++) expect(bodies[i]).toEqual(bodies[0]);
-    const forbidden = ['not found', 'no user', 'does not exist', 'invalid password', 'wrong'];
-    for (const b of bodies) {
-      const msg = b.message.toLowerCase();
-      for (const word of forbidden) expect(msg).not.toContain(word);
-    }
-  });
 });
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// 2. BRUTE-FORCE PROTECTION
-// ═══════════════════════════════════════════════════════════════════════════════
-describe('BE-002h: Security — brute-force protection', () => {
-  let server: ReturnType<typeof createServer>;
-  let dir: string;
-  let freshEmail: string;
-  let freshUsername: string;
-
-  beforeAll(async () => {
-    dir = mkTempDir('pm-be002h-bf-');
-    server = await createTestServer(dbPathOf(dir));
-    freshEmail = `bf-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
-    freshUsername = `bfuser-${Date.now()}`;
-    await server.inject({
-      method: 'POST', url: '/auth/register',
-      payload: await legacyUnlockCompatRegisterBody({ masterPassword: MASTER_PASSWORD, email: freshEmail, username: freshUsername }),
-    });
-  });
-
-  afterAll(async () => {
-    await server.close();
-    rmTempDir(dir);
-  });
-
-  it('allows 4 consecutive wrong passwords without lockout', async () => {
-    for (let i = 0; i < 4; i++) {
-      const res = await server.inject({
-        method: 'POST', url: '/auth/unlock',
-        payload: { masterPassword: `wrongpass${i}`, email: freshEmail },
-      });
-      expect(res.statusCode).toBe(401);
-      expect(res.json().message).toBe('Invalid credentials');
-    }
-  });
-
-  it('5th consecutive wrong password returns 401 (lockout is silent — no threshold leak)', async () => {
-    const res = await server.inject({
-      method: 'POST', url: '/auth/unlock',
-      payload: { masterPassword: 'fifthwrong', email: freshEmail },
-    });
-    expect(res.statusCode).toBe(401);
-    expect(res.json().message).toBe('Invalid credentials');
-    expect(res.json().message).not.toContain('lock');
-    expect(res.json().message).not.toContain('too many');
-  });
-
-  it('correct password rejected during lockout', async () => {
-    const res = await server.inject({
-      method: 'POST', url: '/auth/unlock',
-      payload: { masterPassword: MASTER_PASSWORD, email: freshEmail },
-    });
-    expect(res.statusCode).toBe(401);
-    expect(res.json().message).toBe('Invalid credentials');
-  });
-
-  it('lockout persists across identifier type (username lookup also blocked)', async () => {
-    const res = await server.inject({
-      method: 'POST', url: '/auth/unlock',
-      payload: { masterPassword: MASTER_PASSWORD, username: freshUsername },
-    });
-    expect(res.statusCode).toBe(401);
-  });
-
-  it('unknown user during lockout returns identical 401 (no enumeration via lockout state)', async () => {
-    const res = await server.inject({
-      method: 'POST', url: '/auth/unlock',
-      payload: { masterPassword: 'anypassword', email: 'totally-fake@example.test' },
-    });
-    expect(res.statusCode).toBe(401);
-    expect(res.json()).toEqual({ error: 'Unauthorized', message: 'Invalid credentials' });
-  });
-
-  it('DB reflects failedAttempts=5 and lockedUntil set after lockout', async () => {
-    const { db: liveDb } = await import('../../src/db');
-    const { users } = await import('../../src/schema');
-    const { eq } = await import('drizzle-orm');
-    const rows = await liveDb.query.users.findMany({ where: eq(users.email, freshEmail) });
-    expect(rows).toHaveLength(1);
-    expect(rows[0]!.failedAttempts).toBe(5);
-    expect(rows[0]!.lockedUntil).not.toBeNull();
-    const lockedUntil = new Date(rows[0]!.lockedUntil!);
-    const now = new Date();
-    const diffMs = lockedUntil.getTime() - now.getTime();
-    expect(diffMs).toBeGreaterThanOrEqual(14 * 60 * 1000);
-    expect(diffMs).toBeLessThanOrEqual(16 * 60 * 1000);
-  });
-
-  it('successful unlock resets failedAttempts to 0 and clears lockedUntil', async () => {
-    const freshEmail2 = `reset-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
-    await server.inject({
-      method: 'POST', url: '/auth/register',
-      payload: await legacyUnlockCompatRegisterBody({ masterPassword: MASTER_PASSWORD, email: freshEmail2, username: `ruser-${Date.now()}` }),
-    });
-    await server.inject({
-      method: 'POST', url: '/auth/unlock',
-      payload: { masterPassword: 'wrongpass', email: freshEmail2 },
-    });
-    const res = await server.inject({
-      method: 'POST', url: '/auth/unlock',
-      payload: { masterPassword: MASTER_PASSWORD, email: freshEmail2 },
-    });
-    expect(res.statusCode).toBe(200);
-    const { db: liveDb } = await import('../../src/db');
-    const { users } = await import('../../src/schema');
-    const { eq } = await import('drizzle-orm');
-    const rows = await liveDb.query.users.findMany({ where: eq(users.email, freshEmail2) });
-    expect(rows[0]!.failedAttempts).toBe(0);
-    expect(rows[0]!.lockedUntil).toBeNull();
-  });
-
-  it('after lockout expiry, counter resets and a new wrong attempt starts from 1', async () => {
-    const freshEmail3 = `expiry-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
-    await server.inject({
-      method: 'POST', url: '/auth/register',
-      payload: await legacyUnlockCompatRegisterBody({ masterPassword: MASTER_PASSWORD, email: freshEmail3, username: `euser-${Date.now()}` }),
-    });
-    for (let i = 0; i < 5; i++) {
-      await server.inject({
-        method: 'POST', url: '/auth/unlock',
-        payload: { masterPassword: 'wrongpass', email: freshEmail3 },
-      });
-    }
-    // Simulate expiry
-    const { db: liveDb } = await import('../../src/db');
-    const { users } = await import('../../src/schema');
-    const { eq } = await import('drizzle-orm');
-    await liveDb
-      .update(users)
-      .set({ lockedUntil: new Date(Date.now() - 1000), failedAttempts: 0, updatedAt: new Date() })
-      .where(eq(users.email, freshEmail3));
-
-    await server.inject({
-      method: 'POST', url: '/auth/unlock',
-      payload: { masterPassword: 'wrongagain', email: freshEmail3 },
-    });
-    const rows = await liveDb.query.users.findMany({ where: eq(users.email, freshEmail3) });
-    expect(rows[0]!.failedAttempts).toBe(1);
-    expect(rows[0]!.lockedUntil).toBeNull();
-  });
-});
+// 2. BRUTE-FORCE PROTECTION → tests/auth/wrong-password.test.ts (BE-OPB-5).
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // 3. TOKEN REPLAY PROTECTION

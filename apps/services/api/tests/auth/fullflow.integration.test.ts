@@ -39,15 +39,18 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq, and, isNull } from 'drizzle-orm';
-import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
+import { derivedAccount, type DerivedTestAccount } from '../helpers/pm-v1-register';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be002g-'));
+/** Synthetic master phrase, derived client-side only (BE-OPB-5). */
+const PHRASE = 'test fullflow phrase 2024';
 const dbPath = join(tmpDir, 'test.db');
 
 describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
   let server: ReturnType<typeof createServer>;
   let registeredEmail: string;
   let registeredUsername: string;
+  let account: DerivedTestAccount;
   let registeredUserId: string;
 
   beforeAll(async () => {
@@ -65,14 +68,16 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
     server = createServer({ logger: false });
     await server.ready();
 
+    // BE-OPB-5: real pm-v1 client derivation (Argon2id → HKDF → authProof).
+    account = await derivedAccount({
+      masterPassword: PHRASE,
+      email: 'fullflow.test@example.test',
+      username: 'fullflowuser',
+    });
     const regRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: await legacyUnlockCompatRegisterBody({
-        masterPassword: 'test-fullflow-password-2024',
-        email: 'fullflow.test@example.test',
-        username: 'fullflowuser',
-      }),
+      payload: account.registerBody,
     });
     expect(regRes.statusCode).toBe(201);
     const rb = regRes.json() as { id: string; email: string; username: string };
@@ -96,10 +101,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const res = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       expect(res.statusCode).toBe(200);
       const body = res.json() as {
@@ -119,10 +121,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const uRes = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const token = (uRes.json() as { accessToken: string }).accessToken;
 
@@ -143,10 +142,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const uRes = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const token = (uRes.json() as { accessToken: string }).accessToken;
 
@@ -175,10 +171,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u1 = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const t1 = (u1.json() as { accessToken: string }).accessToken;
       await server.inject({
@@ -191,10 +184,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u2 = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       expect(u2.statusCode).toBe(200);
       const t2 = (u2.json() as { accessToken: string }).accessToken;
@@ -219,10 +209,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u1 = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const rt1 = (u1.json() as { refreshToken: string }).refreshToken;
 
@@ -236,10 +223,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u2 = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const rt2 = (u2.json() as { refreshToken: string }).refreshToken;
 
@@ -250,10 +234,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u1 = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const rt1 = (u1.json() as { refreshToken: string }).refreshToken;
       const t1 = (u1.json() as { accessToken: string }).accessToken;
@@ -268,10 +249,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
 
       // Old refresh token must be rejected.
@@ -287,10 +265,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u1 = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const t1 = (u1.json() as { accessToken: string }).accessToken;
 
@@ -303,10 +278,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
 
       const statusRes = await server.inject({
@@ -327,10 +299,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const uRes = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const token = (uRes.json() as { accessToken: string }).accessToken;
 
@@ -356,10 +325,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u1 = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const t1 = (u1.json() as { accessToken: string }).accessToken;
       await server.inject({
@@ -372,10 +338,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u2 = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const t2 = (u2.json() as { accessToken: string }).accessToken;
       await server.inject({
@@ -404,10 +367,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const uRes = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const token = (uRes.json() as { accessToken: string }).accessToken;
 
@@ -428,10 +388,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const uRes = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const token = (uRes.json() as { accessToken: string }).accessToken;
       await server.inject({
@@ -456,10 +413,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const uRes = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const token = (uRes.json() as { accessToken: string }).accessToken;
       await server.inject({
@@ -498,10 +452,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const uA = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const bA = uA.json() as { accessToken: string; refreshToken: string };
       sessionA_token = bA.accessToken;
@@ -511,10 +462,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const uB = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const bB = uB.json() as { accessToken: string; refreshToken: string };
       sessionB_token = bB.accessToken;
@@ -575,10 +523,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const uNew = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const newToken = (uNew.json() as { accessToken: string }).accessToken;
       expect(await statusCode(newToken)).toBe(200);
@@ -599,10 +544,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const tokens: string[] = [(u.json() as { refreshToken: string }).refreshToken];
 
@@ -665,20 +607,14 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const uA = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const rtA0 = (uA.json() as { refreshToken: string }).refreshToken;
 
       const uB = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const rtB0 = (uB.json() as { refreshToken: string }).refreshToken;
 
@@ -738,10 +674,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const rt = (u.json() as { refreshToken: string }).refreshToken;
       const t = (u.json() as { accessToken: string }).accessToken;
@@ -766,10 +699,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u1 = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const rt1 = (u1.json() as { refreshToken: string }).refreshToken;
       const t1 = (u1.json() as { accessToken: string }).accessToken;
@@ -783,10 +713,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const u2 = await server.inject({
         method: 'POST',
         url: '/auth/unlock',
-        payload: {
-          masterPassword: 'test-fullflow-password-2024',
-          email: registeredEmail,
-        },
+        payload: account.unlockBody(registeredEmail),
       });
       const rt2 = (u2.json() as { refreshToken: string }).refreshToken;
 

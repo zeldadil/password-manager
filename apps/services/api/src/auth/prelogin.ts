@@ -123,9 +123,21 @@ function storedKdfParams(value: unknown): typeof KDF_PARAMS {
  * over a username match. */
 async function findUser(identifier: string) {
   const rows = await db.query.users.findMany({
-    where: or(eq(users.email, identifier), eq(users.username, identifier)),
+    where: identifierMatch(identifier),
     limit: 2,
   });
+  return pickIdentifiedUser(rows, identifier);
+}
+
+/** WHERE clause of the A §3.2 step 1 lookup, shared with unlock.ts so both
+ * steps resolve the same account. `identifier` is already normalized. */
+export function identifierMatch(identifier: string) {
+  return or(eq(users.email, identifier), eq(users.username, identifier));
+}
+
+/** At most two rows match (one by email, one by username); the email match
+ * wins. Shared with unlock.ts. */
+export function pickIdentifiedUser<T extends { email: string }>(rows: T[], identifier: string): T | undefined {
   return rows.find((row) => row.email === identifier) ?? rows[0];
 }
 

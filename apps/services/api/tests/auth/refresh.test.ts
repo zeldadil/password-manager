@@ -25,7 +25,10 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq, and, desc, isNull } from 'drizzle-orm';
-import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
+import { syntheticAccount } from '../helpers/pm-v1-register';
+
+/** pm-v1 account (BE-OPB-5): opaque synthetic proof, enough to get tokens. */
+const ACCOUNT = syntheticAccount({ email: 'refresh.test@example.test', username: 'refreshtest' });
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be002d-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -55,11 +58,7 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
     const regRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: await legacyUnlockCompatRegisterBody({
-        masterPassword: 'test-refresh-password-98765',
-        email: 'refresh.test@example.test',
-        username: 'refreshtest',
-      }),
+      payload: ACCOUNT.registerBody,
     });
     expect(regRes.statusCode).toBe(201);
     const rb = regRes.json() as { id: string; email: string; username: string };
@@ -69,10 +68,7 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
     const unlockRes = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-refresh-password-98765',
-        email: registeredEmail,
-      },
+      payload: ACCOUNT.unlockBody(registeredEmail),
     });
     expect(unlockRes.statusCode).toBe(200);
     const ub = unlockRes.json() as { accessToken: string; refreshToken: string };
@@ -177,7 +173,7 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
     const uRes = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { masterPassword: 'test-refresh-password-98765', email: registeredEmail },
+      payload: ACCOUNT.unlockBody(registeredEmail),
     });
     const ub = uRes.json() as { refreshToken: string };
     const freshRt = ub.refreshToken;
@@ -219,7 +215,7 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
     const uRes = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { masterPassword: 'test-refresh-password-98765', email: registeredEmail },
+      payload: ACCOUNT.unlockBody(registeredEmail),
     });
     expect(uRes.statusCode).toBe(200);
     const ub = uRes.json() as { accessToken: string; refreshToken: string };
@@ -268,7 +264,7 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
     const uRes = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { masterPassword: 'test-refresh-password-98765', email: registeredEmail },
+      payload: ACCOUNT.unlockBody(registeredEmail),
     });
     expect(uRes.statusCode).toBe(200);
     const ub = uRes.json() as { accessToken: string; refreshToken: string };
@@ -308,7 +304,7 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
     const uRes = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { masterPassword: 'test-refresh-password-98765', email: registeredEmail },
+      payload: ACCOUNT.unlockBody(registeredEmail),
     });
     const rt = (uRes.json() as { refreshToken: string }).refreshToken;
 

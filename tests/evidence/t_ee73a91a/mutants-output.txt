@@ -1,0 +1,20 @@
+KILLED       M1 no lockout check (step 2 skipped)
+KILLED       M2 unknown account: no HMAC, no compare
+KILLED       M3 Buffer.equals instead of timingSafeEqual
+KILLED       M4 threshold 6 instead of 5
+KILLED       M5 lockout 10 min instead of 15
+KILLED       M6 expired lockout does not reset counter
+KILLED       M7 success does not reset counter
+KILLED       M8 401 body gains a message field
+KILLED       M9 HMAC key = random for known accounts
+KILLED       M10 unknown account: fixed (zero) salt
+KILLED       M11 unknown account: fixed (zero) target
+KILLED       M12 wrapped key fields swapped (iv/tag)
+KILLED       M13 wrong attempts while locked are counted
+KILLED       M14 authProof logged
+KILLED       M15 identifier not normalized
+KILLED       M16 authProof size not enforced
+KILLED       M17 masterPassword field accepted
+KILLED       M18 lenient base64 (Buffer.from)
+restored     src/auth/unlock.ts
+restored     src/auth/unlock-body.ts

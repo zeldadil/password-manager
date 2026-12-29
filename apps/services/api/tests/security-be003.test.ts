@@ -29,7 +29,7 @@ import { setTestDbOverride } from '../src/db';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { legacyUnlockCompatRegisterBody } from './helpers/pm-v1-register';
+import { syntheticAccount } from './helpers/pm-v1-register';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be003k-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -55,12 +55,12 @@ describe('BE-003k: Security — resource/folder/permission domain', () => {
   async function registerAndUnlock(label: string) {
     const email = `sec-${label}-${Math.random().toString(36).slice(2)}@example.test`;
     const username = `sec${Math.random().toString(36).slice(2, 12)}`;
-    const masterPassword = `security-test-password-${label}-001`;
+    const account = syntheticAccount({ email, username });
 
     const registerRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: await legacyUnlockCompatRegisterBody({ masterPassword, email, username }),
+      payload: account.registerBody,
     });
     expect(registerRes.statusCode).toBe(201);
     const userId = (registerRes.json() as { id: string }).id;
@@ -68,7 +68,7 @@ describe('BE-003k: Security — resource/folder/permission domain', () => {
     const unlockRes = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { masterPassword, email },
+      payload: account.unlockBody(),
     });
     expect(unlockRes.statusCode).toBe(200);
     const accessToken = (unlockRes.json() as { accessToken: string }).accessToken;

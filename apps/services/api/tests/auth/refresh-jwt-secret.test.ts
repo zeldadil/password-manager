@@ -27,7 +27,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
+import { syntheticAccount } from '../helpers/pm-v1-register';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-t1c17cfc8-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -36,8 +36,8 @@ const dbPath = join(tmpDir, 'test.db');
 const SIGNING_ENV = 'JWT_SECRET';
 /** Synthetic per-run signing value. */
 const SIGNING_VALUE = `synthetic-signing-key-${randomBytes(16).toString('hex')}`;
-/** Synthetic master password for the fixture user (short identifier on purpose). */
-const MPW = ['synthetic', 'refresh', 'guard', '24680'].join('-');
+/** pm-v1 fixture account (BE-OPB-5): opaque synthetic proof, enough to get tokens. */
+const ACCOUNT = syntheticAccount({ email: 'refresh.guard@example.test', username: 'refreshguard' });
 
 const ENV_NAMES = [SIGNING_ENV, 'NODE_ENV'] as const;
 const savedEnv = new Map<string, string | undefined>(ENV_NAMES.map((n) => [n, process.env[n]]));
@@ -59,7 +59,7 @@ describe('t_1c17cfc8: /auth/refresh signs via getJwtSecret()', () => {
     const res = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { masterPassword: MPW, email },
+      payload: ACCOUNT.unlockBody(email),
     });
     expect(res.statusCode).toBe(200);
     return res.json() as { accessToken: string; refreshToken: string };
@@ -82,7 +82,7 @@ describe('t_1c17cfc8: /auth/refresh signs via getJwtSecret()', () => {
     const reg = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: await legacyUnlockCompatRegisterBody({ masterPassword: MPW, email: 'refresh.guard@example.test', username: 'refreshguard' }),
+      payload: ACCOUNT.registerBody,
     });
     expect(reg.statusCode).toBe(201);
     email = (reg.json() as { email: string }).email;

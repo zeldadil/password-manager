@@ -10,6 +10,11 @@ export default defineConfig({
     globals: false,
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // BE-OPB-5 (t_ee73a91a): the auth suites run the REAL pm-v1 client
+    // derivation (tests/helpers/pm-v1-register.ts → @password-manager/crypto/client),
+    // which needs argon2-browser's WASM loaded under Node. Same setup file as
+    // packages/crypto (it only installs the library's documented loader hook).
+    setupFiles: [resolve(import.meta.dirname, '../../../packages/crypto/tests/setup/argon2-browser-node.ts')],
     // t_5c4529f3: run test FILES one at a time.
     //
     // Most integration files drive real /auth/register + /auth/unlock calls,

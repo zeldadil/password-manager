@@ -1,327 +1,263 @@
-/** @fileoverview BE-002b unlock endpoint integration tests.
-
- * Test type: integration (spins up real Fastify server via createServer()).
- * Covers:
- *   AC1 — POST /auth/unlock accepts master password, runs KDF, decrypts vault key
- *   AC2 — Returns short-lived JWT (15m) + refresh token (30d rotation)
+/** @fileoverview POST /auth/unlock on pm-v1 — integration tests (BE-OPB-5,
+ * t_ee73a91a; ADR-008 A §3.2, C §8).
  *
- * Prerequisite: a registered user exists in the test DB. We register one in
- * beforeAll using the existing register endpoint.
+ * Test type: integration (real Fastify server + migrated SQLite file + the REAL
+ * pm-v1 client derivation from @password-manager/crypto/client).
  *
- * AR-3: Positive + negative tests per crypto change.
- * AR-4: All data is synthetic (generated at test time).
+ * Covers (card AC1–AC3):
+ *   - success through the full client flow: prelogin → derive → unlock → the
+ *     CLIENT unwraps the returned vault key and gets the key it registered;
+ *   - the server returns the wrapped vault key exactly as stored (never unwrapped);
+ *   - wrong master password / wrong authProof / unknown account: same status,
+ *     byte-identical body `{ "error": "Invalid credentials" }`;
+ *   - identifier = email or username, lowercased and trimmed (A §3.2 step 1);
+ *   - malformed bodies (incl. the legacy `{ masterPassword, email }`) → 400 that
+ *     does not depend on whether the account exists;
+ *   - authProof is not stored; verifier columns unchanged by an unlock.
+ *
+ * Replaces the legacy master-password suite (BE-002b). AR-4: synthetic data.
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import './test-env';
-import Database from 'better-sqlite3';
-import { drizzle } from 'drizzle-orm/better-sqlite3';
-import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
-import * as schema from '../../src/schema';
-import { createServer } from '../../src/server';
-import { setTestDbOverride } from '../../src/db';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
+import { randomBytes } from 'node:crypto';
+import { eq } from 'drizzle-orm';
+import { users, sessions, refreshTokens } from '../../src/schema';
+import { verifyAccessToken, getJwtSecret } from '../../src/auth/jwt';
+import { createTestServer, type TestServer } from '../helpers/test-server';
+import {
+  derivedAccount,
+  registerAccount,
+  clientUnlock,
+  sameVaultKey,
+  syntheticAccount,
+  type DerivedTestAccount,
+} from '../helpers/pm-v1-register';
 
-const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be002b-'));
-const dbPath = join(tmpDir, 'test.db');
+const PHRASE = 'synthetic unlock phrase 0001';
+const OTHER_PHRASE = 'synthetic unlock phrase 0002';
+const INVALID = { error: 'Invalid credentials' };
 
-describe('BE-002b: POST /auth/unlock', () => {
-  let server: ReturnType<typeof createServer>;
-  let registeredUserId: string;
-  let registeredEmail: string;
-  let registeredUsername: string;
+describe('BE-OPB-5: POST /auth/unlock (pm-v1)', () => {
+  let t: TestServer;
+  let account: DerivedTestAccount;
+  let userId: string;
+
+  const unlock = (payload: unknown) =>
+    t.server.inject({ method: 'POST', url: '/auth/unlock', payload: payload as object });
 
   beforeAll(async () => {
-    // 1. Create the DB file and run migrations.
-    const setupDb = new Database(dbPath);
-    setupDb.exec('PRAGMA foreign_keys = ON;');
-    const migratedDb = drizzle(setupDb, { schema });
-    migrate(migratedDb, { migrationsFolder: `${import.meta.dirname}/../../migrations` });
-    setupDb.close();
-
-    // 2. Re-open a fresh drizzle connection to the now-migrated file.
-    const sql = new Database(dbPath);
-    sql.exec('PRAGMA foreign_keys = ON;');
-    const liveDb = drizzle(sql, { schema });
-
-    // 3. Override the server's db singleton BEFORE creating the server.
-    setTestDbOverride(liveDb);
-
-    // 4. Create the server.
-    server = createServer({ logger: false });
-    await server.ready();
-
-    // 5. Register a test user via the register endpoint.
-    const registerRes = await server.inject({
-      method: 'POST',
-      url: '/auth/register',
-      payload: await legacyUnlockCompatRegisterBody({
-        masterPassword: 'test-unlock-password-12345',
-        email: 'unlock.test@example.test',
-        username: 'unlocktest',
-      }),
+    t = await createTestServer('pm-opb5-unlock-');
+    account = await derivedAccount({
+      email: 'unlock.opb5@example.test',
+      username: 'unlockopb5',
+      masterPassword: PHRASE,
     });
-
-    expect(registerRes.statusCode).toBe(201);
-    const registerBody = registerRes.json();
-    registeredUserId = registerBody.id;
-    registeredEmail = registerBody.email;
-    registeredUsername = registerBody.username;
+    userId = (await registerAccount(t.server, account)).id;
   });
 
   afterAll(async () => {
-    await server.close();
-    try {
-      rmSync(tmpDir, { recursive: true, force: true });
-    } catch {
-      // ignore
-    }
+    await t.close();
   });
 
-  // ── Positive: happy path unlock ─────────────────────────────────────────────
+  // ── Success (AC2) ───────────────────────────────────────────────────────────
 
-  it('AC1: accepts master password, runs KDF, decrypts vault key — returns 200', async () => {
-    const res = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-unlock-password-12345',
-        email: registeredEmail,
-      },
-    });
-
+  it('full client flow: prelogin → derive → unlock → client unwraps its own vault key', async () => {
+    const { preloginStatus, unlock: res, vaultKey } = await clientUnlock(t.server, account.email, PHRASE);
+    expect(preloginStatus).toBe(200);
     expect(res.statusCode).toBe(200);
-    const body = res.json();
-
-    // AC1: response contains the expected token fields
-    expect(body).toHaveProperty('accessToken');
-    expect(body).toHaveProperty('refreshToken');
-    expect(body).toHaveProperty('expiresIn');
-    expect(body).toHaveProperty('tokenType', 'Bearer');
+    expect(vaultKey).toBeDefined();
+    expect(await sameVaultKey(vaultKey!, account.plaintextVaultKey)).toBe(true);
   });
 
-  it('AC2: access token is a valid JWT with 15-minute expiry', async () => {
-    const res = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-unlock-password-12345',
-        username: registeredUsername,
-      },
-    });
-
+  it('200 body has exactly the A §3.2 fields, in order', async () => {
+    const res = await unlock(account.unlockBody());
     expect(res.statusCode).toBe(200);
     const body = res.json();
-
-    // AC2a: access token is a 3-segment JWT
-    const tokenParts = body.accessToken.split('.');
-    expect(tokenParts).toHaveLength(3);
-
-    // AC2b: expiresIn is 900 (15 minutes in seconds)
+    expect(Object.keys(body)).toEqual([
+      'accessToken',
+      'refreshToken',
+      'expiresIn',
+      'tokenType',
+      'vaultKeyEncrypted',
+      'vaultKeyIv',
+      'vaultKeyTag',
+    ]);
+    expect(body.tokenType).toBe('Bearer');
     expect(body.expiresIn).toBe(900);
-
-    // AC2c: refresh token is a non-empty hex string
-    expect(body.refreshToken).toBeTruthy();
-    expect(body.refreshToken).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it('unlocks with username instead of email', async () => {
-    const res = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-unlock-password-12345',
-        username: registeredUsername,
-      },
-    });
-
-    expect(res.statusCode).toBe(200);
-    const body = res.json();
-    expect(body.accessToken).toBeTruthy();
-    expect(body.refreshToken).toBeTruthy();
+  it('returns the wrapped vault key exactly as registered/stored (the server does not unwrap it)', async () => {
+    const body = (await unlock(account.unlockBody())).json();
+    expect(body.vaultKeyEncrypted).toBe(account.registerBody.vaultKeyEncrypted);
+    expect(body.vaultKeyIv).toBe(account.registerBody.vaultKeyIv);
+    expect(body.vaultKeyTag).toBe(account.registerBody.vaultKeyTag);
+    const row = t.db.select().from(users).where(eq(users.id, userId)).get()!;
+    expect(Buffer.from(body.vaultKeyEncrypted, 'base64').equals(row.vaultKeyEncrypted)).toBe(true);
+    expect(Buffer.from(body.vaultKeyIv, 'base64').equals(row.vaultKeyIv)).toBe(true);
+    expect(Buffer.from(body.vaultKeyTag, 'base64').equals(row.vaultKeyTag)).toBe(true);
   });
 
-  // ── Negative: wrong password ────────────────────────────────────────────────
+  it('access token is a valid JWT for this user, 15-minute expiry', async () => {
+    const before = Math.floor(Date.now() / 1000);
+    const body = (await unlock(account.unlockBody())).json();
+    const decoded = verifyAccessToken(body.accessToken, getJwtSecret());
+    expect(decoded.userId).toBe(userId);
+    expect(decoded.exp - before).toBeGreaterThanOrEqual(899);
+    expect(decoded.exp - before).toBeLessThanOrEqual(901);
+  });
 
-  it('returns 401 for wrong master password', async () => {
-    const res = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'wrong-password-xyz',
-        email: registeredEmail,
-      },
+  it('each unlock creates a session and a refresh token row, with a fresh refresh token', async () => {
+    const a = (await unlock(account.unlockBody())).json();
+    const b = (await unlock(account.unlockBody())).json();
+    expect(a.refreshToken).not.toBe(b.refreshToken);
+    const s = t.db.select().from(sessions).where(eq(sessions.userId, userId)).all();
+    const r = t.db.select().from(refreshTokens).where(eq(refreshTokens.userId, userId)).all();
+    expect(s.length).toBeGreaterThanOrEqual(2);
+    expect(r.length).toBe(s.length);
+  });
+
+  it('identifier may be the username', async () => {
+    expect((await unlock(account.unlockBody('unlockopb5'))).statusCode).toBe(200);
+  });
+
+  it('identifier is lowercased and trimmed (A §3.2 step 1)', async () => {
+    expect((await unlock(account.unlockBody('  Unlock.OPB5@Example.TEST \t'))).statusCode).toBe(200);
+    expect((await unlock(account.unlockBody(' UNLOCKOPB5 '))).statusCode).toBe(200);
+  });
+
+  it('the response carries no verifier or KDF material', async () => {
+    const raw = (await unlock(account.unlockBody())).payload;
+    for (const key of ['salt', 'verifierSecret', 'serverSalt', 'verifierHash', 'authProof', 'kdfParams']) {
+      expect(raw).not.toContain(`"${key}"`);
+    }
+    const row = t.db.select().from(users).where(eq(users.id, userId)).get()!;
+    for (const bytes of [row.salt, row.verifierSecret, row.serverSalt, row.verifierHash]) {
+      expect(raw).not.toContain(bytes.toString('base64'));
+    }
+    expect(raw).not.toContain(account.authProof);
+  });
+
+  // ── Failures (AC1, AC3) ─────────────────────────────────────────────────────
+
+  it('wrong master password (real derivation) → 401 Invalid credentials', async () => {
+    const { unlock: res, vaultKey } = await clientUnlock(t.server, account.email, OTHER_PHRASE, {
+      remoteAddress: '192.0.2.10',
     });
-
     expect(res.statusCode).toBe(401);
-    const body = res.json();
-    expect(body.error).toBe('Unauthorized');
-    // BE-002e: generic error — must not distinguish wrong password from unknown user.
-    expect(body.message).toBe('Invalid credentials');
+    expect(res.json()).toEqual(INVALID);
+    expect(vaultKey).toBeUndefined();
+    // Reset the counter for the following tests.
+    expect((await unlock(account.unlockBody())).statusCode).toBe(200);
   });
 
-  // ── Negative: user not found ────────────────────────────────────────────────
-  //
-  // BE-002e: user enumeration prevention — unknown users get the SAME 401
-  // "Invalid credentials" response as wrong passwords. Returning 404 here
-  // would let an attacker enumerate valid emails/usernames.
-
-  it('returns 401 (generic error) for unknown email — no user enumeration', async () => {
-    const res = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'any-password-here',
-        email: 'nonexistent@example.test',
-      },
-    });
-
+  it('wrong authProof (random 32 bytes) → 401 Invalid credentials', async () => {
+    const res = await unlock({ identifier: account.email, authProof: randomBytes(32).toString('base64') });
     expect(res.statusCode).toBe(401);
-    const body = res.json();
-    expect(body.error).toBe('Unauthorized');
-    expect(body.message).toBe('Invalid credentials');
+    expect(res.json()).toEqual(INVALID);
+    expect((await unlock(account.unlockBody())).statusCode).toBe(200);
   });
 
-  it('returns 401 (generic error) for unknown username — no user enumeration', async () => {
-    const res = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'any-password-here',
-        username: 'nonexistentuser',
-      },
-    });
-
+  it('a valid proof of ANOTHER account does not unlock this one', async () => {
+    const other = syntheticAccount({ email: 'unlock.other@example.test', username: 'unlockother' });
+    await registerAccount(t.server, other);
+    const res = await unlock({ identifier: account.email, authProof: other.authProof });
     expect(res.statusCode).toBe(401);
-    const body = res.json();
-    expect(body.error).toBe('Unauthorized');
-    expect(body.message).toBe('Invalid credentials');
+    expect((await unlock(other.unlockBody())).statusCode).toBe(200);
+    expect((await unlock(account.unlockBody())).statusCode).toBe(200);
   });
 
-  // ── Negative: missing identifier ────────────────────────────────────────────
-
-  it('returns 400 when neither email nor username is provided', async () => {
-    const res = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-unlock-password-12345',
-      },
+  it('unknown account → same status, same bytes, same content-type as a wrong proof', async () => {
+    const wrong = await unlock({ identifier: account.email, authProof: randomBytes(32).toString('base64') });
+    const unknownEmail = await unlock({
+      identifier: 'nobody.opb5@example.test',
+      authProof: randomBytes(32).toString('base64'),
     });
-
-    expect(res.statusCode).toBe(400);
-    const body = res.json();
-    expect(body.error).toBe('Bad Request');
-    expect(body.message).toContain('email or username');
+    const unknownUsername = await unlock({ identifier: 'nobodyopb5', authProof: account.authProof });
+    for (const res of [unknownEmail, unknownUsername]) {
+      expect(res.statusCode).toBe(wrong.statusCode);
+      expect(res.payload).toBe(wrong.payload);
+      expect(res.headers['content-type']).toBe(wrong.headers['content-type']);
+    }
+    expect(wrong.statusCode).toBe(401);
+    expect(JSON.parse(wrong.payload)).toEqual(INVALID);
+    expect((await unlock(account.unlockBody())).statusCode).toBe(200);
   });
 
-  // ── Negative: short password ────────────────────────────────────────────────
-
-  it('returns 400 for password shorter than 8 characters', async () => {
-    const res = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'short',
-        email: registeredEmail,
-      },
+  it('unknown account through the full client flow (fake prelogin params) → same 401', async () => {
+    const { preloginStatus, unlock: res } = await clientUnlock(t.server, 'ghost.opb5@example.test', PHRASE, {
+      remoteAddress: '192.0.2.11',
     });
-
-    expect(res.statusCode).toBe(400);
-  });
-
-  // ── Negative: missing master password ───────────────────────────────────────
-
-  it('returns 400 when masterPassword is missing', async () => {
-    const res = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        email: registeredEmail,
-      },
-    });
-
-    expect(res.statusCode).toBe(400);
-  });
-
-  // ── Negative: both email and username wrong ─────────────────────────────────
-  //
-  // BE-002e: returns 401 (generic error) — not 404 — to prevent user enumeration.
-
-  it('returns 401 (generic error) when both email and username are incorrect', async () => {
-    const res = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-unlock-password-12345',
-        email: 'wrong@example.test',
-        username: 'wronguser',
-      },
-    });
-
+    expect(preloginStatus).toBe(200);
     expect(res.statusCode).toBe(401);
-    const body = res.json();
-    expect(body.error).toBe('Unauthorized');
-    expect(body.message).toBe('Invalid credentials');
+    expect(res.json()).toEqual(INVALID);
   });
 
-  // ── Security: response does not leak KDF material ──────────────────────────
-
-  it('response does not leak salt, ciphertext, iv, or tag', async () => {
-    const res = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-unlock-password-12345',
-        email: registeredEmail,
-      },
-    });
-
-    expect(res.statusCode).toBe(200);
-    const body = res.json();
-
-    expect(body).not.toHaveProperty('salt');
-    expect(body).not.toHaveProperty('vaultKeyEncrypted');
-    expect(body).not.toHaveProperty('vaultKeyIv');
-    expect(body).not.toHaveProperty('vaultKeyTag');
-    expect(body).not.toHaveProperty('kdfParams');
-    expect(body).not.toHaveProperty('masterPassword');
-
-    // Only the expected keys should be present
-    expect(Object.keys(body).sort()).toEqual(
-      ['accessToken', 'expiresIn', 'refreshToken', 'tokenType'].sort(),
-    );
+  it('unknown account writes nothing (no user row, no counter anywhere)', async () => {
+    const before = t.db.select().from(users).all();
+    await unlock({ identifier: 'nobody2.opb5@example.test', authProof: randomBytes(32).toString('base64') });
+    const after = t.db.select().from(users).all();
+    expect(after.length).toBe(before.length);
+    expect(after.map((u) => [u.id, u.failedAttempts])).toEqual(before.map((u) => [u.id, u.failedAttempts]));
   });
 
-  // ── Refresh token rotation: new unlock issues a different refresh token ─────
+  // ── Malformed bodies → 400, independent of the account ─────────────────────
 
-  it('issue a different refresh token on each unlock attempt', async () => {
-    const res1 = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-unlock-password-12345',
-        email: registeredEmail,
-      },
+  const proof32 = () => randomBytes(32).toString('base64');
+  const malformed: Array<[string, (id: string) => unknown, string]> = [
+    ['legacy { masterPassword, email } body', (id) => ({ masterPassword: PHRASE, email: id }), '/masterPassword'],
+    [
+      'masterPassword next to a valid proof',
+      (id) => ({ identifier: id, authProof: proof32(), masterPassword: PHRASE }),
+      '/masterPassword',
+    ],
+    ['unknown extra field', (id) => ({ identifier: id, authProof: proof32(), email: id }), '/email'],
+    ['missing authProof', (id) => ({ identifier: id }), ''],
+    ['authProof of 31 bytes', (id) => ({ identifier: id, authProof: randomBytes(31).toString('base64') }), '/authProof'],
+    ['authProof of 33 bytes', (id) => ({ identifier: id, authProof: randomBytes(33).toString('base64') }), '/authProof'],
+    ['authProof unpadded', (id) => ({ identifier: id, authProof: proof32().replace(/=+$/, '') }), '/authProof'],
+    ['authProof url-safe alphabet', (id) => ({ identifier: id, authProof: '-_' + proof32().slice(2) }), '/authProof'],
+    ['authProof not a string', (id) => ({ identifier: id, authProof: 12345 }), '/authProof'],
+    ['identifier not a string', () => ({ identifier: 42, authProof: proof32() }), '/identifier'],
+    ['identifier blank', () => ({ identifier: '   ', authProof: proof32() }), '/identifier'],
+  ];
+
+  for (const [name, build, field] of malformed) {
+    it(`400 for ${name} — same answer for a known and an unknown identifier`, async () => {
+      const known = await unlock(build(account.email));
+      const unknown = await unlock(build('nobody3.opb5@example.test'));
+      expect(known.statusCode).toBe(400);
+      expect(unknown.statusCode).toBe(400);
+      // ADR-004 envelope: only the per-request id and server time may differ.
+      const strip = (payload: string) => {
+        const parsed = JSON.parse(payload);
+        delete parsed.header.id;
+        delete parsed.header.servertime;
+        return parsed;
+      };
+      expect(strip(unknown.payload)).toEqual(strip(known.payload));
+      if (field) expect(known.payload).toContain(field);
     });
+  }
 
-    const res2 = await server.inject({
-      method: 'POST',
-      url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-unlock-password-12345',
-        email: registeredEmail,
-      },
-    });
+  it('malformed bodies never move the lockout counter', async () => {
+    const row = t.db.select().from(users).where(eq(users.id, userId)).get()!;
+    expect(row.failedAttempts).toBe(0);
+    expect(row.lockedUntil).toBeNull();
+  });
 
-    const body1 = res1.json();
-    const body2 = res2.json();
+  // ── Storage (A §4.3) ────────────────────────────────────────────────────────
 
-    // Refresh tokens MUST be different (rotation).
-    // Access tokens may differ due to iat (issued-at) if unlocks span a second boundary.
-    expect(body1.refreshToken).not.toBe(body2.refreshToken);
+  it('unlock leaves server_salt / verifier_hash untouched and never stores authProof', async () => {
+    const before = t.db.select().from(users).where(eq(users.id, userId)).get()!;
+    await unlock(account.unlockBody());
+    const after = t.db.select().from(users).where(eq(users.id, userId)).get()!;
+    expect(after.serverSalt.equals(before.serverSalt)).toBe(true);
+    expect(after.verifierHash.equals(before.verifierHash)).toBe(true);
+    const proof = Buffer.from(account.authProof, 'base64');
+    for (const value of Object.values(after)) {
+      if (Buffer.isBuffer(value)) expect(value.includes(proof)).toBe(false);
+      if (typeof value === 'string') expect(value).not.toContain(account.authProof);
+    }
   });
 });
