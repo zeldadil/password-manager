@@ -1,0 +1,57 @@
+# CI green: run 52602353409 (pull_request, PR #183, head de5cd70 = origin/master dd8121a + 1 commit)
+# https://github.com/zeldadil/password-manager/actions/runs/52602353409
+# conclusion: success
+# jobs:
+#   sast: success
+#   secret-scan: success
+#   docs-lint: success
+#   install-lockfile: success
+#   build: success
+#   integration: success
+#   e2e: success
+#   dependency-audit: success
+#   lint-typecheck: success
+#   unit: success
+# docs-lint steps:
+#   Set up job: success
+#   Run actions/checkout@v4: success
+#   Run actions/setup-node@v4: success
+#   Lint Markdown (markdownlint-cli2 0.14.0): success
+#   Check relative links and anchors (validate-docs.mjs, offline): success
+#   Self-test of the link check (non-vacuity): success
+#   Policy hygiene (validate-docs.mjs, synthetic examples only): success
+#   Self-test of the policy hygiene check (non-vacuity): success
+#   Render Mermaid diagrams (validate-mermaid.mjs, mermaid-cli pinned): success
+#   Self-test of the Mermaid render check (non-vacuity): success
+#   Post Run actions/setup-node@v4: success
+#   Post Run actions/checkout@v4: success
+#   Complete job: success
+# docs-lint log, Mermaid steps only (gh run view --job <docs-lint> --log):
+$ Run node scripts/qa/validate-mermaid.mjs
+[36;1mnode scripts/qa/validate-mermaid.mjs[0m
+validate-mermaid: 35 Markdown file(s) scanned, 2 mermaid block(s) found
+engine: @mermaid-js/mermaid-cli@12.2.0 + mermaid@12.4.1 + puppeteer@25.19.0
+ok   README.md:75 — rendered (212082 bytes of SVG)
+ok   architecture/kanban/backlog.md:901 — rendered (331067 bytes of SVG)
+validate-mermaid: all 2 mermaid block(s) rendered
+$ Run node scripts/qa/validate-mermaid.selftest.mjs
+[36;1mnode scripts/qa/validate-mermaid.selftest.mjs[0m
+PASS A1 backtick fence
+PASS A2 tilde fence
+PASS A3 info string with extra words
+PASS A4 upper-case language + indented fence
+PASS A5 longer closing fence closes
+PASS A6 mermaid fence nested in a longer fence is content
+PASS A7 mermaid fence nested in a tilde fence is content
+PASS A8 lookalike languages are not diagrams
+PASS A9 shorter fence does not close
+PASS A10 unclosed mermaid fence is reported
+PASS A11 two blocks, CRLF line endings
+PASS A12 block body is the diagram source
+PASS B1 --list: tracked .md only, evidence/fixtures/untracked/non-md excluded
+PASS B2 --list reports the scanned file count
+PASS B3 unknown option exits 2
+PASS B4 missing file argument exits 2
+PASS C1 valid fixture renders (exit 0, 1 block, nested broken block ignored)
+PASS C2 broken fixture fails (exit 1, FAIL names mermaid-broken.md:7, parse error shown)
+validate-mermaid self-test: 18 passed, 0 failed

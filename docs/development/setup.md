@@ -545,13 +545,15 @@ WebKit needs `libgtk-4.so.1`). Run `pnpm test:e2e:install`, which uses
 <!-- markdownlint-disable-next-line MD036 -->
 **8. Documentation checks (only if you changed a `.md` file)**
 
-The CI job `docs-lint` runs these three checks. None needs `pnpm install`, and
-none goes to the network:
+The CI job `docs-lint` runs these four checks. None needs `pnpm install`. The
+link and hygiene checks never go to the network; the two `npx`-based checks
+download their pinned tools on the first run:
 
 ```bash
 npx --yes markdownlint-cli2@0.14.0                       # Markdown style, config in .markdownlint-cli2.jsonc
 node scripts/qa/validate-docs.mjs --checks=links --all-md # relative links and #anchors
 node scripts/qa/validate-docs.mjs --checks=policy-hygiene --all-md --include-evidence # synthetic examples only
+node scripts/qa/validate-mermaid.mjs                      # every ```mermaid block renders
 ```
 
 The link check reads every `.md` file tracked by git, except `tests/evidence/`.
@@ -570,6 +572,17 @@ string, or on a host or e-mail address that is not on a reserved TLD (`.test`,
 `.invalid`, `.example`, `.localhost`) or on its short list of reference sites.
 A real false positive goes in `scripts/qa/validate-docs.hygiene-exceptions.json`,
 with a reason; the policy page explains when that is acceptable.
+
+The Mermaid check finds every ```` ```mermaid ```` block in the `.md` files
+tracked by git, except `tests/evidence/` and `scripts/qa/fixtures/`, and renders
+each one to SVG with the real Mermaid engine (mermaid-cli in headless Chromium).
+The versions are pinned in the script: mermaid-cli 12.2.0, mermaid 12.4.1 and
+puppeteer 25.19.0. The first run downloads them through `npx`, including a
+Chromium build (several hundred MB in the npm and puppeteer caches), and takes
+about a minute. Expected: `all N mermaid block(s) rendered` and exit code 0. A
+diagram that does not parse prints `FAIL <file>:<line>` with the Mermaid parse
+error, then exit code 1. GitHub renders diagrams with its own Mermaid version, so
+a diagram that passes here can still look different on github.com.
 
 ---
 
