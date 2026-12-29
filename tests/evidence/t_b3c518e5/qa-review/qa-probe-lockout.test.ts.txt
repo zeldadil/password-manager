@@ -1,0 +1,64 @@
+/** QA probe (t_b3c518e5 review) — NOT part of the PR. Temporarily copied into
+ * apps/services/api/tests/auth/, run, then removed.
+ *
+ * P1: an account locked by UNLOCK failures (5 wrong unlocks) must refuse
+ *     change-password even with the CORRECT oldAuthProof (ADR-008 B §1 "same
+ *     lockout rules as unlock", A §6.2). Kills mutant Q1 if present.
+ * P2: observation — on a 400 raised in preValidation (forbidden field) the
+ *     wire proofs are still on request.body for later hooks (handler never ran).
+ */
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import './test-env';
+import { appendFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { eq } from 'drizzle-orm';
+import { users } from '../../src/schema';
+import { createServer } from '../../src/server';
+import { MAX_FAILED_ATTEMPTS } from '../../src/auth/verify-proof';
+import { createTestServer, type TestServer } from '../helpers/test-server';
+import { registerAccount, syntheticAccount, syntheticChange } from '../helpers/pm-v1-register';
+
+const OUT = process.env.QA_PROBE_OUT;
+const note = (s: string) => { if (OUT) appendFileSync(OUT, s + '\n'); };
+const wrongProof = () => randomBytes(32).toString('base64');
+
+describe('QA probe t_b3c518e5', () => {
+  let t: TestServer;
+  beforeAll(async () => { t = await createTestServer('pm-opb6-qaprobe-'); });
+  afterAll(async () => { await t.close(); });
+
+  it('P1: locked by unlock failures -> change-password with the correct old proof is 401, nothing changed', async () => {
+    const a = syntheticAccount({ email: 'qaprobe1.opb6@example.test', username: 'qaprobe1opb6' });
+    await registerAccount(t.server, a);
+    for (let i = 0; i < MAX_FAILED_ATTEMPTS; i++) {
+      await t.server.inject({ method: 'POST', url: '/auth/unlock', payload: { identifier: a.email, authProof: wrongProof() } });
+    }
+    const locked = t.db.select().from(users).where(eq(users.email, a.email)).get()!;
+    const res = await t.server.inject({ method: 'POST', url: '/auth/change-password', payload: syntheticChange(a).body });
+    const after = t.db.select().from(users).where(eq(users.email, a.email)).get()!;
+    note(`P1 lockedUntil set=${locked.lockedUntil !== null} change status=${res.statusCode} tokenGen=${after.tokenGen}`);
+    expect(locked.lockedUntil).not.toBeNull();
+    expect(res.statusCode).toBe(401);
+    expect(after.tokenGen).toBe(0);
+    expect(after.verifierHash.equals(locked.verifierHash)).toBe(true);
+  });
+
+  it('P2: observation only — request.body seen by onResponse after a preValidation 400', async () => {
+    const seen: Array<Record<string, unknown>> = [];
+    const probe = createServer({ logger: false });
+    probe.addHook('onResponse', async (request) => {
+      if (request.url === '/auth/change-password') seen.push({ ...(request.body as Record<string, unknown>) });
+    });
+    await probe.ready();
+    try {
+      const a = syntheticAccount({ email: 'qaprobe2.opb6@example.test', username: 'qaprobe2opb6' });
+      const body = { ...syntheticChange(a).body, newPassword: 'synthetic qa probe phrase' };
+      const r = await probe.inject({ method: 'POST', url: '/auth/change-password', payload: body });
+      const keys = Object.keys(seen[0] ?? {}).sort().join(',');
+      note(`P2 status=${r.statusCode} onResponse body keys=${keys} hasOldAuthProof=${'oldAuthProof' in (seen[0] ?? {})} hasNewAuthProof=${'newAuthProof' in (seen[0] ?? {})}`);
+      expect(r.statusCode).toBe(400);
+    } finally {
+      await probe.close();
+    }
+  });
+});

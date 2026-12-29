@@ -1,0 +1,5 @@
+Q7 KILLED — handler logs the raw body (proofs) before deleting them | rc=1 | Tests  1 failed | 928 passed (929) | timeouts=0 | failing files: tests/auth/change-password-security.test.ts
+Q8 KILLED — migration 0004 without DEFAULT 0 | rc=1 | Tests  6 failed | 923 passed (929) | timeouts=0 | failing files: tests/migration-be-opb6.test.ts
+Q9 KILLED — refresh accepts a legacy refresh token with no token_gen prefix | rc=1 | Tests  1 failed | 928 passed (929) | timeouts=0 | failing files: tests/auth/token-gen.test.ts
+Q10 KILLED — token_gen written but not incremented (+0) | rc=1 | Tests  8 failed | 921 passed (929) | timeouts=0 | failing files: tests/auth/change-password-security.test.ts, tests/auth/change-password.test.ts, tests/auth/token-gen.test.ts
+Q11 KILLED — a failed old proof on change-password resets the lockout counter (unlock unaffected) | rc=1 | Tests  3 failed | 926 passed (929) | timeouts=0 | failing files: tests/auth/change-password.test.ts

@@ -1,0 +1,6 @@
+Q1 SURVIVED — change-password ignores an active lockout (unlock unaffected) | rc=0 | Tests  929 passed (929) | timeouts=0 | failing files: -
+Q2 KILLED — new verifier_hash keyed with the OLD server salt while the new salt is stored | rc=1 | Tests  8 failed | 921 passed (929) | timeouts=0 | failing files: tests/auth/change-password-security.test.ts, tests/auth/change-password.test.ts, tests/auth/token-gen.test.ts
+Q3 KILLED — wire copy of oldAuthProof kept on request.body | rc=1 | Tests  1 failed | 928 passed (929) | timeouts=0 | failing files: tests/auth/change-password-security.test.ts
+Q4 KILLED — refresh rotation issues refresh tokens with token_gen 0 | rc=1 | Tests  1 failed | 928 passed (929) | timeouts=0 | failing files: tests/auth/token-gen.test.ts
+Q5 KILLED — refresh signs access tokens with token_gen 0 | rc=1 | Tests  1 failed | 928 passed (929) | timeouts=0 | failing files: tests/auth/token-gen.test.ts
+Q6 KILLED — verifyAccessToken accepts a token without jti | rc=1 | Tests  1 failed | 928 passed (929) | timeouts=0 | failing files: tests/auth/token-gen.unit.test.ts

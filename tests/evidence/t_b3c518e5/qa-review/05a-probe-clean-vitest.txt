@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 <scratch>/rv186_b3c5/apps/services/api
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  21:16:30
+   Duration  1.88s (import 36%, transform 33%, tests 29%, setup 1%)
+

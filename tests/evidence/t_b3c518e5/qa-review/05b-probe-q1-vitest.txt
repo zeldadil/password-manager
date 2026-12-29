@@ -1,0 +1,34 @@
+
+ RUN  v5.0.1 <scratch>/rv186_b3c5/apps/services/api
+
+ ❯ tests/auth/qa-probe-lockout.test.ts (2 tests | 1 failed) 375ms
+   ❯ QA probe t_b3c518e5 (2)
+     × P1: locked by unlock failures -> change-password with the correct old proof is 401, nothing changed 119ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth/qa-probe-lockout.test.ts > QA probe t_b3c518e5 > P1: locked by unlock failures -> change-password with the correct old proof is 401, nothing changed
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/auth/qa-probe-lockout.test.ts:41:28
+     39|     note(`P1 lockedUntil set=${locked.lockedUntil !== null} change sta…
+     40|     expect(locked.lockedUntil).not.toBeNull();
+     41|     expect(res.statusCode).toBe(401);
+       |                            ^
+     42|     expect(after.tokenGen).toBe(0);
+     43|     expect(after.verifierHash.equals(locked.verifierHash)).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  21:16:33
+   Duration  1.61s (import 41%, transform 33%, tests 26%, setup 1%)
+

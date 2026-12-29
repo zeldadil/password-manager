@@ -1,0 +1,9 @@
+== clean ==
+P1 lockedUntil set=true change status=401 tokenGen=0
+P2 status=400 onResponse body keys=identifier,newAuthProof,newPassword,newVaultKeyEncrypted,newVaultKeyIv,newVaultKeyTag,newVerifierSecret,oldAuthProof hasOldAuthProof=true hasNewAuthProof=true
+clean rc=0
+== mutant Q1 ==
+P1 lockedUntil set=true change status=200 tokenGen=1
+P2 status=400 onResponse body keys=identifier,newAuthProof,newPassword,newVaultKeyEncrypted,newVaultKeyIv,newVaultKeyTag,newVerifierSecret,oldAuthProof hasOldAuthProof=true hasNewAuthProof=true
+Q1 rc=1
+status-porcelain-end
