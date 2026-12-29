@@ -540,12 +540,19 @@ describe('key confinement — no derived key leaves the functions in clear', () 
   }, KDF_TIMEOUT);
 
   it('the module surface is exactly the reviewed one (no raw-key getter)', () => {
+    // The resource-secret entries come from src/resource-secret.ts (ADR-010, t_daefb0ed),
+    // re-exported here because this file is the `@password-manager/crypto/client` entry.
     expect(Object.keys(client).sort()).toEqual([
       'PM_V1_INFO_AUTH_VERIFIER',
       'PM_V1_INFO_VAULT_ENCRYPTION_KEY',
+      'PM_V1_RESOURCE_AAD_PREFIX',
       'PM_V1_SIZES',
+      'RESOURCE_SECRET_DECRYPTION_FAILED',
+      'RESOURCE_SECRET_SIZES',
+      'decryptResourceSecret',
       'deriveClientKeys',
       'encodeMasterPassword',
+      'encryptResourceSecret',
       'hkdfSha256',
       'rewrapVaultKey',
       'unwrapVaultKey',

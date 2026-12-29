@@ -1,0 +1,110 @@
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_7d75c413/repo/apps/services/api
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > accepts crypto.randomUUID() output (canonical lowercase v4) 5ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > a missing id (absent) is "/id is required" 1ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > a missing id (undefined) is "/id is required" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > a missing id (null) is "/id is required" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects uppercase with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects mixed case with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects UUID v1 (version nibble 1) with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects UUID v7 (version nibble 7) with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects nil UUID with "/id must be a canonical lowercase UUID v4" 1ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects wrong variant (c) with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects wrong variant (7) with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects no hyphens with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects braces with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects urn prefix with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects trailing newline with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects leading space with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects too short with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects empty string with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects number with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects one-element array (Ajv coerceTypes would unwrap it) with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects object with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > rejects boolean with "/id must be a canonical lowercase UUID v4" 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > the pattern pins version 4 and the RFC 4122 variant exactly 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > a non-object body is a :global error 0ms
+ ✓ tests/resource-body.unit.test.ts > resourceIdError — ADR-010 §5 > error messages never echo the received value 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > pins the sizes: IV 12, tag 16, ciphertext >= 1 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > create: decodes the three fields to the exact bytes sent 1ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > create: a 1-byte ciphertext is the minimum accepted 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > create: missing secretCiphertext → "is required" 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > create: missing secretIv → "is required" 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > create: missing secretTag → "is required" 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv of 11 bytes → 400 "must decode to exactly 12 bytes" (create and update) 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv of 13 bytes → 400 "must decode to exactly 12 bytes" (create and update) 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv of 16 bytes → 400 "must decode to exactly 12 bytes" (create and update) 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretTag of 15 bytes → 400 "must decode to exactly 16 bytes" (create and update) 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretTag of 17 bytes → 400 "must decode to exactly 16 bytes" (create and update) 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretTag of 12 bytes → 400 "must decode to exactly 16 bytes" (create and update) 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv as empty string → "must be standard padded base64" 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv as URL-safe alphabet → "must be standard padded base64" 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv as missing padding → "must be standard padded base64" 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv as embedded whitespace → "must be standard padded base64" 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv as embedded newline → "must be standard padded base64" 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv as garbage → "must be standard padded base64" 1ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv as number (Ajv would coerce to a string) → "must be standard padded base64" 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv as one-element array (Ajv would unwrap it) → "must be standard padded base64" 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > secretIv as null → "must be standard padded base64" 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > a non-canonical tag (non-zero trailing bits, same 16 decoded bytes) is rejected 1ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > an empty secretCiphertext is rejected on the field (strict decode refuses "") 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > update: absent fields are skipped; present fields are decoded 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > update: an explicit null is rejected (the columns are NOT NULL) 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > reports the first failing field in a fixed order (ciphertext, iv, tag) 0ms
+ ✓ tests/resource-body.unit.test.ts > validateSecretFields — ADR-010 §9 > error messages never echo the received value 0ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > valid id → 201 with the SAME id; the DB row carries it; the server never substitutes its own 154ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > missing id → 400 naming /id, nothing inserted 28ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > null id → 400 naming /id 35ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > non-v4 / malformed id (UUID v1) → 400 naming /id, nothing inserted 127ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > non-v4 / malformed id (UUID v7) → 400 naming /id, nothing inserted 24ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > non-v4 / malformed id (uppercase v4) → 400 naming /id, nothing inserted 23ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > non-v4 / malformed id (nil UUID) → 400 naming /id, nothing inserted 149ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > non-v4 / malformed id (not a UUID) → 400 naming /id, nothing inserted 26ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > non-v4 / malformed id (number (would be coerced to "42" by Ajv)) → 400 naming /id, nothing inserted 26ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > non-v4 / malformed id (one-element array (would be unwrapped by Ajv)) → 400 naming /id, nothing inserted 26ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > duplicate id in the caller own vault → 409 naming /id; the existing resource is untouched 152ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > duplicate id held by ANOTHER user → 409, no leak: same envelope as the own-vault case, no foreign data 244ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > an id of a SOFT-DELETED resource is still taken → 409 (ids are never recycled) 51ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > a retried identical create (same id AND same IV) gets the plain id 409, not an IV-reuse security event 334ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > concurrent creates with the same id: exactly one 201, the others 409, one row 49ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2 AC1/AC3: POST requires a client UUID v4 id (ADR-010 §5) > unauthenticated POST with a valid body is still 401 (the id check does not open the route) 1ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > POST: secretIv 11 bytes → 400 naming the field, nothing inserted 25ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > POST: secretIv 13 bytes → 400 naming the field, nothing inserted 287ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > POST: secretIv URL-safe base64 → 400 naming the field, nothing inserted 26ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > POST: secretTag 15 bytes → 400 naming the field, nothing inserted 22ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > POST: secretTag 17 bytes → 400 naming the field, nothing inserted 179ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > POST: secretTag unpadded → 400 naming the field, nothing inserted 27ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > POST: secretCiphertext empty → 400 naming the field, nothing inserted 23ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > POST: secretCiphertext garbage → 400 naming the field, nothing inserted 23ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > POST: secretCiphertext number → 400 naming the field, nothing inserted 236ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > PATCH: secretIv 11 bytes → 400 naming the field, row unchanged 38ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > PATCH: secretIv 13 bytes → 400 naming the field, row unchanged 171ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > PATCH: secretIv URL-safe base64 → 400 naming the field, row unchanged 36ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > PATCH: secretTag 15 bytes → 400 naming the field, row unchanged 34ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > PATCH: secretTag 17 bytes → 400 naming the field, row unchanged 184ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > PATCH: secretTag unpadded → 400 naming the field, row unchanged 35ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > PATCH: secretCiphertext empty → 400 naming the field, row unchanged 172ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > PATCH: secretCiphertext garbage → 400 naming the field, row unchanged 40ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > PATCH: secretCiphertext number → 400 naming the field, row unchanged 169ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > POST: boundary sizes are accepted — 12-byte IV, 16-byte tag, 1-byte ciphertext 34ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secret field sizes after strict base64 decoding (ADR-010 §9) > PATCH: a valid rotation (fresh 12-byte IV, 16-byte tag) is stored byte-for-byte 46ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secretIv unique within a vault, reuse → 409 + security event (ADR-010 §10) > POST reusing an IV already stored in the same vault → 409 naming /secretIv, event logged, nothing inserted 188ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secretIv unique within a vault, reuse → 409 + security event (ADR-010 §10) > the IV of a SOFT-DELETED resource of the same vault is still taken (it was used under that key) 177ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secretIv unique within a vault, reuse → 409 + security event (ADR-010 §10) > the same IV in ANOTHER vault is accepted (different vault key) — and reveals nothing 65ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secretIv unique within a vault, reuse → 409 + security event (ADR-010 §10) > PATCH reusing ANOTHER resource's IV of the same vault → 409, event logged, row unchanged 185ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secretIv unique within a vault, reuse → 409 + security event (ADR-010 §10) > PATCH re-sending the resource OWN current IV → 409 (re-encryption needs a fresh IV, ADR-010 §2) 42ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secretIv unique within a vault, reuse → 409 + security event (ADR-010 §10) > PATCH without secret fields never trips the IV check 177ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: secretIv unique within a vault, reuse → 409 + security event (ADR-010 §10) > the DB enforces the invariant on its own: a direct duplicate (vault_id, secret_iv) insert fails 34ms
+ ✓ tests/resources-client-id.test.ts > BE-RES-2: the security event and every log line stay free of secret material (AR-2) > after IV-reuse attempts on POST and PATCH, no log line contains the IV, ciphertext or tag in any encoding 204ms
+ ✓ tests/migration-be-res2.test.ts > BE-RES-2: resources (vault_id, secret_iv) unique index (ADR-010 §10) > migration SQL + schema (unit) > exists and is the sixth journal entry 2ms
+ ✓ tests/migration-be-res2.test.ts > BE-RES-2: resources (vault_id, secret_iv) unique index (ADR-010 §10) > migration SQL + schema (unit) > is exactly one CREATE UNIQUE INDEX on resources (vault_id, secret_iv) 1ms
+ ✓ tests/migration-be-res2.test.ts > BE-RES-2: resources (vault_id, secret_iv) unique index (ADR-010 §10) > migration SQL + schema (unit) > contains no DROP, RENAME, table rebuild, INSERT, UPDATE or DELETE 11ms
+ ✓ tests/migration-be-res2.test.ts > BE-RES-2: resources (vault_id, secret_iv) unique index (ADR-010 §10) > migration SQL + schema (unit) > schema.ts declares the index as unique on (vault_id, secret_iv), with no WHERE clause 1ms
+ ✓ tests/migration-be-res2.test.ts > BE-RES-2: resources (vault_id, secret_iv) unique index (ADR-010 §10) > on an empty database (integration) > applies all six migrations; the index is UNIQUE on (vault_id, secret_iv); same IV allowed across vaults 18ms
+ ✓ tests/migration-be-res2.test.ts > BE-RES-2: resources (vault_id, secret_iv) unique index (ADR-010 §10) > on a previous-schema database holding resources with distinct IVs (integration) > starts at the previous schema: 5 migrations, no unique index 1ms
+ ✓ tests/migration-be-res2.test.ts > BE-RES-2: resources (vault_id, secret_iv) unique index (ADR-010 §10) > on a previous-schema database holding resources with distinct IVs (integration) > applies only BE-RES-2 on top 1ms
+ ✓ tests/migration-be-res2.test.ts > BE-RES-2: resources (vault_id, secret_iv) unique index (ADR-010 §10) > on a previous-schema database holding resources with distinct IVs (integration) > keeps every resource row byte-exact and every other object untouched 2ms
+ ✓ tests/migration-be-res2.test.ts > BE-RES-2: resources (vault_id, secret_iv) unique index (ADR-010 §10) > on a previous-schema database where one vault already reuses an IV (integration) > the migration fails and rolls back atomically — reset such dev databases (ADR-010 Consequences) 7ms
+ Test Files  3 passed (3)
+      Tests  105 passed (105)
+   Start at  22:44:50
+   Duration  6.68s (tests 74%, import 17%, transform 8%)

@@ -1,0 +1,23 @@
+
+> @password-manager/web@0.1.0 lint /home/sap/.hermes/kanban/workspaces/t_5ab15091/repo/apps/web
+> eslint . && prettier --check .
+
+
+/home/sap/.hermes/kanban/workspaces/t_5ab15091/repo/apps/web/src/auth/SessionProvider.tsx
+  211:5   warning  React Hook useCallback has a missing dependency: 'state'. Either include it or remove the dependency array                      react-hooks/exhaustive-deps
+  282:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/home/sap/.hermes/kanban/workspaces/t_5ab15091/repo/apps/web/src/components/layout/FolderContextMenu.tsx
+  79:6  warning  React Hook useEffect has a missing dependency: 'handleAction'. Either include it or remove the dependency array                                                                                                                               react-hooks/exhaustive-deps
+  84:6  warning  React Hook useEffect has an unnecessary dependency: 'items.length'. Either exclude it or remove the dependency array. Outer scope values like 'items.length' aren't valid dependencies because mutating them doesn't re-render the component  react-hooks/exhaustive-deps
+
+/home/sap/.hermes/kanban/workspaces/t_5ab15091/repo/apps/web/src/pages/TagsPage.tsx
+  44:9  warning  The 'tags' logical expression could make the dependencies of useCallback Hook (at line 152) change on every render. To fix this, wrap the initialization of 'tags' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+/home/sap/.hermes/kanban/workspaces/t_5ab15091/repo/apps/web/src/pages/VaultPage.tsx
+  29:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+✖ 6 problems (0 errors, 6 warnings)
+
+Checking formatting...
+All matched files use Prettier code style!

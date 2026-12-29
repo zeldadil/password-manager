@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `uq_resources_vault_secret_iv` ON `resources` (`vault_id`,`secret_iv`);

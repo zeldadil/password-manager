@@ -316,13 +316,21 @@ describe('ChangePasswordPage — failures (AC3)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(CHANGE_PASSWORD_MESSAGES.throttled)
   })
 
-  it('maps a rejected fetch to the network message', async () => {
+  it('maps a rejected fetch BEFORE the change request (prelogin) to the network message', async () => {
     const user = userEvent.setup()
-    stubFetch(() => Promise.reject(new TypeError('offline')))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url === '/auth/prelogin') throw new TypeError('offline')
+        return { ok: true, status: 200, json: async () => ({ data: [] }) }
+      }),
+    )
     renderPage()
     await fill(user)
     await user.click(screen.getByRole('button', { name: 'Change master password' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(CHANGE_PASSWORD_MESSAGES.network)
+    // A rejected change request itself is an UNKNOWN outcome (C §10): see
+    // ChangePasswordPage.bound.test.tsx.
   })
 
   it('a confirmation mismatch is refused before any request', async () => {
