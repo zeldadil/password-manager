@@ -26,7 +26,9 @@ function clientFor(accessToken: string | null): ApiClient {
  *
  * The returned function runs `call` with an ApiClient carrying the session's
  * access token. If the API rejects it with 401, the session is refreshed once
- * through `extend()` and the call is retried with the new token. If the
+ * through `extend()` and the call is retried with the new token. `extend()` is
+ * single-flight, so several requests rejected at the same time share one
+ * refresh (t_5d6dda41). If the
  * refresh is refused, `extend()` ends the session (`expire()`: tokens cleared,
  * `/login` with replace) and the error propagates to the caller.
  *
