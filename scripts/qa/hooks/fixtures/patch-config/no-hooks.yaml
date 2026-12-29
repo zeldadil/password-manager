@@ -1,0 +1,7 @@
+# Synthetic profile config (t_5303ac51 fixture) — fresh profile, no hooks yet.
+# A comment that merely mentions qa-signoff-gate.sh and secret-guard.sh must not
+# make the patcher believe the hook is installed.
+model:
+  default: example-model
+cron:
+  catch_up_missed: true
