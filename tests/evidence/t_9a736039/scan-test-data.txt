@@ -1,0 +1,9 @@
+  FAIL  apps/services/api/tests/auth/security.test.ts
+  FAIL  apps/services/api/tests/be001h.integration.test.ts
+  FAIL  apps/services/api/tests/migration.test.ts
+  FAIL  apps/services/api/tests/openapi.test.ts
+  FAIL  apps/web/src/components/PasswordGeneratorPanel.test.tsx
+  FAIL  packages/crypto/tests/vault.test.ts
+  FAIL  tests/e2e/smoke.spec.ts
+scanned 93 file(s), 14 finding(s)
+RESULT: FAIL — synthetic-data policy violated

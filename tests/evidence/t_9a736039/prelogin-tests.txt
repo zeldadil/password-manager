@@ -1,0 +1,60 @@
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_9a736039/repo/apps/services/api
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: POST /auth/prelogin — 200 in all cases (A §3.1) > known account (by email): 200 with the stored salt, kdfParams and verifierSecret 40ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: POST /auth/prelogin — 200 in all cases (A §3.1) > known account (by username, mixed case and padded): the same real record 16ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: POST /auth/prelogin — 200 in all cases (A §3.1) > unknown account: 200 with { salt (16 B), kdfParams = KDF_PARAMS, verifierSecret (32 B) } 3ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: POST /auth/prelogin — 200 in all cases (A §3.1) > unknown account: no row is created, nothing else in the DB changes 2ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: POST /auth/prelogin — 200 in all cases (A §3.1) > malformed body (identifier missing) → ADR-004 400 naming the field, no parameters 3ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: POST /auth/prelogin — 200 in all cases (A §3.1) > malformed body (identifier not a string) → ADR-004 400 naming the field, no parameters 2ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: POST /auth/prelogin — 200 in all cases (A §3.1) > malformed body (identifier empty after trimming) → ADR-004 400 naming the field, no parameters 2ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: POST /auth/prelogin — 200 in all cases (A §3.1) > malformed body (identifier longer than 320 characters) → ADR-004 400 naming the field, no parameters 1ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: unknown accounts — deterministic fake parameters (A §3.1.1) > values equal an independent HMAC-SHA256 recomputation from the configured key 3ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: unknown accounts — deterministic fake parameters (A §3.1.1) > repeated calls are byte-identical (body and raw payload) 4ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: unknown accounts — deterministic fake parameters (A §3.1.1) > identifier is lowercased and trimmed before the HMAC 5ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: unknown accounts — deterministic fake parameters (A §3.1.1) > different identifiers get different fake values (salt and verifierSecret) 3ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: unknown accounts — deterministic fake parameters (A §3.1.1) > values depend on the key: another key gives other values 55ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: unknown accounts — deterministic fake parameters (A §3.1.1) > known and unknown replies have the same shape: keys, order, lengths, headers 22ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: unknown accounts — deterministic fake parameters (A §3.1.1) > known account values are not the fake ones (the real record wins) 15ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: preloginFakeKey configuration and secrecy > production without the key: createServer() refuses to start 1ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: preloginFakeKey configuration and secrecy > production with a valid key: the server starts and serves prelogin 42ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: preloginFakeKey configuration and secrecy > malformed key (31 bytes): refused in every environment, value not echoed 1ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: preloginFakeKey configuration and secrecy > malformed key (33 bytes): refused in every environment, value not echoed 0ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: preloginFakeKey configuration and secrecy > malformed key (hex instead of base64): refused in every environment, value not echoed 1ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: preloginFakeKey configuration and secrecy > malformed key (base64url without padding): refused in every environment, value not echoed 0ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: preloginFakeKey configuration and secrecy > outside production without the key: starts with a warning naming the variable only 42ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: preloginFakeKey configuration and secrecy > logs (trace level, whole capture since startup) never contain the key, the fake values or the identifier 2ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: prelogin rate limit — 20/min per client IP (A §6.3) > requests 1..20 → 200, 21st → 429 with Retry-After and the ADR-004 envelope 21ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: prelogin rate limit — 20/min per client IP (A §6.3) > the limit is per IP: another address is unaffected 22ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: prelogin rate limit — 20/min per client IP (A §6.3) > the window resets after one minute 22ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: prelogin rate limit — 20/min per client IP (A §6.3) > malformed requests count too (the limit runs before body validation) 9ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: prelogin rate limit — 20/min per client IP (A §6.3) > never touches failed_attempts / locked_until, even past the limit 48ms
+ ✓ tests/auth/prelogin.test.ts > BE-OPB-4: prelogin rate limit — 20/min per client IP (A §6.3) > a locked-out account still gets its real parameters (lockout is a prove-step concern, A §6.2) 24ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: loadPreloginFakeKey (A §3.1.1, C §2) > constants: env name and 32-byte size 2ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: loadPreloginFakeKey (A §3.1.1, C §2) > valid base64 of 32 bytes → that key, not ephemeral, in every environment 1ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: loadPreloginFakeKey (A §3.1.1, C §2) > production + unset or empty → throws, naming the variable 1ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: loadPreloginFakeKey (A §3.1.1, C §2) > non-production + unset → random 32-byte key per call, flagged ephemeral 1ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: loadPreloginFakeKey (A §3.1.1, C §2) > non-canonical base64 (non-zero trailing bits) is refused 1ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: loadPreloginFakeKey (A §3.1.1, C §2) > malformed (31 bytes) → throws without echoing the value 1ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: loadPreloginFakeKey (A §3.1.1, C §2) > malformed (33 bytes) → throws without echoing the value 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: loadPreloginFakeKey (A §3.1.1, C §2) > malformed (64 hex chars) → throws without echoing the value 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: loadPreloginFakeKey (A §3.1.1, C §2) > malformed (base64url, unpadded) → throws without echoing the value 1ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: loadPreloginFakeKey (A §3.1.1, C §2) > malformed (surrounding whitespace) → throws without echoing the value 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: normalizeIdentifier (A §3.1.1: lowercased and trimmed) > "User@Example.test" → "user@example.test" 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: normalizeIdentifier (A §3.1.1: lowercased and trimmed) > "  user@example.test\t\n" → "user@example.test" 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: normalizeIdentifier (A §3.1.1: lowercased and trimmed) > "  MixedCase  " → "mixedcase" 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: normalizeIdentifier (A §3.1.1: lowercased and trimmed) > "inner space@example.test" → "inner space@example.test" 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: deriveFakePreloginParams (A §3.1.1) > prefixes are the frozen ASCII strings 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: deriveFakePreloginParams (A §3.1.1) > salt = HMAC(key, "pm-v1/fake-salt/" || id)[0..15]; secret = HMAC(key, "pm-v1/fake-secret/" || id)[0..31] 1ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: deriveFakePreloginParams (A §3.1.1) > nearest alternatives do not match: swapped prefixes, tail truncation, key/message swap 1ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: deriveFakePreloginParams (A §3.1.1) > deterministic for the same key and identifier; differs with key or identifier 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: deriveFakePreloginParams (A §3.1.1) > the identifier is fed as UTF-8 (not Latin-1) 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: fixed-window limiter (A §6.3) > route constants: 20 per 60 000 ms 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: fixed-window limiter (A §6.3) > allows exactly `limit` hits per window, refuses the next one 1ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: fixed-window limiter (A §6.3) > window boundary: still refused at windowMs-1, allowed again at windowMs 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: fixed-window limiter (A §6.3) > a key resets after its own window even when no sweep has run since 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: fixed-window limiter (A §6.3) > keys are independent 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: fixed-window limiter (A §6.3) > expired windows are swept (memory stays bounded to recent keys) 0ms
+ ✓ tests/auth/prelogin-unit.test.ts > BE-OPB-4: fixed-window limiter (A §6.3) > retryAfterSec is at least 1 and at most the window 0ms
+ Test Files  2 passed (2)
+      Tests  55 passed (55)
+   Start at  18:27:24
+   Duration  2.35s (import 50%, tests 31%, transform 19%)

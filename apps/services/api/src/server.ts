@@ -26,6 +26,7 @@ import { createErrorHandler, notFoundHandler } from './middleware/error-handler'
 import { healthPlugin } from './routes/health';
 import { openapiPlugin } from './routes/openapi';
 import { authPlugin } from './auth/index';
+import { loadPreloginFakeKey, PRELOGIN_FAKE_KEY_ENV } from './auth/prelogin-key';
 import { foldersPlugin } from './routes/folders';
 import { resourcesPlugin } from './routes/resources';
 import { tagsPlugin } from './routes/tags';
@@ -44,9 +45,21 @@ export interface CreateServerOptions {
  * independent instance the caller is responsible for closing.
  */
 export function createServer(opts?: CreateServerOptions): FastifyInstance {
+  // ADR-008 A §3.1.1 (BE-OPB-4): resolved BEFORE the server exists, so a
+  // production deployment without PRELOGIN_FAKE_KEY (or with a malformed one)
+  // refuses to start instead of serving prelogin with a guessable key.
+  const prelogin = loadPreloginFakeKey();
+
   const server = Fastify({
     logger: opts?.logger ?? config.nodeEnv === 'development',
   });
+
+  if (prelogin.ephemeral) {
+    // The variable NAME only — never a key value (AR-2).
+    server.log.warn(
+      `${PRELOGIN_FAKE_KEY_ENV} is not set: using a random per-process key (allowed outside production only)`,
+    );
+  }
 
   // ── Envelope middleware (BE-001d) ──────────────────────────────
   // Installed at the ROOT scope (not via register) so the preSerialization
@@ -74,7 +87,7 @@ export function createServer(opts?: CreateServerOptions): FastifyInstance {
 
   server.register(healthPlugin);
   server.register(openapiPlugin);
-  server.register(authPlugin);
+  server.register(authPlugin, { preloginFakeKey: prelogin.key });
   server.register(foldersPlugin, { prefix: '/api/v1' });
   server.register(resourcesPlugin, { prefix: '/api/v1' });
   server.register(tagsPlugin, { prefix: '/api/v1' });
