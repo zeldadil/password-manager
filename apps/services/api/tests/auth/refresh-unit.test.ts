@@ -324,6 +324,10 @@ describe('BE-002f: token refresh — DB-backed token lifecycle', () => {
       vaultKeyEncrypted: Buffer.alloc(17),
       vaultKeyIv: Buffer.alloc(12),
       vaultKeyTag: Buffer.alloc(16),
+      // ADR-008 A §4.2 columns (BE-OPB-2) — synthetic fixed-pattern fixtures.
+      verifierSecret: Buffer.alloc(32, 0x11),
+      serverSalt: Buffer.alloc(32, 0x22),
+      verifierHash: Buffer.alloc(32, 0x33),
       failedAttempts: 0,
       createdAt: now,
       updatedAt: now,
