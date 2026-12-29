@@ -1,0 +1,25 @@
+
+> password-manager@0.1.0 test:integration:web <scratch>/repo
+> vitest run --config tests/integration/web/vitest.config.ts
+
+
+ RUN  v3.2.7 <scratch>/repo
+
+  tests/integration/web/rate-limit.integration.test.tsx (4 tests) 2202ms
+    AC-3: rate-limit UI (backend + frontend) > backend locks out after 5 consecutive failed attempts  1214ms
+  tests/integration/web/token-refresh.integration.test.ts (4 tests) 3141ms
+    AC-f: refresh token rotation chain (multi-hop) > three consecutive refreshes each rotate; all prior tokens rejected  785ms
+    AC-f: refresh token rotation chain (multi-hop) > rotation chain works under concurrent sessions  refreshing A does not break B  1041ms
+    lock  refresh fails; re-unlock  refresh works > refresh works after re-unlock following a lock  557ms
+  tests/integration/web/auth-flow.integration.test.tsx (10 tests) 4710ms
+    AC-a: full login  vault  lock  unlock lifecycle > login POSTs masterPassword + email to /auth/unlock and redirects to /vault  886ms
+    AC-a: full login  vault  lock  unlock lifecycle > lock navigates to /unlock after clicking the lock button on the vault page  660ms
+    AC-a: full login  vault  lock  unlock lifecycle > re-unlock after lock returns to /vault  846ms
+    AC-b: fresh unlock after lock invalidates old session > old access token rejected by GET /auth/status after re-unlock + lock  359ms
+    AC-b: fresh unlock after lock invalidates old session > old refresh token rejected by POST /auth/refresh after re-unlock + lock  366ms
+
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Start at  17:51:58
+   Duration  7.48s (transform 809ms, setup 467ms, collect 4.44s, tests 10.05s, environment 1.70s, prepare 367ms)
+

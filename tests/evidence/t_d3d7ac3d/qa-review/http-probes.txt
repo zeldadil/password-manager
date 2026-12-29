@@ -1,0 +1,11 @@
+P1 400 {"header":{"id":"c118c3d0-373e-4c26-91b0-65a1ae6d8308","status":"error","servertime":"2026-12-29T17:51:10.941Z","action":"CreateRegister","message":"The request
+P2 400 {"header":{"id":"ef941538-c1c9-4bd9-accf-929e25909d1a","status":"error","servertime":"2026-12-29T17:51:10.948Z","action":"CreateRegister","message":"The request
+P3 400 {"header":{"id":"0ce4a2d3-ba2a-4a71-be7b-2629dc2ede2f","status":"error","servertime":"2026-12-29T17:51:10.950Z","action":"CreateRegister","message":"The request
+P4 400 loglines 3
+P5 400
+P6 201 {"id":"77d36ce4-9e9a-41fd-934d-6e83fd54e63f","email":"p6@example.test","username":"victim@example.test","kdfParams":{"algorithm":"argon2id","memory":65536,"iterations":3,"parallelism":4,"hashLength":32}}
+P6b 201 {"id":"9bf679e7-f02e-42fd-a36b-b195f66fdfb8","email":"victim@example.test","username":"victimuser","kdfParams":{"algorithm":"argon2id","memory":65536,"iterations":3,"parallelism":4,"hashLength":32}}
+P7 201
+P8 201
+P9 400
+P10 201 {"id":"dae9e855-c56e-4e55-85ff-ef289c89097d","email":"p10@example.test","username":" p10user ","kdfParams":{"algorithm":"argon2id","memory":65536,"iterations":3,"parallelism":4,"hashLength":32}}

@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 <scratch>/repo/apps/services/api
+
+
+ Test Files  29 passed (29)
+      Tests  726 passed (726)
+   Start at  17:46:05
+   Duration  83.38s (tests 83%, import 16%, transform 1%)
+

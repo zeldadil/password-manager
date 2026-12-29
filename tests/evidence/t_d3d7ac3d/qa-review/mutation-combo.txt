@@ -1,0 +1,21 @@
+C1 M03+M04 (no round-trip, padding optional): KILLED rc=1 4 
+    - 400: salt without padding
+    - 400: vaultKeyTag non-canonical padding bits
+    - rejects missing padding
+    - rejects non-canonical padding bits
+C2 M03+M05 (no round-trip, url-safe alphabet): KILLED rc=1 4 
+    - 400: salt in base64url alphabet
+    - 400: vaultKeyTag non-canonical padding bits
+    - rejects non-canonical padding bits
+    - rejects url-safe alphabet
+C3 M20+M20b (schema open AND reply adds verifierHash): KILLED rc=1 2 
+    - returns 201 with exactly { id, email, username, kdfParams }
+    - tests/auth/register.test.ts > BE-OPB-3: POST /auth/register  success (A 2.2, 2.3) > returns 201 with exactly { id, email, username, kdfParams }
+    - tests/auth/register.test.ts > BE-OPB-3: security  authProof never stored, logged or echoed (A 2.2, 4.3, AR-2) > the 201 reply contains none of the 
+    - the 201 reply contains none of the submitted binary material
+C4 M23 + username UNIQUE dropped is not testable here (DB constraint) - M21+M23: KILLED rc=1 2 
+    - 409 (not 500) when a concurrent registration wins between the pre-check and the insert
+    - 409 for a duplicate username, also when only the case differs; no row added
+    - tests/auth/register.test.ts > BE-OPB-3: uniqueness  409 (A 2.1) > 409 (not 500) when a concurrent registration wins between the pre-check and the in
+    - tests/auth/register.test.ts > BE-OPB-3: uniqueness  409 (A 2.1) > 409 for a duplicate username, also when only the case differs; no row added
+git status src after restore: ''

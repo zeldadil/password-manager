@@ -1,0 +1,90 @@
+M01 kdf !== -> != (type coercion): KILLED rc=1 2 
+    - 400: kdfParams.memory as string "65536" (no coercion)
+    - rejects loose equality ("65536" == 65536)  strict comparison only
+    - tests/auth/register-body.unit.test.ts > kdfParamsError (A 2.1: deep-equal KDF_PARAMS) > rejects loose equality ("65536" == 65536)  strict comparison
+    - tests/auth/register.test.ts > BE-OPB-3: rejection cases  400 (A 2.1) > 400: kdfParams.memory as string "65536" (no coercion)
+M02 kdf: drop extra-key loop: KILLED rc=1 2 
+    - 400: kdfParams extra key
+    - rejects an extra key, a missing key and non-objects
+    - tests/auth/register-body.unit.test.ts > kdfParamsError (A 2.1: deep-equal KDF_PARAMS) > rejects an extra key, a missing key and non-objects
+    - tests/auth/register.test.ts > BE-OPB-3: rejection cases  400 (A 2.1) > 400: kdfParams extra key
+M03 base64: drop canonical round-trip: KILLED rc=1 2 
+    - 400: vaultKeyTag non-canonical padding bits
+    - rejects non-canonical padding bits
+    - tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A 1.4: standard alphabet, padded, canonical) > rejects non-canonical padding bits
+    - tests/auth/register.test.ts > BE-OPB-3: rejection cases  400 (A 2.1) > 400: vaultKeyTag non-canonical padding bits
+M04 base64: padding optional: SURVIVED rc=0 101 passed (101)
+M05 base64: url-safe alphabet allowed: SURVIVED rc=0 101 passed (101)
+M06 size check: < instead of !==: KILLED rc=1 6 
+    - 400: authProof decodes to 33 bytes
+    - 400: salt decodes to 17 bytes
+    - 400: vaultKeyEncrypted decodes to 33 bytes
+    - 400: vaultKeyIv decodes to 13 bytes
+M07 vaultKeyEncrypted size 48: KILLED rc=1 23 
+    - 400: vaultKeyIv decodes to 11 bytes
+    - 400: vaultKeyIv decodes to 13 bytes
+    - 400: vaultKeyIv empty string
+    - 400: vaultKeyIv not a string
+M08 forbidden list empty + unknown-field loop off: KILLED rc=1 3 
+    - 400: unknown top-level field
+    - reports password fields before any other unknown field
+    - serverSalt comes from the server, never from the client (a client serverSalt field is rejected)
+    - tests/auth/register-body.unit.test.ts > disallowedFieldError > reports password fields before any other unknown field
+M09 password not forbidden, allowed instead: KILLED rc=1 1 
+    - allows exactly the A 2.1 field set
+    - tests/auth/register-body.unit.test.ts > disallowedFieldError > allows exactly the A 2.1 field set
+M10 serverSalt 16 bytes: KILLED rc=1 1 
+    - stores a 32-byte serverSalt and verifierHash = HMAC-SHA256(serverSalt, authProof)
+    - tests/auth/register.test.ts > BE-OPB-3: verifier storage (A 2.2) > stores a 32-byte serverSalt and verifierHash = HMAC-SHA256(serverSalt, authProof)
+M11 serverSalt constant (not CSPRNG): KILLED rc=1 1 
+    - generates a fresh serverSalt per registration (same authProof  different salt and hash)
+    - tests/auth/register.test.ts > BE-OPB-3: verifier storage (A 2.2) > generates a fresh serverSalt per registration (same authProof  different salt and
+M12 HMAC key/message swapped: KILLED rc=1 2 
+    - negative: verifierHash matches neither another proof nor the nearest wrong constructions
+    - stores a 32-byte serverSalt and verifierHash = HMAC-SHA256(serverSalt, authProof)
+    - tests/auth/register.test.ts > BE-OPB-3: verifier storage (A 2.2) > negative: verifierHash matches neither another proof nor the nearest wrong constru
+    - tests/auth/register.test.ts > BE-OPB-3: verifier storage (A 2.2) > stores a 32-byte serverSalt and verifierHash = HMAC-SHA256(serverSalt, authProof)
+M13 HMAC-SHA512 truncated: KILLED rc=1 2 
+    - negative: verifierHash matches neither another proof nor the nearest wrong constructions
+    - stores a 32-byte serverSalt and verifierHash = HMAC-SHA256(serverSalt, authProof)
+    - tests/auth/register.test.ts > BE-OPB-3: verifier storage (A 2.2) > negative: verifierHash matches neither another proof nor the nearest wrong constru
+    - tests/auth/register.test.ts > BE-OPB-3: verifier storage (A 2.2) > stores a 32-byte serverSalt and verifierHash = HMAC-SHA256(serverSalt, authProof)
+M14 store authProof as verifierHash: KILLED rc=1 2 
+    - generates a fresh serverSalt per registration (same authProof  different salt and hash)
+    - stores a 32-byte serverSalt and verifierHash = HMAC-SHA256(serverSalt, authProof)
+    - tests/auth/register.test.ts > BE-OPB-3: verifier storage (A 2.2) > generates a fresh serverSalt per registration (same authProof  different salt and
+    - tests/auth/register.test.ts > BE-OPB-3: verifier storage (A 2.2) > stores a 32-byte serverSalt and verifierHash = HMAC-SHA256(serverSalt, authProof)
+M15 store authProof in verifierSecret: KILLED rc=1 1 
+    - stores the client fields verbatim, KDF_PARAMS, and creates the vault
+    - tests/auth/register.test.ts > BE-OPB-3: POST /auth/register  success (A 2.2, 2.3) > stores the client fields verbatim, KDF_PARAMS, and creates the 
+M16 log the raw body before discard: KILLED rc=1 1 
+    - authProof is absent from the DB row, the DB files, the replies and the captured logs
+    - tests/auth/register.test.ts > BE-OPB-3: security  authProof never stored, logged or echoed (A 2.2, 4.3, AR-2) > authProof is absent from the DB row
+M17 console.debug authProof hex: KILLED rc=1 1 
+    - authProof is absent from the DB row, the DB files, the replies and the captured logs
+    - tests/auth/register.test.ts > BE-OPB-3: security  authProof never stored, logged or echoed (A 2.2, 4.3, AR-2) > authProof is absent from the DB row
+M18 log body in preValidation (400 path): KILLED rc=1 1 
+    - authProof is absent from the DB row, the DB files, the replies and the captured logs
+    - tests/auth/register.test.ts > BE-OPB-3: security  authProof never stored, logged or echoed (A 2.2, 4.3, AR-2) > authProof is absent from the DB row
+M19 drop delete request.body.authProof: SURVIVED rc=0 101 passed (101)
+M20 reply leaks serverSalt + schema open: SURVIVED rc=0 101 passed (101)
+M20b reply adds verifierHash (schema kept): SURVIVED rc=0 101 passed (101)
+M21 no unique-violation catch: KILLED rc=1 1 
+    - 409 (not 500) when a concurrent registration wins between the pre-check and the insert
+    - tests/auth/register.test.ts > BE-OPB-3: uniqueness  409 (A 2.1) > 409 (not 500) when a concurrent registration wins between the pre-check and the in
+M22 no email lowercase: KILLED rc=1 2 
+    - 409 for a duplicate email, also when only the case differs; no row added
+    - lower-cases email and username before storing and replying
+    - tests/auth/register.test.ts > BE-OPB-3: POST /auth/register  success (A 2.2, 2.3) > lower-cases email and username before storing and replying
+    - tests/auth/register.test.ts > BE-OPB-3: uniqueness  409 (A 2.1) > 409 for a duplicate email, also when only the case differs; no row added
+M23 no username pre-check: SURVIVED rc=0 101 passed (101)
+M24 no vault insert: KILLED rc=1 1 
+    - stores the client fields verbatim, KDF_PARAMS, and creates the vault
+    - tests/auth/register.test.ts > BE-OPB-3: POST /auth/register  success (A 2.2, 2.3) > stores the client fields verbatim, KDF_PARAMS, and creates the 
+M25 kdfParams stored from client: KILLED rc=1 1 
+    - stores the client fields verbatim, KDF_PARAMS, and creates the vault
+    - tests/auth/register.test.ts > BE-OPB-3: POST /auth/register  success (A 2.2, 2.3) > stores the client fields verbatim, KDF_PARAMS, and creates the 
+M26 username length 3..64: KILLED rc=1 1 
+    - 400: username too long
+    - tests/auth/register.test.ts > BE-OPB-3: rejection cases  400 (A 2.1) > 400: username too long
+git status src after restore: ''
