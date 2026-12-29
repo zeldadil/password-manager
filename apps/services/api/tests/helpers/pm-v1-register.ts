@@ -221,3 +221,91 @@ export async function sameVaultKey(vaultKey: ClientCryptoKey, plaintextVaultKey:
     return false;
   }
 }
+
+// ─── Password change (BE-OPB-6, t_b3c518e5; ADR-008 Part B, Part C §6) ──────
+
+/** pm-v1 change-password body, C §6. */
+export interface PmV1ChangePasswordBody {
+  identifier: string;
+  oldAuthProof: string;
+  newVerifierSecret: string;
+  newAuthProof: string;
+  newVaultKeyEncrypted: string;
+  newVaultKeyIv: string;
+  newVaultKeyTag: string;
+}
+
+/**
+ * Synthetic change-password body for `account`: the account's current
+ * (synthetic) authProof as `oldAuthProof`, random size-exact new values. Like
+ * `syntheticAccount`, the server only HMACs the proofs and stores the wrapped
+ * vault key opaquely, so random bytes are indistinguishable server-side.
+ * Returns the body and the account as it is AFTER a successful change (its
+ * authProof is the new one).
+ */
+export function syntheticChange(
+  account: PmV1TestAccount,
+  overrides: Partial<Record<keyof PmV1ChangePasswordBody, unknown>> = {},
+): { body: PmV1ChangePasswordBody; after: PmV1TestAccount } {
+  const body = {
+    identifier: account.email,
+    oldAuthProof: account.authProof,
+    newVerifierSecret: randomB64(32),
+    newAuthProof: randomB64(32),
+    newVaultKeyEncrypted: randomB64(32),
+    newVaultKeyIv: randomB64(12),
+    newVaultKeyTag: randomB64(16),
+    ...overrides,
+  } as PmV1ChangePasswordBody;
+  const after: PmV1TestAccount = {
+    ...account,
+    authProof: body.newAuthProof,
+    unlockBody: (identifier = account.email) => ({ identifier, authProof: body.newAuthProof }),
+  };
+  return { body, after };
+}
+
+/**
+ * Full client password change (B §1–§3, C §6) through the merged pm-v1 client:
+ * prelogin → derive OLD keys (oldAuthProof) → derive NEW keys from the new
+ * password with the SAME salt and a NEW random verifierSecret → wrap the vault
+ * key under the new vaultKey → ONE POST /auth/change-password.
+ *
+ * The re-wrap uses the test-only plaintext vault key the account registered
+ * with (`wrapVaultKey(newVaultKey, plaintextVaultKey)`); the production client
+ * re-wraps without exposing it (FE-OPB-2's `rewrapVaultKey`). Server-side the
+ * two are indistinguishable: a 32-byte AES-256-GCM wrap under the new vaultKey.
+ *
+ * Returns the response and the base64 proofs, so tests can replay them.
+ */
+export async function clientChangePassword(
+  server: FastifyInstance,
+  identifier: string,
+  oldPassword: string,
+  newPassword: string,
+  plaintextVaultKey: Uint8Array,
+): Promise<{
+  res: Awaited<ReturnType<FastifyInstance['inject']>>;
+  body: PmV1ChangePasswordBody;
+}> {
+  const pre = await server.inject({ method: 'POST', url: '/auth/prelogin', payload: { identifier } });
+  const { salt: saltB64, verifierSecret: oldSecretB64 } = pre.json() as { salt: string; verifierSecret: string };
+  const salt = new Uint8Array(Buffer.from(saltB64, 'base64'));
+  const oldKeys = await deriveClientKeys(oldPassword, salt, new Uint8Array(Buffer.from(oldSecretB64, 'base64')));
+  const newVerifierSecret = new Uint8Array(randomBytes(32));
+  const newKeys = await deriveClientKeys(newPassword, salt, newVerifierSecret);
+  const wrapped = await wrapVaultKey(newKeys.vaultKey, plaintextVaultKey);
+  const body: PmV1ChangePasswordBody = {
+    identifier,
+    oldAuthProof: b64(oldKeys.authProof),
+    newVerifierSecret: b64(newVerifierSecret),
+    newAuthProof: b64(newKeys.authProof),
+    newVaultKeyEncrypted: b64(wrapped.vaultKeyEncrypted),
+    newVaultKeyIv: b64(wrapped.vaultKeyIv),
+    newVaultKeyTag: b64(wrapped.vaultKeyTag),
+  };
+  oldKeys.authProof.fill(0);
+  newKeys.authProof.fill(0);
+  const res = await server.inject({ method: 'POST', url: '/auth/change-password', payload: body });
+  return { res, body };
+}

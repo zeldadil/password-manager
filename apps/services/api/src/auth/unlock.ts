@@ -25,6 +25,9 @@
  * Steps 1–6 run inside ONE synchronous better-sqlite3 transaction: there is no
  * `await` between reading the counter and writing it back, so concurrent
  * requests cannot interleave and slip extra guesses past the lockout.
+ * Since BE-OPB-6 (t_b3c518e5) the steps live in verify-proof.ts, shared with
+ * POST /auth/change-password, and the issued tokens carry the user's
+ * token_gen (ADR-008 B §5).
  *
  * The wrapped vault key is returned AS STORED. The server never unwraps it and
  * never holds the plaintext vault key; the client unwraps it with its own
@@ -44,29 +47,21 @@
  */
 
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
 import { db } from '../db';
-import { users, sessions, refreshTokens } from '../schema';
+import { sessions, refreshTokens } from '../schema';
 import { signAccessToken, generateRefreshToken, hashRefreshToken, getJwtSecret } from './jwt';
-import { identifierMatch, pickIdentifiedUser } from './prelogin';
-import { SERVER_SALT_BYTES } from './register';
 import { validateUnlockBody, disallowedUnlockFieldError, type UnlockValidationError } from './unlock-body';
+import { INVALID_CREDENTIALS, verifyAuthProofTx } from './verify-proof';
+
+// The verification itself (A §3.2 steps 1–6) lives in verify-proof.ts since
+// BE-OPB-6 (t_b3c518e5), shared with POST /auth/change-password (B §1).
+export { MAX_FAILED_ATTEMPTS, LOCKOUT_DURATION_MS, INVALID_CREDENTIALS } from './verify-proof';
 
 // ─── Config ────────────────────────────────────────────────────────────────────
 
 export const ACCESS_TOKEN_TTL_SEC = 15 * 60; // 15 minutes (A §3.2 expiresIn: 900)
 const REFRESH_TOKEN_TTL_DAYS = 30;
-
-/** A §6.1 — carried over unchanged from the legacy route. */
-export const MAX_FAILED_ATTEMPTS = 5;
-export const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
-
-/** verifierHash size (HMAC-SHA256 output, A §4.2). */
-const VERIFIER_HASH_BYTES = 32;
-
-/** A §3.2 — the single failure body, for every cause. */
-export const INVALID_CREDENTIALS = 'Invalid credentials';
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -107,62 +102,24 @@ type VerifyOutcome =
   | {
       ok: true;
       userId: string;
+      tokenGen: number;
       vaultKeyEncrypted: Buffer;
       vaultKeyIv: Buffer;
       vaultKeyTag: Buffer;
     };
 
-/** A §3.2 steps 1–6, synchronously, in one transaction. Consumes (zeroes)
- * `authProof`. */
+/** A §3.2 steps 1–6 (verify-proof.ts), synchronously, in one transaction.
+ * Consumes (zeroes) `authProof`. */
 function verifyAuthProof(identifier: string, authProof: Buffer, nowMs: number): VerifyOutcome {
   return db.transaction((tx) => {
-    // 1. Lookup.
-    const rows = tx.select().from(users).where(identifierMatch(identifier)).limit(2).all();
-    const user = pickIdentifiedUser(rows, identifier);
-
-    // 2. Lockout: generic 401 without comparing anything (§6.2).
-    const lockedUntilMs = user?.lockedUntil ? user.lockedUntil.getTime() : 0;
-    if (user && lockedUntilMs > nowMs) {
-      authProof.fill(0);
-      return { ok: false } as const;
-    }
-
-    // 3. candidate = HMAC-SHA256(serverSalt, authProof); random salt for an
-    //    unknown account, so the work has the same shape.
-    const serverSalt = user ? user.serverSalt : randomBytes(SERVER_SALT_BYTES);
-    const candidate = createHmac('sha256', serverSalt).update(authProof).digest();
-    authProof.fill(0);
-
-    // 4. Constant-time comparison; random target for an unknown account, so
-    //    it always executes and always fails. A stored hash of the wrong size
-    //    (impossible through register) counts as a mismatch, never a throw.
-    const target = user ? user.verifierHash : randomBytes(VERIFIER_HASH_BYTES);
-    const equal = target.length === candidate.length && timingSafeEqual(candidate, target);
-
-    if (!user) return { ok: false } as const;
-
-    const now = new Date(nowMs);
-    // §6.1: an expired lockout resets the counter.
-    const lockoutExpired = lockedUntilMs > 0;
-    const previousFailures = lockoutExpired ? 0 : (user.failedAttempts ?? 0);
-
-    if (!equal) {
-      // 5. Mismatch: count it, lock at the threshold.
-      const failedAttempts = previousFailures + 1;
-      const lockedUntil =
-        failedAttempts >= MAX_FAILED_ATTEMPTS ? new Date(nowMs + LOCKOUT_DURATION_MS) : null;
-      tx.update(users).set({ failedAttempts, lockedUntil, updatedAt: now }).where(eq(users.id, user.id)).run();
-      return { ok: false } as const;
-    }
-
-    // 6. Match: reset the counter, clear the lockout.
-    tx.update(users)
-      .set({ failedAttempts: 0, lockedUntil: null, updatedAt: now })
-      .where(eq(users.id, user.id))
-      .run();
+    const outcome = verifyAuthProofTx(tx, identifier, authProof, nowMs);
+    if (!outcome.ok) return { ok: false } as const;
+    const { user } = outcome;
     return {
       ok: true,
       userId: user.id,
+      // B §5: tokens carry the generation read in the same transaction.
+      tokenGen: user.tokenGen,
       vaultKeyEncrypted: user.vaultKeyEncrypted,
       vaultKeyIv: user.vaultKeyIv,
       vaultKeyTag: user.vaultKeyTag,
@@ -234,11 +191,11 @@ export function unlockPlugin(server: FastifyInstance): void {
       if (!outcome.ok) return sendInvalidCredentials(reply);
 
       // ── Issue tokens ──────────────────────────────────────────────────
-      const { userId } = outcome;
+      const { userId, tokenGen } = outcome;
       const now = new Date();
       const sessionId = randomUUID();
-      const accessToken = signAccessToken(userId, getJwtSecret(), ACCESS_TOKEN_TTL_SEC, sessionId);
-      const rawRefreshToken = generateRefreshToken();
+      const accessToken = signAccessToken(userId, getJwtSecret(), ACCESS_TOKEN_TTL_SEC, sessionId, tokenGen);
+      const rawRefreshToken: string = generateRefreshToken(tokenGen);
       const refreshTokenHash = hashRefreshToken(rawRefreshToken);
       const expiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_DAYS * 86400000);
 

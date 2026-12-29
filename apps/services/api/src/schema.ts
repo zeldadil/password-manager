@@ -99,6 +99,13 @@ export const users = sqliteTable('users', {
   // Lockout expiry — when set, unlock attempts return 401 until this time.
   lockedUntil: integer('locked_until', { mode: 'timestamp' }),
 
+  // Token generation — ADR-008 Part B §5 / Part C §9 (BE-OPB-6, t_b3c518e5).
+  // Every access JWT and refresh token carries the value current at issuance;
+  // a password change increments it in the same transaction as the verifier
+  // rotation, so every token issued before the change is rejected at once.
+  // Additive, with DEFAULT 0 so existing rows backfill.
+  tokenGen: integer('token_gen', { mode: 'number' }).notNull().default(0),
+
   createdAt: createdAt().notNull(),
   updatedAt: updatedAt().notNull(),
   deletedAt: deletedAt(),

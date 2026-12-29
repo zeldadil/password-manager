@@ -71,21 +71,32 @@ function openDb(): { sqlite: SQLiteDatabase; db: ReturnType<typeof drizzle<typeo
   return { sqlite, db: drizzle(sqlite, { schema }) };
 }
 
-/** A copy of the migrations folder truncated just before BE-OPB-2. */
-function makePreviousMigrationsDir(tmpRoot: string): string {
-  const dir = path.join(tmpRoot, 'migrations-prev');
+/**
+ * A copy of the migrations folder truncated around BE-OPB-2: `inclusive=false`
+ * stops just before it (the "previous schema"), `inclusive=true` stops right
+ * after it. BE-OPB-6 (t_b3c518e5) added 0004 after this migration; pinning the
+ * folder keeps this suite about 0003 alone (0004 has its own suite,
+ * migration-be-opb6.test.ts).
+ */
+function makeMigrationsDirAround(tmpRoot: string, inclusive: boolean): string {
+  const dir = path.join(tmpRoot, inclusive ? 'migrations-own' : 'migrations-prev');
   fs.mkdirSync(path.join(dir, 'meta'), { recursive: true });
   const journal = JSON.parse(fs.readFileSync(path.join(MIGRATIONS_DIR, 'meta', '_journal.json'), 'utf-8'));
-  const prevEntries = journal.entries.filter((e: { tag: string }) => e.tag !== NEW_TAG);
-  expect(prevEntries).toHaveLength(journal.entries.length - 1);
-  for (const e of prevEntries) {
+  const at = journal.entries.findIndex((e: { tag: string }) => e.tag === NEW_TAG);
+  expect(at).toBe(3);
+  const entries = journal.entries.slice(0, inclusive ? at + 1 : at);
+  for (const e of entries) {
     fs.copyFileSync(path.join(MIGRATIONS_DIR, `${e.tag}.sql`), path.join(dir, `${e.tag}.sql`));
   }
   fs.writeFileSync(
     path.join(dir, 'meta', '_journal.json'),
-    JSON.stringify({ ...journal, entries: prevEntries }, null, 2),
+    JSON.stringify({ ...journal, entries }, null, 2),
   );
   return dir;
+}
+
+function makePreviousMigrationsDir(tmpRoot: string): string {
+  return makeMigrationsDirAround(tmpRoot, false);
 }
 
 const NOW_MS = 1_798_500_000_000;
@@ -113,10 +124,12 @@ function insertLegacyUser(sqlite: SQLiteDatabase, id: string): void {
 describe('BE-OPB-2: users verifier columns migration (ADR-008 A §4.2)', () => {
   let tmpRoot: string;
   let prevDir: string;
+  let ownDir: string;
 
   beforeAll(() => {
     tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'be-opb2-'));
     prevDir = makePreviousMigrationsDir(tmpRoot);
+    ownDir = makeMigrationsDirAround(tmpRoot, true);
   });
 
   afterAll(() => {
@@ -128,10 +141,10 @@ describe('BE-OPB-2: users verifier columns migration (ADR-008 A §4.2)', () => {
   describe('migration SQL (unit)', () => {
     const sqlPath = path.join(MIGRATIONS_DIR, `${NEW_TAG}.sql`);
 
-    it('exists and is the last journal entry', () => {
+    it('exists and is the fourth journal entry (idx 3)', () => {
       expect(fs.existsSync(sqlPath)).toBe(true);
       const journal = JSON.parse(fs.readFileSync(path.join(MIGRATIONS_DIR, 'meta', '_journal.json'), 'utf-8'));
-      expect(journal.entries[journal.entries.length - 1].tag).toBe(NEW_TAG);
+      expect(journal.entries[3].tag).toBe(NEW_TAG);
     });
 
     it('is exactly three additive ALTER TABLE users ADD statements, BLOB NOT NULL, no default', () => {
@@ -154,10 +167,9 @@ describe('BE-OPB-2: users verifier columns migration (ADR-008 A §4.2)', () => {
       }
     });
 
-    it('does not add token_gen (ADR-008 C §9: ships with password change)', () => {
+    it('does not add token_gen (ADR-008 C §9: ships with password change, in 0004 — BE-OPB-6)', () => {
       const sql = fs.readFileSync(sqlPath, 'utf-8');
       expect(sql).not.toContain('token_gen');
-      expect(Object.keys(getTableConfig(schema.users).columns)).not.toContain('tokenGen');
     });
   });
 
@@ -187,7 +199,7 @@ describe('BE-OPB-2: users verifier columns migration (ADR-008 A §4.2)', () => {
 
     beforeAll(() => {
       ({ sqlite, db } = openDb());
-      migrate(db, { migrationsFolder: MIGRATIONS_DIR });
+      migrate(db, { migrationsFolder: ownDir });
     });
 
     afterAll(() => sqlite.close());
@@ -208,7 +220,7 @@ describe('BE-OPB-2: users verifier columns migration (ADR-008 A §4.2)', () => {
     });
 
     it('is idempotent: re-running migrate is a no-op', () => {
-      migrate(db, { migrationsFolder: MIGRATIONS_DIR });
+      migrate(db, { migrationsFolder: ownDir });
       expect(migrationCount(sqlite)).toBe(4);
     });
 
@@ -241,6 +253,12 @@ describe('BE-OPB-2: users verifier columns migration (ADR-008 A §4.2)', () => {
     });
 
     it('stores and returns 32-byte buffers byte-exact through the Drizzle types', async () => {
+      // Drizzle's insert/select use the CURRENT schema.ts (which has gained
+      // token_gen in 0004, BE-OPB-6), so this round-trip runs on a database
+      // migrated with the full folder.
+      const full = openDb();
+      migrate(full.db, { migrationsFolder: MIGRATIONS_DIR });
+      const db = full.db;
       const verifierSecret = Buffer.alloc(32, 0x11);
       const serverSalt = Buffer.alloc(32, 0x22);
       const verifierHash = Buffer.alloc(32, 0x33);
@@ -269,6 +287,7 @@ describe('BE-OPB-2: users verifier columns migration (ADR-008 A §4.2)', () => {
       expect(row!.serverSalt.equals(serverSalt)).toBe(true);
       expect(row!.verifierHash.equals(verifierHash)).toBe(true);
       expect(row!.verifierHash.length).toBe(32);
+      full.sqlite.close();
     });
   });
 
@@ -296,7 +315,7 @@ describe('BE-OPB-2: users verifier columns migration (ADR-008 A §4.2)', () => {
     });
 
     it('applies only the BE-OPB-2 migration on top', () => {
-      migrate(db, { migrationsFolder: MIGRATIONS_DIR });
+      migrate(db, { migrationsFolder: ownDir });
       expect(migrationCount(sqlite)).toBe(4);
     });
 
@@ -321,7 +340,7 @@ describe('BE-OPB-2: users verifier columns migration (ADR-008 A §4.2)', () => {
 
     it('yields the same users table as a fresh migration of an empty DB', () => {
       const fresh = openDb();
-      migrate(fresh.db, { migrationsFolder: MIGRATIONS_DIR });
+      migrate(fresh.db, { migrationsFolder: ownDir });
       expect(columns(sqlite, 'users')).toEqual(columns(fresh.sqlite, 'users'));
       fresh.sqlite.close();
     });
@@ -338,7 +357,7 @@ describe('BE-OPB-2: users verifier columns migration (ADR-008 A §4.2)', () => {
 
       let err: unknown;
       try {
-        migrate(db, { migrationsFolder: MIGRATIONS_DIR });
+        migrate(db, { migrationsFolder: ownDir });
       } catch (e) {
         err = e;
       }
@@ -356,7 +375,7 @@ describe('BE-OPB-2: users verifier columns migration (ADR-008 A §4.2)', () => {
 
       // Documented remedy: recreate test accounts, then migrate.
       sqlite.exec('DELETE FROM users');
-      migrate(db, { migrationsFolder: MIGRATIONS_DIR });
+      migrate(db, { migrationsFolder: ownDir });
       expect(migrationCount(sqlite)).toBe(4);
       sqlite.close();
     });

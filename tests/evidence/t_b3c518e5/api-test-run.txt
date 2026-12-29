@@ -1,0 +1,194 @@
+api suite: 929/929 passed, 0 failed, 190 suites
+
+## apps/services/api/tests/migration-be-opb2.test.ts
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) migration SQL (unit) exists and is the fourth journal entry (idx 3)
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) migration SQL (unit) is exactly three additive ALTER TABLE users ADD statements, BLOB NOT NULL, no default
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) migration SQL (unit) contains no DROP, RENAME, table rebuild, DEFAULT or UPDATE (no column dropped/retyped, no backfill)
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) migration SQL (unit) does not add token_gen (ADR-008 C §9: ships with password change, in 0004 — BE-OPB-6)
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) schema.ts declaration (unit) declares the three columns as NOT NULL blobs without default
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) schema.ts declaration (unit) maps to camelCase TS properties used by the API (verifierSecret/serverSalt/verifierHash)
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on an empty database (integration) applies all four migrations
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on an empty database (integration) adds the three columns as BLOB NOT NULL with no default
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on an empty database (integration) is idempotent: re-running migrate is a no-op
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on an empty database (integration) rejects a user row missing any of the three columns (NOT NULL enforced)
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on an empty database (integration) stores and returns 32-byte buffers byte-exact through the Drizzle types
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on a database at the previous schema (integration) starts at the previous schema: 3 migrations applied, no verifier columns
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on a database at the previous schema (integration) applies only the BE-OPB-2 migration on top
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on a database at the previous schema (integration) preserves every pre-existing users column verbatim (no drop, no retype)
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on a database at the previous schema (integration) adds the three columns as BLOB NOT NULL with no default
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on a database at the previous schema (integration) leaves every other table and index untouched
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on a database at the previous schema (integration) yields the same users table as a fresh migration of an empty DB
+  [passed] BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) on a previous-schema database that still holds user rows (integration) aborts and rolls back atomically — no backfill; test accounts must be recreated (A §4.2)
+
+## apps/services/api/tests/migration-be-opb6.test.ts
+  [passed] BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9) migration SQL + schema (unit) exists and is the fifth journal entry
+  [passed] BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9) migration SQL + schema (unit) is exactly one additive ALTER TABLE users ADD token_gen integer DEFAULT 0 NOT NULL
+  [passed] BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9) migration SQL + schema (unit) contains no DROP, RENAME, table rebuild, INSERT, UPDATE or DELETE
+  [passed] BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9) migration SQL + schema (unit) schema.ts declares users.tokenGen → token_gen, integer NOT NULL default 0
+  [passed] BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9) on an empty database (integration) applies all five migrations; token_gen is INTEGER NOT NULL DEFAULT 0; omitted → 0, NULL refused
+  [passed] BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9) on a previous-schema database that holds user rows (integration) starts at the previous schema: 4 migrations, no token_gen
+  [passed] BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9) on a previous-schema database that holds user rows (integration) applies only BE-OPB-6 on top, WITHOUT failing on existing rows (DEFAULT backfills)
+  [passed] BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9) on a previous-schema database that holds user rows (integration) existing rows get token_gen = 0 and keep every other value byte-exact
+  [passed] BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9) on a previous-schema database that holds user rows (integration) preserves every pre-existing users column verbatim; token_gen appended last
+  [passed] BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9) on a previous-schema database that holds user rows (integration) leaves every other table and index untouched
+  [passed] BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9) on a previous-schema database that holds user rows (integration) yields the same users table as a fresh migration of an empty DB
+
+## apps/services/api/tests/migration.test.ts
+  [passed] BE-001a: DB Migration System Migration system configuration drizzle.config.ts exists with sqlite dialect
+  [passed] BE-001a: DB Migration System Migration system configuration schema.ts exports all entities defined in ADR-003
+  [passed] BE-001a: DB Migration System Migration system configuration baseline migration SQL file exists
+  [passed] BE-001a: DB Migration System Migration system configuration migration journal (_journal.json) records the baseline, BE-002e rate-limiting, BE-003c secrets, BE-OPB-2 verifier, and BE-OPB-6 token_gen migrations
+  [passed] BE-001a: DB Migration System Baseline migration creates all tables creates all 12 tables (11 baseline + BE-003c secrets)
+  [passed] BE-001a: DB Migration System Baseline migration creates all tables creates the Drizzle migration tracking table
+  [passed] BE-001a: DB Migration System Baseline migration creates all tables records the baseline migration in the tracking table
+  [passed] BE-001a: DB Migration System Baseline migration creates all tables does not create extraneous tables
+  [passed] BE-001a: DB Migration System users table — KDF + vault key (crypto boundary) has all columns from ADR-003 Section 3.1
+  [passed] BE-001a: DB Migration System users table — KDF + vault key (crypto boundary) does NOT store master password in any form
+  [passed] BE-001a: DB Migration System users table — KDF + vault key (crypto boundary) stores salt, vault key material, and recovery kit as BLOB
+  [passed] BE-001a: DB Migration System users table — KDF + vault key (crypto boundary) stores kdf_params and settings as TEXT (JSON-encoded)
+  [passed] BE-001a: DB Migration System users table — KDF + vault key (crypto boundary) defaults settings to empty JSON object
+  [passed] BE-001a: DB Migration System vaults table — ADR-003 Section 3.2 has all expected columns
+  [passed] BE-001a: DB Migration System vaults table — ADR-003 Section 3.2 defaults version to 1
+  [passed] BE-001a: DB Migration System resources table — secret is always encrypted (ADR-003 Section 3.3) has secret ciphertext + IV + tag as BLOB (never plaintext)
+  [passed] BE-001a: DB Migration System resources table — secret is always encrypted (ADR-003 Section 3.3) has opt-in metadata encryption columns
+  [passed] BE-001a: DB Migration System resources table — secret is always encrypted (ADR-003 Section 3.3) does NOT have a plaintext secret column
+  [passed] BE-001a: DB Migration System resources table — secret is always encrypted (ADR-003 Section 3.3) defaults metadata_encrypted to false
+  [passed] BE-001a: DB Migration System folders table — ADR-003 Section 3.4 has self-referential parent_id
+  [passed] BE-001a: DB Migration System folders table — ADR-003 Section 3.4 has FK to parent folder (self-reference)
+  [passed] BE-001a: DB Migration System tags table — ADR-003 Section 3.6 has vault-scoped tag columns
+  [passed] BE-001a: DB Migration System resource_tags junction — ADR-003 Section 8.1 Open Q1 has resource_id and tag_id columns
+  [passed] BE-001a: DB Migration System resource_tags junction — ADR-003 Section 8.1 Open Q1 has FKs to both resources and tags
+  [passed] BE-001a: DB Migration System secrets table — per-grantee encrypted copies for sharing (BE-003c) has resource_id, user_id, ciphertext, iv, tag columns
+  [passed] BE-001a: DB Migration System secrets table — per-grantee encrypted copies for sharing (BE-003c) stores ciphertext, iv, and tag as BLOB (never plaintext)
+  [passed] BE-001a: DB Migration System secrets table — per-grantee encrypted copies for sharing (BE-003c) has FKs to both resources and users
+  [passed] BE-001a: DB Migration System secrets table — per-grantee encrypted copies for sharing (BE-003c) does not have a deleted_at column (hard-delete on revoke)
+  [passed] BE-001a: DB Migration System permissions table — ADR-003 Section 3.5 has target + grantee + level columns
+  [passed] BE-001a: DB Migration System groups + group_members — ADR-003 Section 3.7 groups table has owner_id FK
+  [passed] BE-001a: DB Migration System groups + group_members — ADR-003 Section 3.7 group_members has FKs to groups and users
+  [passed] BE-001a: DB Migration System groups + group_members — ADR-003 Section 3.7 group_members is_admin defaults to false (0)
+  [passed] BE-001a: DB Migration System sessions + refresh_tokens — auth domain sessions table has refresh_token hash (not raw token)
+  [passed] BE-001a: DB Migration System sessions + refresh_tokens — auth domain refresh_tokens table has unique token_hash
+  [passed] BE-001a: DB Migration System Soft delete (ADR-003 Section 2.5, ADR-001 Section 8) every entity table has a nullable deleted_at column
+  [passed] BE-001a: DB Migration System Foreign key enforcement rejects INSERT into child with non-existent parent (FK on)
+  [passed] BE-001a: DB Migration System Foreign key enforcement allows INSERT when parent exists
+  [passed] BE-001a: DB Migration System Foreign key enforcement rejects DELETE of parent with existing children
+  [passed] BE-001a: DB Migration System Foreign key enforcement allows DELETE when no children exist
+  [passed] BE-001a: DB Migration System Foreign key enforcement Unique constraints users.email has a UNIQUE index
+  [passed] BE-001a: DB Migration System Foreign key enforcement Unique constraints refresh_tokens.token_hash has a UNIQUE index
+  [passed] BE-001a: DB Migration System Foreign key enforcement Cascade delete behavior resource_tags cascades on resource delete
+  [passed] BE-001a: DB Migration System Foreign key enforcement Cascade delete behavior secrets cascades on resource delete and on user delete
+
+## apps/services/api/tests/auth/change-password-body.unit.test.ts
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) allows exactly the seven C §6 fields
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) sizes are the registration sizes (32/32/32/32/12/16)
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) decodes a valid body; identifier lowercased + trimmed; replacement maps to the users columns
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) oldAuthProof: one byte short / long → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) newVerifierSecret: one byte short / long → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) newAuthProof: one byte short / long → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) newVaultKeyEncrypted: one byte short / long → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) newVaultKeyIv: one byte short / long → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) newVaultKeyTag: one byte short / long → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) missing identifier → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) missing oldAuthProof → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) missing newVerifierSecret → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) missing newAuthProof → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) missing newVaultKeyEncrypted → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) missing newVaultKeyIv → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) missing newVaultKeyTag → error naming the field
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) password-shaped field password is rejected by name, even with an otherwise valid body
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) password-shaped field masterPassword is rejected by name, even with an otherwise valid body
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) password-shaped field oldPassword is rejected by name, even with an otherwise valid body
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) password-shaped field newPassword is rejected by name, even with an otherwise valid body
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) password-shaped field oldMasterPassword is rejected by name, even with an otherwise valid body
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) password-shaped field newMasterPassword is rejected by name, even with an otherwise valid body
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) unknown field → "is not an allowed field"
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) non-canonical base64 (unpadded) → error
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) non-canonical base64 (url-safe alphabet) → error
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) non-canonical base64 (whitespace) → error
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) non-canonical base64 (non-canonical trailing bits) → error
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) non-object body null → :global error
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) non-object body undefined → :global error
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) non-object body "str" → :global error
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) non-object body 42 → :global error
+  [passed] BE-OPB-6: validateChangePasswordBody (C §6) error messages never contain a received value
+
+## apps/services/api/tests/auth/change-password-security.test.ts
+  [passed] BE-OPB-6: change-password security (pm-v1) failure in the middle of the transaction → no mixed state B §4 UPDATE aborted after the old proof matched: every column as before, old proof still valid, new proof not, old tokens alive, 500 without request values
+  [passed] BE-OPB-6: change-password security (pm-v1) failure in the middle of the transaction → no mixed state fault on the vault-key columns (BEFORE UPDATE OF vault_key_tag): same all-or-nothing outcome
+  [passed] BE-OPB-6: change-password security (pm-v1) newAuthProof and oldAuthProof are stored nowhere: no column of any table holds their bytes, in any encoding
+  [passed] BE-OPB-6: change-password security (pm-v1) C §8: change-password never calls unlockVaultKey / deriveVaultKey / registerMasterPassword (success, wrong, unknown)
+  [passed] BE-OPB-6: change-password security (pm-v1) computation shape: success = HMAC(old serverSalt, oldAuthProof) + timingSafeEqual + randomBytes(32) + HMAC(new serverSalt, newAuthProof)
+  [passed] BE-OPB-6: change-password security (pm-v1) wrong old proof: nothing beyond the unlock computation (no new salt, no second HMAC)
+  [passed] BE-OPB-6: change-password security (pm-v1) AR-2: the wire copies of oldAuthProof / newAuthProof are gone from request.body for every later hook (200, 401 and 400)
+  [passed] BE-OPB-6: change-password security (pm-v1) newAuthProof / oldAuthProof never reach the logs, in any encoding, on 200, 401, 400 and 500 paths (whole capture since createServer)
+
+## apps/services/api/tests/auth/change-password.test.ts
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) real client flow (pm-v1 client derivation) ONE request changes old → new password: 200 with the B §6 body; salt and kdf_params unchanged
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) real client flow (pm-v1 client derivation) the NEW password unlocks (prelogin → derive → unlock) and the client unwraps the SAME vault key
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) real client flow (pm-v1 client derivation) the OLD password no longer unlocks (generic 401)
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) 200 body has exactly the B §6 fields, in order, and no token
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) B §4: replaces verifier_secret, server_salt, verifier_hash and the wrapped vault key; resets counters; token_gen + 1; salt/kdf_params untouched
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) token_gen increments on every change (1, 2, 3)
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) identifier may be the username, any case, with surrounding spaces (same rule as unlock)
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) replay: after the change, the old oldAuthProof is refused at unlock AND at change-password; the new proof unlocks
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) replay of the SAME change request is refused (its oldAuthProof no longer matches)
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) wrong oldAuthProof → the unlock 401 body, nothing replaced, failure counted
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) unknown account → byte-identical 401
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) 5 wrong change attempts lock the account: then even the correct oldAuthProof gets the 401, at change-password and at unlock
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) unlock failures and change failures share ONE counter: 4 wrong unlocks + 1 wrong change → locked
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) a successful change after failures resets failed_attempts (B §4)
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) two concurrent changes with the same old proof: exactly one succeeds; the stored record is the winner's
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched missing oldAuthProof
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched missing newAuthProof
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched missing newVerifierSecret
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched missing newVaultKeyTag
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched 31-byte oldAuthProof
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched 33-byte newAuthProof
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched 16-byte newVerifierSecret
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched 48-byte newVaultKeyEncrypted
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched 16-byte newVaultKeyIv
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched 12-byte newVaultKeyTag
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched unpadded base64
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched url-safe base64
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched number instead of string
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched empty identifier
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched masterPassword field
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched newPassword field
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched unknown field
+  [passed] BE-OPB-6: POST /auth/change-password (pm-v1) malformed bodies → 400, account state untouched non-object body → 400
+
+## apps/services/api/tests/auth/token-gen.test.ts
+  [passed] BE-OPB-6: token_gen revocation (B §5) unlock issues tokens carrying the current token_gen (claim + refresh prefix)
+  [passed] BE-OPB-6: token_gen revocation (B §5) after a change, EVERY pre-change token is refused: access on /api/v1, /auth/status, /auth/lock; refresh on /auth/refresh — for all sessions
+  [passed] BE-OPB-6: token_gen revocation (B §5) a refused pre-change refresh token is NOT rotated (no new row, old row not revoked by the attempt)
+  [passed] BE-OPB-6: token_gen revocation (B §5) a FAILED change (wrong oldAuthProof) revokes nothing
+  [passed] BE-OPB-6: token_gen revocation (B §5) a correctly signed access JWT with a stale, ahead, or missing token_gen is refused
+  [passed] BE-OPB-6: token_gen revocation (B §5) a refresh token whose token_gen prefix is edited matches no row (the hash covers the prefix)
+  [passed] BE-OPB-6: token_gen revocation (B §5) a stored refresh token without a token_gen prefix (pre-BE-OPB-6 shape) is refused
+
+## apps/services/api/tests/auth/token-gen.unit.test.ts
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) signAccessToken puts token_gen and a jti in the payload; verify returns them
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) jti is unique per token, even for the same user/session/second
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) accepts a correctly signed token with token_gen 0
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) rejects a correctly signed token WITHOUT token_gen (fail closed, not generation 0)
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) rejects a correctly signed token WITHOUT jti
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) rejects a correctly signed token with a negative token_gen
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) rejects a correctly signed token with a fractional token_gen
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) rejects a correctly signed token with a string token_gen
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) rejects a correctly signed token with a null token_gen
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) rejects a correctly signed token with a unsafe integer token_gen
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) rejects a correctly signed token with a boolean token_gen
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) signAccessToken refuses an invalid generation instead of signing it
+  [passed] BE-OPB-6: token_gen + jti in access JWTs (B §5) isTokenGen accepts exactly the non-negative safe integers
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) generateRefreshToken(n) is "<n>.<64 lowercase hex>" and refreshTokenGen reads n back
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) generateRefreshToken refuses an invalid generation
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) refreshTokenGen returns null for a pre-BE-OPB-6 bare-hex token
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) refreshTokenGen returns null for a non-canonical token (leading zero)
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) refreshTokenGen returns null for a non-canonical token (negative)
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) refreshTokenGen returns null for a non-canonical token (plus sign)
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) refreshTokenGen returns null for a non-canonical token (short random part)
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) refreshTokenGen returns null for a non-canonical token (long random part)
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) refreshTokenGen returns null for a non-canonical token (uppercase hex)
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) refreshTokenGen returns null for a non-canonical token (two dots)
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) refreshTokenGen returns null for a non-canonical token (empty generation)
+  [passed] BE-OPB-6: token_gen in refresh tokens (B §5) refreshTokenGen returns null for a non-canonical token (empty string)
