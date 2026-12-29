@@ -1,0 +1,113 @@
+
+ RUN  v3.2.7 <repo>/apps/web
+
+ ❯ src/auth/sessionExtend.test.tsx (3 tests | 3 failed) 1177ms
+   × SessionProvider.extend() — single-flight > two concurrent 401s share ONE POST /auth/refresh and both replay with the new token 71ms
+     → expected [ { refreshToken: 'refresh-1' }, …(1) ] to deeply equal [ { refreshToken: 'refresh-1' } ]
+   × SessionProvider.extend() — single-flight > a 401 that arrives after the refresh completed uses the rotated refresh token, not the revoked one 83ms
+     → expected [ { refreshToken: 'refresh-1' }, …(1) ] to deeply equal [ { refreshToken: 'refresh-1' }, …(1) ]
+   × SessionProvider.extend() — no refresh token > calls expire(): /login with replace and an empty session 1021ms
+     → expected '/screen' to be '/login' // Object.is equality
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <h1>
+        Screen
+      </h1>
+    </div>
+  </body>
+</html>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/sessionExtend.test.tsx > SessionProvider.extend() — single-flight > two concurrent 401s share ONE POST /auth/refresh and both replay with the new token
+AssertionError: expected [ { refreshToken: 'refresh-1' }, …(1) ] to deeply equal [ { refreshToken: 'refresh-1' } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "refreshToken": "refresh-1",
+    },
++   {
++     "refreshToken": "refresh-1",
++   },
+  ]
+
+ ❯ src/auth/sessionExtend.test.tsx:138:53
+    136| 
+    137|     // Exactly one refresh, with the session's refresh token.
+    138|     expect(refreshBodies.map((b) => JSON.parse(b))).toEqual([{ refresh…
+       |                                                     ^
+    139|     // Both requests went out with the old token, got 401, and were re…
+    140|     for (const path of ['/api/v1/resources', '/api/v1/tags']) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/auth/sessionExtend.test.tsx > SessionProvider.extend() — single-flight > a 401 that arrives after the refresh completed uses the rotated refresh token, not the revoked one
+AssertionError: expected [ { refreshToken: 'refresh-1' }, …(1) ] to deeply equal [ { refreshToken: 'refresh-1' }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "refreshToken": "refresh-1",
+    },
+    {
+-     "refreshToken": "refresh-2",
++     "refreshToken": "refresh-1",
+    },
+  ]
+
+ ❯ src/auth/sessionExtend.test.tsx:164:53
+    162|     // The revoked `refresh-1` is never presented twice; the late 401 …
+    163|     // with `refresh-2` (a legitimate second rotation, not a duplicate…
+    164|     expect(refreshBodies.map((b) => JSON.parse(b))).toEqual([
+       |                                                     ^
+    165|       { refreshToken: 'refresh-1' },
+    166|       { refreshToken: 'refresh-2' },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/auth/sessionExtend.test.tsx > SessionProvider.extend() — no refresh token > calls expire(): /login with replace and an empty session
+AssertionError: expected '/screen' to be '/login' // Object.is equality
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <h1>
+        Screen
+      </h1>
+    </div>
+  </body>
+</html>
+
+Expected: "/login"
+Received: "/screen"
+
+ ❯ src/auth/sessionExtend.test.tsx:217:64
+    215|     expect(rejection).toBeInstanceOf(Error)
+    216|     expect((rejection as Error).message).toBe('No refresh token')
+    217|     await waitFor(() => expect(router.state.location.pathname).toBe('/…
+       |                                                                ^
+    218|     expect(router.state.historyAction).toBe('REPLACE')
+    219|     await screen.findByRole('heading', { name: 'Login', level: 1 })
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  19:03:59
+   Duration  2.22s (transform 117ms, setup 106ms, collect 167ms, tests 1.18s, environment 447ms, prepare 85ms)
+

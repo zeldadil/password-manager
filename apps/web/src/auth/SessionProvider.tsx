@@ -11,11 +11,13 @@
  *  - `extend()` — POST /auth/refresh + rotate tokens + reset expiry, resolving
  *    with the new access token; on failure the session is unrecoverable, so it
  *    ends it via `expire()` and rethrows. Data screens call it when the API
- *    answers 401 (useSessionRequest, t_347b66a1)
+ *    answers 401 (useSessionRequest, t_347b66a1). Single-flight: concurrent
+ *    calls share one POST /auth/refresh; with no refresh token it calls
+ *    `expire()` and rejects (t_5d6dda41)
  *  - `expire()` — clear + navigate to /login (t_a96da1c1)
  */
 
-import { createContext, startTransition, useContext, useState, useCallback } from 'react'
+import { createContext, startTransition, useContext, useState, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { postLock, postRefresh } from './api'
 
@@ -57,9 +59,15 @@ export interface SessionProviderProps {
 export function SessionProvider({ children, initialSession }: SessionProviderProps) {
   const navigate = useNavigate()
   const [state, setState] = useState<SessionState>(initialSession ?? EMPTY_SESSION)
+  // Latest refresh token and the refresh in flight, for extend() (t_5d6dda41).
+  // Kept in sync by login()/clear(), the only token mutators. JS memory only
+  // (SEC-001).
+  const refreshTokenRef = useRef<string | null>(state.refreshToken)
+  const inFlightRef = useRef<Promise<string> | null>(null)
 
   const login = useCallback(
     (accessToken: string, refreshToken: string, expiresInSeconds: number) => {
+      refreshTokenRef.current = refreshToken
       setState({
         accessToken,
         refreshToken,
@@ -71,6 +79,7 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
   )
 
   const clear = useCallback(() => {
+    refreshTokenRef.current = null
     setState(EMPTY_SESSION)
   }, [])
 
@@ -108,21 +117,40 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
     }
   }, [state.accessToken, navigate, clear])
 
-  const extend = useCallback(async () => {
-    const { refreshToken } = state
-    if (!refreshToken) throw new Error('No refresh token')
-    let res: Awaited<ReturnType<typeof postRefresh>>
-    try {
-      res = await postRefresh(refreshToken)
-    } catch (error) {
+  // Single-flight refresh (t_5d6dda41). The API rotates refresh tokens and
+  // revokes the old one, so two concurrent POST /auth/refresh with the same
+  // token would end the session. Concurrent extend() calls share the promise
+  // in flight. The refresh token is read from a ref, not from render state: a
+  // caller holding an extend() from an earlier render (a 401 that lands after
+  // a refresh already rotated the tokens) must present the rotated token,
+  // never the revoked one.
+  const extend = useCallback((): Promise<string> => {
+    if (inFlightRef.current) return inFlightRef.current
+    const { current: refreshToken } = refreshTokenRef
+    if (!refreshToken) {
+      // Nothing to refresh with: the session cannot be recovered.
       expire()
-      throw error
+      return Promise.reject(new Error('No refresh token'))
     }
-    login(res.accessToken, res.refreshToken, res.expiresIn)
-    // Callers retrying a rejected request need the new token now; the context
-    // value only carries it after the next render.
-    return res.accessToken
-  }, [state.refreshToken, login, expire])
+    const run = async () => {
+      let res: Awaited<ReturnType<typeof postRefresh>>
+      try {
+        res = await postRefresh(refreshToken)
+      } catch (error) {
+        expire()
+        throw error
+      }
+      login(res.accessToken, res.refreshToken, res.expiresIn)
+      // Callers retrying a rejected request need the new token now; the
+      // context value only carries it after the next render.
+      return res.accessToken
+    }
+    const inFlight = run().finally(() => {
+      inFlightRef.current = null
+    })
+    inFlightRef.current = inFlight
+    return inFlight
+  }, [login, expire])
 
   const value: SessionContextValue = {
     ...state,
