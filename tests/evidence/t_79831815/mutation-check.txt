@@ -1,0 +1,19 @@
+M1 plaintext kept after lock: KILLED — Tests  1 failed | 22 passed (23)
+    × ResourceDetailModal — secret lifetime (security gate) > drops the revealed plaintext when the session locks
+M2 late decryption accepted after lock: KILLED — Tests  1 failed | 22 passed (23)
+    × ResourceDetailModal — secret lifetime (security gate) > discards a decryption that completes after the session locked
+M3 secret triple cached by the metadata query: KILLED — Tests  1 failed | 22 passed (23)
+    × ResourceDetailModal — metadata > never keeps the secret triple in the query cache
+M4 Reveal reuses cached data instead of fetching: KILLED — Tests  11 failed | 12 passed (23)
+    × ResourceDetailModal — Reveal > fetches the resource again and decrypts the secret client-side
+    × ResourceDetailModal — Reveal > Hide drops the plaintext from the document again
+    × ResourceDetailModal — Reveal > a failed fetch on Reveal shows a load error, not a decryption error
+M5 raw crypto error shown instead of the generic message: KILLED — Tests  3 failed | 20 passed (23)
+    × ResourceDetailModal — Reveal > a ciphertext bound to another resource fails with the generic error and no plaintext
+    × ResourceDetailModal — Reveal > a tampered tag fails with the generic error
+    × ResourceDetailModal — copy buttons > a decryption failure on Copy password copies nothing
+M6 revealed value translatable: KILLED — Tests  1 failed | 22 passed (23)
+    × ResourceDetailModal — secret lifetime (security gate) > marks the revealed password as not translatable
+M7 no focus trap: KILLED — Tests  1 failed | 22 passed (23)
+    × ResourceDetailModal — dialog behaviour and accessibility > keeps Tab focus inside the dialog
+ALL PROBES KILLED
