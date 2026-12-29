@@ -485,3 +485,5 @@ the owning tasks land:
 - **App-level Playwright E2E flows** (QA-002) that start the app and use
   `E2E_BASE_URL`.
 - **Browser extension** (`apps/browser-firefox` is a scaffold only).
+
+#Negative control heading without a space (MD018), DOC-001e.1 test commit, never merged
