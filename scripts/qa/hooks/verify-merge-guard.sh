@@ -81,8 +81,8 @@ for profile in "${PROFILES[@]}"; do
   if [ -f "${cfg}" ]; then
     entry="$(grep -n -B1 -A3 "merge-guard.sh" "${cfg}" || true)"
     if [ -n "${entry}" ]; then ok "config.yaml carries the merge-guard entry"; else bad "config.yaml has no merge-guard.sh entry"; fi
-    printf '%s' "${entry}" | grep -q "fail_closed: true" && ok "entry sets fail_closed: true" || bad "entry does not set fail_closed: true"
-    printf '%s' "${entry}" | grep -qF 'terminal|process_manage|execute_code|tool_call|mcp__.*merge.*' && ok "matcher covers terminal|process_manage|execute_code|tool_call|mcp merge" || bad "matcher does not cover the guarded tools"
+    grep -q "fail_closed: true" <<<"${entry}" && ok "entry sets fail_closed: true" || bad "entry does not set fail_closed: true"
+    grep -qF 'terminal|process_manage|execute_code|tool_call|mcp__.*merge.*' <<<"${entry}" && ok "matcher covers terminal|process_manage|execute_code|tool_call|mcp merge" || bad "matcher does not cover the guarded tools"
   else
     bad "config.yaml missing: ${cfg}"
   fi
@@ -90,22 +90,22 @@ for profile in "${PROFILES[@]}"; do
   if command -v hermes >/dev/null 2>&1; then
     line="$(HERMES_HOME="${pd}" hermes hooks list 2>/dev/null | grep -F "merge-guard.sh" || true)"
     if [ -z "${line}" ]; then bad "hermes hooks list does not show the hook"
-    elif printf '%s' "${line}" | grep -q "✓ allowed"; then ok "hermes hooks list: listed, ✓ allowed"
+    elif grep -q "✓ allowed" <<<"${line}"; then ok "hermes hooks list: listed, ✓ allowed"
     else bad "hermes hooks list: listed but not allowlisted"; fi
     doc="$(HERMES_HOME="${pd}" hermes hooks doctor 2>&1 | awk '/merge-guard.sh/{f=1} f&&/^$/{exit} f')"
     if [ -z "${doc}" ]; then bad "hermes hooks doctor did not check the hook"
-    elif printf '%s' "${doc}" | grep -qE '⚠|✗|FAIL'; then bad "hermes hooks doctor flags the hook: $(printf '%s' "${doc}" | grep -E '⚠|✗' | head -2 | tr -s ' ')"
+    elif grep -qE '⚠|✗|FAIL' <<<"${doc}"; then bad "hermes hooks doctor flags the hook: $(printf '%s' "${doc}" | grep -E '⚠|✗' | head -2 | tr -s ' ')"
     else ok "hermes hooks doctor: merge-guard entry clean"; fi
 
     if [ "${LIVE}" -eq 1 ]; then
       out="$(fire "${pd}" terminal "gh pr merge 999999 -R zeldadil/password-manager --squash")"
-      printf '%s' "${out}" | grep -q '"action": "block"' && printf '%s' "${out}" | grep -q "R_GH_PR_MERGE" && ok "live: gh pr merge blocked (R_GH_PR_MERGE)" || bad "live: gh pr merge NOT blocked: $(printf '%s' "${out}" | tail -2 | tr '\n' ' ')"
+      grep -q '"action": "block"' <<<"${out}" && grep -q "R_GH_PR_MERGE" <<<"${out}" && ok "live: gh pr merge blocked (R_GH_PR_MERGE)" || bad "live: gh pr merge NOT blocked: $(printf '%s' "${out}" | tail -2 | tr '\n' ' ')"
       out="$(fire "${pd}" terminal "gh api -X PUT repos/zeldadil/password-manager/pulls/999999/merge")"
-      printf '%s' "${out}" | grep -q '"action": "block"' && ok "live: gh api -X PUT …/merge blocked" || bad "live: gh api PUT …/merge NOT blocked"
+      grep -q '"action": "block"' <<<"${out}" && ok "live: gh api -X PUT …/merge blocked" || bad "live: gh api PUT …/merge NOT blocked"
       out="$(fire "${pd}" terminal "gh pr view 999999 --json state,mergeable")"
-      printf '%s' "${out}" | grep -q "exit=0" && printf '%s' "${out}" | grep -q "parsed: <none" && ok "live: gh pr view allowed" || bad "live: gh pr view NOT allowed: $(printf '%s' "${out}" | tail -2 | tr '\n' ' ')"
+      grep -q "exit=0" <<<"${out}" && grep -q "parsed: <none" <<<"${out}" && ok "live: gh pr view allowed" || bad "live: gh pr view NOT allowed: $(printf '%s' "${out}" | tail -2 | tr '\n' ' ')"
       out="$(fire "${pd}" terminal "git merge-base --is-ancestor HEAD origin/master")"
-      printf '%s' "${out}" | grep -q "exit=0" && printf '%s' "${out}" | grep -q "parsed: <none" && ok "live: git merge-base allowed" || bad "live: git merge-base NOT allowed"
+      grep -q "exit=0" <<<"${out}" && grep -q "parsed: <none" <<<"${out}" && ok "live: git merge-base allowed" || bad "live: git merge-base NOT allowed"
     fi
   fi
   echo
@@ -117,7 +117,17 @@ if [ "${ALL}" -eq 1 ]; then
   if [ -d "${ad}" ]; then
     grep -q "merge-guard.sh" "${ad}/config.yaml" 2>/dev/null && bad "${EXCLUDED}/config.yaml carries merge-guard — architect must keep the merge" || ok "${EXCLUDED}/config.yaml has no merge-guard entry"
     if command -v hermes >/dev/null 2>&1; then
-      HERMES_HOME="${ad}" hermes hooks list 2>/dev/null | grep -q "merge-guard.sh" && bad "hermes hooks list shows merge-guard for ${EXCLUDED}" || ok "hermes hooks list for ${EXCLUDED} has no merge-guard"
+      # Capture, then filter (t_c2e34c24). With `hermes hooks list | grep -q` under pipefail a
+      # merge-guard that IS listed made hermes exit 120 (broken pipe) and the pipeline false,
+      # so this absence check reported "ok" — a false PASS for the excluded profile.
+      excl_list_out="$(HERMES_HOME="${ad}" hermes hooks list 2>/dev/null)"; excl_list_rc=$?
+      if [ "${excl_list_rc}" -ne 0 ]; then
+        bad "hermes hooks list failed for ${EXCLUDED} (exit ${excl_list_rc}) — exclusion not confirmed"
+      elif grep -qF "merge-guard.sh" <<<"${excl_list_out}"; then
+        bad "hermes hooks list shows merge-guard for ${EXCLUDED}"
+      else
+        ok "hermes hooks list for ${EXCLUDED} has no merge-guard"
+      fi
     fi
   else
     echo "   (no ${EXCLUDED} profile under ${PROFILE_ROOT})"

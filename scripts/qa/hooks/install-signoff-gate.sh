@@ -111,11 +111,22 @@ for profile in "${PROFILES[@]}"; do
   fi
 
   # Cheap post-check on the effective config.
+  # Capture hermes' output in full, THEN filter it (t_c2e34c24, same class as t_39a7e9eb).
+  # `hermes config get hooks | grep -q` under `set -o pipefail` is a false FAIL: hermes
+  # writes the YAML and then a trailing "\n" in a second write(); when grep -q has already
+  # matched and exited, that second write hits a closed pipe, Python exits 120
+  # (BrokenPipeError on the stdout flush) and pipefail turns the test red although the
+  # hook IS configured. A capture never closes the pipe early, and a genuine hermes
+  # failure is reported as such instead of masquerading as "hook not listed".
   if command -v hermes >/dev/null 2>&1; then
-    if HERMES_HOME="${pd}" hermes config get hooks 2>/dev/null | grep -q "qa-signoff-gate.sh"; then
+    cfg_hooks_out="$(HERMES_HOME="${pd}" hermes config get hooks 2>/dev/null)"; cfg_hooks_rc=$?
+    if [ "${cfg_hooks_rc}" -ne 0 ]; then
+      echo "   WARN — hermes config get hooks failed (exit ${cfg_hooks_rc}); hook presence not confirmed"
+      [ "${APPLY}" -eq 1 ] && fail=1
+    elif grep -qF "qa-signoff-gate.sh" <<<"${cfg_hooks_out}"; then
       echo "   verified: hermes config get hooks lists the hook"
     elif [ "${APPLY}" -eq 1 ]; then
-      echo "   WARN — hermes config get hooks does not list the hook yet"
+      echo "   WARN — hermes config get hooks does not list the hook"
       fail=1
     fi
   fi
