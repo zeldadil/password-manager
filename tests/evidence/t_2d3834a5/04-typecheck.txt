@@ -1,0 +1,5 @@
+
+> @password-manager/web@0.1.0 typecheck apps/web
+> tsc -b
+
+exit=0

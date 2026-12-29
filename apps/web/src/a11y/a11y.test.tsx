@@ -8,6 +8,14 @@ import { routes } from '../routes'
 import { SessionProvider } from '../auth/SessionProvider'
 import { authenticatedTestSession } from '../auth/testSession'
 import { createQueryClient } from '../queryClient'
+import { FAKE_WRAPPED_FIELDS, withPrelogin } from '../auth/testPmV1'
+
+// pm-v1 (FE-OPB-1): the form runs prelogin → derivation → unlock. Derivation
+// is faked (real crypto: pmV1.test.ts + integration suites) and withPrelogin()
+// answers /auth/prelogin, so each test's own fetch stub only sees the rest.
+vi.mock('@password-manager/crypto/client', async (importOriginal) =>
+  (await import('../auth/testPmV1')).mockCryptoClient(await importOriginal<object>()),
+)
 
 /** Wraps every child route in SessionProvider so components that call useSession()
  *  (AppShell, AutoLockBanner) render without throwing. SessionProvider calls
@@ -157,11 +165,13 @@ describe('accessibility baseline', () => {
     it('links the password input to its error via aria-describedby', async () => {
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          json: () => Promise.resolve({ message: 'Invalid credentials' }),
-        } as unknown as Response),
+        withPrelogin(
+          vi.fn().mockResolvedValueOnce({
+            ok: false,
+            status: 401,
+            json: () => Promise.resolve({ message: 'Invalid credentials' }),
+          } as unknown as Response),
+        ),
       )
 
       renderAt('/login')
@@ -178,11 +188,13 @@ describe('accessibility baseline', () => {
     it('announces auth errors through an assertive live region', async () => {
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          json: () => Promise.resolve({ message: 'Invalid credentials' }),
-        } as unknown as Response),
+        withPrelogin(
+          vi.fn().mockResolvedValueOnce({
+            ok: false,
+            status: 401,
+            json: () => Promise.resolve({ message: 'Invalid credentials' }),
+          } as unknown as Response),
+        ),
       )
 
       renderAt('/login')
@@ -208,7 +220,7 @@ describe('accessibility baseline', () => {
           json: () => Promise.resolve({ message: 'Invalid credentials' }),
         } as unknown as Response),
       )
-      vi.stubGlobal('fetch', fetchMock)
+      vi.stubGlobal('fetch', withPrelogin(fetchMock))
 
       renderAt('/login')
 
@@ -235,8 +247,9 @@ describe('accessibility baseline', () => {
         })
         await act(async () => {
           fireEvent.click(submitButton)
-          await Promise.resolve()
-          await Promise.resolve()
+          // Drain the fetch microtasks, the one-frame yield before the derivation
+          // (fake timers drive requestAnimationFrame at 16 ms) and the setState.
+          await vi.advanceTimersByTimeAsync(20)
         })
         vi.advanceTimersByTime(1)
       }
@@ -257,11 +270,13 @@ describe('accessibility baseline', () => {
     it('moves focus to the master password field on a plain auth error', async () => {
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          json: () => Promise.resolve({ message: 'Invalid credentials' }),
-        } as unknown as Response),
+        withPrelogin(
+          vi.fn().mockResolvedValueOnce({
+            ok: false,
+            status: 401,
+            json: () => Promise.resolve({ message: 'Invalid credentials' }),
+          } as unknown as Response),
+        ),
       )
 
       renderAt('/login')
@@ -283,9 +298,10 @@ describe('accessibility baseline', () => {
             refreshToken: 'ref',
             expiresIn: 900,
             tokenType: 'Bearer',
+            ...FAKE_WRAPPED_FIELDS,
           }),
       } as unknown as Response)
-      vi.stubGlobal('fetch', fetchMock)
+      vi.stubGlobal('fetch', withPrelogin(fetchMock))
 
       renderAt('/login')
       await user.type(screen.getByLabelText('Email'), 'user@example.test')
@@ -303,24 +319,27 @@ describe('accessibility baseline', () => {
       const user = userEvent.setup()
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockImplementation(
-          () =>
-            new Promise((resolve) =>
-              setTimeout(
-                () =>
-                  resolve({
-                    ok: true,
-                    json: () =>
-                      Promise.resolve({
-                        accessToken: 'tok',
-                        refreshToken: 'ref',
-                        expiresIn: 900,
-                        tokenType: 'Bearer',
-                      }),
-                  } as unknown as Response),
-                50,
+        withPrelogin(
+          vi.fn().mockImplementation(
+            () =>
+              new Promise((resolve) =>
+                setTimeout(
+                  () =>
+                    resolve({
+                      ok: true,
+                      json: () =>
+                        Promise.resolve({
+                          accessToken: 'tok',
+                          refreshToken: 'ref',
+                          expiresIn: 900,
+                          tokenType: 'Bearer',
+                          ...FAKE_WRAPPED_FIELDS,
+                        }),
+                    } as unknown as Response),
+                  50,
+                ),
               ),
-            ),
+          ),
         ),
       )
 
@@ -331,7 +350,9 @@ describe('accessibility baseline', () => {
       expect(button).not.toBeDisabled()
       expect(button).toHaveAttribute('type', 'submit')
       await user.click(button)
-      expect(screen.getByRole('button', { name: 'Signing in...' })).toBeDisabled()
+      expect(
+        screen.getByRole('button', { name: /^(Signing in|Deriving key)\.\.\.$/ }),
+      ).toBeDisabled()
 
       await waitFor(() =>
         expect(screen.getByRole('heading', { name: 'Vault', level: 1 })).not.toBeNull(),
@@ -356,11 +377,13 @@ describe('accessibility baseline', () => {
     it('links the password input to its error via aria-describedby', async () => {
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          json: () => Promise.resolve({ message: 'Invalid credentials' }),
-        } as unknown as Response),
+        withPrelogin(
+          vi.fn().mockResolvedValueOnce({
+            ok: false,
+            status: 401,
+            json: () => Promise.resolve({ message: 'Invalid credentials' }),
+          } as unknown as Response),
+        ),
       )
 
       renderAt('/unlock')
@@ -377,11 +400,13 @@ describe('accessibility baseline', () => {
     it('announces auth errors through an assertive live region', async () => {
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          json: () => Promise.resolve({ message: 'Invalid credentials' }),
-        } as unknown as Response),
+        withPrelogin(
+          vi.fn().mockResolvedValueOnce({
+            ok: false,
+            status: 401,
+            json: () => Promise.resolve({ message: 'Invalid credentials' }),
+          } as unknown as Response),
+        ),
       )
 
       renderAt('/unlock')
@@ -407,7 +432,7 @@ describe('accessibility baseline', () => {
           json: () => Promise.resolve({ message: 'Invalid credentials' }),
         } as unknown as Response),
       )
-      vi.stubGlobal('fetch', fetchMock)
+      vi.stubGlobal('fetch', withPrelogin(fetchMock))
 
       renderAt('/unlock')
 
@@ -434,8 +459,9 @@ describe('accessibility baseline', () => {
         })
         await act(async () => {
           fireEvent.click(submitButton)
-          await Promise.resolve()
-          await Promise.resolve()
+          // Drain the fetch microtasks, the one-frame yield before the derivation
+          // (fake timers drive requestAnimationFrame at 16 ms) and the setState.
+          await vi.advanceTimersByTimeAsync(20)
         })
         vi.advanceTimersByTime(1)
       }
@@ -456,11 +482,13 @@ describe('accessibility baseline', () => {
     it('moves focus to the master password field on a plain auth error', async () => {
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          json: () => Promise.resolve({ message: 'Invalid credentials' }),
-        } as unknown as Response),
+        withPrelogin(
+          vi.fn().mockResolvedValueOnce({
+            ok: false,
+            status: 401,
+            json: () => Promise.resolve({ message: 'Invalid credentials' }),
+          } as unknown as Response),
+        ),
       )
 
       renderAt('/unlock')
@@ -482,9 +510,10 @@ describe('accessibility baseline', () => {
             refreshToken: 'ref',
             expiresIn: 900,
             tokenType: 'Bearer',
+            ...FAKE_WRAPPED_FIELDS,
           }),
       } as unknown as Response)
-      vi.stubGlobal('fetch', fetchMock)
+      vi.stubGlobal('fetch', withPrelogin(fetchMock))
 
       renderAt('/unlock')
       await user.type(screen.getByLabelText('Email'), 'user@example.test')
@@ -502,24 +531,27 @@ describe('accessibility baseline', () => {
       const user = userEvent.setup()
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockImplementation(
-          () =>
-            new Promise((resolve) =>
-              setTimeout(
-                () =>
-                  resolve({
-                    ok: true,
-                    json: () =>
-                      Promise.resolve({
-                        accessToken: 'tok',
-                        refreshToken: 'ref',
-                        expiresIn: 900,
-                        tokenType: 'Bearer',
-                      }),
-                  } as unknown as Response),
-                50,
+        withPrelogin(
+          vi.fn().mockImplementation(
+            () =>
+              new Promise((resolve) =>
+                setTimeout(
+                  () =>
+                    resolve({
+                      ok: true,
+                      json: () =>
+                        Promise.resolve({
+                          accessToken: 'tok',
+                          refreshToken: 'ref',
+                          expiresIn: 900,
+                          tokenType: 'Bearer',
+                          ...FAKE_WRAPPED_FIELDS,
+                        }),
+                    } as unknown as Response),
+                  50,
+                ),
               ),
-            ),
+          ),
         ),
       )
 
@@ -530,7 +562,9 @@ describe('accessibility baseline', () => {
       expect(button).not.toBeDisabled()
       expect(button).toHaveAttribute('type', 'submit')
       await user.click(button)
-      expect(screen.getByRole('button', { name: 'Unlocking...' })).toBeDisabled()
+      expect(
+        screen.getByRole('button', { name: /^(Unlocking|Deriving key)\.\.\.$/ }),
+      ).toBeDisabled()
 
       await waitFor(() =>
         expect(screen.getByRole('heading', { name: 'Vault', level: 1 })).not.toBeNull(),

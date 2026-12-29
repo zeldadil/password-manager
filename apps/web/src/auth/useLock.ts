@@ -22,10 +22,10 @@ export function useLock() {
       return
     }
     try {
+      // No body, so no Content-Type (an empty application/json body is a 400).
       const res = await fetch('/auth/lock', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           Authorization: 'Bearer ' + token,
         },
       })

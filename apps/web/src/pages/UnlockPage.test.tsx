@@ -20,6 +20,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes'
 import { SessionProvider } from '../auth/SessionProvider'
 import { createQueryClient } from '../queryClient'
+import { FAKE_AUTH_PROOF_B64, FAKE_WRAPPED_FIELDS, withPrelogin } from '../auth/testPmV1'
+
+// pm-v1 (FE-OPB-1): the form runs prelogin → derivation → unlock. Derivation
+// is faked (real crypto: pmV1.test.ts + integration suites) and withPrelogin()
+// answers /auth/prelogin, so each test's own fetch stub only sees the rest.
+vi.mock('@password-manager/crypto/client', async (importOriginal) =>
+  (await import('../auth/testPmV1')).mockCryptoClient(await importOriginal<object>()),
+)
 
 /** Wraps every child route element in SessionProvider so that navigating to
  *  /vault (after a successful unlock) renders AppShell without throwing.
@@ -68,7 +76,7 @@ describe('UnlockPage', () => {
     expect(passwordInput).toHaveAttribute('autocomplete', 'off')
   })
 
-  it('POSTs email + masterPassword to /auth/unlock and redirects to /vault on success', async () => {
+  it('runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.fn().mockResolvedValueOnce({
       ok: true,
@@ -78,9 +86,10 @@ describe('UnlockPage', () => {
           refreshToken: 'ref',
           expiresIn: 900,
           tokenType: 'Bearer',
+          ...FAKE_WRAPPED_FIELDS,
         }),
     } as unknown as Response)
-    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('fetch', withPrelogin(fetchMock))
 
     renderUnlock()
 
@@ -98,14 +107,14 @@ describe('UnlockPage', () => {
     const [url, init] = unlockCall as [RequestInfo, RequestInit]
     expect(url).toBe('/auth/unlock')
     const bodyStr = typeof init.body === 'string' ? init.body : JSON.stringify(init.body)
-    expect(bodyStr).toContain('masterPassword')
-    expect(bodyStr).toContain('unlock-test-master-password-001')
-    // The real POST /auth/unlock endpoint requires email or username to
-    // identify the user (it 400s otherwise — see apps/services/api/src/
-    // auth/unlock.ts) — unlike LoginPage vs UnlockPage's original design
-    // intent, a bare { masterPassword } body cannot succeed against the
-    // actual backend contract, so email is required here too.
-    expect(bodyStr).toContain('email')
+    // pm-v1 (ADR-008 A §3.2): exactly { identifier, authProof }; the master
+    // password never leaves the browser.
+    expect(JSON.parse(bodyStr)).toEqual({
+      identifier: 'user@example.test',
+      authProof: FAKE_AUTH_PROOF_B64,
+    })
+    expect(bodyStr).not.toContain('unlock-test-master-password-001')
+    expect(bodyStr).not.toContain('masterPassword')
 
     // react-router v7 wraps navigation state updates in React.startTransition, so the
     // /vault redirect may commit after the fetch resolves: await it (t_875f36cf).
@@ -116,11 +125,13 @@ describe('UnlockPage', () => {
     const user = userEvent.setup()
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValueOnce({
-        ok: false,
-        status: 401,
-        json: () => Promise.resolve({ message: 'Invalid master password' }),
-      } as unknown as Response),
+      withPrelogin(
+        vi.fn().mockResolvedValueOnce({
+          ok: false,
+          status: 401,
+          json: () => Promise.resolve({ message: 'Invalid master password' }),
+        } as unknown as Response),
+      ),
     )
 
     renderUnlock()
@@ -140,11 +151,13 @@ describe('UnlockPage', () => {
     const user = userEvent.setup()
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValueOnce({
-        ok: false,
-        status: 401,
-        json: () => Promise.resolve({ message: 'Invalid master password' }),
-      } as unknown as Response),
+      withPrelogin(
+        vi.fn().mockResolvedValueOnce({
+          ok: false,
+          status: 401,
+          json: () => Promise.resolve({ message: 'Invalid master password' }),
+        } as unknown as Response),
+      ),
     )
 
     renderUnlock()
@@ -164,7 +177,10 @@ describe('UnlockPage', () => {
 
   it('shows a retry button on network error', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Network error')))
+    vi.stubGlobal(
+      'fetch',
+      withPrelogin(vi.fn().mockRejectedValueOnce(new TypeError('Network error'))),
+    )
 
     renderUnlock()
 
@@ -190,7 +206,10 @@ describe('UnlockPage', () => {
 
   it('keeps the master password in state after a network error so the retry path can resubmit', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Network error')))
+    vi.stubGlobal(
+      'fetch',
+      withPrelogin(vi.fn().mockRejectedValueOnce(new TypeError('Network error'))),
+    )
 
     renderUnlock()
 
@@ -212,24 +231,27 @@ describe('UnlockPage', () => {
     const user = userEvent.setup()
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockImplementation(
-        () =>
-          new Promise((resolve) =>
-            setTimeout(
-              () =>
-                resolve({
-                  ok: true,
-                  json: () =>
-                    Promise.resolve({
-                      accessToken: 'tok',
-                      refreshToken: 'ref',
-                      expiresIn: 900,
-                      tokenType: 'Bearer',
-                    }),
-                } as unknown as Response),
-              50,
+      withPrelogin(
+        vi.fn().mockImplementation(
+          () =>
+            new Promise((resolve) =>
+              setTimeout(
+                () =>
+                  resolve({
+                    ok: true,
+                    json: () =>
+                      Promise.resolve({
+                        accessToken: 'tok',
+                        refreshToken: 'ref',
+                        expiresIn: 900,
+                        tokenType: 'Bearer',
+                        ...FAKE_WRAPPED_FIELDS,
+                      }),
+                  } as unknown as Response),
+                50,
+              ),
             ),
-          ),
+        ),
       ),
     )
 
@@ -240,7 +262,7 @@ describe('UnlockPage', () => {
     const button = screen.getByRole('button', { name: 'Unlock' })
     expect(button).not.toBeDisabled()
     await user.click(button)
-    expect(screen.getByRole('button', { name: 'Unlocking...' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^(Unlocking|Deriving key)\.\.\.$/ })).toBeDisabled()
 
     // Wait for the deliberately-delayed fetch to settle before the test ends —
     // otherwise the pending setLoading(false) in UnlockPage's `finally` block
@@ -262,7 +284,7 @@ describe('UnlockPage', () => {
         json: () => Promise.resolve({ message: 'Invalid master password' }),
       } as unknown as Response),
     )
-    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('fetch', withPrelogin(fetchMock))
 
     renderUnlock()
 
@@ -293,9 +315,9 @@ describe('UnlockPage', () => {
       // Step 2: submit — handleSubmit runs, awaits fetch, then sets state.
       await act(async () => {
         fireEvent.click(submitButton)
-        // Drain the fetch continuation + setState from handleSubmit.
-        await Promise.resolve()
-        await Promise.resolve()
+        // Drain the fetch microtasks, the one-frame yield before the derivation
+        // (fake timers drive requestAnimationFrame at 16 ms) and the setState.
+        await vi.advanceTimersByTimeAsync(20)
       })
       vi.advanceTimersByTime(1)
     }
@@ -325,7 +347,7 @@ describe('UnlockPage', () => {
         json: () => Promise.resolve({ message: 'Invalid master password' }),
       } as unknown as Response),
     )
-    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('fetch', withPrelogin(fetchMock))
 
     renderUnlock()
 
@@ -353,9 +375,9 @@ describe('UnlockPage', () => {
       // Step 2: submit — handleSubmit runs, awaits fetch, then sets state.
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'Unlock' }))
-        // Drain the fetch microtask + the setState inside handleSubmit.
-        await Promise.resolve()
-        await Promise.resolve()
+        // Drain the fetch microtasks, the one-frame yield before the derivation
+        // (fake timers drive requestAnimationFrame at 16 ms) and the setState.
+        await vi.advanceTimersByTimeAsync(20)
       })
       vi.advanceTimersByTime(1)
     }

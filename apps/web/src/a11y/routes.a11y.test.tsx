@@ -109,6 +109,7 @@ interface RouteCase {
  */
 const ROUTES: readonly RouteCase[] = [
   { path: '/login', screen: 'Login (pre-auth)', resolved: '/login' },
+  { path: '/register', screen: 'Register (pre-auth)', resolved: '/register' },
   { path: '/unlock', screen: 'Unlock (pre-auth)', resolved: '/unlock' },
   { path: '/vault', screen: 'Vault', resolved: '/vault' },
   { path: '/resources/res-123', screen: 'Resource detail', resolved: '/resources/res-123' },

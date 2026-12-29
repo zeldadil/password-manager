@@ -1,0 +1,278 @@
+{
+  "engine": "firefox",
+  "email": "browser-firefox-my966f5s@example.test",
+  "steps": [
+    "registered via UI; landed on /login with confirmation",
+    "signed in via UI in 796 ms (includes the real Argon2id derivation)",
+    "locked → /unlock",
+    "unlocked again → /vault",
+    "signed out → /login",
+    "wrong password → alert \"Invalid email or master password.\""
+  ],
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "headers": {
+        "host": "127.0.0.1:4917",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0",
+        "accept": "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "referer": "http://127.0.0.1:4917/register",
+        "content-type": "application/json",
+        "content-length": "481",
+        "origin": "http://127.0.0.1:4917",
+        "connection": "keep-alive",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "email": "browser-firefox-my966f5s@example.test",
+        "username": "browserfirefoxmy966f5s",
+        "salt": "<16 bytes, redacted>",
+        "kdfParams": {
+          "algorithm": "argon2id",
+          "memory": 65536,
+          "iterations": 3,
+          "parallelism": 4,
+          "hashLength": 32
+        },
+        "verifierSecret": "<32 bytes, redacted>",
+        "authProof": "<32 bytes, redacted>",
+        "vaultKeyEncrypted": "<32 bytes, redacted>",
+        "vaultKeyIv": "<12 bytes, redacted>",
+        "vaultKeyTag": "<16 bytes, redacted>"
+      },
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/auth/prelogin",
+      "headers": {
+        "host": "127.0.0.1:4917",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0",
+        "accept": "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "referer": "http://127.0.0.1:4917/login",
+        "content-type": "application/json",
+        "content-length": "54",
+        "origin": "http://127.0.0.1:4917",
+        "connection": "keep-alive",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "identifier": "browser-firefox-my966f5s@example.test"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/unlock",
+      "headers": {
+        "host": "127.0.0.1:4917",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0",
+        "accept": "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "referer": "http://127.0.0.1:4917/login",
+        "content-type": "application/json",
+        "content-length": "113",
+        "origin": "http://127.0.0.1:4917",
+        "connection": "keep-alive",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "identifier": "browser-firefox-my966f5s@example.test",
+        "authProof": "<32 bytes, redacted>"
+      },
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/resources",
+      "headers": {
+        "host": "127.0.0.1:4917",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0",
+        "accept": "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "referer": "http://127.0.0.1:4917/vault",
+        "authorization": "Bearer <redacted>",
+        "connection": "keep-alive",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": "",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/lock",
+      "headers": {
+        "host": "127.0.0.1:4917",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0",
+        "accept": "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "referer": "http://127.0.0.1:4917/vault",
+        "authorization": "Bearer <redacted>",
+        "origin": "http://127.0.0.1:4917",
+        "connection": "keep-alive",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": "",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/prelogin",
+      "headers": {
+        "host": "127.0.0.1:4917",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0",
+        "accept": "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "referer": "http://127.0.0.1:4917/unlock",
+        "content-type": "application/json",
+        "content-length": "54",
+        "origin": "http://127.0.0.1:4917",
+        "connection": "keep-alive",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "identifier": "browser-firefox-my966f5s@example.test"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/unlock",
+      "headers": {
+        "host": "127.0.0.1:4917",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0",
+        "accept": "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "referer": "http://127.0.0.1:4917/unlock",
+        "content-type": "application/json",
+        "content-length": "113",
+        "origin": "http://127.0.0.1:4917",
+        "connection": "keep-alive",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "identifier": "browser-firefox-my966f5s@example.test",
+        "authProof": "<32 bytes, redacted>"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/lock",
+      "headers": {
+        "host": "127.0.0.1:4917",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0",
+        "accept": "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "referer": "http://127.0.0.1:4917/vault",
+        "authorization": "Bearer <redacted>",
+        "origin": "http://127.0.0.1:4917",
+        "connection": "keep-alive",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": "",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/prelogin",
+      "headers": {
+        "host": "127.0.0.1:4917",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0",
+        "accept": "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "referer": "http://127.0.0.1:4917/login",
+        "content-type": "application/json",
+        "content-length": "54",
+        "origin": "http://127.0.0.1:4917",
+        "connection": "keep-alive",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "identifier": "browser-firefox-my966f5s@example.test"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/unlock",
+      "headers": {
+        "host": "127.0.0.1:4917",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0",
+        "accept": "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "referer": "http://127.0.0.1:4917/login",
+        "content-type": "application/json",
+        "content-length": "113",
+        "origin": "http://127.0.0.1:4917",
+        "connection": "keep-alive",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "identifier": "browser-firefox-my966f5s@example.test",
+        "authProof": "<32 bytes, redacted>"
+      },
+      "status": 401
+    }
+  ],
+  "consoleErrors": [],
+  "checks": {
+    "registerDerivingVisible": true,
+    "unlockDerivingVisible": true,
+    "unlockMs": 796,
+    "storage": {
+      "localStorageKeys": [],
+      "sessionStorageKeys": [],
+      "indexedDbDatabases": []
+    },
+    "wrongPasswordAlert": "Invalid email or master password.",
+    "pageShowsServerText": false,
+    "requestsWithMasterPassword": [],
+    "authSequence": [
+      "POST /auth/register 201",
+      "POST /auth/prelogin 200",
+      "POST /auth/unlock 200",
+      "GET /api/v1/resources 200",
+      "POST /auth/lock 200",
+      "POST /auth/prelogin 200",
+      "POST /auth/unlock 200",
+      "POST /auth/lock 200",
+      "POST /auth/prelogin 200",
+      "POST /auth/unlock 401"
+    ]
+  },
+  "result": "PASS"
+}

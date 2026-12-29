@@ -1,0 +1,26 @@
+ ✓ tests/integration/web/rate-limit.integration.test.tsx > AC-3: rate-limit UI (backend + frontend) > backend locks out after 5 consecutive failed attempts 83ms
+ ✓ tests/integration/web/rate-limit.integration.test.tsx > AC-3: rate-limit UI (backend + frontend) > correct proof after lockout still fails (server-side lockout) 4ms
+ ✓ tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 registration through the web UI (AC1) > registers with a client-derived A §2.1 body, shows "deriving", and no request carries the master password 1572ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-a: full login → vault → lock → unlock lifecycle > login runs prelogin → client derivation → unlock (no master password on the wire) and redirects to /vault 1216ms
+ ✓ tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 registration through the web UI (AC1) > a second registration with the same email shows the fixed conflict message 1079ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-a: full login → vault → lock → unlock lifecycle > lock navigates to /unlock after clicking the lock button on the vault page 1062ms
+ ✓ tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key 1664ms
+ ✓ tests/integration/web/rate-limit.integration.test.tsx > AC-3: rate-limit UI (backend + frontend) > UI shows rate-limit countdown after 5 consecutive failed attempts 3875ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-a: full login → vault → lock → unlock lifecycle > re-unlock after lock returns to /vault 1966ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-b: fresh unlock after lock invalidates old session > new unlock issues a different refresh token from the pre-lock one 62ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-b: fresh unlock after lock invalidates old session > old access token rejected by GET /auth/status after re-unlock + lock 59ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-b: fresh unlock after lock invalidates old session > old refresh token rejected by POST /auth/refresh after re-unlock + lock 47ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-c: lock is idempotent > two consecutive locks both return 200 locked 48ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-d: status correctness & no enumeration leak > status response has exactly { status, sessionId, expiresAt } when unlocked 18ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-d: status correctness & no enumeration leak > status response after lock is 401 with no session material leaked 45ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-d: status correctness & no enumeration leak > status for unknown user returns same 401 as locked — no enumeration 47ms
+ ✓ tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it 2150ms
+ ✓ tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > a wrong password shows one generic message (no server detail) and leaves no session 897ms
+ ✓ tests/integration/web/token-refresh.integration.test.ts > AC-f: refresh token rotation chain (multi-hop) > three consecutive refreshes each rotate; all prior tokens rejected 169ms
+ ✓ tests/integration/web/token-refresh.integration.test.ts > AC-f: refresh token rotation chain (multi-hop) > rotation chain works under concurrent sessions — refreshing A does not break B 170ms
+ ✓ tests/integration/web/token-refresh.integration.test.ts > lock → refresh fails; re-unlock → refresh works > refresh after lock returns 401 52ms
+ ✓ tests/integration/web/token-refresh.integration.test.ts > lock → refresh fails; re-unlock → refresh works > refresh works after re-unlock following a lock 80ms
+ ✓ tests/integration/web/rate-limit.integration.test.tsx > AC-3: rate-limit UI (backend + frontend) > countdown decrements and form re-enables when it expires 3733ms
+ ✓ tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > an unknown account gets the same generic message (prelogin answers with stable fake parameters) 915ms
+ Test Files  4 passed (4)
+      Tests  24 passed (24)

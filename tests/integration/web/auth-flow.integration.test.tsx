@@ -24,7 +24,7 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { configure, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -41,13 +41,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-fe002g-'));
+// The UI logins run a real Argon2id derivation (~1 s each, FE-OPB-1): findBy* /
+// waitFor must wait longer than Testing Library's 1 s default.
+configure({ asyncUtilTimeout: 15_000 });
 const dbPath = join(tmpDir, 'test.db');
 
 // ── Route wrapping (same pattern as web unit tests) ─────────────────────────────
 import { routes } from '../../../apps/web/src/routes';
 import { SessionProvider } from '../../../apps/web/src/auth/SessionProvider';
 import { createQueryClient } from '../../../apps/web/src/queryClient';
-import { syntheticAccount } from '../../../apps/services/api/tests/helpers/pm-v1-register';
+import { derivedAccount, registerAccount, syntheticAccount } from '../../../apps/services/api/tests/helpers/pm-v1-register';
 
 function wrapRoutes(routeList: RouteObject[]): RouteObject[] {
   const root = routeList[0];
@@ -71,10 +74,13 @@ const routesWithSession: RouteObject[] = wrapRoutes(routes);
 // ── Test fixtures ────────────────────────────────────────────────────────────────
 const TEST_EMAIL = 'integration-auth-flow@example.test';
 const TEST_USERNAME = 'authflowuser';
-// Typed into the legacy login form by the UI tests (skipped until FE-OPB-1).
-const TEST_PASSWORD = 'test-auth-flow-password-2024';
 /** pm-v1 account (BE-OPB-5) for the API-level tests: opaque synthetic proof. */
 const ACCOUNT = syntheticAccount({ email: TEST_EMAIL, username: TEST_USERNAME });
+/** Account the UI tests sign in to (FE-OPB-1): registered through the REAL
+ * client derivation, so the web form's prelogin → derive → unlock succeeds. */
+const UI_EMAIL = 'integration-auth-flow-ui@example.test';
+const UI_USERNAME = 'authflowui';
+const UI_MASTER_PW = 'test-auth-flow-password-2024';
 
 let serverInstance: ReturnType<typeof createServer>;
 
@@ -103,7 +109,13 @@ beforeAll(async () => {
     payload: ACCOUNT.registerBody,
   });
   expect(regRes.statusCode).toBe(201);
-});
+
+  // 5. Register the UI account with a real client derivation (FE-OPB-1).
+  await registerAccount(
+    serverInstance,
+    await derivedAccount({ email: UI_EMAIL, username: UI_USERNAME, masterPassword: UI_MASTER_PW }),
+  );
+}, 30_000);
 
 afterAll(async () => {
   await serverInstance.close();
@@ -147,25 +159,25 @@ function renderApp(initialPath: string) {
 // ────────────────────────────────────────────────────────────────────────────────
 // AC-a: Full happy-path lifecycle — login → vault → lock → unlock → vault again
 // ────────────────────────────────────────────────────────────────────────────────
-// BE-OPB-5 (t_ee73a91a): SKIPPED until FE-OPB-1 (t_2d3834a5). These tests drive
-// the web login/unlock forms, which still POST the legacy { masterPassword, email }
-// body; the pm-v1 API now rejects it with 400 (ADR-008 A §3.2). FE-OPB-1 moves
-// the web client to prelogin + client derivation and must re-enable this block.
-describe.skip('AC-a: full login → vault → lock → unlock lifecycle', () => {
-  it('login POSTs masterPassword + email to /auth/unlock and redirects to /vault', async () => {
+// FE-OPB-1 (t_2d3834a5): re-enabled. The web login/unlock forms now run the
+// pm-v1 two-step flow (prelogin → client-side derivation → unlock with
+// { identifier, authProof }) against the real API, with a real Argon2id
+// derivation; UI_EMAIL is registered through the real client derivation.
+describe('AC-a: full login → vault → lock → unlock lifecycle', () => {
+  it('login runs prelogin → client derivation → unlock (no master password on the wire) and redirects to /vault', async () => {
     const user = userEvent.setup();
     vi.stubGlobal('fetch', stubFetchForServer());
 
     renderApp('/login');
 
-    await user.type(screen.getByLabelText('Email'), TEST_EMAIL);
-    await user.type(screen.getByLabelText('Master password'), TEST_PASSWORD);
+    await user.type(screen.getByLabelText('Email'), UI_EMAIL);
+    await user.type(screen.getByLabelText('Master password'), UI_MASTER_PW);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Vault', level: 1 })).not.toBeNull()
     );
-  });
+  }, 30_000);
 
   it('lock navigates to /unlock after clicking the lock button on the vault page', async () => {
     const user = userEvent.setup();
@@ -173,8 +185,8 @@ describe.skip('AC-a: full login → vault → lock → unlock lifecycle', () => 
 
     // Login first.
     renderApp('/login');
-    await user.type(screen.getByLabelText('Email'), TEST_EMAIL);
-    await user.type(screen.getByLabelText('Master password'), TEST_PASSWORD);
+    await user.type(screen.getByLabelText('Email'), UI_EMAIL);
+    await user.type(screen.getByLabelText('Master password'), UI_MASTER_PW);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Vault', level: 1 })).not.toBeNull()
@@ -188,7 +200,7 @@ describe.skip('AC-a: full login → vault → lock → unlock lifecycle', () => 
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Unlock', level: 1 })).not.toBeNull()
     );
-  });
+  }, 30_000);
 
   it('re-unlock after lock returns to /vault', async () => {
     const user = userEvent.setup();
@@ -196,8 +208,8 @@ describe.skip('AC-a: full login → vault → lock → unlock lifecycle', () => 
 
     // Login.
     renderApp('/login');
-    await user.type(screen.getByLabelText('Email'), TEST_EMAIL);
-    await user.type(screen.getByLabelText('Master password'), TEST_PASSWORD);
+    await user.type(screen.getByLabelText('Email'), UI_EMAIL);
+    await user.type(screen.getByLabelText('Master password'), UI_MASTER_PW);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Vault', level: 1 })).not.toBeNull()
@@ -210,13 +222,13 @@ describe.skip('AC-a: full login → vault → lock → unlock lifecycle', () => 
     );
 
     // Re-unlock.
-    await user.type(screen.getByLabelText('Email'), TEST_EMAIL);
-    await user.type(screen.getByLabelText('Master password'), TEST_PASSWORD);
+    await user.type(screen.getByLabelText('Email'), UI_EMAIL);
+    await user.type(screen.getByLabelText('Master password'), UI_MASTER_PW);
     await user.click(screen.getByRole('button', { name: 'Unlock' }));
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Vault', level: 1 })).not.toBeNull()
     );
-  });
+  }, 30_000);
 });
 
 // ────────────────────────────────────────────────────────────────────────────────

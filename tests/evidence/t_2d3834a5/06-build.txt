@@ -1,0 +1,17 @@
+
+> @password-manager/web@0.1.0 build apps/web
+> tsc -b && vite build
+
+vite v8.3.0 building client environment for production...
+transforming...
+✓ 121 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.40 kB │ gzip:   0.27 kB
+dist/assets/argon2-DGswqUG8.js     14.21 kB
+dist/assets/argon2-BUCifEKR.wasm   25.72 kB │ gzip:  11.73 kB
+dist/assets/index-BAnN03g5.css     14.52 kB │ gzip:   2.95 kB
+dist/assets/index-BR9QZAxH.js     389.85 kB │ gzip: 130.49 kB
+
+✓ built in 267ms
+exit=0

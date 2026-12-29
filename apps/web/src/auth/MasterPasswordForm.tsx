@@ -1,0 +1,305 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { useSession } from './SessionProvider'
+import { AuthError, unlockAccount, type AuthPhase } from './pmV1'
+import { MAIN_CONTENT_ID } from '../a11y/RouteFocusManager'
+
+/**
+ * Master-password form shared by LoginPage and UnlockPage (FE-OPB-1, t_2d3834a5).
+ *
+ * Runs the pm-v1 two-step unlock (ADR-008 A §3) through `unlockAccount`:
+ * prelogin → client-side Argon2id/HKDF derivation → POST /auth/unlock with
+ * `{ identifier, authProof }` → local unwrap of the vault key. The master
+ * password never leaves the browser; the unwrapped vault key (a non-extractable
+ * CryptoKey) is handed to the in-memory SessionProvider and nowhere else.
+ *
+ * Argon2id at the SEC-001 parameters takes seconds, so the "deriving" phase is
+ * shown explicitly (status message + button label + aria-busy).
+ *
+ * Every 401 shows one generic message; the server body is never displayed.
+ */
+
+// Mirrors the backend's lockout thresholds (ADR-008 A §6.1). The backend returns
+// an identical 401 body for "wrong password" and "account locked out", so we
+// track consecutive 401s client-side and show a countdown once we cross the
+// threshold.
+const MAX_FAILED_ATTEMPTS = 5
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000 // 15 minutes
+
+export const AUTH_MESSAGES = Object.freeze({
+  invalid: 'Invalid email or master password.',
+  lockedOut: 'Too many failed attempts. Please try again later.',
+  throttled: 'Too many attempts. Please wait a minute and try again.',
+  network: 'Network error — please try again.',
+  failed: 'Unlock failed. Please try again.',
+  deriving: 'Deriving your encryption key… This can take a few seconds.',
+})
+
+function formatTime(seconds: number): string {
+  const m = Math.floor(seconds / 60)
+  const s = seconds % 60
+  return `${m}:${s.toString().padStart(2, '0')}`
+}
+
+export interface MasterPasswordFormProps {
+  /** CSS class / element-id prefix: keeps each page's existing selectors. */
+  variant: 'login' | 'unlock'
+}
+
+const VARIANTS = {
+  login: {
+    heading: 'Login',
+    subtitle: null,
+    submit: 'Sign in',
+    busy: 'Signing in...',
+  },
+  unlock: {
+    heading: 'Unlock',
+    subtitle: 'Vault locked — enter master password to unlock',
+    submit: 'Unlock',
+    busy: 'Unlocking...',
+  },
+} as const
+
+export default function MasterPasswordForm({ variant }: MasterPasswordFormProps) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const session = useSession()
+  const mainRef = useRef<HTMLElement>(null)
+  const masterPasswordRef = useRef<HTMLInputElement>(null)
+  const text = VARIANTS[variant]
+  const p = variant
+
+  const justRegistered =
+    variant === 'login' && (location.state as { registered?: boolean } | null)?.registered === true
+
+  const [email, setEmail] = useState('')
+  const [masterPassword, setMasterPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [phase, setPhase] = useState<AuthPhase | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  // Error classification so the UI can show the right affordance.
+  const [errorKind, setErrorKind] = useState<'none' | 'auth' | 'rate-limited' | 'network'>('none')
+
+  // Client-side rate-limit tracking.
+  const [failedAttempts, setFailedAttempts] = useState(0)
+  const [lockoutUntil, setLockoutUntil] = useState<number | null>(null)
+  const [countdownSeconds, setCountdownSeconds] = useState(0)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  // Countdown tick.
+  useEffect(() => {
+    if (lockoutUntil === null) {
+      if (timerRef.current) {
+        clearInterval(timerRef.current)
+        timerRef.current = null
+      }
+      return
+    }
+
+    const tick = () => {
+      const remaining = Math.max(0, lockoutUntil - Date.now())
+      setCountdownSeconds(Math.ceil(remaining / 1000))
+
+      if (remaining <= 0) {
+        setLockoutUntil(null)
+        setCountdownSeconds(0)
+        setError(null)
+        setErrorKind('none')
+        setFailedAttempts(0)
+        if (timerRef.current) {
+          clearInterval(timerRef.current)
+          timerRef.current = null
+        }
+      }
+    }
+
+    tick()
+    timerRef.current = setInterval(tick, 1000)
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current)
+        timerRef.current = null
+      }
+    }
+  }, [lockoutUntil])
+
+  // Focus management for keyboard users.
+  useEffect(() => {
+    if (error && masterPasswordRef.current) {
+      if (errorKind === 'rate-limited') {
+        mainRef.current?.focus()
+      } else {
+        masterPasswordRef.current.focus()
+      }
+    }
+  }, [error, errorKind])
+
+  // Plain function — recreated every render, always has fresh closure.
+  async function handleSubmit(e?: React.FormEvent) {
+    e?.preventDefault()
+    if (!masterPassword || !email) return
+
+    setLoading(true)
+    setError(null)
+    setErrorKind('none')
+
+    try {
+      const result = await unlockAccount(email, masterPassword, { onPhase: setPhase })
+
+      setFailedAttempts(0)
+      setEmail('')
+      setMasterPassword('')
+      // Tokens and the unwrapped vault key go to the in-memory session only
+      // (SEC-001, ADR-008 A §3.2) — never to any browser storage.
+      session.login(result.accessToken, result.refreshToken, result.expiresIn, result.vaultKey)
+      navigate('/vault', { replace: true })
+    } catch (err) {
+      const kind = err instanceof AuthError ? err.kind : 'protocol'
+      if (kind === 'network') {
+        setErrorKind('network')
+        setError(AUTH_MESSAGES.network)
+        // Transient network errors are retryable — we intentionally keep the
+        // master password in state so the Retry button can re-submit without
+        // forcing the user to retype. Auth failures clear it (below).
+        return
+      }
+
+      if (kind === 'invalid-credentials') {
+        const next = failedAttempts + 1
+        setFailedAttempts(next)
+        if (next >= MAX_FAILED_ATTEMPTS) {
+          setLockoutUntil(Date.now() + LOCKOUT_DURATION_MS)
+          setErrorKind('rate-limited')
+          setError(AUTH_MESSAGES.lockedOut)
+        } else {
+          setErrorKind('auth')
+          setError(AUTH_MESSAGES.invalid)
+        }
+      } else {
+        setErrorKind('auth')
+        setError(kind === 'rate-limited' ? AUTH_MESSAGES.throttled : AUTH_MESSAGES.failed)
+      }
+      // Security: clear the master password after a failed attempt.
+      setMasterPassword('')
+    } finally {
+      setLoading(false)
+      setPhase(null)
+    }
+  }
+
+  // Retry for network errors — reuses the still-in-state master password.
+  function handleRetry() {
+    void handleSubmit()
+  }
+
+  const isRateLimited = lockoutUntil !== null
+  const isNetworkError = errorKind === 'network'
+  const isDeriving = phase === 'deriving'
+  const isInputDisabled = loading || isRateLimited || (variant === 'unlock' && isNetworkError)
+  const isSubmitDisabled = loading || isRateLimited || !email || !masterPassword || isNetworkError
+
+  return (
+    <main
+      id={MAIN_CONTENT_ID}
+      tabIndex={-1}
+      className={`${p}-page`}
+      ref={mainRef}
+      aria-live="polite"
+    >
+      <form onSubmit={handleSubmit} className={`${p}-form`} noValidate aria-busy={loading}>
+        <h1 className={`${p}-heading`}>{text.heading}</h1>
+        {text.subtitle ? <p className={`${p}-subtitle`}>{text.subtitle}</p> : null}
+        {justRegistered && !error ? (
+          <p className={`${p}-notice`} role="status">
+            Account created. Sign in to unlock your vault.
+          </p>
+        ) : null}
+
+        <label className={`${p}-label`} htmlFor="email">
+          Email
+        </label>
+        <input
+          id="email"
+          type="email"
+          autoComplete="username"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={`${p}-input`}
+          placeholder="you@example.test"
+          required
+          disabled={isInputDisabled}
+        />
+
+        <label className={`${p}-label`} htmlFor="masterPassword">
+          Master password
+        </label>
+        <input
+          ref={masterPasswordRef}
+          id="masterPassword"
+          type="password"
+          autoComplete="off"
+          value={masterPassword}
+          onChange={(e) => setMasterPassword(e.target.value)}
+          className={`${p}-input`}
+          placeholder="Enter your master password"
+          required
+          disabled={isInputDisabled}
+          aria-describedby={
+            error
+              ? errorKind === 'rate-limited'
+                ? `${p}-rate-limit-countdown`
+                : `${p}-error`
+              : undefined
+          }
+        />
+
+        {isDeriving ? (
+          <p className={`${p}-deriving`} id={`${p}-deriving`} role="status">
+            {AUTH_MESSAGES.deriving}
+          </p>
+        ) : null}
+
+        {error ? (
+          <div className={`${p}-error-container`}>
+            <p className={`${p}-error`} id={`${p}-error`} role="alert" aria-live="assertive">
+              {error}
+            </p>
+
+            {isNetworkError && !isRateLimited && (
+              <button
+                type="button"
+                className={`${p}-retry-button`}
+                onClick={handleRetry}
+                disabled={loading}
+              >
+                Retry
+              </button>
+            )}
+
+            {isRateLimited && (
+              <p
+                className={`${p}-rate-limit-countdown`}
+                id={`${p}-rate-limit-countdown`}
+                aria-live="polite"
+              >
+                Try again in {formatTime(countdownSeconds)}
+              </p>
+            )}
+          </div>
+        ) : null}
+
+        <button type="submit" className={`${p}-button`} disabled={isSubmitDisabled}>
+          {loading ? (isDeriving ? 'Deriving key...' : text.busy) : text.submit}
+        </button>
+
+        {variant === 'login' ? (
+          <p className={`${p}-alt`}>
+            No account yet? <Link to="/register">Create an account</Link>
+          </p>
+        ) : null}
+      </form>
+    </main>
+  )
+}

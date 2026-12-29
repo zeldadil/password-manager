@@ -12,6 +12,15 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import './TagsPage'
 import { SessionProvider } from '../auth/SessionProvider'
 import { routes } from '../routes'
+import { FAKE_WRAPPED_FIELDS, withPrelogin } from '../auth/testPmV1'
+
+// pm-v1 login (FE-OPB-1): the login form now runs prelogin → derivation →
+// unlock. Derivation is faked here (real crypto: pmV1.test.ts + integration),
+// and withPrelogin() answers /auth/prelogin so the per-test fetch sequences
+// below are unchanged.
+vi.mock('@password-manager/crypto/client', async (importOriginal) =>
+  (await import('../auth/testPmV1')).mockCryptoClient(await importOriginal<object>()),
+)
 
 function makeQueryClient() {
   return new QueryClient({
@@ -43,6 +52,7 @@ const loginOk = {
     refreshToken: 'ref',
     expiresIn: 900,
     tokenType: 'Bearer',
+    ...FAKE_WRAPPED_FIELDS,
   }),
 } as unknown as Response
 
@@ -134,7 +144,7 @@ describe('TagsPage', () => {
     stub.mockResolvedValueOnce(loginOk)
     stub.mockResolvedValueOnce(mockResources([]))
     stub.mockResolvedValueOnce(tagsEnvelope([]))
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderApp(stub)
     await login()
@@ -155,7 +165,7 @@ describe('TagsPage', () => {
         { id: 't2', name: 'Personal' },
       ]),
     )
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderApp(stub)
     await login()
@@ -173,7 +183,7 @@ describe('TagsPage', () => {
         { id: 't2', name: 'Personal', color: '#10b981' },
       ]),
     )
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderApp(stub)
     await login()
@@ -214,7 +224,7 @@ describe('TagsPage', () => {
         }),
       } as unknown as Response)
       .mockResolvedValueOnce(tagsEnvelope([{ id: 'new', name: 'NewTag', color: '#ff0000' }]))
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderApp(stub)
     await login()
@@ -236,7 +246,7 @@ describe('TagsPage', () => {
     stub.mockResolvedValueOnce(loginOk)
     stub.mockResolvedValueOnce(mockResources([]))
     stub.mockResolvedValueOnce(tagsEnvelope([]))
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderApp(stub)
     await login()
@@ -257,7 +267,7 @@ describe('TagsPage', () => {
       status: 400,
       json: async () => ({ message: 'Name already exists' }),
     } as unknown as Response)
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderApp(stub)
     await login()
@@ -278,7 +288,7 @@ describe('TagsPage', () => {
     stub
       .mockResolvedValueOnce(tagsEnvelope([{ id: 't1', name: 'Work' }]))
       .mockResolvedValueOnce(tagsEnvelope([]))
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderApp(stub)
     await login()
@@ -307,7 +317,7 @@ describe('TagsPage', () => {
       ok: true,
       json: () => pending,
     } as unknown as Response)
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const qc = makeQueryClient()
     const wrapped = wrapRoutes(routes, qc)
@@ -342,7 +352,7 @@ describe('TagsPage', () => {
       status: 500,
       json: async () => ({ message: 'Server error' }),
     } as unknown as Response)
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderApp(stub)
     await login()
@@ -368,7 +378,7 @@ describe('TagsPage — resource tag assignment', () => {
     stub.mockResolvedValueOnce(loginOk)
     stub.mockResolvedValueOnce(mockResources(resources))
     stub.mockResolvedValueOnce(tagsEnvelope(tags))
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
     render(<RouterProvider router={router} />)
 
     return {
@@ -474,7 +484,7 @@ describe('TagsPage — resource tag assignment', () => {
           },
         }),
       } as unknown as Response)
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const qc = makeQueryClient()
     qc.setQueryData(['resources'], [{ id: 'r1', name: 'GitHub', tagIds: [] }])
@@ -547,7 +557,7 @@ describe('TagsPage — resource tag assignment', () => {
           },
         }),
       } as unknown as Response)
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const qc = makeQueryClient()
     qc.setQueryData(['resources'], [{ id: 'r1', name: 'GitHub', tagIds: ['t1', 't2'] }])
@@ -622,7 +632,7 @@ describe('TagsPage — resource tag assignment', () => {
           },
         }),
       } as unknown as Response)
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const qc = makeQueryClient()
     qc.setQueryData(['resources'], [{ id: 'r1', name: 'GitHub', tagIds: [] }])

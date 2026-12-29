@@ -1,0 +1,42 @@
+ ✓ src/auth/pmV1.test.ts > base64 wire encoding (ADR-008 A §1.4) > round-trips bytes with the standard padded alphabet 3ms
+ ✓ src/auth/pmV1.test.ts > base64 wire encoding (ADR-008 A §1.4) > rejects url-safe, unpadded, non-string and wrong-length values 1ms
+ ✓ src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session 479ms
+ ✓ src/pages/RegisterPage.test.tsx > RegisterPage > renders a labelled form and is routed at /register 185ms
+ ✓ src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > has exactly the A §2.1 fields with the A §2.1 byte sizes, and no master-password field 796ms
+ ✓ src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on lock 373ms
+ ✓ src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on sign-out and lands on /login 303ms
+ ✓ src/pages/RegisterPage.test.tsx > RegisterPage > POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in 613ms
+ ✓ src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > keeps the vault key across a token refresh (rotation is not a lock) 246ms
+ ✓ src/pages/RegisterPage.test.tsx > RegisterPage > refuses mismatched master passwords without calling the API 353ms
+ ✓ src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — UI states (AC3) > shows the "deriving" state while Argon2id runs, then proceeds 231ms
+ ✓ src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — UI states (AC3) > shows one generic message on 401, never the server detail, and clears the password 205ms
+ ✓ src/pages/RegisterPage.test.tsx > RegisterPage > shows the "deriving" state while Argon2id runs 394ms
+ ✓ src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > draws salt, verifierSecret and the vault key from crypto.getRandomValues and zeroes the vault-key buffer after wrapping 1398ms
+ ✓ src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — UI states (AC3) > shows a fixed message on 429 from prelogin 192ms
+ ✓ src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — UI states (AC3) > treats a 200 whose vault key does not unwrap as a failure: no session 200ms
+ ✓ src/pages/RegisterPage.test.tsx > RegisterPage > shows a fixed message on 409 (never the server text) and clears both passwords 364ms
+ ✓ src/pages/RegisterPage.test.tsx > RegisterPage > shows a fixed message on 400 (never the server text) and clears both passwords 388ms
+ ✓ src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > POSTs the body to /auth/register, reports deriving → registering, and never sends the master password 657ms
+ ✓ src/pages/RegisterPage.test.tsx > RegisterPage > shows a fixed message on 500 (never the server text) and clears both passwords 356ms
+ ✓ src/crypto/argon2Loader.test.ts > installArgon2BrowserLoader > fetches the WASM binary from the emitted asset URL 7ms
+ ✓ src/crypto/argon2Loader.test.ts > installArgon2BrowserLoader > rejects when the WASM binary cannot be fetched 2ms
+ ✓ src/crypto/argon2Loader.test.ts > installArgon2BrowserLoader > loads the Emscripten glue once, as a classic script 16ms
+ ✓ src/crypto/argon2Loader.test.ts > installArgon2BrowserLoader > removes a failed script so a later attempt can retry 2ms
+ ✓ src/crypto/argon2Loader.test.ts > installArgon2BrowserLoader > leaves hooks that are already installed alone (Node test setup) 0ms
+ ✓ src/pages/RegisterPage.test.tsx > RegisterPage > shows a network message when the request cannot be sent 362ms
+ ✓ src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > maps a 409 from /auth/register to AuthError(conflict) 658ms
+ ✓ src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > maps a 400 from /auth/register to AuthError(bad-request) 653ms
+ ✓ src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > maps a 429 from /auth/register to AuthError(rate-limited) 632ms
+ ✓ src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > maps a 500 from /auth/register to AuthError(server) 623ms
+ ✓ src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > maps a rejected fetch to AuthError(network) 626ms
+ ✓ src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey 1272ms
+ ✓ src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > the same password in NFD form unlocks an account registered in NFC (ADR-008 C §1) 1263ms
+ ✓ src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > a wrong password gets AuthError(invalid-credentials) from the 401, without sending the password 1297ms
+ ✓ src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > rejects prelogin parameters other than KDF_PARAMS before deriving or sending anything 1ms
+ ✓ src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > rejects a malformed prelogin salt as a protocol error 1ms
+ ✓ src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > maps a 429 from prelogin to AuthError(rate-limited) 0ms
+ ✓ src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > maps a network failure to AuthError(network) 0ms
+ ✓ src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > a 200 whose wrapped key does not unwrap under the derived key is a protocol error (no session) 1303ms
+ ✓ src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > AuthError messages never carry server text or user input 0ms
+ Test Files  4 passed (4)
+      Tests  40 passed (40)

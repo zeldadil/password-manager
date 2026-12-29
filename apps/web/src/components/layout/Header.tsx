@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { useThemeStore } from '../../stores/themeStore'
 import { useSession } from '../../auth/SessionProvider'
 
@@ -9,19 +9,20 @@ export interface HeaderProps {
 }
 
 export default function Header({ appName = 'Password Manager', userName }: HeaderProps) {
-  const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const { theme, toggleTheme } = useThemeStore()
-  const { lock } = useSession()
+  const { lock, signOut } = useSession()
 
   const handleLock = async () => {
     await lock()
   }
 
-  const handleSignOut = () => {
+  // Sign out ends the session: tokens and the in-memory vault key are dropped
+  // (FE-OPB-1, t_2d3834a5), then the user lands on /login.
+  const handleSignOut = async () => {
     setMenuOpen(false)
-    navigate('/login', { replace: true })
+    await signOut()
   }
 
   const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {

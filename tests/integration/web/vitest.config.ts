@@ -14,7 +14,12 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: ['./tests/integration/web/setupTests.ts'],
+    // argon2-browser's WASM loader for Node (t_7a8b2791), so the web pm-v1 flows
+    // run the real client derivation against the real API (FE-OPB-1, t_2d3834a5).
+    setupFiles: [
+      './packages/crypto/tests/setup/argon2-browser-node.ts',
+      './tests/integration/web/setupTests.ts',
+    ],
     include: [
       'tests/integration/web/**/*.test.ts',
       'tests/integration/web/**/*.test.tsx',

@@ -11,6 +11,7 @@ interface RouteTitle {
 // matchPath matches the whole pathname by default, so each entry is exact.
 const ROUTE_TITLES: readonly RouteTitle[] = [
   { pattern: '/login', title: 'Sign in' },
+  { pattern: '/register', title: 'Create account' },
   { pattern: '/unlock', title: 'Unlock vault' },
   { pattern: '/vault', title: 'Vault' },
   { pattern: '/resources/:id', title: 'Resource' },

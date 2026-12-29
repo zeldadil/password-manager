@@ -6,6 +6,7 @@ import AppShell from './components/layout/AppShell'
 import FoldersPage from './pages/FoldersPage'
 import GeneratorPage from './pages/GeneratorPage'
 import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
 import ResourcePage from './pages/ResourcePage'
 import SettingsPage from './pages/SettingsPage'
 import TagsPage from './pages/TagsPage'
@@ -30,7 +31,7 @@ export interface BuildRoutesOptions {
 // session provider once. Authenticated screens sit behind the RequireAuth
 // session guard (t_a96da1c1), which redirects to /login when no session is
 // active, and render inside the AppShell layout route (header + sidebar + main).
-// Login and Unlock are standalone pre-auth screens and stay outside the guard
+// Login, Register and Unlock are standalone pre-auth screens and stay outside the guard
 // and the shell but still inside the A11yLayout.
 export function buildRoutes({ initialSession }: BuildRoutesOptions = {}): RouteObject[] {
   return [
@@ -39,6 +40,7 @@ export function buildRoutes({ initialSession }: BuildRoutesOptions = {}): RouteO
       children: [
         { path: '/', element: <Navigate to="/login" replace /> },
         { path: '/login', element: <LoginPage /> },
+        { path: '/register', element: <RegisterPage /> },
         { path: '/unlock', element: <UnlockPage /> },
         {
           element: <RequireAuth />,

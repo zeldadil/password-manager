@@ -15,6 +15,8 @@ export default defineConfig({
     globals: true,
     // Fail fast on a Node major other than the pinned one (t_cf31ee46).
     globalSetup: ['./vitest.node-guard.ts'],
-    setupFiles: ['./src/setupTests.ts'],
+    // argon2-browser's WASM loader for Node (t_7a8b2791): lets the pm-v1 tests
+    // run the real client derivation (FE-OPB-1, src/auth/pmV1.test.ts).
+    setupFiles: ['../../packages/crypto/tests/setup/argon2-browser-node.ts', './src/setupTests.ts'],
   },
 })

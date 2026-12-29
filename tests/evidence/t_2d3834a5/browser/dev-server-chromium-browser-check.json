@@ -1,0 +1,214 @@
+{
+  "engine": "chromium",
+  "email": "browser-chromium-my968m6g@example.test",
+  "steps": [
+    "registered via UI; landed on /login with confirmation",
+    "signed in via UI in 612 ms (includes the real Argon2id derivation)",
+    "locked → /unlock",
+    "unlocked again → /vault",
+    "signed out → /login",
+    "wrong password → alert \"Invalid email or master password.\""
+  ],
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "headers": {
+        "sec-ch-ua-platform": "\"Linux\"",
+        "referer": "http://127.0.0.1:4918/register",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "content-type": "application/json",
+        "sec-ch-ua-mobile": "?0"
+      },
+      "body": {
+        "email": "browser-chromium-my968m6g@example.test",
+        "username": "browserchromiummy968m6g",
+        "salt": "<16 bytes, redacted>",
+        "kdfParams": {
+          "algorithm": "argon2id",
+          "memory": 65536,
+          "iterations": 3,
+          "parallelism": 4,
+          "hashLength": 32
+        },
+        "verifierSecret": "<32 bytes, redacted>",
+        "authProof": "<32 bytes, redacted>",
+        "vaultKeyEncrypted": "<32 bytes, redacted>",
+        "vaultKeyIv": "<12 bytes, redacted>",
+        "vaultKeyTag": "<16 bytes, redacted>"
+      },
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/auth/prelogin",
+      "headers": {
+        "sec-ch-ua-platform": "\"Linux\"",
+        "referer": "http://127.0.0.1:4918/login",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "content-type": "application/json",
+        "sec-ch-ua-mobile": "?0"
+      },
+      "body": {
+        "identifier": "browser-chromium-my968m6g@example.test"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/unlock",
+      "headers": {
+        "sec-ch-ua-platform": "\"Linux\"",
+        "referer": "http://127.0.0.1:4918/login",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "content-type": "application/json",
+        "sec-ch-ua-mobile": "?0"
+      },
+      "body": {
+        "identifier": "browser-chromium-my968m6g@example.test",
+        "authProof": "<32 bytes, redacted>"
+      },
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/resources",
+      "headers": {
+        "sec-ch-ua-platform": "\"Linux\"",
+        "authorization": "Bearer <redacted>",
+        "referer": "http://127.0.0.1:4918/vault",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "sec-ch-ua-mobile": "?0"
+      },
+      "body": "",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/lock",
+      "headers": {
+        "sec-ch-ua-platform": "\"Linux\"",
+        "authorization": "Bearer <redacted>",
+        "referer": "http://127.0.0.1:4918/vault",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "sec-ch-ua-mobile": "?0"
+      },
+      "body": "",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/prelogin",
+      "headers": {
+        "sec-ch-ua-platform": "\"Linux\"",
+        "referer": "http://127.0.0.1:4918/unlock",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "content-type": "application/json",
+        "sec-ch-ua-mobile": "?0"
+      },
+      "body": {
+        "identifier": "browser-chromium-my968m6g@example.test"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/unlock",
+      "headers": {
+        "sec-ch-ua-platform": "\"Linux\"",
+        "referer": "http://127.0.0.1:4918/unlock",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "content-type": "application/json",
+        "sec-ch-ua-mobile": "?0"
+      },
+      "body": {
+        "identifier": "browser-chromium-my968m6g@example.test",
+        "authProof": "<32 bytes, redacted>"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/lock",
+      "headers": {
+        "sec-ch-ua-platform": "\"Linux\"",
+        "authorization": "Bearer <redacted>",
+        "referer": "http://127.0.0.1:4918/vault",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "sec-ch-ua-mobile": "?0"
+      },
+      "body": "",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/prelogin",
+      "headers": {
+        "sec-ch-ua-platform": "\"Linux\"",
+        "referer": "http://127.0.0.1:4918/login",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "content-type": "application/json",
+        "sec-ch-ua-mobile": "?0"
+      },
+      "body": {
+        "identifier": "browser-chromium-my968m6g@example.test"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/unlock",
+      "headers": {
+        "sec-ch-ua-platform": "\"Linux\"",
+        "referer": "http://127.0.0.1:4918/login",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "content-type": "application/json",
+        "sec-ch-ua-mobile": "?0"
+      },
+      "body": {
+        "identifier": "browser-chromium-my968m6g@example.test",
+        "authProof": "<32 bytes, redacted>"
+      },
+      "status": 401
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "checks": {
+    "registerDerivingVisible": true,
+    "unlockDerivingVisible": true,
+    "unlockMs": 612,
+    "storage": {
+      "localStorageKeys": [],
+      "sessionStorageKeys": [],
+      "indexedDbDatabases": []
+    },
+    "wrongPasswordAlert": "Invalid email or master password.",
+    "pageShowsServerText": false,
+    "requestsWithMasterPassword": [],
+    "authSequence": [
+      "POST /auth/register 201",
+      "POST /auth/prelogin 200",
+      "POST /auth/unlock 200",
+      "GET /api/v1/resources 200",
+      "POST /auth/lock 200",
+      "POST /auth/prelogin 200",
+      "POST /auth/unlock 200",
+      "POST /auth/lock 200",
+      "POST /auth/prelogin 200",
+      "POST /auth/unlock 401"
+    ]
+  },
+  "result": "PASS"
+}

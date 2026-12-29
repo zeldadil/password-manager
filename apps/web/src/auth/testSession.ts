@@ -14,5 +14,6 @@ export function authenticatedTestSession(expiresInMs = 15 * 60 * 1000): SessionS
     refreshToken: 'refresh-1',
     expiresAt: Date.now() + expiresInMs,
     active: true,
+    vaultKey: null,
   }
 }

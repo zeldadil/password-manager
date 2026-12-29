@@ -1,0 +1,76 @@
+ ✓ vitest.node-guard.test.ts (7 tests) 14ms
+ ✓ dev-proxy.test.ts (8 tests) 369ms
+ ✓ src/pages/TagsPage.test.tsx (14 tests) 3453ms
+   ✓ TagsPage > renders the heading and create form  517ms
+ ✓ src/pages/VaultPage.test.tsx (14 tests) 3616ms
+   ✓ VaultPage — authenticated > renders the heading and the six column headers  440ms
+   ✓ VaultPage — search bar (FE-003c) > debounces: does not refetch on every keystroke, only once typing settles  482ms
+   ✓ VaultPage — search bar (FE-003c) > shows the matching resources returned by a search  500ms
+   ✓ VaultPage — search bar (FE-003c) > shows a search-specific empty message when no resources match  500ms
+ ✓ src/a11y/a11y.test.tsx (29 tests) 2431ms
+ ✓ src/pages/RegisterPage.test.tsx (8 tests) 3103ms
+   ✓ RegisterPage > POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in  583ms
+   ✓ RegisterPage > refuses mismatched master passwords without calling the API  435ms
+   ✓ RegisterPage > shows the "deriving" state while Argon2id runs  409ms
+   ✓ RegisterPage > shows a fixed message on 409 (never the server text) and clears both passwords  369ms
+   ✓ RegisterPage > shows a fixed message on 400 (never the server text) and clears both passwords  369ms
+   ✓ RegisterPage > shows a fixed message on 500 (never the server text) and clears both passwords  404ms
+   ✓ RegisterPage > shows a network message when the request cannot be sent  384ms
+ ✓ src/auth/pmV1.test.ts (19 tests) 11677ms
+   ✓ registration body (ADR-008 A §2.1) > has exactly the A §2.1 fields with the A §2.1 byte sizes, and no master-password field  870ms
+   ✓ registration body (ADR-008 A §2.1) > draws salt, verifierSecret and the vault key from crypto.getRandomValues and zeroes the vault-key buffer after wrapping  1422ms
+   ✓ registration body (ADR-008 A §2.1) > POSTs the body to /auth/register, reports deriving → registering, and never sends the master password  680ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 409 from /auth/register to AuthError(conflict)  664ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 400 from /auth/register to AuthError(bad-request)  648ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 429 from /auth/register to AuthError(rate-limited)  656ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 500 from /auth/register to AuthError(server)  649ms
+   ✓ registration body (ADR-008 A §2.1) > maps a rejected fetch to AuthError(network)  674ms
+   ✓ two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey  1354ms
+   ✓ two-step unlock (ADR-008 A §3) > the same password in NFD form unlocks an account registered in NFC (ADR-008 C §1)  1321ms
+   ✓ two-step unlock (ADR-008 A §3) > a wrong password gets AuthError(invalid-credentials) from the 401, without sending the password  1357ms
+   ✓ two-step unlock (ADR-008 A §3) > a 200 whose wrapped key does not unwrap under the derived key is a protocol error (no session)  1372ms
+ ✓ src/pages/LoginPage.test.tsx (9 tests) 1698ms
+   ✓ LoginPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  373ms
+ ✓ src/auth/MasterPasswordForm.test.tsx (8 tests) 2332ms
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session  467ms
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on lock  372ms
+ ✓ src/components/PasswordGeneratorPanel.test.tsx (20 tests) 1716ms
+   ✓ PasswordGeneratorPanel — accessibility > has no axe violations or undecided checks in either mode or in the error state  391ms
+ ✓ src/a11y/routes.a11y.test.tsx (22 tests) 1516ms
+ ✓ src/pages/UnlockPage.test.tsx (9 tests) 2001ms
+   ✓ UnlockPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  424ms
+   ✓ UnlockPage > disables the submit button while loading  310ms
+ ✓ src/App.integration.test.tsx (27 tests) 826ms
+ ✓ src/components/layout/FolderTree.test.tsx (39 tests) 802ms
+ ✓ src/auth/RequireAuth.test.tsx (24 tests) 622ms
+ ✓ src/generator/generator.test.ts (25 tests) 621ms
+ ✓ src/routes.guards.test.tsx (18 tests) 387ms
+ ✓ src/components/AutoLockBanner.test.tsx (9 tests) 510ms
+ ✓ src/components/layout/TagsList.test.tsx (11 tests) 421ms
+ ✓ src/components/layout/FolderTree.integration.test.tsx (16 tests) 444ms
+ ✓ src/auth/sessionRejection.test.tsx (4 tests) 278ms
+ ✓ src/components/layout/layout.contract.test.tsx (15 tests) 390ms
+ ✓ src/components/layout/Header.test.tsx (8 tests) 360ms
+ ✓ src/routes.test.tsx (13 tests) 352ms
+ ✓ src/components/layout/FolderNameDialog.test.tsx (20 tests) 346ms
+ ✓ src/auth/sessionExtend.test.tsx (3 tests) 349ms
+ ✓ src/components/layout/FolderContextMenu.test.tsx (17 tests) 300ms
+ ✓ src/components/layout/Sidebar.test.tsx (9 tests) 267ms
+ ✓ src/components/layout/AppShell.test.tsx (5 tests) 231ms
+ ✓ src/App.test.tsx (1 test) 148ms
+ ✓ src/api/client.test.ts (20 tests) 39ms
+ ✓ src/hooks/useDebouncedValue.test.ts (5 tests) 36ms
+ ✓ src/crypto/argon2Loader.test.ts (5 tests) 31ms
+ ✓ src/api/envelope.test.ts (11 tests) 22ms
+ ✓ src/api/folders.test.ts (11 tests) 21ms
+ ✓ src/api/tags.test.ts (9 tests) 26ms
+ ✓ src/theme.test.ts (3 tests) 13ms
+ ✓ src/stores/themeToggle.test.ts (8 tests) 14ms
+ ✓ src/api/errors.test.ts (9 tests) 8ms
+ ✓ src/stores/themeStore.test.ts (4 tests) 5ms
+ ✓ src/api/tokenStore.test.ts (6 tests) 7ms
+ ✓ src/queryClient.test.ts (4 tests) 4ms
+ ✓ src/stores/uiStore.test.ts (3 tests) 4ms
+ Test Files  43 passed (43)
+      Tests  529 passed (529)
+   Duration  30.00s (transform 1.42s, setup 5.83s, collect 6.82s, tests 41.81s, environment 21.53s, prepare 4.56s)
