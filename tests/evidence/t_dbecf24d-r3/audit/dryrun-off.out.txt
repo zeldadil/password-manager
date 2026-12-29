@@ -1,0 +1,817 @@
+{
+  "ok": true,
+  "stamp": "2026-12-29T12:00:42Z",
+  "gateExit": 1,
+  "posted": 77,
+  "skipped": 0,
+  "txtPath": "<scratch>/reports-off/qa-signoff-audit-20261229T120042Z.txt",
+  "jsonPath": "<scratch>/reports-off/qa-signoff-audit-20261229T120042Z.json",
+  "actions": [
+    {
+      "argv": [
+        "kanban",
+        "attach",
+        "--author",
+        "qa",
+        "--name",
+        "qa-signoff-audit-20261229T120042Z.txt",
+        "t_9c3f521a",
+        "<scratch>/reports-off/qa-signoff-audit-20261229T120042Z.txt"
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "attach",
+        "--author",
+        "qa",
+        "--name",
+        "qa-signoff-audit-20261229T120042Z.json",
+        "t_9c3f521a",
+        "<scratch>/reports-off/qa-signoff-audit-20261229T120042Z.json"
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_00457c72",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_08b05087",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_0be81a8b",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_15897ff9",
+        "AUDIT 2026-12-29 : R5_EVIDENCE_FILE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_1708dc86",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_18a945c2",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_1c17cfc8",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_1e217ae2",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_2cc7fd7f",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_30e17642",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_325bea72",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_339a0d02",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_372385ea",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_39a7e9eb",
+        "AUDIT 2026-12-29 : R2_QA_VERDICT_INVALID, A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_3f1b0521",
+        "AUDIT 2026-12-29 : R4_EVIDENCE_MISSING, R7_SECURITY_TRACK_SIGNOFF_MISSING, A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_42ecc3e6",
+        "AUDIT 2026-12-29 : R2_QA_VERDICT_INVALID\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_46c18784",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_4a892f1d",
+        "AUDIT 2026-12-29 : R5_EVIDENCE_FILE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_4f872624",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_56490bf2",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_5b31deb8",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_5b4429c9",
+        "AUDIT 2026-12-29 : R3_VERDICT_NOT_TERMINAL\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_5b5b61e2",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_65c5a636",
+        "AUDIT 2026-12-29 : R3_VERDICT_NOT_TERMINAL, A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_694c9e37",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_6b1528aa",
+        "AUDIT 2026-12-29 : R5_EVIDENCE_FILE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_6df8813b",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_6fd0c4e6",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_750423a5",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_75180b28",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_75799b2e",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_76461419",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_764a497a",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_76755bb3",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_76ec1e22",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_7918f010",
+        "AUDIT 2026-12-29 : R4_EVIDENCE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_7e1cea21",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_7e8bf917",
+        "AUDIT 2026-12-29 : R2_QA_VERDICT_INVALID, A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_80fc0326",
+        "AUDIT 2026-12-29 : R2_QA_VERDICT_INVALID\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_8577a5a9",
+        "AUDIT 2026-12-29 : R5_EVIDENCE_FILE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_8a64c3dd",
+        "AUDIT 2026-12-29 : R4_EVIDENCE_MISSING, A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_8aad13f5",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_90a4bd73",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_92a0d0eb",
+        "AUDIT 2026-12-29 : R6_CONDITIONS_UNTRACKED\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_93cf5611",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_99248680",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_9ae2bc23",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_a31f131d",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_a352d5a3",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_aeb2617e",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_aeccec51",
+        "AUDIT 2026-12-29 : R2_QA_VERDICT_INVALID\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_b0689d2b",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_b102b100",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_b2588ee7",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_b51a1ff3",
+        "AUDIT 2026-12-29 : R2_QA_VERDICT_INVALID\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_be28372f",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_c4eb81f1",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_c7c986c7",
+        "AUDIT 2026-12-29 : R5_EVIDENCE_FILE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_cbaa9f7d",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING, A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_cc570a8b",
+        "AUDIT 2026-12-29 : R2_QA_VERDICT_INVALID\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_ce76ba78",
+        "AUDIT 2026-12-29 : R5_EVIDENCE_FILE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_cf31ee46",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_d2f1155c",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_d7c21957",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_d8a84fe2",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_e2468413",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_e88bcc25",
+        "AUDIT 2026-12-29 : R2_QA_VERDICT_INVALID\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_ecbcafe1",
+        "AUDIT 2026-12-29 : R2_QA_VERDICT_INVALID\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_f10ca03c",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_f37504f0",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_f443682a",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_f4daddb9",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_f59c6bee",
+        "AUDIT 2026-12-29 : R5_EVIDENCE_FILE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_f666adb9",
+        "AUDIT 2026-12-29 : R2_QA_VERDICT_INVALID\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_f9d4d3bb",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_fc2c304b",
+        "AUDIT 2026-12-29 : A11_CI_STATE_UNVERIFIABLE\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nA11 means the audit could not verify this card's CI state on GitHub (R9/R10 not evaluated). It fails the weekly audit (--fail-on-a11) until the CI state can be read; it is not a defect in the card's own work.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_fe0be554",
+        "AUDIT 2026-12-29 : R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n\nWeekly QA sign-off gate audit, posted automatically by qa (t_8a64c3dd). This notice changes nothing on the card: no status, assignee or record is touched.\nThe rules above are the gate's findings for this card as of this run; their meaning is in QA_SIGN_OFF_GATE.md section 4.\nFull report: maintenance card t_9c3f521a, file qa-signoff-audit-20261229T120042Z.txt."
+      ]
+    },
+    {
+      "argv": [
+        "kanban",
+        "comment",
+        "--author",
+        "qa",
+        "t_9c3f521a",
+        "AUDIT-RUN: 2026-12-29T12:00:42Z\nresult: FAIL (gate exit 1, --fail-on-a11)\nrevision audited: origin/master @ 7d5bd462fdfc6ca8f56706aca7e57381f46e79f3\nboard: <scratch>/board-snapshot.db\ncards: done 181 · enforced 154 · FAIL 35 · grandfathered 27\nbypasses & degradations: A11 48 · X1 5 · X2 0 · X3 65\ncard notices: 77 posted, 0 already posted for this date\nreport files attached to this card: qa-signoff-audit-20261229T120042Z.txt, qa-signoff-audit-20261229T120042Z.json\n\ncards with findings:\n- t_00457c72 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_08b05087 (docs): R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n- t_0be81a8b (qa): A11_CI_STATE_UNVERIFIABLE\n- t_15897ff9 (architect): R5_EVIDENCE_FILE_MISSING\n- t_1708dc86 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_18a945c2 (docs): R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n- t_1c17cfc8 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_1e217ae2 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_2cc7fd7f (docs): A11_CI_STATE_UNVERIFIABLE\n- t_30e17642 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_325bea72 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_339a0d02 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_372385ea (architect): A11_CI_STATE_UNVERIFIABLE\n- t_39a7e9eb (qa): R2_QA_VERDICT_INVALID, A11_CI_STATE_UNVERIFIABLE\n- t_3f1b0521 (unassigned): R4_EVIDENCE_MISSING, R7_SECURITY_TRACK_SIGNOFF_MISSING, A11_CI_STATE_UNVERIFIABLE\n- t_42ecc3e6 (architect): R2_QA_VERDICT_INVALID\n- t_46c18784 (frontend): A11_CI_STATE_UNVERIFIABLE\n- t_4a892f1d (qa): R5_EVIDENCE_FILE_MISSING\n- t_4f872624 (architect): R1_QA_VERDICT_MISSING\n- t_56490bf2 (docs): R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n- t_5b31deb8 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_5b4429c9 (qa): R3_VERDICT_NOT_TERMINAL\n- t_5b5b61e2 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_65c5a636 (architect): R3_VERDICT_NOT_TERMINAL, A11_CI_STATE_UNVERIFIABLE\n- t_694c9e37 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_6b1528aa (qa): R5_EVIDENCE_FILE_MISSING\n- t_6df8813b (qa): A11_CI_STATE_UNVERIFIABLE\n- t_6fd0c4e6 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_750423a5 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_75180b28 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_75799b2e (qa): A11_CI_STATE_UNVERIFIABLE\n- t_76461419 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_764a497a (qa): A11_CI_STATE_UNVERIFIABLE\n- t_76755bb3 (frontend): A11_CI_STATE_UNVERIFIABLE\n- t_76ec1e22 (docs): R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n- t_7918f010 (backend): R4_EVIDENCE_MISSING\n- t_7e1cea21 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_7e8bf917 (architect): R2_QA_VERDICT_INVALID, A11_CI_STATE_UNVERIFIABLE\n- t_80fc0326 (architect): R2_QA_VERDICT_INVALID\n- t_8577a5a9 (architect): R5_EVIDENCE_FILE_MISSING\n- t_8a64c3dd (architect): R4_EVIDENCE_MISSING, A11_CI_STATE_UNVERIFIABLE\n- t_8aad13f5 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_90a4bd73 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_92a0d0eb (qa): R6_CONDITIONS_UNTRACKED\n- t_93cf5611 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_99248680 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_9ae2bc23 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_a31f131d (qa): A11_CI_STATE_UNVERIFIABLE\n- t_a352d5a3 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_aeb2617e (frontend): A11_CI_STATE_UNVERIFIABLE\n- t_aeccec51 (architect): R2_QA_VERDICT_INVALID\n- t_b0689d2b (architect): A11_CI_STATE_UNVERIFIABLE\n- t_b102b100 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_b2588ee7 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_b51a1ff3 (architect): R2_QA_VERDICT_INVALID\n- t_be28372f (qa): A11_CI_STATE_UNVERIFIABLE\n- t_c4eb81f1 (docs): R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n- t_c7c986c7 (architect): R5_EVIDENCE_FILE_MISSING\n- t_cbaa9f7d (docs): R1_QA_VERDICT_MISSING, A11_CI_STATE_UNVERIFIABLE\n- t_cc570a8b (backend): R2_QA_VERDICT_INVALID\n- t_ce76ba78 (qa): R5_EVIDENCE_FILE_MISSING\n- t_cf31ee46 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_d2f1155c (architect): A11_CI_STATE_UNVERIFIABLE\n- t_d7c21957 (docs): R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n- t_d8a84fe2 (qa): A11_CI_STATE_UNVERIFIABLE\n- t_e2468413 (docs): R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n- t_e88bcc25 (architect): R2_QA_VERDICT_INVALID\n- t_ecbcafe1 (qa): R2_QA_VERDICT_INVALID\n- t_f10ca03c (qa): A11_CI_STATE_UNVERIFIABLE\n- t_f37504f0 (frontend): R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n- t_f443682a (architect): A11_CI_STATE_UNVERIFIABLE\n- t_f4daddb9 (architect): A11_CI_STATE_UNVERIFIABLE\n- t_f59c6bee (qa): R5_EVIDENCE_FILE_MISSING\n- t_f666adb9 (frontend): R2_QA_VERDICT_INVALID\n- t_f9d4d3bb (architect): R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING\n- t_fc2c304b (qa): A11_CI_STATE_UNVERIFIABLE\n- t_fe0be554 (docs): R1_QA_VERDICT_MISSING, R4_EVIDENCE_MISSING"
+      ]
+    }
+  ]
+}
+signoff-audit-local: AUDIT-RUN: 2026-12-29T12:00:42Z · gate exit 1 · 77 card(s) with findings · 77 notice(s) posted, 0 already posted · report <scratch>/reports-off/qa-signoff-audit-20261229T120042Z.txt
+exit=0

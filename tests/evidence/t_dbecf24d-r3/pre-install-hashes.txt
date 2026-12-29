@@ -1,0 +1,19 @@
+# pre-install installed copies (sha256) — backups in profile-local scratch, not committed
+56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2  /home/sap/.hermes/profiles/architect/agent-hooks/signoff-gate.mjs
+4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  /home/sap/.hermes/profiles/architect/agent-hooks/qa-signoff-gate.sh
+56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2  /home/sap/.hermes/profiles/backend/agent-hooks/signoff-gate.mjs
+4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  /home/sap/.hermes/profiles/backend/agent-hooks/qa-signoff-gate.sh
+56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2  /home/sap/.hermes/profiles/browser/agent-hooks/signoff-gate.mjs
+4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  /home/sap/.hermes/profiles/browser/agent-hooks/qa-signoff-gate.sh
+56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2  /home/sap/.hermes/profiles/docs/agent-hooks/signoff-gate.mjs
+4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  /home/sap/.hermes/profiles/docs/agent-hooks/qa-signoff-gate.sh
+56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2  /home/sap/.hermes/profiles/frontend/agent-hooks/signoff-gate.mjs
+4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  /home/sap/.hermes/profiles/frontend/agent-hooks/qa-signoff-gate.sh
+56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2  /home/sap/.hermes/profiles/product/agent-hooks/signoff-gate.mjs
+4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  /home/sap/.hermes/profiles/product/agent-hooks/qa-signoff-gate.sh
+56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2  /home/sap/.hermes/profiles/qa/agent-hooks/signoff-gate.mjs
+4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  /home/sap/.hermes/profiles/qa/agent-hooks/qa-signoff-gate.sh
+
+# repo (origin/master 3e7ef63, clone HEAD 7d5bd46)
+56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2  /home/sap/.hermes/kanban/workspaces/t_dbecf24d/repo/scripts/qa/signoff-gate.mjs
+4e1efa9e2e03bc2ccf447f2b8861ff0216f9482574ea46a6793afe707b28c2de  /home/sap/.hermes/kanban/workspaces/t_dbecf24d/repo/scripts/qa/hooks/qa-signoff-gate.sh

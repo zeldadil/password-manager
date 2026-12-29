@@ -1,0 +1,21 @@
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         Scheduled Jobs (profile: qa)                    │
+└─────────────────────────────────────────────────────────────────────────┘
+
+  730e2daf32cc [active]
+    Name:      qa-weekly-signoff-audit
+    Schedule:  17 6 * * 1
+    Repeat:    ∞
+    Next run:  2027-01-04T06:17:00+00:00
+    Deliver:   local
+    Script:    qa-weekly-signoff-audit.sh
+    Mode:      no-agent (script stdout delivered directly)
+    Last run:  2026-12-28T07:03:01.402367+00:00  error: Script exited with code 128
+stderr:
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/zeldadil/password-manager.git/'  (7 failures in a row)
+    Dispatch:  ⚠ late: scheduled 2026-12-28T06:17:00+00:00, ran 2026-12-28T07:02:56.635880+00:00 (45m late)
+    Execution: failed  f1750b70dbd4489aaa600ed89499a51d
+    ⚠ Last failure at 2026-12-28T07:03:01.402367+00:00: Script exited with code 128
+

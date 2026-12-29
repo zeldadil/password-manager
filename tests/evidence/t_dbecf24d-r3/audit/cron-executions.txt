@@ -1,0 +1,16 @@
+claimed_at|status
+2026-10-12T07:02:17.663224+00:00|completed
+2026-10-20T07:02:16.171875+00:00|completed
+2026-10-27T07:02:16.510436+00:00|completed
+2026-11-02T07:02:08.031501+00:00|completed
+2026-11-09T07:01:56.828437+00:00|completed
+2026-11-16T07:02:03.193647+00:00|failed
+2026-11-23T07:02:03.035178+00:00|failed
+2026-11-30T07:02:14.300619+00:00|failed
+2026-12-07T07:02:07.130617+00:00|failed
+2026-12-14T07:02:10.986874+00:00|failed
+2026-12-21T07:02:42.182730+00:00|failed
+2026-12-28T07:02:56.705273+00:00|failed
+--- incidents (acked_at/alerted_at empty = never acknowledged / never alerted)
+state|failure_type|first_seen_at|last_seen_at|acked_at|alerted_at|error
+detected|auth|2026-11-16T07:02:06.765075+00:00|2026-12-28T07:03:01.373410+00:00|||Script exited with code 128 / stderr: / remote: Invalid username or token. Password authentication is not supported for Git operations. / fatal: Authentication failed for 'https://github.com/zeldadil/password-manager.git/'

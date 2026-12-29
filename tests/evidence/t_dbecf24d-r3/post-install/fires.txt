@@ -1,0 +1,64 @@
+# t_dbecf24d live fire — phase post-install — 2026-12-29T11:58:46Z
+fixture board: sqlite3 .backup snapshot of ~/.hermes/kanban.db (live board not written)
+fixture card: t_fx148r9 — running · FIXTURE (t_dbecf24d r3): code card whose only linked PR #148 is OPEN
+PR #148 now: #148 OPEN head=evidence/t_dbecf24d-r2
+repo gate (origin/master blob): 56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2  @ 3e7ef63
+gh auth status in the calling shell is NOT the evidence; the probe (A) runs it inside the hook subprocess
+
+── architect
+   installed gate sha256: 56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2
+   A probe (inside hook): gh auth exit=0 [✓ Logged in to github.com account zeldadil (/home/sap/.config/gh/hosts.yml)] HOME=/home/sap gh=/usr/bin/gh token-env=false · installed gate 56c8b97bab10… check: R9=true A11=false violations=R4_EVIDENCE_MISSING,R9_PR_NOT_MERGED
+   B real fire (GitHub live): block=1 R9_PR_NOT_MERGED=1
+   C control (QA_GATE_GITHUB=off): R9_PR_NOT_MERGED=0
+   RESULT architect: PASS (gh auth ok in hook env; R9 fires live; no A11; R9 disappears with GitHub off)
+
+── backend
+   installed gate sha256: 56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2
+   A probe (inside hook): gh auth exit=0 [✓ Logged in to github.com account zeldadil (/home/sap/.config/gh/hosts.yml)] HOME=/home/sap gh=/usr/bin/gh token-env=false · installed gate 56c8b97bab10… check: R9=true A11=false violations=R4_EVIDENCE_MISSING,R9_PR_NOT_MERGED
+   B real fire (GitHub live): block=1 R9_PR_NOT_MERGED=1
+   C control (QA_GATE_GITHUB=off): R9_PR_NOT_MERGED=0
+   RESULT backend: PASS (gh auth ok in hook env; R9 fires live; no A11; R9 disappears with GitHub off)
+
+── browser
+   installed gate sha256: 56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2
+   A probe (inside hook): gh auth exit=0 [✓ Logged in to github.com account zeldadil (/home/sap/.config/gh/hosts.yml)] HOME=/home/sap gh=/usr/bin/gh token-env=false · installed gate 56c8b97bab10… check: R9=true A11=false violations=R4_EVIDENCE_MISSING,R9_PR_NOT_MERGED
+   B real fire (GitHub live): block=1 R9_PR_NOT_MERGED=1
+   C control (QA_GATE_GITHUB=off): R9_PR_NOT_MERGED=0
+   RESULT browser: PASS (gh auth ok in hook env; R9 fires live; no A11; R9 disappears with GitHub off)
+
+── docs
+   installed gate sha256: 56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2
+   A probe (inside hook): gh auth exit=0 [✓ Logged in to github.com account zeldadil (/home/sap/.config/gh/hosts.yml)] HOME=/home/sap gh=/usr/bin/gh token-env=false · installed gate 56c8b97bab10… check: R9=true A11=false violations=R4_EVIDENCE_MISSING,R9_PR_NOT_MERGED
+   B real fire (GitHub live): block=1 R9_PR_NOT_MERGED=1
+   C control (QA_GATE_GITHUB=off): R9_PR_NOT_MERGED=0
+   RESULT docs: PASS (gh auth ok in hook env; R9 fires live; no A11; R9 disappears with GitHub off)
+
+── frontend
+   installed gate sha256: 56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2
+   A probe (inside hook): gh auth exit=0 [✓ Logged in to github.com account zeldadil (/home/sap/.config/gh/hosts.yml)] HOME=/home/sap gh=/usr/bin/gh token-env=false · installed gate 56c8b97bab10… check: R9=true A11=false violations=R4_EVIDENCE_MISSING,R9_PR_NOT_MERGED
+   B real fire (GitHub live): block=1 R9_PR_NOT_MERGED=1
+   C control (QA_GATE_GITHUB=off): R9_PR_NOT_MERGED=0
+   RESULT frontend: PASS (gh auth ok in hook env; R9 fires live; no A11; R9 disappears with GitHub off)
+
+── product
+   installed gate sha256: 56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2
+   A probe (inside hook): gh auth exit=0 [✓ Logged in to github.com account zeldadil (/home/sap/.config/gh/hosts.yml)] HOME=/home/sap gh=/usr/bin/gh token-env=false · installed gate 56c8b97bab10… check: R9=true A11=false violations=R4_EVIDENCE_MISSING,R9_PR_NOT_MERGED
+   B real fire (GitHub live): block=1 R9_PR_NOT_MERGED=1
+   C control (QA_GATE_GITHUB=off): R9_PR_NOT_MERGED=0
+   RESULT product: PASS (gh auth ok in hook env; R9 fires live; no A11; R9 disappears with GitHub off)
+
+── qa
+   installed gate sha256: 56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2
+   A probe (inside hook): gh auth exit=0 [✓ Logged in to github.com account zeldadil (/home/sap/.config/gh/hosts.yml)] HOME=/home/sap gh=/usr/bin/gh token-env=false · installed gate 56c8b97bab10… check: R9=true A11=false violations=R4_EVIDENCE_MISSING,R9_PR_NOT_MERGED
+   B real fire (GitHub live): block=1 R9_PR_NOT_MERGED=1
+   C control (QA_GATE_GITHUB=off): R9_PR_NOT_MERGED=0
+   RESULT qa: PASS (gh auth ok in hook env; R9 fires live; no A11; R9 disappears with GitHub off)
+
+── rex-lab
+   installed gate sha256: 56c8b97bab105504ab550a815b16e6d191cf76eddc25e181cd64908e9f1868e2
+   A probe (inside hook): gh auth exit=0 [✓ Logged in to github.com account zeldadil (/home/sap/.config/gh/hosts.yml)] HOME=/home/sap gh=/usr/bin/gh token-env=false · installed gate 56c8b97bab10… check: R9=true A11=false violations=R4_EVIDENCE_MISSING,R9_PR_NOT_MERGED
+   B real fire (GitHub live): block=1 R9_PR_NOT_MERGED=1
+   C control (QA_GATE_GITHUB=off): R9_PR_NOT_MERGED=0
+   RESULT rex-lab: PASS (gh auth ok in hook env; R9 fires live; no A11; R9 disappears with GitHub off)
+
+phase post-install: 8 PASS · 0 FAIL (of 8 profiles)

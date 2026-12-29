@@ -1,0 +1,12 @@
+  17b3aae830ae [paused]
+    Name:      Kanban audit + relance agents (5h)
+    Schedule:  every 300m
+    Repeat:    ∞
+    Next run:  2026-12-17T22:03:40.926924+00:00
+    Deliver:   bot-chat:architect
+    Workdir:   /home/sap/password-manager
+    Last run:  2026-12-17T17:03:40.926924+00:00  error: GatewayUnavailableError: Gateway inaccessible: profile_parked (Profiles 'default' and 'architect' both hold the same telegram credential (TELEGRAM_BOT_TOKEN): one platform token can serve only one gateway, so the bot answers from whichever profile claims it first and the other's adapter is parked. Give 'architect' its own bot token, or remove
+    Dispatch:  on time (scheduled 2026-12-17T17:03:05.390089+00:00)
+    Execution: failed  dd0164a99b5748f8b6440ac75302eacb
+    ⚠ Last failure at 2026-12-17T17:03:40.926924+00:00: GatewayUnavailableError: Gateway inaccessible: profile_parked (Profiles 'default' and 'architect' both hold the same te…
+
