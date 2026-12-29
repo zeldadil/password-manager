@@ -1,47 +1,29 @@
 
  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_0e20920b/repo/apps/services/api
 
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > exists and is the last journal entry 2ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > is exactly three additive ALTER TABLE users ADD statements, BLOB NOT NULL, no default 1ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > contains no DROP, RENAME, table rebuild, DEFAULT or UPDATE (no column dropped/retyped, no backfill) 1ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > does not add token_gen (ADR-008 C §9: ships with password change) 1ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > schema.ts declaration (unit) > declares the three columns as NOT NULL blobs without default 1ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > schema.ts declaration (unit) > maps to camelCase TS properties used by the API (verifierSecret/serverSalt/verifierHash) 0ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > applies all four migrations 1ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > adds the three columns as BLOB NOT NULL with no default 1ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > is idempotent: re-running migrate is a no-op 1ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > rejects a user row missing any of the three columns (NOT NULL enforced) 3ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > stores and returns 32-byte buffers byte-exact through the Drizzle types 6ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > starts at the previous schema: 3 migrations applied, no verifier columns 1ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > applies only the BE-OPB-2 migration on top 2ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > preserves every pre-existing users column verbatim (no drop, no retype) 1ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > adds the three columns as BLOB NOT NULL with no default 0ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > leaves every other table and index untouched 0ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > yields the same users table as a fresh migration of an empty DB 6ms
- ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a previous-schema database that still holds user rows (integration) > aborts and rolls back atomically — no backfill; test accounts must be recreated (A §4.2) 8ms
- ✓ tests/migration.test.ts > BE-001a: DB Migration System > Migration system configuration > drizzle.config.ts exists with sqlite dialect 2ms
+ ✓ tests/migration.test.ts > BE-001a: DB Migration System > Migration system configuration > drizzle.config.ts exists with sqlite dialect 5ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > Migration system configuration > schema.ts exports all entities defined in ADR-003 1ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > Migration system configuration > baseline migration SQL file exists 0ms
- ✓ tests/migration.test.ts > BE-001a: DB Migration System > Migration system configuration > migration journal (_journal.json) records the baseline, BE-002e rate-limiting, BE-003c secrets, and BE-OPB-2 verifier migrations 4ms
+ ✓ tests/migration.test.ts > BE-001a: DB Migration System > Migration system configuration > migration journal (_journal.json) records the baseline, BE-002e rate-limiting, BE-003c secrets, and BE-OPB-2 verifier migrations 3ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > Baseline migration creates all tables > creates all 12 tables (11 baseline + BE-003c secrets) 2ms
- ✓ tests/migration.test.ts > BE-001a: DB Migration System > Baseline migration creates all tables > creates the Drizzle migration tracking table 2ms
+ ✓ tests/migration.test.ts > BE-001a: DB Migration System > Baseline migration creates all tables > creates the Drizzle migration tracking table 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > Baseline migration creates all tables > records the baseline migration in the tracking table 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > Baseline migration creates all tables > does not create extraneous tables 1ms
- ✓ tests/migration.test.ts > BE-001a: DB Migration System > users table — KDF + vault key (crypto boundary) > has all columns from ADR-003 Section 3.1 4ms
- ✓ tests/migration.test.ts > BE-001a: DB Migration System > users table — KDF + vault key (crypto boundary) > does NOT store master password in any form 3ms
- ✓ tests/migration.test.ts > BE-001a: DB Migration System > users table — KDF + vault key (crypto boundary) > stores salt, vault key material, and recovery kit as BLOB 2ms
+ ✓ tests/migration.test.ts > BE-001a: DB Migration System > users table — KDF + vault key (crypto boundary) > has all columns from ADR-003 Section 3.1 2ms
+ ✓ tests/migration.test.ts > BE-001a: DB Migration System > users table — KDF + vault key (crypto boundary) > does NOT store master password in any form 1ms
+ ✓ tests/migration.test.ts > BE-001a: DB Migration System > users table — KDF + vault key (crypto boundary) > stores salt, vault key material, and recovery kit as BLOB 1ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > users table — KDF + vault key (crypto boundary) > stores kdf_params and settings as TEXT (JSON-encoded) 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > users table — KDF + vault key (crypto boundary) > defaults settings to empty JSON object 0ms
- ✓ tests/migration.test.ts > BE-001a: DB Migration System > vaults table — ADR-003 Section 3.2 > has all expected columns 3ms
+ ✓ tests/migration.test.ts > BE-001a: DB Migration System > vaults table — ADR-003 Section 3.2 > has all expected columns 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > vaults table — ADR-003 Section 3.2 > defaults version to 1 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > resources table — secret is always encrypted (ADR-003 Section 3.3) > has secret ciphertext + IV + tag as BLOB (never plaintext) 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > resources table — secret is always encrypted (ADR-003 Section 3.3) > has opt-in metadata encryption columns 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > resources table — secret is always encrypted (ADR-003 Section 3.3) > does NOT have a plaintext secret column 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > resources table — secret is always encrypted (ADR-003 Section 3.3) > defaults metadata_encrypted to false 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > folders table — ADR-003 Section 3.4 > has self-referential parent_id 0ms
- ✓ tests/migration.test.ts > BE-001a: DB Migration System > folders table — ADR-003 Section 3.4 > has FK to parent folder (self-reference) 1ms
+ ✓ tests/migration.test.ts > BE-001a: DB Migration System > folders table — ADR-003 Section 3.4 > has FK to parent folder (self-reference) 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > tags table — ADR-003 Section 3.6 > has vault-scoped tag columns 0ms
- ✓ tests/migration.test.ts > BE-001a: DB Migration System > resource_tags junction — ADR-003 Section 8.1 Open Q1 > has resource_id and tag_id columns 2ms
+ ✓ tests/migration.test.ts > BE-001a: DB Migration System > resource_tags junction — ADR-003 Section 8.1 Open Q1 > has resource_id and tag_id columns 3ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > resource_tags junction — ADR-003 Section 8.1 Open Q1 > has FKs to both resources and tags 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > secrets table — per-grantee encrypted copies for sharing (BE-003c) > has resource_id, user_id, ciphertext, iv, tag columns 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > secrets table — per-grantee encrypted copies for sharing (BE-003c) > stores ciphertext, iv, and tag as BLOB (never plaintext) 0ms
@@ -62,9 +44,27 @@
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > Foreign key enforcement > Unique constraints > refresh_tokens.token_hash has a UNIQUE index 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > Foreign key enforcement > Cascade delete behavior > resource_tags cascades on resource delete 0ms
  ✓ tests/migration.test.ts > BE-001a: DB Migration System > Foreign key enforcement > Cascade delete behavior > secrets cascades on resource delete and on user delete 0ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > exists and is the last journal entry 2ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > is exactly three additive ALTER TABLE users ADD statements, BLOB NOT NULL, no default 1ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > contains no DROP, RENAME, table rebuild, DEFAULT or UPDATE (no column dropped/retyped, no backfill) 1ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > does not add token_gen (ADR-008 C §9: ships with password change) 3ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > schema.ts declaration (unit) > declares the three columns as NOT NULL blobs without default 1ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > schema.ts declaration (unit) > maps to camelCase TS properties used by the API (verifierSecret/serverSalt/verifierHash) 0ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > applies all four migrations 0ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > adds the three columns as BLOB NOT NULL with no default 1ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > is idempotent: re-running migrate is a no-op 1ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > rejects a user row missing any of the three columns (NOT NULL enforced) 2ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > stores and returns 32-byte buffers byte-exact through the Drizzle types 6ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > starts at the previous schema: 3 migrations applied, no verifier columns 1ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > applies only the BE-OPB-2 migration on top 1ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > preserves every pre-existing users column verbatim (no drop, no retype) 1ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > adds the three columns as BLOB NOT NULL with no default 0ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > leaves every other table and index untouched 0ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > yields the same users table as a fresh migration of an empty DB 6ms
+ ✓ tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a previous-schema database that still holds user rows (integration) > aborts and rolls back atomically — no backfill; test accounts must be recreated (A §4.2) 7ms
 
  Test Files  2 passed (2)
       Tests  61 passed (61)
-   Start at  12:39:36
-   Duration  1.98s (import 74%, transform 21%, tests 4%, worker 1%)
+   Start at  12:43:10
+   Duration  1.40s (import 74%, transform 20%, tests 6%, worker 1%)
 
