@@ -1,0 +1,94 @@
+# negative-real.sh — 2026-12-29T12:52:47Z — Hermes Agent v1.0.6 (2026.9.24) · stable · local bfc3c81caa28
+# installers from e2d958b (branch fix/t_c2e34c24-installer-pipefail); uncommitted changes to the installers (empty = none):
+
+## install-signoff-gate.sh · negtest (hook absent, marker only in a comment): exit 1 (expected != 0) — as expected
+    | QA sign-off gate installer — APPLY · profiles root: <testroot>
+    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/qa-signoff-gate.sh
+    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/signoff-gate.mjs
+    | 
+    | ── negtest (<testroot>/negtest)
+    |    copied qa-signoff-gate.sh + signoff-gate.mjs → <testroot>/negtest/agent-hooks/
+    |    config already carries the hook entry (idempotent no-op)
+    |    WARN — hermes config get hooks does not list the hook
+    | 
+    | Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
+    | Kill switch: touch ~/.hermes/signoff-gate.disabled (allows every completion while present).
+    | Next: scripts/qa/hooks/verify-signoff-gate.sh --all --live
+    real hermes view of negtest: {} 
+
+## install-signoff-gate.sh · postest (fresh real install, control): exit 0 (expected 0) — as expected
+    | QA sign-off gate installer — APPLY · profiles root: <testroot>
+    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/qa-signoff-gate.sh
+    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/signoff-gate.mjs
+    | 
+    | ── postest (<testroot>/postest)
+    |    copied qa-signoff-gate.sh + signoff-gate.mjs → <testroot>/postest/agent-hooks/
+    | patch-config: patched <testroot>/postest/config.yaml (backup: <testroot>/postest/config.yaml.bak.20261229125307)
+    |    patched <testroot>/postest/config.yaml (fail_closed: true, hooks_auto_accept: true for non-TTY workers)
+    |    verified: hermes config get hooks lists the hook
+    | 
+    | Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
+    | Kill switch: touch ~/.hermes/signoff-gate.disabled (allows every completion while present).
+    | Next: scripts/qa/hooks/verify-signoff-gate.sh --all --live
+
+## install-signoff-gate.sh · removed (entry deleted entirely → installer repairs it): exit 0 (expected 0) — as expected
+    | QA sign-off gate installer — APPLY · profiles root: <testroot>
+    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/qa-signoff-gate.sh
+    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/signoff-gate.mjs
+    | 
+    | ── removed (<testroot>/removed)
+    |    copied qa-signoff-gate.sh + signoff-gate.mjs → <testroot>/removed/agent-hooks/
+    | patch-config: patched <testroot>/removed/config.yaml (backup: <testroot>/removed/config.yaml.bak.20261229125332)
+    |    patched <testroot>/removed/config.yaml (fail_closed: true, hooks_auto_accept: true for non-TTY workers)
+    |    verified: hermes config get hooks lists the hook
+    | 
+    | Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
+    | Kill switch: touch ~/.hermes/signoff-gate.disabled (allows every completion while present).
+    | Next: scripts/qa/hooks/verify-signoff-gate.sh --all --live
+
+## install-secret-guard.sh · negtest (hook absent, marker only in a comment): exit 1 (expected != 0) — as expected
+    | secret-guard installer — APPLY · profiles root: <testroot>
+    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/secret-guard.sh
+    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/secret-guard.mjs
+    | 
+    | ── negtest (<testroot>/negtest)
+    |    copied secret-guard.sh + secret-guard.mjs → <testroot>/negtest/agent-hooks/
+    |    config already carries the hook entry (idempotent no-op)
+    |    WARN — hermes config get hooks does not list the hook
+    | 
+    | Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
+    | Kill switch: touch ~/.hermes/secret-guard.disabled (allows every guarded call while present).
+    | Next: scripts/qa/hooks/verify-secret-guard.sh --all --live
+    real hermes view of negtest: {} 
+
+## install-secret-guard.sh · postest (fresh real install, control): exit 0 (expected 0) — as expected
+    | secret-guard installer — APPLY · profiles root: <testroot>
+    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/secret-guard.sh
+    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/secret-guard.mjs
+    | 
+    | ── postest (<testroot>/postest)
+    |    copied secret-guard.sh + secret-guard.mjs → <testroot>/postest/agent-hooks/
+    | patch-config: patched <testroot>/postest/config.yaml (backup: <testroot>/postest/config.yaml.bak.20261229125437)
+    |    patched <testroot>/postest/config.yaml (fail_closed: true, hooks_auto_accept: true for non-TTY workers)
+    |    verified: hermes config get hooks lists the hook
+    | 
+    | Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
+    | Kill switch: touch ~/.hermes/secret-guard.disabled (allows every guarded call while present).
+    | Next: scripts/qa/hooks/verify-secret-guard.sh --all --live
+
+## install-secret-guard.sh · removed (entry deleted entirely → installer repairs it): exit 0 (expected 0) — as expected
+    | secret-guard installer — APPLY · profiles root: <testroot>
+    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/secret-guard.sh
+    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/secret-guard.mjs
+    | 
+    | ── removed (<testroot>/removed)
+    |    copied secret-guard.sh + secret-guard.mjs → <testroot>/removed/agent-hooks/
+    | patch-config: patched <testroot>/removed/config.yaml (backup: <testroot>/removed/config.yaml.bak.20261229125528)
+    |    patched <testroot>/removed/config.yaml (fail_closed: true, hooks_auto_accept: true for non-TTY workers)
+    |    verified: hermes config get hooks lists the hook
+    | 
+    | Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
+    | Kill switch: touch ~/.hermes/secret-guard.disabled (allows every guarded call while present).
+    | Next: scripts/qa/hooks/verify-secret-guard.sh --all --live
+
+unexpected results: 0

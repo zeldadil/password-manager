@@ -1,0 +1,24 @@
+# root-cause.sh — 2026-12-29T12:39:17Z — profile backend — Hermes Agent v1.0.6 (2026.9.24) · stable · local bfc3c81caa28
+
+## (1) write() calls hermes makes on fd 1 for 'config get hooks' (strace, main process)
+pid write: write(1, "pre_tool_call:\n  - matcher: ^kan"..., 530) = 530
+pid write: write(1, "\n", 1)                = 1
+stdout bytes: 531 · line with the hook: 3
+
+## (2) exit status of hermes when the reader closed the pipe before it wrote
+PIPESTATUS=120 0  (hermes · reader)
+stderr tail: BrokenPipeError: [Errno 32]
+
+## (3) the old installer test vs the capture test, 10 runs each on this profile
+run 1: old pipe test -> present · capture test -> present
+run 2: old pipe test -> present · capture test -> present
+run 3: old pipe test -> present · capture test -> present
+run 4: old pipe test -> present · capture test -> present
+run 5: old pipe test -> present · capture test -> present
+run 6: old pipe test -> present · capture test -> present
+run 7: old pipe test -> ABSENT(120) · capture test -> present
+run 8: old pipe test -> present · capture test -> present
+run 9: old pipe test -> present · capture test -> present
+run 10: old pipe test -> present · capture test -> present
+old pipe test false-negatives: 1/10 · capture test false-negatives: 0/10
+(the race is timing-dependent: 0/10 here does not refute it — see stub-cases.txt for the deterministic replay)
