@@ -1,0 +1,133 @@
+# CI red, negative control: run 52559302722 (workflow_dispatch on throwaway branch docs/t_e4a349d2-negative-control, head 14779c0 = 543ffa8 + 1 commit appending a link to docs/development/does-not-exist.md in README.md). Never merged.
+# https://github.com/zeldadil/password-manager/actions/runs/52559302722
+# jobs:
+#   secret-scan: failure
+#   sast: success
+#   docs-lint: failure
+#   install-lockfile: success
+#   unit: success
+#   integration: success
+#   e2e: success
+#   lint-typecheck: success
+#   dependency-audit: success
+#   build: success
+# secret-scan failure is NOT caused by this change: gitleaks SARIF = generic-api-key architecture/adr/ADR-008-auth-protocol-pm-v1.md:239 commit bad3fea (same pre-existing finding as DOC-001e.1, see tests/evidence/t_d4cbe6c1/README.md)
+# docs-lint failed steps log (gh run view 52559302722 --log-failed, docs-lint job only):
+Check relative links and anchors (validate-docs.mjs, offline)	﻿2026-12-29T16:04:23.3410170Z ##[group]Run node scripts/qa/validate-docs.mjs --checks=links --all-md
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3410663Z [36;1mnode scripts/qa/validate-docs.mjs --checks=links --all-md[0m
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3449001Z shell: /usr/bin/bash -e {0}
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3449226Z env:
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3449406Z   NODE_VERSION: 22
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3449608Z   PNPM_VERSION: 9.12.0
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3449801Z ##[endgroup]
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3809759Z doc-validation — Secure Password Manager
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3810496Z repo root: /home/runner/work/password-manager/password-manager
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3810963Z checks:    links
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3811281Z targets:   34 file(s)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3811531Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3817702Z --- ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3829462Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3831987Z --- CLAUDE.md (20436 bytes, 362 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3836669Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3840257Z --- PROJECT_BRIEF.md (20462 bytes, 295 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3848168Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3852586Z --- QA_SIGN_OFF_GATE.md (104002 bytes, 949 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3866621Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3868913Z --- README.md (14994 bytes, 287 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3925184Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3926181Z --- SECURITY.md (10575 bytes, 200 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3928928Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3930806Z --- TEST_STRATEGY.md (42358 bytes, 684 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3939564Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3941328Z --- WORKTREE_STRATEGY.md (5790 bytes, 160 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3942962Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3943954Z --- apps/web/README.md (3101 bytes, 77 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3944781Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3945740Z --- apps/web/THIRD_PARTY_NOTICES.md (831 bytes, 17 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3946096Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3947743Z --- architecture/adr/ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3951121Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3954510Z --- architecture/adr/ADR-002-overall-architecture.md (42837 bytes, 725 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3964776Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3967294Z --- architecture/adr/ADR-003-data-model.md (41678 bytes, 671 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3976481Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3978879Z --- architecture/adr/ADR-005-extension-bridge-protocol.md (30027 bytes, 450 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3987797Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3988707Z --- architecture/adr/ADR-006-workspace-manifest-crypto-path.md (3174 bytes, 70 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3989893Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3992051Z --- architecture/adr/ADR-007-vault-key-client-availability.md (23224 bytes, 377 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.3999888Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4003371Z --- architecture/adr/ADR-008-auth-protocol-pm-v1.md (25389 bytes, 599 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4010488Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4012416Z --- architecture/adr/ADR-009-browser-argon2id-library.md (8529 bytes, 121 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4014171Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4015165Z --- architecture/adr/PROJECT_BRIEF.md (4222 bytes, 81 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4016105Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4018621Z --- architecture/adr/SEC-001-threat-model.md (36404 bytes, 666 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4026491Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4028552Z --- architecture/kanban/backlog.md (35363 bytes, 1025 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4041610Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4042331Z --- docs/decisions/ARCH-DECISION-t_18230e85.md (4027 bytes, 56 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4043202Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4044095Z --- docs/decisions/SEC-001-gate-policy-2026-09-18.md (2074 bytes, 40 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4044511Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4045367Z --- docs/decisions/pre-epoch-grandfathering-t_4f872624.md (4062 bytes, 59 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4046372Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4047631Z --- docs/decisions/qa-signoff-gate-followups-t_527d4720.md (5490 bytes, 70 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4048530Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4050643Z --- docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md (33654 bytes, 446 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4067579Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4067991Z --- docs/development/setup.md (23032 bytes, 508 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4097336Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4097954Z --- docs/process/lessons-learned.md (11826 bytes, 240 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4098212Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4098452Z --- docs/security/gitleaks-baseline.md (41020 bytes, 520 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4098712Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4099202Z --- scripts/qa/fixtures/t_75180b28-comment-551.md (3512 bytes, 52 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4099552Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4099963Z --- tests/coverage-gates/README.md (3911 bytes, 100 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4100277Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4103089Z --- tests/e2e/README.md (4003 bytes, 84 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4103737Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4104057Z --- tests/fixtures/README.md (3347 bytes, 70 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4104360Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4104764Z --- tests/security/NEGATIVE_TEST_CHECKLIST.md (30839 bytes, 326 lines) ---
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4105151Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4105842Z OK    [ADR-001-functional-patterns-from-passbolt.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4107056Z OK    [CLAUDE.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4107928Z OK    [PROJECT_BRIEF.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4108836Z OK    [QA_SIGN_OFF_GATE.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4109688Z OK    [SECURITY.md] links: 4 relative link(s) resolved, 2 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4110659Z OK    [TEST_STRATEGY.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4111615Z OK    [WORKTREE_STRATEGY.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4112580Z OK    [apps/web/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4113578Z OK    [apps/web/THIRD_PARTY_NOTICES.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4114470Z OK    [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4115284Z OK    [architecture/adr/ADR-002-overall-architecture.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4116270Z OK    [architecture/adr/ADR-003-data-model.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4117298Z OK    [architecture/adr/ADR-005-extension-bridge-protocol.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4118172Z OK    [architecture/adr/ADR-006-workspace-manifest-crypto-path.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4119046Z OK    [architecture/adr/ADR-007-vault-key-client-availability.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4119885Z OK    [architecture/adr/ADR-008-auth-protocol-pm-v1.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4120695Z OK    [architecture/adr/ADR-009-browser-argon2id-library.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4121445Z OK    [architecture/adr/PROJECT_BRIEF.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4122157Z OK    [architecture/adr/SEC-001-threat-model.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4122855Z OK    [architecture/kanban/backlog.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4123594Z OK    [docs/decisions/ARCH-DECISION-t_18230e85.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4124346Z OK    [docs/decisions/SEC-001-gate-policy-2026-09-18.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4125305Z OK    [docs/decisions/pre-epoch-grandfathering-t_4f872624.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4126130Z OK    [docs/decisions/qa-signoff-gate-followups-t_527d4720.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4127464Z OK    [docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4128235Z OK    [docs/development/setup.md] links: 5 relative link(s) resolved, 1 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4128919Z OK    [docs/process/lessons-learned.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4129663Z OK    [docs/security/gitleaks-baseline.md] links: 0 relative link(s) resolved, 4 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4130527Z OK    [scripts/qa/fixtures/t_75180b28-comment-551.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4131233Z OK    [tests/coverage-gates/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4131864Z OK    [tests/e2e/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4132487Z OK    [tests/fixtures/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4133172Z OK    [tests/security/NEGATIVE_TEST_CHECKLIST.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4134058Z ERROR [README.md] links: 1 broken relative link(s): line 286: "docs/development/does-not-exist.md" (no such file or directory: docs/development/does-not-exist.md)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4134509Z 
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4134649Z summary: 33 ok, 0 warning(s), 1 error(s)
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4134891Z RESULT: FAIL
+Check relative links and anchors (validate-docs.mjs, offline)	2026-12-29T16:04:23.4215889Z ##[error]Process completed with exit code 1.

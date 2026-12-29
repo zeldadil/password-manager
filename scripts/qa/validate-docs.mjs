@@ -284,7 +284,9 @@ function proseLines(text) {
       return;
     }
     // Indented code blocks are not detected on purpose: they cannot be told apart from list continuation
-    // lines without a full parser, and skipping them would hide links. markdownlint MD046 keeps blocks fenced.
+    // lines without a full parser, and skipping them would hide links. The failure mode is safe: a link
+    // written inside an indented block is checked like any other (possible false positive, never a hidden
+    // broken link). markdownlint MD046 runs with its default style (`consistent`), so it does not forbid them.
     out.push({ n: i + 1, raw: line, text: line.replace(/(`+)[^`]*?\1/g, (s) => ' '.repeat(s.length)), blank: !line.trim() });
   });
   return out;
