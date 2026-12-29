@@ -20,6 +20,14 @@
  *  - `endAfterPasswordChange()` — clear + navigate to /unlock, WITHOUT
  *    POST /auth/lock: a master-password change already revoked every token
  *    server-side (ADR-008 B §5) (FE-OPB-2, t_a2cc6e9c)
+ *  - `recordChangePasswordFailure()` / `resetChangePasswordFailures()` — the
+ *    count of consecutive LOCAL wrong-current-password failures on the change
+ *    form (ADR-008 C §10, decision t_09a57d85, t_5ab15091). Those attempts never
+ *    reach the server, so the page locks the session after 3 of them. The count
+ *    lives in a ref of this provider (memory only, never rendered or stored),
+ *    so it survives leaving and re-opening the page within the session, and it
+ *    is reset on a new unlock (`login` with a vault key) and by `clear()`. A
+ *    token refresh does not reset it.
  *
  * Vault key (FE-OPB-1, ADR-008 A §3.2, architect decision 2 on t_2d3834a5):
  * `vaultKey` is the NON-extractable AES-256-GCM CryptoKey returned by
@@ -58,6 +66,17 @@ export interface PasswordChangedState {
   passwordChanged: true
 }
 
+/**
+ * Navigation state the unlock screen reads when the change form locked the
+ * session (ADR-008 C §10): after too many local wrong-current-password
+ * failures, or after an unknown outcome (reply lost after the request was sent).
+ */
+export interface ChangePasswordLockedState {
+  changePasswordLocked: 'too-many-attempts' | 'outcome-unknown'
+}
+
+export type UnlockNavState = PasswordChangedState | ChangePasswordLockedState
+
 export interface SessionContextValue extends SessionState {
   /**
    * Start (or rotate) the session. `vaultKey` and `account` are passed by the
@@ -79,6 +98,13 @@ export interface SessionContextValue extends SessionState {
    * to /unlock so the user unlocks with the new password.
    */
   endAfterPasswordChange: () => Promise<void>
+  /**
+   * Count one more consecutive local wrong-current-password failure on the
+   * change form and return the new count (ADR-008 C §10). Memory only.
+   */
+  recordChangePasswordFailure: () => number
+  /** Reset that count (successful change). */
+  resetChangePasswordFailures: () => void
   /** Resolves with the new access token. */
   extend: () => Promise<string>
   clear: () => void
@@ -114,6 +140,10 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
   // (SEC-001).
   const refreshTokenRef = useRef<string | null>(state.refreshToken)
   const inFlightRef = useRef<Promise<string> | null>(null)
+  // Consecutive local wrong-current-password failures on the change form
+  // (ADR-008 C §10, t_5ab15091). A ref, not state: it is never rendered.
+  // Memory only.
+  const changePasswordFailuresRef = useRef(0)
 
   const login = useCallback(
     (
@@ -124,6 +154,9 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
       account?: SessionAccount,
     ) => {
       refreshTokenRef.current = refreshToken
+      // A new unlock (it hands over a vault key) starts a fresh count; a token
+      // refresh (no vault key) keeps it (C §10).
+      if (vaultKey) changePasswordFailuresRef.current = 0
       setState((prev) => ({
         accessToken,
         refreshToken,
@@ -138,6 +171,7 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
 
   const clear = useCallback(() => {
     refreshTokenRef.current = null
+    changePasswordFailuresRef.current = 0
     setState(EMPTY_SESSION)
   }, [])
 
@@ -151,7 +185,7 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
   const endSession = useCallback(
     async (
       target: '/unlock' | '/login',
-      { revoke = true, navState }: { revoke?: boolean; navState?: PasswordChangedState } = {},
+      { revoke = true, navState }: { revoke?: boolean; navState?: UnlockNavState } = {},
     ) => {
       const { accessToken } = state
       try {
@@ -185,6 +219,14 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
     () => endSession('/unlock', { revoke: false, navState: { passwordChanged: true } }),
     [endSession],
   )
+
+  const recordChangePasswordFailure = useCallback(() => {
+    changePasswordFailuresRef.current += 1
+    return changePasswordFailuresRef.current
+  }, [])
+  const resetChangePasswordFailures = useCallback(() => {
+    changePasswordFailuresRef.current = 0
+  }, [])
 
   // Single-flight refresh (t_5d6dda41). The API rotates refresh tokens and
   // revokes the old one, so two concurrent POST /auth/refresh with the same
@@ -227,6 +269,8 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
     lock,
     signOut,
     endAfterPasswordChange,
+    recordChangePasswordFailure,
+    resetChangePasswordFailures,
     extend,
     clear,
     expire,
