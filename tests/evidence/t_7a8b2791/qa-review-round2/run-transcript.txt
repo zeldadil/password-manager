@@ -1,0 +1,23 @@
+== node v22.23.4; head bf88b13be938c271161937904460caa82d40e4e2
+pnpm install rc=0
+== crypto vitest (PR head)
+ Test Files  4 passed (4)
+      Tests  110 passed (110)
+== crypto typecheck (PR head)
+typecheck rc=0
+== merge onto origin/master eb3138b
+merge rc=0 -> 2ec12c5
+pnpm install rc=0
+ Test Files  4 passed (4)
+      Tests  110 passed (110)
+crypto typecheck rc=0
+web typecheck rc=0
+api typecheck rc=0
+== loader claim grep (merged tree)
+grep apps rc=1 (1 = none)
+old claim rc=1 (1 = gone)
+== gitleaks PR range
+[90m5:06PM[0m [32mINF[0m [1mscanned ~77832 bytes (77.83 KB) in 22.5ms[0m
+[90m5:06PM[0m [32mINF[0m [1mno leaks found[0m
+== U+FB01 sanity (independent of repo)
+== back on bf88b13; status:
