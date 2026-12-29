@@ -27,3 +27,19 @@ both `SEC-001 KDF_PARAMS vector "ascii"` tests (lib and bundled builds) failed w
 - `apps/services/api` (imports `KDF_PARAMS`): `tsc --noEmit` clean; `pnpm test` → 617 passed (27 files).
 - `node scripts/qa/scan-test-data.mjs` → 14 findings, the same 14 as on `master` before this change
   (known false positives, none in the new files).
+
+## Round 2 — QA D1 (packages/crypto tests not run in CI)
+
+QA round 1 (`QA-VERDICT: fail`, attachment 217) found that `packages/crypto/package.json` had no
+`test:unit` script, so the root `pnpm test:unit` (`pnpm -r run test:unit`) skipped every
+`packages/crypto` test in CI, including the 17 conformance unit tests (pin guard, no-retype guard,
+re-derivation of the frozen vectors with the server binding).
+
+Fix: `"test:unit": "vitest run"` added to `packages/crypto/package.json`; ADR-009 §2.4 now names the
+`unit` CI job (a required status check on `master`) as the place where the unit half runs.
+
+| File | Command | Result |
+|---|---|---|
+| `crypto-test-unit.round2.local.txt` | `pnpm --filter @password-manager/crypto run test:unit` | 70 passed (3 files) |
+
+The CI `unit` job log of the PR (run URL on the Kanban card) is the proof that CI now runs these tests.

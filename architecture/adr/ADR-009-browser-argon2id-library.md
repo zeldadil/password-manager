@@ -61,7 +61,9 @@ host — missing system libraries.)
    the comparison cannot pass vacuously. The check verifies correctness only; it does not measure time.
    The companion unit test `packages/crypto/tests/argon2id-conformance.test.ts` re-derives every frozen
    vector with the server binding on each run, so a hand-edited vector or a server-side drift also turns
-   CI red. Vectors live in `packages/crypto/tests/vectors/argon2id-vectors.ts` (public RFC vector +
+   CI red: it runs in the `unit` CI job (`pnpm test:unit` → `packages/crypto` script `test:unit`, which
+   runs every `packages/crypto` test), together with the pin and no-retype guards of points 2 and 3.
+   Vectors live in `packages/crypto/tests/vectors/argon2id-vectors.ts` (public RFC vector +
    synthetic inputs only, AR-4).
 5. **`dist/argon2-simd.wasm` is not covered.** Neither default loading path uses it. Any code that loads
    it must first add it to the conformance check.
