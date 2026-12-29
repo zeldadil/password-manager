@@ -20,6 +20,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes'
 import { SessionProvider } from '../auth/SessionProvider'
 import { createQueryClient } from '../queryClient'
+import { FAKE_AUTH_PROOF_B64, FAKE_WRAPPED_FIELDS, withPrelogin } from '../auth/testPmV1'
+
+// pm-v1 (FE-OPB-1): the form runs prelogin → derivation → unlock. Derivation
+// is faked (real crypto: pmV1.test.ts + integration suites) and withPrelogin()
+// answers /auth/prelogin, so each test's own fetch stub only sees the rest.
+vi.mock('@password-manager/crypto/client', async (importOriginal) =>
+  (await import('../auth/testPmV1')).mockCryptoClient(await importOriginal<object>()),
+)
 
 /** Wraps every child route element in SessionProvider so that navigating to
  *  /vault (after a successful login) renders AppShell without throwing.
@@ -66,7 +74,7 @@ describe('LoginPage', () => {
     expect(passwordInput).toHaveAttribute('autocomplete', 'off')
   })
 
-  it('POSTs masterPassword + email to /auth/unlock and redirects to /vault on success', async () => {
+  it('runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.fn().mockResolvedValueOnce({
       ok: true,
@@ -76,9 +84,10 @@ describe('LoginPage', () => {
           refreshToken: 'ref',
           expiresIn: 900,
           tokenType: 'Bearer',
+          ...FAKE_WRAPPED_FIELDS,
         }),
     } as unknown as Response)
-    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('fetch', withPrelogin(fetchMock))
 
     renderLogin()
 
@@ -96,8 +105,13 @@ describe('LoginPage', () => {
     const [url, init] = unlockCall as [RequestInfo, RequestInit]
     expect(url).toBe('/auth/unlock')
     const bodyStr = typeof init.body === 'string' ? init.body : JSON.stringify(init.body)
-    expect(bodyStr).toContain('login-test-master-password-001')
-    expect(bodyStr).toContain('user@example.test')
+    // pm-v1 (ADR-008 A §3.2): exactly { identifier, authProof }; the master
+    // password never leaves the browser.
+    expect(JSON.parse(bodyStr)).toEqual({
+      identifier: 'user@example.test',
+      authProof: FAKE_AUTH_PROOF_B64,
+    })
+    expect(bodyStr).not.toContain('login-test-master-password-001')
 
     // react-router v7 wraps navigation state updates in React.startTransition, so the
     // /vault redirect may commit after the fetch resolves: await it (t_875f36cf).
@@ -108,11 +122,13 @@ describe('LoginPage', () => {
     const user = userEvent.setup()
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValueOnce({
-        ok: false,
-        status: 401,
-        json: () => Promise.resolve({ message: 'Invalid credentials' }),
-      } as unknown as Response),
+      withPrelogin(
+        vi.fn().mockResolvedValueOnce({
+          ok: false,
+          status: 401,
+          json: () => Promise.resolve({ message: 'Invalid credentials' }),
+        } as unknown as Response),
+      ),
     )
 
     renderLogin()
@@ -132,11 +148,13 @@ describe('LoginPage', () => {
     const user = userEvent.setup()
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValueOnce({
-        ok: false,
-        status: 401,
-        json: () => Promise.resolve({ message: 'Invalid credentials' }),
-      } as unknown as Response),
+      withPrelogin(
+        vi.fn().mockResolvedValueOnce({
+          ok: false,
+          status: 401,
+          json: () => Promise.resolve({ message: 'Invalid credentials' }),
+        } as unknown as Response),
+      ),
     )
 
     renderLogin()
@@ -156,7 +174,10 @@ describe('LoginPage', () => {
 
   it('shows a retry button on network error', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Network error')))
+    vi.stubGlobal(
+      'fetch',
+      withPrelogin(vi.fn().mockRejectedValueOnce(new TypeError('Network error'))),
+    )
 
     renderLogin()
 
@@ -182,7 +203,10 @@ describe('LoginPage', () => {
 
   it('keeps the master password in state after a network error so the retry path can resubmit', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Network error')))
+    vi.stubGlobal(
+      'fetch',
+      withPrelogin(vi.fn().mockRejectedValueOnce(new TypeError('Network error'))),
+    )
 
     renderLogin()
 
@@ -204,24 +228,27 @@ describe('LoginPage', () => {
     const user = userEvent.setup()
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockImplementation(
-        () =>
-          new Promise((resolve) =>
-            setTimeout(
-              () =>
-                resolve({
-                  ok: true,
-                  json: () =>
-                    Promise.resolve({
-                      accessToken: 'tok',
-                      refreshToken: 'ref',
-                      expiresIn: 900,
-                      tokenType: 'Bearer',
-                    }),
-                } as unknown as Response),
-              50,
+      withPrelogin(
+        vi.fn().mockImplementation(
+          () =>
+            new Promise((resolve) =>
+              setTimeout(
+                () =>
+                  resolve({
+                    ok: true,
+                    json: () =>
+                      Promise.resolve({
+                        accessToken: 'tok',
+                        refreshToken: 'ref',
+                        expiresIn: 900,
+                        tokenType: 'Bearer',
+                        ...FAKE_WRAPPED_FIELDS,
+                      }),
+                  } as unknown as Response),
+                50,
+              ),
             ),
-          ),
+        ),
       ),
     )
 
@@ -232,7 +259,7 @@ describe('LoginPage', () => {
     const button = screen.getByRole('button', { name: 'Sign in' })
     expect(button).not.toBeDisabled()
     await user.click(button)
-    expect(screen.getByRole('button', { name: 'Signing in...' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^(Signing in|Deriving key)\.\.\.$/ })).toBeDisabled()
 
     // Wait for the deliberately-delayed fetch to settle before the test ends —
     // otherwise the pending setLoading(false) in LoginPage's `finally` block
@@ -256,7 +283,7 @@ describe('LoginPage', () => {
         json: () => Promise.resolve({ message: 'Invalid credentials' }),
       } as unknown as Response),
     )
-    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('fetch', withPrelogin(fetchMock))
 
     renderLogin()
 
@@ -288,9 +315,9 @@ describe('LoginPage', () => {
       // Step 2: submit — handleSubmit runs, awaits fetch, then sets state.
       await act(async () => {
         fireEvent.click(submitButton)
-        // Drain the fetch microtask + the setState inside handleSubmit.
-        await Promise.resolve()
-        await Promise.resolve()
+        // Drain the fetch microtasks, the one-frame yield before the derivation
+        // (fake timers drive requestAnimationFrame at 16 ms) and the setState.
+        await vi.advanceTimersByTimeAsync(20)
       })
       vi.advanceTimersByTime(1)
     }
@@ -320,7 +347,7 @@ describe('LoginPage', () => {
         json: () => Promise.resolve({ message: 'Invalid credentials' }),
       } as unknown as Response),
     )
-    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('fetch', withPrelogin(fetchMock))
 
     renderLogin()
 
@@ -348,9 +375,9 @@ describe('LoginPage', () => {
       // Step 2: submit — handleSubmit runs, awaits fetch, then sets state.
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-        // Drain the fetch microtask + the setState inside handleSubmit.
-        await Promise.resolve()
-        await Promise.resolve()
+        // Drain the fetch microtasks, the one-frame yield before the derivation
+        // (fake timers drive requestAnimationFrame at 16 ms) and the setState.
+        await vi.advanceTimersByTimeAsync(20)
       })
     }
 

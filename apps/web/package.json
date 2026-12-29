@@ -20,6 +20,8 @@
     "test:a11y": "vitest run --config vitest.a11y.config.ts"
   },
   "dependencies": {
+    "@password-manager/crypto": "workspace:*",
+    "argon2-browser": "1.18.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router": "^7.18.8",

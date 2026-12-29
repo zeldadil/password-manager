@@ -14,6 +14,15 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { vaultColumns } from './VaultPage'
 import { SessionProvider } from '../auth/SessionProvider'
 import { routes } from '../routes'
+import { FAKE_WRAPPED_FIELDS, withPrelogin } from '../auth/testPmV1'
+
+// pm-v1 login (FE-OPB-1): the login form now runs prelogin → derivation →
+// unlock. Derivation is faked here (real crypto: pmV1.test.ts + integration),
+// and withPrelogin() answers /auth/prelogin so the per-test fetch sequences
+// below are unchanged.
+vi.mock('@password-manager/crypto/client', async (importOriginal) =>
+  (await import('../auth/testPmV1')).mockCryptoClient(await importOriginal<object>()),
+)
 
 function makeQueryClient() {
   return new QueryClient({
@@ -50,6 +59,7 @@ const loginOk = {
     refreshToken: 'ref',
     expiresIn: 900,
     tokenType: 'Bearer',
+    ...FAKE_WRAPPED_FIELDS,
   }),
 } as unknown as Response
 
@@ -136,7 +146,7 @@ describe('VaultPage — authenticated', () => {
         { id: 'r1', name: 'A', username: '', uri: '', folderId: null, folderName: null, tags: [] },
       ]),
     )
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -165,7 +175,7 @@ describe('VaultPage — authenticated', () => {
       ok: true,
       json: () => pendingJson,
     } as unknown as Response)
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -183,7 +193,7 @@ describe('VaultPage — authenticated', () => {
     const stub = vi.fn()
     stub.mockResolvedValueOnce(loginOk)
     stub.mockResolvedValueOnce(mockResources([]))
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -218,7 +228,7 @@ describe('VaultPage — authenticated', () => {
         },
       ]),
     )
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -259,7 +269,7 @@ describe('VaultPage — authenticated', () => {
         },
       ]),
     )
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -276,7 +286,7 @@ describe('VaultPage — authenticated', () => {
     const stub = vi.fn()
     stub.mockResolvedValueOnce(loginOk)
     stub.mockResolvedValueOnce(mockError())
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -298,7 +308,7 @@ describe('VaultPage — authenticated', () => {
         { id: 'r3', name: 'C', username: '', uri: '', folderId: null, folderName: null, tags: [] },
       ]),
     )
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -335,7 +345,7 @@ describe('VaultPage — authenticated', () => {
         },
       ]),
     )
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -359,7 +369,7 @@ describe('VaultPage — search bar (FE-003c)', () => {
     const stub = vi.fn()
     stub.mockResolvedValueOnce(loginOk)
     stub.mockResolvedValueOnce(mockResources([]))
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -386,7 +396,7 @@ describe('VaultPage — search bar (FE-003c)', () => {
       ]),
     )
     stub.mockResolvedValueOnce(mockResources([]))
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -443,7 +453,7 @@ describe('VaultPage — search bar (FE-003c)', () => {
         },
       ]),
     )
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -489,7 +499,7 @@ describe('VaultPage — search bar (FE-003c)', () => {
         },
       ]),
     )
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -528,7 +538,7 @@ describe('VaultPage — search bar (FE-003c)', () => {
       ]),
     )
     stub.mockResolvedValueOnce(mockResources([]))
-    vi.stubGlobal('fetch', stub)
+    vi.stubGlobal('fetch', withPrelogin(stub))
 
     const { login } = renderAppWithLogin(stub)
     await login()

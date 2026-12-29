@@ -18,7 +18,6 @@
 
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
 
@@ -64,8 +63,8 @@ const routesWithSession: RouteObject[] = wrapRoutes(routes);
 
 // ── Test fixtures ────────────────────────────────────────────────────────────────
 const TEST_EMAIL = 'rate-limit-test@example.test';
-// The UI tests below still type into the legacy login form (FE-OPB-1 moves the
-// web client to pm-v1); the API tests use the pm-v1 unlock body (BE-OPB-5).
+// The UI tests type a wrong master password into the pm-v1 login form
+// (FE-OPB-1); the API tests send a wrong pm-v1 authProof (BE-OPB-5).
 const WRONG_PASSWORD = 'wrong-password-0000';
 const ACCOUNT = syntheticAccount({ email: TEST_EMAIL, username: 'ratelimituser' });
 const WRONG_PROOF = randomBytes(32).toString('base64');
@@ -125,6 +124,17 @@ function stubFetchForServer() {
   });
 }
 
+/** Poll `cond` on real time (performance.now + setTimeout, neither faked). */
+async function until(cond: () => boolean, timeoutMs = 20_000): Promise<void> {
+  const deadline = performance.now() + timeoutMs;
+  while (!cond()) {
+    if (performance.now() > deadline) throw new Error('until(): condition not met in time');
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    });
+  }
+}
+
 function renderApp(initialPath: string) {
   const router = createMemoryRouter(routesWithSession, { initialEntries: [initialPath] });
   return render(
@@ -171,11 +181,13 @@ describe('AC-3: rate-limit UI (backend + frontend)', () => {
     expect(res.statusCode).toBe(401);
   });
 
-  // BE-OPB-5 (t_ee73a91a): SKIPPED until FE-OPB-1 (t_2d3834a5) — the login form
-  // still POSTs the legacy { masterPassword, email } body, which the pm-v1 API
-  // rejects with 400. FE-OPB-1 must re-enable this test.
-  it.skip('UI shows rate-limit countdown after 5 consecutive failed attempts', async () => {
-    const user = userEvent.setup();
+  // FE-OPB-1 (t_2d3834a5): re-enabled. Each submit now runs the pm-v1 flow
+  // against the real API — prelogin, a REAL Argon2id derivation in the client
+  // (~1 s), then POST /auth/unlock with { identifier, authProof } — and the
+  // server answers 401 (wrong password, then lockout). The password field is
+  // cleared by the form's own 401 handling, which is the signal that a round
+  // has finished before the next one starts.
+  it('UI shows rate-limit countdown after 5 consecutive failed attempts', async () => {
     vi.stubGlobal('fetch', stubFetchForServer());
 
     renderApp('/login');
@@ -184,28 +196,18 @@ describe('AC-3: rate-limit UI (backend + frontend)', () => {
     const passwordInput = screen.getByLabelText('Master password');
     const submitButton = screen.getByRole('button', { name: 'Sign in' });
 
-    // Type initial credentials.
     await act(async () => {
       fireEvent.change(emailInput, { target: { value: TEST_EMAIL } });
-      fireEvent.change(passwordInput, { target: { value: WRONG_PASSWORD } });
       await Promise.resolve();
     });
 
-    // 5 consecutive failed attempts — each clears the password field,
-    // so we must re-type before each click. Each round trip runs a REAL
-    // argon2id hash comparison via server.inject(), which is real async
-    // CPU-bound work — a fixed handful of `await Promise.resolve()` ticks
-    // only drains already-queued microtasks and isn't guaranteed to wait
-    // long enough for that to finish, so we poll for the password field
-    // to clear (LoginPage's own 401-handling side effect) as the signal
-    // that this round's response was actually processed before moving on.
     for (let i = 0; i < 5; i++) {
       await act(async () => {
         fireEvent.change(passwordInput, { target: { value: WRONG_PASSWORD } });
         await Promise.resolve();
       });
       fireEvent.click(submitButton);
-      await waitFor(() => expect(passwordInput).toHaveValue(''));
+      await until(() => (passwordInput as HTMLInputElement).value === '');
     }
 
     // After 5 failures, the rate-limit message + countdown appear.
@@ -219,71 +221,67 @@ describe('AC-3: rate-limit UI (backend + frontend)', () => {
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
     expect(screen.getByLabelText('Email')).toBeDisabled();
     expect(screen.getByLabelText('Master password')).toBeDisabled();
-  });
+  }, 60_000);
 
-  // BE-OPB-5: SKIPPED until FE-OPB-1 (t_2d3834a5), same reason as above.
-  it.skip('countdown decrements and form re-enables when it expires', async () => {
-    vi.useFakeTimers();
+  it('countdown decrements and form re-enables when it expires', async () => {
+    // Fake only the countdown's clock (Date + setInterval). setTimeout stays
+    // real so the real derivation, server.inject() and the polling below run.
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    // jsdom drives requestAnimationFrame from its own (now fake) interval; the
+    // form waits for one frame before Argon2id, so give it a real-time frame.
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) =>
+      setTimeout(() => cb(performance.now()), 16),
+    );
+    try {
+      vi.stubGlobal('fetch', stubFetchForServer());
+      renderApp('/login');
 
-    // Re-render a fresh login page.
-    const user = userEvent.setup();
-    vi.stubGlobal('fetch', stubFetchForServer());
-    renderApp('/login');
+      const emailInput = screen.getByLabelText('Email');
+      const passwordInput = screen.getByLabelText('Master password');
+      const submitButton = screen.getByRole('button', { name: 'Sign in' });
 
-    const emailInput = screen.getByLabelText('Email');
-    const passwordInput = screen.getByLabelText('Master password');
-    const submitButton = screen.getByRole('button', { name: 'Sign in' });
-
-    await act(async () => {
-      fireEvent.change(emailInput, { target: { value: TEST_EMAIL } });
-      fireEvent.change(passwordInput, { target: { value: WRONG_PASSWORD } });
-      await Promise.resolve();
-    });
-
-    for (let i = 0; i < 5; i++) {
       await act(async () => {
-        fireEvent.change(passwordInput, { target: { value: WRONG_PASSWORD } });
+        fireEvent.change(emailInput, { target: { value: TEST_EMAIL } });
         await Promise.resolve();
       });
-      await act(async () => {
+
+      for (let i = 0; i < 5; i++) {
+        await act(async () => {
+          fireEvent.change(passwordInput, { target: { value: WRONG_PASSWORD } });
+          await Promise.resolve();
+        });
         fireEvent.click(submitButton);
-        // `advanceTimersByTimeAsync` (not the sync `advanceTimersByTime`)
-        // so pending real I/O — the stubbed fetch's server.inject() call,
-        // which runs a real argon2id hash — actually gets to interleave
-        // and resolve while fake timers are active. The sync variant
-        // advances virtual time without yielding to the real event loop,
-        // which left this submit permanently stuck in its loading state.
-        await vi.advanceTimersByTimeAsync(1);
+        await until(() => (passwordInput as HTMLInputElement).value === '');
+      }
+
+      // Initial countdown: 15:00.
+      await until(() => screen.queryByText(/try again in 15:00/i) !== null);
+
+      // Advance 1s → 14:59.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000);
       });
+      expect(screen.getByText(/try again in 14:59/i)).not.toBeNull();
+
+      // Advance remaining 14m 58s → 0:01.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(14 * 60 * 1000 + 58 * 1000);
+      });
+      expect(screen.getByText(/try again in 0:01/i)).not.toBeNull();
+
+      // Final second — countdown expires, form re-enables.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000);
+      });
+      expect(screen.queryByText(/try again in/i)).toBeNull();
+
+      // Inputs re-enable, but submit stays disabled (password was cleared).
+      expect(screen.getByLabelText('Email')).not.toBeDisabled();
+      expect(screen.getByLabelText('Master password')).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+      expect(screen.getByLabelText('Master password')).toHaveValue('');
+    } finally {
+      vi.useRealTimers();
     }
-
-    // Initial countdown: 15:00.
-    expect(screen.getByText(/try again in 15:00/i)).not.toBeNull();
-
-    // Advance 1s → 14:59.
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000);
-    });
-    expect(screen.getByText(/try again in 14:59/i)).not.toBeNull();
-
-    // Advance remaining 14m 58s → 0:01.
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(14 * 60 * 1000 + 58 * 1000);
-    });
-    expect(screen.getByText(/try again in 0:01/i)).not.toBeNull();
-
-    // Final second — countdown expires, form re-enables.
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000);
-    });
-    expect(screen.queryByText(/try again in/i)).toBeNull();
-
-    // Inputs re-enable, but submit stays disabled (password was cleared).
-    expect(screen.getByLabelText('Email')).not.toBeDisabled();
-    expect(screen.getByLabelText('Master password')).not.toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
-    expect(screen.getByLabelText('Master password')).toHaveValue('');
-
-    vi.useRealTimers();
-  });
+  }, 60_000);
 });

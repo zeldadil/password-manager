@@ -130,7 +130,7 @@ describe('router guards — fail closed', () => {
 })
 
 describe('router guards — authenticated shell boundary', () => {
-  const preAuthPaths = ['/login', '/unlock']
+  const preAuthPaths = ['/login', '/register', '/unlock']
   // Every screen the route table owns except the guard paths ('/' and '*', both
   // of which redirect) and the standalone pre-auth screens.
   const shellPaths = collectPaths(routes).filter(

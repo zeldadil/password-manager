@@ -15,6 +15,15 @@
  *    calls share one POST /auth/refresh; with no refresh token it calls
  *    `expire()` and rejects (t_5d6dda41)
  *  - `expire()` — clear + navigate to /login (t_a96da1c1)
+ *  - `signOut()` — POST /auth/lock (best effort) + clear + navigate to /login
+ *    (FE-OPB-1, t_2d3834a5)
+ *
+ * Vault key (FE-OPB-1, ADR-008 A §3.2, architect decision 2 on t_2d3834a5):
+ * `vaultKey` is the NON-extractable AES-256-GCM CryptoKey returned by
+ * `unwrapVaultKey` after a pm-v1 unlock. It lives in React state only — never
+ * raw bytes, never localStorage/sessionStorage/IndexedDB. `clear()` drops it, so
+ * it is gone after lock(), signOut() and expire(). A token refresh (extend())
+ * keeps it: rotating tokens does not lock the vault.
  */
 
 import { createContext, startTransition, useContext, useState, useCallback, useRef } from 'react'
@@ -26,11 +35,24 @@ export interface SessionState {
   refreshToken: string | null
   expiresAt: number | null // epoch ms, or null when no session
   active: boolean
+  /** Unwrapped vault key (non-extractable CryptoKey), in memory only; null when locked. */
+  vaultKey: CryptoKey | null
 }
 
 export interface SessionContextValue extends SessionState {
-  login: (accessToken: string, refreshToken: string, expiresInSeconds: number) => void
+  /**
+   * Start (or rotate) the session. `vaultKey` is passed by the unlock flow;
+   * when omitted (token refresh) the current vault key is kept.
+   */
+  login: (
+    accessToken: string,
+    refreshToken: string,
+    expiresInSeconds: number,
+    vaultKey?: CryptoKey,
+  ) => void
   lock: () => Promise<void>
+  /** Revoke the session (best effort), drop tokens + vault key, go to /login. */
+  signOut: () => Promise<void>
   /** Resolves with the new access token. */
   extend: () => Promise<string>
   clear: () => void
@@ -42,6 +64,7 @@ const EMPTY_SESSION: SessionState = {
   refreshToken: null,
   expiresAt: null,
   active: false,
+  vaultKey: null,
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null)
@@ -66,14 +89,15 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
   const inFlightRef = useRef<Promise<string> | null>(null)
 
   const login = useCallback(
-    (accessToken: string, refreshToken: string, expiresInSeconds: number) => {
+    (accessToken: string, refreshToken: string, expiresInSeconds: number, vaultKey?: CryptoKey) => {
       refreshTokenRef.current = refreshToken
-      setState({
+      setState((prev) => ({
         accessToken,
         refreshToken,
         expiresAt: Date.now() + expiresInSeconds * 1000,
         active: true,
-      })
+        vaultKey: vaultKey ?? prev.vaultKey,
+      }))
     },
     [],
   )
@@ -90,32 +114,34 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
     navigate('/login', { replace: true })
   }, [clear, navigate])
 
-  const lock = useCallback(async () => {
-    const { accessToken } = state
-    if (!accessToken) {
-      navigate('/unlock', { replace: true })
-      return
-    }
-    try {
-      await postLock(accessToken)
-    } catch {
-      // Even if the lock request fails (network, token already invalid), we
-      // discard local tokens and send the user to the unlock screen.
-    } finally {
-      // Leave the guarded screen *before* dropping the session. The router
-      // commits navigations inside React.startTransition, so an urgent clear()
-      // would render first — on the still-mounted guarded screen — and the
-      // RequireAuth guard (t_a96da1c1) would redirect it to /login, overriding
-      // /unlock. Clearing inside a transition queued after the navigation lets
-      // React commit both together (or the navigation first). The session is
-      // cleared even if navigation throws.
+  const endSession = useCallback(
+    async (target: '/unlock' | '/login') => {
+      const { accessToken } = state
       try {
-        await navigate('/unlock', { replace: true })
+        if (accessToken) await postLock(accessToken)
+      } catch {
+        // Even if the lock request fails (network, token already invalid), we
+        // discard local tokens and the vault key, and leave the screen.
       } finally {
-        startTransition(clear)
+        // Leave the guarded screen *before* dropping the session. The router
+        // commits navigations inside React.startTransition, so an urgent clear()
+        // would render first — on the still-mounted guarded screen — and the
+        // RequireAuth guard (t_a96da1c1) would redirect it to /login, overriding
+        // /unlock. Clearing inside a transition queued after the navigation lets
+        // React commit both together (or the navigation first). The session is
+        // cleared even if navigation throws.
+        try {
+          await navigate(target, { replace: true })
+        } finally {
+          startTransition(clear)
+        }
       }
-    }
-  }, [state.accessToken, navigate, clear])
+    },
+    [state.accessToken, navigate, clear],
+  )
+
+  const lock = useCallback(() => endSession('/unlock'), [endSession])
+  const signOut = useCallback(() => endSession('/login'), [endSession])
 
   // Single-flight refresh (t_5d6dda41). The API rotates refresh tokens and
   // revokes the old one, so two concurrent POST /auth/refresh with the same
@@ -156,6 +182,7 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
     ...state,
     login,
     lock,
+    signOut,
     extend,
     clear,
     expire,

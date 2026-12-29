@@ -21,10 +21,12 @@ export interface LockResponse {
 }
 
 export async function postLock(accessToken: string): Promise<LockResponse> {
+  // No body, so no Content-Type: the API (Fastify) answers 400 to an empty
+  // body declared as application/json, and the session would not be revoked
+  // (found by the FE-OPB-1 integration test, t_2d3834a5).
   const res = await fetch('/auth/lock', {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
       Authorization: 'Bearer ' + accessToken,
     },
   })
