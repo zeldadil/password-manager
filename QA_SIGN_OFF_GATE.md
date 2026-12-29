@@ -102,7 +102,7 @@ were passing on a non-QA record now surface as `R1` failures rather than passing
 | `A11_CI_STATE_UNVERIFIABLE` | GitHub could not be read for `R9`/`R10` (offline, `gh` missing/unauthenticated, rate limit, time budget, branch protection unreadable/empty) | report-only — **never** a violation (§5.9); re-run the check when GitHub is reachable |
 | `A12_LINKED_PR_OPEN` | the card's merged PR is judged green, but another PR **declaring** the card (§5.9) is still open | report-only — make sure no part of the deliverable lives only in the open PR |
 | `A13_EARLIER_MERGE_CI_NOT_GREEN` | an earlier merged PR of the card landed with a non-green required check on `master` (the newest merge is judged) | report-only — recorded so a red merge is never silent |
-| `A14_PR_MENTIONS_CARD` | a PR **mentions** the card id (title, body prose, quote or code) without declaring it (§5.9, `t_7e8bf917`) | report-only — **not a link**: it neither triggers nor satisfies `R9`/`R10`; if that PR does deliver the card, add a `Closes <id>` line to its body |
+| `A14_PR_MENTIONS_CARD` | a PR **mentions** the card id (title, body prose, quote or code) without declaring it (§5.9, `t_7e8bf917`) | report-only — **not a link**: it never satisfies `R9`/`R10`. When no PR declares the card, a mention by an **unmerged** PR (open, or closed unmerged) **triggers** `R9` (§5.9 case 4, `t_f4daddb9`); a mention by a merged PR stays this advisory only. If that PR does deliver the card, add a `Closes <id>` line to its body |
 | `A15_NON_PUSH_RUN_ON_MERGE_COMMIT` | a run on the merge commit that the merge did not trigger (`workflow_dispatch`, `schedule`, …) disagrees with the merge's `push` run on a required check (§5.9, `t_339a0d02`) | report-only — **never judged**: `R10` reads only the push run (its latest attempt included), so a manual run can neither break nor repair a merged card |
 
 **Fail closed only on genuinely unverifiable input** (added 2026-09-17, `t_5455942d`). The gate blocks when it cannot
@@ -316,6 +316,10 @@ added to this path:
 - a code-span/fence exclusion would add a place to hide a real off-vocabulary record inside a fence. That is
   the same verdict-*detection* change §10 item 5 keeps open for the marker path; this card does not pre-empt it.
 
+> **Superseded for the loose path by `t_d8a84fe2` (§5.8.1):** the code-span/fence exclusion *is* now applied to
+> the loose path — measured live, a quoted verdict recorded a QA **pass** on a card qa had not reviewed, a worse
+> failure than the hiding risk weighed here. The leading-boundary bullet above still holds.
+
 **Measured on the live board (copy `7832413c…`, 2026-09-19; A/B in `tests/evidence/t_df8e644a/`).** Loose
 matches on `qa`-authored comments 14 → 12; path-shaped matches 1 → 0 (board-wide, every author: 61 → 57 loose
 matches, 3 → 0 path-shaped). `t_80fc0326` drops from three `R2` rows to two: the `"ROTATION"` row disappears,
@@ -331,6 +335,56 @@ Re-admitting a prose form with a path guard is recorded as §10 item 9.
 measured scan finds 0 such matches on the live board. Record a new gate defect if one ever appears.
 
 ---
+
+### 5.8.1 The loose path reads only qa's own verdict, never a mentioned one (`t_d8a84fe2`)
+
+**Policy (2026-11-03, `t_d8a84fe2`; architect decides at counter-verification).** In a `qa` comment, an occurrence of
+`verdict: <token>` is **not** the comment's loose verdict when it sits:
+
+- inside a code span or fenced block (`codeRanges`, the §5.7 definition of documentation);
+- on a block-quote line (`> …`);
+- right after a word naming **another** actor: `arch`/`architect` (so `ARCH-VERDICT: approved`), `frontend`,
+  `backend`, `browser`, `docs`, `product`, `worker`, `dashboard`, `human` (optionally `'s`).
+
+The first occurrence left is the loose verdict (`looseVerdict()` in the gate). `reviewer` and `author` are not in the
+list on purpose: qa uses them for itself (`t_80fc0326` #63, "reviewer verdict: CHANGES REQUESTED"). Still read:
+`Round-2 review — verdict: pass.` (`t_df8e644a`) and bold `**QA-VERDICT: pass**` (`t_f49d448c`).
+
+**Why.** Live case: qa note #954 on `t_93cf5611` told architect which sign-off line to post, and the gate recorded a
+QA verdict `approved` (`R2`). The same path recorded a QA **pass** when a qa note only quoted another actor's
+`verdict: pass` in backticks, in a quote, in a fence, or as "the worker verdict: pass" — so the newest qa note could
+satisfy `R1` on a card nobody reviewed. This reverses the second "not done" bullet of §5.8 for the loose path.
+
+**Measured on a snapshot of the live board (2026-11-03, `tests/evidence/t_d8a84fe2/`).** Of 490 qa comments, 24
+reach the loose path; the reading changes for 6, every one a mention (5 code-span quotes, 1 `ARCH-VERDICT`), none a
+genuine record. `audit --strict-history --no-github`, 171 done cards: 4 change. `t_df8e644a`'s operative `pass` was
+itself read from a backticked example (comment 173) and is now `R1`; `t_6df8813b` and `t_8a64c3dd` lose a `fail`
+read from a backticked quote (`R3` → `R1` / `R4`); `t_1e217ae2` gains `R8` because its deferral target
+`t_6df8813b` no longer has a verdict. Failures 54 → 56, both new rows true findings.
+
+**Residual (explicit non-claims).** "NOT a verdict: the …" still reads the token `the` and fails closed with `R2` (never
+a pass). The **marker** path (`VERDICT_MARKER_RE`) still has no code-span/quote exclusion: `> QA-VERDICT: pass`
+in a quote is read — §10 item 5 stays open for it.
+
+### 5.8.2 The marker path skips a quoted or code-wrapped `QA-VERDICT` (`t_a352d5a3`)
+
+**Policy (2026-11-03, `t_a352d5a3`; architect decides at counter-verification).** In a `qa` comment, a
+`QA-VERDICT: <token>` marker is **not** the comment's verdict when it sits inside a code span or fenced block
+(`codeRanges`) or on a block-quote line (`> …`). The first marker left is the verdict (`markerVerdict()`); if none is
+left, the loose path (§5.8.1) is tried, which applies the same exclusions. Still read: a bare marker on its own line,
+the bold `**QA-VERDICT: pass**` (through the loose path, as before) and a marker mid-line in plain prose.
+
+**Why.** The leading boundary of `VERDICT_MARKER_RE` already rejected a backtick right before `QA`, but not a marker
+on a quote line, inside a fence, or inside a code span that starts earlier. A qa comment quoting another card's
+`QA-VERDICT: pass` then counted as qa's verdict on this card; a quoted `pass` above qa's own `fail` made the card
+completable.
+
+**Measured on a snapshot of the live board (2026-11-03, `tests/evidence/t_a352d5a3/`).** 492 qa comments, 164 carry a
+marker; the marker reading changes for **0** of them. `audit --strict-history --no-github`, 172 done cards: 0 change.
+The fix is preventive on today's board.
+
+**Out of scope.** `collectDiscountedVerdicts` (advisory `A7` for non-QA markers) still uses the raw regex: it only
+reports, it never records a verdict. `DEFERRAL_RE` keeps its own leading-boundary rule (`t_c3cb6842`, `t_58280940`).
 
 ### 5.9 Code cards: PR merged into master, CI green on the merge commit (`R9`/`R10`, `t_75180b28`)
 
@@ -350,7 +404,11 @@ stop either.
 2. a **pushed branch** on GitHub carries the card id in its name, and no PR links the card → `R9` (pushed, never
    opened as a PR);
 3. the card body declares `Deliverable: code` (bold/bullet tolerated) and no PR links the card → `R9`. Architect:
-   add this line to code cards whose branch name will not carry the id.
+   add this line to code cards whose branch name will not carry the id;
+4. an **unmerged** pull request (open, or closed without being merged) **mentions** the card and no PR links the card
+   → `R9` (`t_f4daddb9`, architect decision on objection #597 of `t_7e8bf917`). *A mention may trigger `R9`, never
+   satisfy it*: `R9` holds until a PR that **declares** the card is merged. A mention by a **merged** PR triggers
+   nothing — it stays `A14` only.
 
 **How a PR declares a card (the linking vocabulary, `t_7e8bf917`, 2026-10-08).** A PR is linked to a card **only** when
 one of these holds:
@@ -368,7 +426,9 @@ by `,` `;` `&` `+` or `and`, each optionally followed by a `(label)` — e.g. `T
 The id must come **right after** the keyword: `Closes the gap found in t_…` is prose, not a declaration.
 
 **Not a declaration** — reported as the advisory `A14_PR_MENTIONS_CARD` (naming the PR, its state and where the id
-was seen), **never** a link, so it can neither trigger nor satisfy `R9`/`R10` and never produces `A12`:
+was seen), **never** a link, so it can never satisfy `R9`/`R10` and never produces `A12`. It *can* trigger `R9`: when
+no PR declares the card, a mention by an **unmerged** PR (open, or closed unmerged) makes the card a code card
+(case 4 above, `t_f4daddb9`); a mention by a merged PR does not:
 
 - the id in the **PR title** only (`feat: … (t_…)`) — titles are prose;
 - the id anywhere in the body **prose** (a reference, a fixture description, an audit citation);
@@ -444,9 +504,19 @@ about the card.
 **Known limits (stated, not hidden).**
 
 - *Mentions are not links* (`t_7e8bf917`, replaces the former limit "incidental mentions link a PR"). A PR that
-  delivers a card but only *mentions* it (title or prose) is not linked: a card with `Deliverable: code` or a pushed
-  branch then gets `R9` until the PR body gains a `Closes <id>` line — the `R9` message and the `A14` advisory both say
-  so. A PR body can be edited after the merge, so the fix never needs a new PR.
+  delivers a card but only *mentions* it (title or prose) is not linked. While that PR is **unmerged** the card gets
+  `R9` whatever its body says (`t_f4daddb9`: before it, a card without `Deliverable: code` and without a branch named
+  after it got no finding at all — `applies = false`, fail-open — although this section called the case fail-closed).
+  Once such a PR is **merged**, the mention satisfies nothing: a card with `Deliverable: code` or a pushed branch keeps
+  `R9` until the PR body gains a `Closes <id>` line — the `R9` message and the `A14` advisory both say so. A PR body can
+  be edited after the merge, so the fix never needs a new PR. *Remaining gap, stated:* a card with no declaration, no
+  branch, and whose only mentioning PR is already **merged** without delivering it, is out of scope (`A14` only) —
+  that is the architect's decision (a mention by a merged PR is not evidence of a code card).
+- *False positive, the cost of the trigger* (`t_f4daddb9`). A foreign PR that merely *cites* a card (an audit, a fixture
+  quoting its comment) and is still open — or was closed unmerged — now puts `R9` on that card if no PR declares it.
+  The `R9` message names the mentioning PR(s) and their state. Ways out: merge or close-and-reword that PR (edit its body
+  so the id is no longer there), or deliver the card through a PR that declares it. The `§5.6` exception does not waive
+  `R9`. The board A/B at activation is in `tests/evidence/t_f4daddb9/audit-ab.txt`.
 - *Cancelled master runs.* Until `t_694c9e37`, `ci.yml` used `concurrency: ci-<workflow>-<ref>` with
   `cancel-in-progress: true`, so two merges in quick succession cancelled the first merge commit's `master` run →
   `R10 …=cancelled` for that card. Since `t_694c9e37` a run on the default branch is never cancelled (per-run group,
@@ -525,7 +595,7 @@ All paths are relative to the repo root.
 | `node scripts/qa/signoff-audit-summary.mjs --json FILE [--summary-out FILE]` | renders the audit's "bypasses and degradations" block into `$GITHUB_STEP_SUMMARY`: counter rows, the bypass trend table, one row per A11 card and per bypass occurrence (§5.10); `::warning::` per A11 card and per `X1`, `::notice::` per non-empty `X2`/`X3` type, `::warning::` above a watch threshold; reports a missing document or an unreadable type as `not available`, never as 0; never decides the run's colour |
 | `node scripts/qa/signoff-gate.mjs check --task t_xxxxxxxx [--pre-complete]` | one card; `--pre-complete` evaluates a card that is not `done` yet (exactly what the hook does) |
 | `echo '<payload>' \| node scripts/qa/signoff-gate.mjs hook` | hook entry point: `{}` + exit 0 = allow, `{"decision":"block",…}` + exit 2 = block |
-| `node scripts/qa/signoff-gate.selftest.mjs` | 207-case non-vacuity proof on a throwaway fixture board (every rule fires; every compliant control passes; the `t_5455942d`, `t_58280940`, `t_99e408c5`, `t_338f47fd`, `t_df8e644a` — cited-file-name — and `t_c015bda7` regressions are covered; `t_75180b28` adds 25 `R9`/`R10`/`A11`–`A13` cases on a JSON GitHub fixture, no network; `t_339a0d02` adds 7 push-run-only `R10`/`A15` cases; `t_b102b100` adds 22 audit A11 counter / `--fail-on-a11` / run-summary cases; `t_b2588ee7` adds 16 exception-withdrawal cases; `t_5b5b61e2` adds 19 bypass-report cases — X1/X2/X3 listing, trend/threshold, never-fails, AR-2 withholding, Markdown escaping, legacy board without `task_events`) |
+| `node scripts/qa/signoff-gate.selftest.mjs` | 248-case non-vacuity proof on a throwaway fixture board (every rule fires; every compliant control passes; the `t_5455942d`, `t_58280940`, `t_99e408c5`, `t_338f47fd`, `t_df8e644a` — cited-file-name — and `t_c015bda7` regressions are covered; `t_75180b28` adds 25 `R9`/`R10`/`A11`–`A13` cases on a JSON GitHub fixture, no network; `t_339a0d02` adds 7 push-run-only `R10`/`A15` cases; `t_b102b100` adds 22 audit A11 counter / `--fail-on-a11` / run-summary cases; `t_b2588ee7` adds 16 exception-withdrawal cases; `t_5b5b61e2` adds 19 bypass-report cases — X1/X2/X3 listing, trend/threshold, never-fails, AR-2 withholding, Markdown escaping, legacy board without `task_events`) |
 | `scripts/qa/hooks/install-signoff-gate.sh --all [--apply]` | install / refresh the hook in every profile (dry-run by default, config backed up) |
 | `scripts/qa/hooks/verify-signoff-gate.sh --all --live --fixture-db … --fixture-noncompliant … --fixture-compliant …` | verify wiring, consent, hash, `hermes hooks doctor`, and fire both paths live |
 
@@ -622,6 +692,45 @@ re-audits the fixture board after posting and requires every card's violation an
 `qa-signoff-audit.yml` no longer has a `schedule` (it pointed at the dead `hermes-host` runner and produced a
 `cancelled` run every week since 2026-09-21) and no real-board job: it is the fixture regression test above, on
 `ubuntu-latest`.
+
+### 6.6 Merge guard — only architect merges a PR (`t_30e17642`)
+
+§5.9 makes the **merger** (architect, in practice) the one who merges a code card's PR and then completes the card.
+Nothing enforced it: every agent pushes with the owner's token, so GitHub records every merge as `mergedBy: zeldadil`,
+and on 2026-10-09 `qa` workers merged their own PRs (#124, #125, probably #126). The merge guard is a second
+`pre_tool_call` hook, installed in **every profile except `architect`**, that refuses a PR merge before it runs:
+
+```yaml
+hooks:
+  pre_tool_call:
+    - matcher: "^(terminal|process_manage|execute_code|tool_call|mcp__.*merge.*)$"
+      command: "<profile-home>/agent-hooks/merge-guard.sh"
+      timeout: 15
+      fail_closed: true
+```
+
+| Rule | Refused |
+|---|---|
+| `R_GH_PR_MERGE` | `gh pr merge …` in any form: flags and `-R`/`--repo` anywhere, behind `&&`/`;`/`\|\|`/`\|`/newline, env assignments or wrappers (`sudo`, `env`, `timeout`, `xargs`, `find -exec`), inside `bash -c`, `eval`, `$(…)`, backticks, a heredoc or pipe fed to a shell, and in `execute_code` / `python -c` code |
+| `R_API_PULL_MERGE` | any `…/pulls/<n>/merge` REST path (`gh api`, `-X PUT`, `--method PUT`, curl, scripts) |
+| `R_API_BRANCH_MERGE` | the branch-merge endpoint `repos/<o>/<r>/merges` (lands a branch with no PR) |
+| `R_GRAPHQL_MERGE` | the `mergePullRequest` / `enablePullRequestAutoMerge` mutations |
+| `R_GH_ALIAS_MERGE` | a `gh alias set`/`import` that would hide a merge behind a new name |
+| `R_MCP_MERGE_TOOL` | an MCP `merge_pull_request` tool (the `product` profile loads the GitHub MCP server) |
+
+Allowed: `gh pr view|checks|create|list|diff|review`, `git merge-base`, a local `git merge`, and text that only
+*mentions* a merge (echo/grep data, a commit message, a `gh pr create --body`). The block reason names the rule and
+says **"le merge revient à architect"**, citing §5.9. Logic and selftest:
+`scripts/qa/merge-guard.mjs`, `node scripts/qa/merge-guard.selftest.mjs`. Install / verify:
+`scripts/qa/hooks/install-merge-guard.sh --all --apply` (refuses `architect`) and
+`scripts/qa/hooks/verify-merge-guard.sh --all --live`.
+
+- **No kill-switch file** on purpose (any agent could create it). A false positive costs one hand-off to architect;
+  rollback is the `config.yaml.bak.<timestamp>` the installer leaves, plus `hermes hooks revoke <hook path>`.
+- **A running session keeps the hooks it started with**: the guard applies to sessions started after the install.
+- **It is a guard, not a sandbox**: a process that builds the command at run time (string concatenation, a script
+  file written then run, a browser click on GitHub) is not seen. The residual paths are listed in
+  `tests/evidence/t_30e17642/README.md`.
 
 ---
 
@@ -734,7 +843,7 @@ is a repo path, because the live payload's `cwd` was the verifier's own checkout
 | 2 | Pre-epoch backlog (26 cards) — retrofit with verdict+evidence, or formally leave grandfathered | `architect` + `qa` |
 | 3 | **Implemented, pending merge (`t_90a4bd73`).** Classification re-derived from ADR-002 §5.3 and ADR-005 §9.2 (`t_7dd3b960` §4). The architect decided it in `docs/decisions/ARCH-DECISION-t_18230e85.md`: option C, scope-v2, with bridge/origin-validation in scope. Implemented in §5.5, including the `R7_V2_EPOCH_ISO` cut-over the architect is asked to confirm at review. Re-installing the gate in the 7 profiles is `t_f10ca03c` | `architect` + `qa` (dual sign-off) |
 | 4 | Advisory-only cross-board audit: non-default boards (e.g. release-track boards) run the same hook, but the audit needs `--db` pointed at them | `qa` |
-| 5 | A comment that *quotes* the recommended `QA-VERDICT: …` line (e.g. an Architect handoff showing the exact command to paste) is parsed as a verdict. With `R5` scoped to the operative verdict the harm is contained, but if such a quote is the *newest* record it becomes operative. **Partly decided (`t_99e408c5`, 2026-09-18):** §5.7 now defines code spans/fences as documentation for **evidence extraction** (claim vs citation, `A6_EVIDENCE_CITED`), and `VERDICT_MARKER_RE`/`DEFERRAL_RE` already carry the leading-boundary guard (`t_c3cb6842`/`t_58280940`). **Half of the remaining half closed (`t_df8e644a`, 2026-09-19):** the *loose* path can no longer read a quoted **file name** as a token — it is colon-only (§5.8), so `…/QA-VERDICT-ROTATION.md` is inert in plain prose, in a code span and in a fence. What remains open is giving the **marker** regexes the code-span/fence exclusion — a change to verdict *detection*, deliberately not bundled with either fix | `qa` (gate lane) |
+| 5 | A comment that *quotes* the recommended `QA-VERDICT: …` line (e.g. an Architect handoff showing the exact command to paste) is parsed as a verdict. With `R5` scoped to the operative verdict the harm is contained, but if such a quote is the *newest* record it becomes operative. **Partly decided (`t_99e408c5`, 2026-09-18):** §5.7 now defines code spans/fences as documentation for **evidence extraction** (claim vs citation, `A6_EVIDENCE_CITED`), and `VERDICT_MARKER_RE`/`DEFERRAL_RE` already carry the leading-boundary guard (`t_c3cb6842`/`t_58280940`). **Half of the remaining half closed (`t_df8e644a`, 2026-09-19):** the *loose* path can no longer read a quoted **file name** as a token — it is colon-only (§5.8), so `…/QA-VERDICT-ROTATION.md` is inert in plain prose, in a code span and in a fence. The loose path also ignores quoted, backticked and other-actor verdicts since `t_d8a84fe2` (§5.8.1). Since `t_a352d5a3` (§5.8.2) the **verdict** marker also ignores quotes, fences and code spans. What remains open is giving the **deferral** marker the code-span/fence exclusion; before, what remained open was giving the **marker** regexes the code-span/fence exclusion — a change to verdict *detection*, deliberately not bundled with either fix | `qa` (gate lane) |
 | 6 | Hermes-core observation (config, not a repo defect): the hook subprocess env still carries `HERMES_DASHBOARD_BASIC_AUTH_USERNAME/PASSWORD/SECRET` — see `hook-env-probe.py`. Any hook script of any profile can read the dashboard admin credentials; consider whether hooks need them (they do not) | `architect` (owns the Hermes install/profile config) |
 | 7 | Hermes-core observation (payload, not a repo defect): the `pre_tool_call` payload's `extra.task_id` is the *session id* (`agent/inline_tool_executors.py::tool_hook_ids` → `effective_task_id`), and the kanban identity keys are scrubbed from hook subprocesses (`agent/delegation_context.py::scrub_kanban_env`). The gate now compensates from the worker's location §6.4; do **not** "fix" this by un-scrubbing the identity keys — that scrub is deliberate runtime scoping | `architect` (record only) |
 | 8 | Run-metadata `verdict` is the one author-independent verdict source, kept deliberately by `t_338f47fd` (AC 1c: "run-metadata sources keep their current behaviour"), so a non-QA run still satisfies `R1` by self-declaring; `A8_VERDICT_SELF_DECLARED` makes it visible. Decide whether `R1` should also reject a non-`qa` run's metadata — one live card depends on it today (`t_710ed14c`, an `architect` run), so the decision needs that card's QA review first | `qa` (gate lane) |
@@ -764,3 +873,7 @@ is a repo path, because the live payload's `cwd` was the verifier's own checkout
 | 2026-10-10 | `t_5b5b61e2` — **§5.10 the audit lists every bypass**, in the "bypasses & degradations" block `t_b102b100` opened: `X1_EXCEPTION` (each exception in force, plus the redundant records that repeat it), `X2_EXCEPTION_WITHDRAWN` (history, not an active bypass — consistent with `t_b2588ee7`) and the new report-only `X3_COMPLETED_OUTSIDE_HOOK` (a completion the hook never saw: synthesized-run completion from the CLI/dashboard, completion with no run, `manual_complete` event — read from `task_events`; Hermes has no `--override` flag and records no actor, both stated). One line per occurrence — card, date, author, reason, state — in the text report, `--json` (`counts.exceptions` / `exceptions_withdrawn` / `completed_outside_hook`, per-card `records`, per-type `trend`) and the run summary; a per-month trend, last-30-vs-previous-30 and a watch threshold per type (`BYPASS_WATCH_30D`, `--now-iso`). A bypass **never** changes the exit code. Reasons are secret-scanned on full length (`secret-guard.mjs`; withheld on a hit or when the scanner is missing), fence runs shortened, Markdown-escaped in the summary. A board without `task_events` reports `X3` as `not available`, and the hook is unaffected. `qa-signoff-audit.yml` gains a PR-only `bypass-report-fixture` job (fixture board, gate files only, not required — §10 item 13). Selftest 188 → 207 (RED against the master gate: 18 of the 19 new cases fail; the hook-on-legacy-board control passes; all 188 earlier cases pass). Master-vs-branch audit over a 144-card live snapshot: 0 violation-set changes, the only advisory change is `X3` on 54 cards (`tests/evidence/t_5b5b61e2/`) |
 | 2026-10-10 | `t_90a4bd73` — **§5.5 `R7` security-track classification v2 (scope-v2)**, decision `t_18230e85` option C (committed byte-identical as `docs/decisions/ARCH-DECISION-t_18230e85.md`, sha256 `aaa3a94d…82fa1`). The regex is replaced by `SCOPE_V2_TOKENS`, which are ADR-referenced boundary tokens. The `security` Test-Type AND is dropped and the `¬qa` exemption kept. Tokens have no trailing `\b`, which fixes `AUTOFILL_REQUEST`, `bridge messages`, `bridge_message` and `crypto boundaries`. Measured on the live board, `nonce` was matched inside French "annonce" (2 false positives), so `nonce` now requires a non-letter before it. New `R7_V2_EPOCH_ISO` cut-over (`--r7-v2-epoch-iso`): a card completed before it keeps its v1 obligation, and a card only v2 classifies gets the new report-only `A17_R7_SCOPE_V2_UNGATED`. Without the cut-over, 11 already-completed post-gate cards would turn red. The architect confirms the cut-over at review. Also fixed: `--json` output to a pipe was cut at 65536 bytes, because `process.exit()` ran before stdout drained; it is now written, then exit (`writeThenExit`). Selftest 207 → 222. RED against the base gate: 11 of the 15 new cases fail, and the 4 guards pass. A mutation run with 8 mutants shows each new case fails on the mutant that removes what it guards. Before/after `audit --strict-history` on a live-board snapshot: 3 → 21 audited cards are security-track, R7 violations 0 → 0, 15 `A17`, FAIL count unchanged (49 → 49); without the cut-over FAIL 49 → 57 (11 `R7`). Tables and scripts are in `tests/evidence/t_90a4bd73/` |
 | 2026-10-10 | `t_8a64c3dd` — **§6.5 the weekly board audit runs locally and reports on the board**. Adil's decision 2026-10-09 (public repo: no self-hosted runner, no new token; results go to the agents, not to Telegram). A `qa` Hermes cron job (`no_agent`, `deliver=local`) runs `scripts/qa/cron/qa-weekly-signoff-audit.sh`: own clone, throwaway worktree of `origin/master`, `signoff-audit-local.mjs run --fail-on-a11` on `~/.hermes/kanban.db`. Each run attaches the full report to the maintenance card `t_9c3f521a`, posts `AUDIT <date> : <rule>` (author `qa`) on every card in violation or with `A11`, then a synthesis whose first line is `AUDIT-RUN: <ISO8601>`; `check-stale` (exit 1 past 8 days or with no stamp) is the hook for architect's review cron (criterion 4). The comments are gate-inert (guarded, and re-audited in the selftest). `qa-signoff-audit.yml` loses its `schedule` (dead `hermes-host` runner, `cancelled` weekly since 2026-09-21) and its real-board job; it keeps `bypass-report-fixture` and gains `local-audit-reporter-fixture`, both on `pull_request` (gate/reporter paths) and `workflow_dispatch`. New selftest: 41 cases (a mutant that puts `verdict: fail` in the notice with the guard disabled fails 14 of them, including the gate-inertness re-audit). The wrapper raises the gate's GitHub budget to 10 min (`QA_GATE_GH_BUDGET_MS`): with the hook-sized 20 s default a whole-board audit produced 13 A11 that were all "time budget exhausted". Live: a dress rehearsal on a copy of the board (real CLI, real `gh`) and a real run on the board, both re-audited with identical violation/advisory sets. Evidence in `tests/evidence/t_8a64c3dd/` |
+| 2026-10-11 | `t_f4daddb9` — **§5.9 a mention by an unmerged PR triggers `R9`** (architect decision on objection #597 of `t_7e8bf917`, amending that card's criterion 2 on the *trigger* side only). Since `t_7e8bf917` a PR that only mentions a card did not link it; with no `Deliverable: code` and no branch named after the card, an **open** PR naming the card in its title gave `applies = false`, no finding — fail-open, while the Known-limits paragraph called it fail-closed. Now, when no PR declares the card, any mentioning PR that is **not merged** (open, or closed unmerged) makes `R9` applicable, and the `R9` message names it with its state and where the id was seen; `R9` holds until a declaring PR is merged — a mention never satisfies it. A mention by a merged PR is still `A14` only. If the branch list cannot be read but an unmerged mention is known, `R9` still applies (no `A11`). Selftest 222 → 230 (RED against the `b1db88f` gate: 5 cases fail — the 4 new trigger cases and the amended `t_7e8bf917` "#114 shape" case, which with no PR of its own now gets `R9`; the 4 new controls — merged mention, merged mention on a `Deliverable: code` card, GitHub down, pure-function merged control — pass). A/B over a 235-card live snapshot: 0 violation-set changes on the 161 done cards (default and `--strict-history`); over the 63 not-done cards, 1 changes — `t_6fabf929` gets `R9` from closed PR #32, which only cites it as out of scope (Known limits: false positive, the cost of the trigger). Evidence in `tests/evidence/t_f4daddb9/` |
+| 2026-10-11 | `t_30e17642` — **§6.6 merge guard: only architect merges a PR**. New `pre_tool_call` hook `merge-guard.sh` (logic `scripts/qa/merge-guard.mjs`), installed in every profile except `architect` (`backend`, `browser`, `docs`, `duckai`, `frontend`, `product`, `qa`); the installer refuses `architect`. It refuses `gh pr merge` in any form, `pulls/<n>/merge` REST calls, the branch-merge endpoint, the GraphQL merge mutations, merge aliases and the MCP `merge_pull_request` tool, across `terminal`, `process_manage`, `execute_code` and `tool_call`; the reason says "le merge revient à architect" and cites §5.9. Read-only `gh pr` commands, `gh pr create`, `git merge-base` and a local `git merge` stay allowed. Selftest 90 cases (55 refused forms, 24 allowed neighbours, fail-closed and wrapper cases), non-vacuity shown by 4 mutated gates; a real `gh pr merge` from a fresh `qa` session was refused by the hook (`tests/evidence/t_30e17642/`) |
+| 2026-11-03 | `t_d8a84fe2` — **§5.8.1 the loose path reads only qa's own verdict**: an occurrence of `verdict: <token>` inside a code span/fence, on a block-quote line, or right after another actor's name (`ARCH-`, `architect`, `frontend`, `worker`, …) is skipped. Live: qa note #954 on `t_93cf5611` was read as a QA verdict `approved`; a quoted foreign `verdict: pass` was read as a QA pass. Selftest 230 → 240 (RED against the master gate: 6 of the 10 new cases fail, the 4 controls pass; this table said 207, already stale). Board snapshot: 6 of 490 qa comments change reading, all mentions; 171-card audit: 4 cards change, failures 54 → 56, both new rows true findings. Evidence in `tests/evidence/t_d8a84fe2/` |
+| 2026-11-03 | `t_a352d5a3` — **§5.8.2 the marker path skips a quoted or code-wrapped `QA-VERDICT`**: a marker on a `>` line, in a fence or in a code span is documentation; the first remaining marker is the verdict. Before, a qa comment quoting another card's `QA-VERDICT: pass` counted as qa's verdict. Selftest 240 → 248 (RED against the master gate: 5 of the 8 new cases fail, the 3 controls pass). Board snapshot: 0 of 164 qa marker comments change reading; 172-card audit: 0 changes. Evidence in `tests/evidence/t_a352d5a3/` |

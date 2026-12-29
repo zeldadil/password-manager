@@ -87,7 +87,9 @@
  * is named after the card, or its body has a `Closes <id>` / `Card: <id>` /
  * `Task: <id>` line outside code. A mere mention (title, prose, quote, code
  * span/fence) is the advisory A14_PR_MENTIONS_CARD — never a link, so it can
- * neither trigger nor satisfy R9.
+ * never satisfy R9. When no PR declares the card, a mention by an UNMERGED PR
+ * (open, or closed unmerged) does trigger R9 (t_f4daddb9): a mention may
+ * trigger, never satisfy. A mention by a merged PR stays A14 only.
  *
  * R10 judges the run the merge triggered (t_339a0d02): the `push` run on the
  * merge commit, its newest attempt included. A run on the same SHA from another
@@ -182,6 +184,20 @@ const VERDICT_MARKER_RE = /(?:^|[\s(])qa[\s_-]*verdict\s*:\s*([a-z][a-z-]*)/i;
 // fallback that still reads `**QA-VERDICT: pass**`, which the marker rejects because
 // the `*` of the bold markup precedes `qa` (live record: t_f49d448c).
 const VERDICT_LOOSE_RE = /verdict\s*:\s*([a-z][a-z-]*)/i;
+// t_d8a84fe2 — the loose path reads qa's *own* prose verdict, never one it merely
+// mentions. Live case: qa note #954 on t_93cf5611 told architect which sign-off
+// line to post ("ARCH-VERDICT: approved") and the gate recorded a QA verdict
+// "approved" (R2). The dangerous shapes recorded a QA *pass* on a card qa had not
+// reviewed: another actor's verdict quoted in a code span / fence, in a block
+// quote, or attributed in prose ("the worker verdict: pass"). An occurrence is
+// therefore skipped when it sits inside code (`codeRanges`), on a block-quote
+// line, or right after a word naming another actor; the first remaining one is
+// the comment's loose verdict. A bare "Round-2 review — verdict: pass." and the
+// bold `**QA-VERDICT: pass**` are still read (t_df8e644a, t_f49d448c).
+const VERDICT_LOOSE_RE_G = new RegExp(VERDICT_LOOSE_RE.source, "gi");
+// Only names of OTHER actors: "reviewer" / "author" are left out on purpose,
+// because qa uses them for itself (t_80fc0326 #63, "reviewer verdict: CHANGES…").
+const FOREIGN_VERDICT_PREFIX_RE = /\b(?:arch(?:itect)?|frontend|backend|browser|docs|product|worker|dashboard|human)(?:['’]s)?[\s_-]*$/i;
 // Same leading boundary as VERDICT_MARKER_RE (t_c3cb6842): a marker that only
 // appears inside a code span — a handoff quoting the recording command, a
 // troubleshooting transcript — is documentation, not a live deferral
@@ -386,6 +402,43 @@ function insideRanges(index, ranges) {
 }
 
 /**
+ * The comment's own loose verdict (t_d8a84fe2): the first `verdict: <token>`
+ * that is not inside code, not on a block-quote line, and not attributed to
+ * another actor by the word right before it. Returns the RegExp match or null.
+ */
+export function looseVerdict(text) {
+  const ranges = codeRanges(text);
+  for (const m of text.matchAll(VERDICT_LOOSE_RE_G)) {
+    if (insideRanges(m.index, ranges)) continue;
+    const lineStart = text.lastIndexOf("\n", m.index - 1) + 1;
+    if (/^[ \t]{0,3}>/.test(text.slice(lineStart, m.index))) continue;
+    if (FOREIGN_VERDICT_PREFIX_RE.test(text.slice(Math.max(lineStart, m.index - 40), m.index))) continue;
+    return m;
+  }
+  return null;
+}
+
+/**
+ * The comment's own marker verdict (t_a352d5a3): the first `QA-VERDICT: <token>`
+ * that is not inside code (`codeRanges`) and not on a block-quote line. A quoted
+ * or code-wrapped marker is documentation — another card's verdict, a pasted
+ * command, a transcript — never qa's record on this card. Returns the match or null.
+ */
+const VERDICT_MARKER_RE_G = new RegExp(VERDICT_MARKER_RE.source, "gi");
+export function markerVerdict(text) {
+  const ranges = codeRanges(text);
+  for (const m of text.matchAll(VERDICT_MARKER_RE_G)) {
+    // The match may start on the boundary character; locate `qa` itself.
+    const at = m.index + m[0].search(/qa/i);
+    if (insideRanges(at, ranges)) continue;
+    const lineStart = text.lastIndexOf("\n", at - 1) + 1;
+    if (/^[ \t]{0,3}>/.test(text.slice(lineStart, at))) continue;
+    return m;
+  }
+  return null;
+}
+
+/**
  * The regions an operative verdict claims as its own evidence: from just after
  * each evidence label to the end of that paragraph (a blank line, heading or
  * table row closes it). A label *inside* a code span/fence is a quoted template,
@@ -537,7 +590,7 @@ export function collectVerdicts(board, task) {
     // §3: only a QA profile records a QA verdict — both comment paths, not just
     // the loose one.
     if (!QA_PROFILES.has(String(c.author || "").trim())) continue;
-    const marker = VERDICT_MARKER_RE.exec(text);
+    const marker = markerVerdict(text);
     if (marker) {
       found.push({
         token: normalizeVerdictToken(marker[1]),
@@ -550,7 +603,7 @@ export function collectVerdicts(board, task) {
       continue;
     }
     {
-      const loose = VERDICT_LOOSE_RE.exec(text);
+      const loose = looseVerdict(text);
       if (loose) {
         found.push({
           token: normalizeVerdictToken(loose[1]),
@@ -1053,7 +1106,9 @@ function idMentionRe(taskId) {
 // A PR is linked to a card only when it *declares* it: its head branch is named
 // after the card, or its body carries a line `Closes <id>` / `Card: <id>` /
 // `Task: <id>` outside code. Any other occurrence of the id (title, prose,
-// quote, code) is a *mention*: reported as A14_PR_MENTIONS_CARD, never a link.
+// quote, code) is a *mention*: reported as A14_PR_MENTIONS_CARD, never a link
+// (an unmerged mentioning PR still triggers R9 when nothing declares the card,
+// t_f4daddb9).
 // Live origin: PR #114 only quoted t_75180b28 in a fixture and was named by R9
 // on that card; the same looseness let a merged PR that merely cites a card
 // satisfy R9 without delivering its code.
@@ -1406,35 +1461,50 @@ export function evaluatePrRule(task, gh) {
   }
   facts.linked_prs = linked;
   facts.mentioning_prs = mentioning;
-  // A14 — a mention is never a link and never a violation, but it stays visible.
+  // A14 — a mention is never a link and never satisfies R9, but it stays visible.
+  // t_f4daddb9: when no PR declares the card, a mention by an UNMERGED PR
+  // triggers R9 (below); a mention by a merged PR is A14 only.
   if (mentioning.length) {
     const desc = (p) => `#${p.number} (${p.merged ? "merged" : p.state.toLowerCase() || "unknown state"}; ${p.mentioned_in.join(" + ")})`;
+    const anyUnmerged = mentioning.some((p) => !p.merged);
     advise(
       "A14_PR_MENTIONS_CARD",
-      `PR ${mentioning.map(desc).join(", ")} mention${mentioning.length === 1 ? "s" : ""} ${task.id} without declaring it — not linked: neither counted for nor against §5.9. If one of them delivers this card, add a \`Closes ${task.id}\` line to its body (or name its head branch after the card)`,
+      `PR ${mentioning.map(desc).join(", ")} mention${mentioning.length === 1 ? "s" : ""} ${task.id} without declaring it — not linked: a mention never satisfies §5.9${anyUnmerged ? "; while no PR declares the card, a mention by an unmerged PR triggers R9" : ""}. If one of them delivers this card, add a \`Closes ${task.id}\` line to its body (or name its head branch after the card)`,
     );
   }
 
   if (linked.length === 0) {
     const declared = CODE_DELIVERABLE_RE.test(task.body || "");
+    // t_f4daddb9 (architect decision on objection #597): a mention by a PR that
+    // is NOT merged (open, or closed unmerged) makes R9 applicable — a mention
+    // may TRIGGER R9, never SATISFY it. A mention by a merged PR stays A14 only.
+    const unmergedMentions = mentioning.filter((p) => !p.merged);
+    facts.unmerged_mentioning_prs = unmergedMentions.map((p) => p.number);
+    const triggered = declared || unmergedMentions.length > 0;
     let branches;
     try {
       branches = gh.listBranches().filter((b) => mention.test(b));
     } catch (e) {
-      if (!declared) return unverifiable("the branch list", e);
+      if (!triggered) return unverifiable("the branch list", e);
       branches = [];
     }
     facts.pushed_branches = branches;
-    if (!declared && branches.length === 0) {
+    if (!triggered && branches.length === 0) {
       facts.applies = false;
-      facts.reason = "no PR declares the card (head branch named after it, or a `Closes`/`Card:`/`Task:` body line), no pushed branch is named after it, and its body does not declare `Deliverable: code`";
+      facts.reason = "no PR declares the card (head branch named after it, or a `Closes`/`Card:`/`Task:` body line), no unmerged PR mentions it, no pushed branch is named after it, and its body does not declare `Deliverable: code`";
       return { violations, advisories, facts };
     }
     facts.applies = true;
-    const why = branches.length ? `branch(es) ${branches.map((b) => `\`${b}\``).join(", ")} are pushed` : "the card body declares `Deliverable: code`";
+    const state = (p) => (p.state === "OPEN" ? "open" : "closed without being merged");
+    const whys = [];
+    if (unmergedMentions.length) {
+      whys.push(`unmerged PR(s) ${unmergedMentions.map((p) => `#${p.number} (${state(p)}; ${p.mentioned_in.join(" + ")})`).join(", ")} mention the card — a mention by an unmerged PR triggers R9 but can never satisfy it`);
+    }
+    if (branches.length) whys.push(`branch(es) ${branches.map((b) => `\`${b}\``).join(", ")} are pushed`);
+    if (declared) whys.push("the card body declares `Deliverable: code`");
     add(
       "R9_PR_NOT_MERGED",
-      `no pull request declares ${task.id} (head branch named after the card, or a \`Closes ${task.id}\` / \`Card: ${task.id}\` / \`Task: ${task.id}\` line in its body — a mention in the title or prose does not link)${mentioning.length ? `, only mention(s): ${mentioning.map((p) => `#${p.number}`).join(", ")}` : ""}, yet ${why} — code is delivered only through a PR merged into master: open the PR with \`Closes ${task.id}\` in its body, move the card to review with "PR: #<n>", and let the merger complete it (§5.9)`,
+      `no pull request declares ${task.id} (head branch named after the card, or a \`Closes ${task.id}\` / \`Card: ${task.id}\` / \`Task: ${task.id}\` line in its body — a mention in the title or prose does not link)${mentioning.length ? `, only mention(s): ${mentioning.map((p) => `#${p.number}`).join(", ")}` : ""}, yet ${whys.join("; ")} — code is delivered only through a PR merged into master: open the PR with \`Closes ${task.id}\` in its body (or add that line to the mentioning PR if it delivers this card), move the card to review with "PR: #<n>", and let the merger complete it (§5.9)`,
     );
     return { violations, advisories, facts };
   }

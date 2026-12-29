@@ -821,6 +821,87 @@ const LOOSE_NONQA = card({
 });
 fixtureFile(`tests/evidence/${LOOSE_NONQA}/README.md`);
 
+// ── t_d8a84fe2 fixtures: the loose path must not read a mentioned verdict ──
+// Live case: qa note #954 on t_93cf5611 told architect which sign-off line to
+// post ("ARCH-VERDICT: approved") and the gate recorded a QA verdict "approved"
+// (R2). Worse shapes below would record a QA *pass* for a card nobody reviewed:
+// another profile's verdict quoted in backticks, in a block quote, in a fence,
+// or attributed in prose. Each card has its evidence file, so only the verdict
+// reading can change the result.
+const LV_ARCH_PREFIX = card({
+  title: "BE-970a qa note citing the architect sign-off wording (live t_93cf5611 #954)",
+  body: "**Test Types:** unit",
+  comments: [qaVerdict("qa to architect: posting an ARCH-VERDICT: approved line from the architect profile should clear R7.")],
+});
+const LV_CODE_SPAN = card({
+  title: "BE-970b qa note quoting a frontend self-check in a code span",
+  body: "**Test Types:** unit",
+  comments: [qaVerdict("qa note: the frontend self-check says `verdict: pass`; I have not reviewed it yet.\nEvidence: tests/evidence/__ID__/README.md")],
+});
+fixtureFile(`tests/evidence/${LV_CODE_SPAN}/README.md`);
+const LV_ATTRIBUTED = card({
+  title: "BE-970c qa note naming the worker's verdict in prose",
+  body: "**Test Types:** unit",
+  comments: [qaVerdict("qa note: the worker verdict: pass on this card was not checked by qa.\nEvidence: tests/evidence/__ID__/README.md")],
+});
+fixtureFile(`tests/evidence/${LV_ATTRIBUTED}/README.md`);
+const LV_QUOTE = card({
+  title: "BE-970d qa note quoting a verdict in a block quote",
+  body: "**Test Types:** unit",
+  comments: [qaVerdict("Quoting the frontend comment for the record:\n> verdict: pass — evidence: tests/evidence/__ID__/README.md\n\nNot reviewed by qa yet.")],
+});
+fixtureFile(`tests/evidence/${LV_QUOTE}/README.md`);
+const LV_FENCE = card({
+  title: "BE-970e qa note quoting a verdict in a fenced block",
+  body: "**Test Types:** unit",
+  comments: [qaVerdict("Transcript of the worker output:\n```\nverdict: pass\nEvidence: tests/evidence/__ID__/README.md\n```\nqa has not reviewed it.")],
+});
+fixtureFile(`tests/evidence/${LV_FENCE}/README.md`);
+const LV_NOT_A_VERDICT = card({
+  title: "BE-970f qa findings note: 'NOT a verdict: the worker verdict: pass …'",
+  body: "**Test Types:** unit",
+  comments: [qaVerdict("qa findings, NOT a verdict: the worker verdict: pass on this card was fabricated.\nEvidence: tests/evidence/__ID__/README.md")],
+});
+fixtureFile(`tests/evidence/${LV_NOT_A_VERDICT}/README.md`);
+const LV_BOLD = card({
+  title: "BE-970g control: bold **QA-VERDICT: pass** (the shape the loose path exists for, t_f49d448c)",
+  body: "**Test Types:** unit",
+  comments: [qaVerdict("**QA-VERDICT: pass**\nEvidence: tests/evidence/__ID__/README.md")],
+});
+fixtureFile(`tests/evidence/${LV_BOLD}/README.md`);
+const LV_QUOTE_THEN_REAL = card({
+  title: "BE-970h control: a quoted foreign verdict, then qa's own prose verdict",
+  body: "**Test Types:** unit",
+  comments: [qaVerdict("> worker verdict: fail\n\nRound-2 review by qa — verdict: pass.\nEvidence: tests/evidence/__ID__/README.md")],
+});
+fixtureFile(`tests/evidence/${LV_QUOTE_THEN_REAL}/README.md`);
+const LV_SELF_REVIEWER = card({
+  title: "BE-970i control: qa names itself as reviewer (live t_80fc0326 #63 shape)",
+  body: "**Test Types:** unit",
+  comments: [qaVerdict("Round-2 review done; this card goes back to its owner (reviewer verdict: pass).\nEvidence: tests/evidence/__ID__/README.md")],
+});
+fixtureFile(`tests/evidence/${LV_SELF_REVIEWER}/README.md`);
+
+// ── t_a352d5a3 fixtures: the MARKER path must not read a quoted QA-VERDICT ──
+// PR #156 fixed the loose path; VERDICT_MARKER_RE still read a marker sitting
+// in a block quote, a fenced block or inside a code span (a backtick right
+// before `QA` was already rejected by its leading boundary, a code span that
+// starts earlier was not). A qa comment quoting another card's
+// `QA-VERDICT: pass` then counted as qa's verdict on this card.
+const MQ = (title, text) => {
+  const id = card({ title, body: "**Test Types:** unit", comments: [qaVerdict(text)] });
+  fixtureFile(`tests/evidence/${id}/README.md`);
+  return id;
+};
+const MQ_FENCE = MQ("BE-980a qa marker only inside a fenced block", "Transcript of the other card:\n```\nQA-VERDICT: pass\nEvidence: tests/evidence/__ID__/README.md\n```\nqa has not reviewed this card.");
+const MQ_QUOTE = MQ("BE-980b qa marker only on a block-quote line", "Quoting t_0000ffff for context:\n> QA-VERDICT: pass — evidence: tests/evidence/__ID__/README.md\n\nqa has not reviewed this card.");
+const MQ_SPAN = MQ("BE-980c qa marker inside a code span that starts before it", "The recorded command was `hermes kanban comment t_0000ffff QA-VERDICT: pass` on another card.\nEvidence: tests/evidence/__ID__/README.md");
+const MQ_QUOTE_THEN_REAL = MQ("BE-980d quoted fail, then qa's own marker pass", "> QA-VERDICT: fail (round 1, superseded)\n\nQA-VERDICT: pass\nEvidence: tests/evidence/__ID__/README.md");
+const MQ_QUOTED_PASS_REAL_FAIL = MQ("BE-980e quoted foreign pass, then qa's own marker fail", "Another card was signed off:\n> QA-VERDICT: pass\n\nQA-VERDICT: fail — this card is not done.\nEvidence: tests/evidence/__ID__/README.md");
+const MQ_BARE = MQ("BE-980f control: bare marker on its own line", "QA-VERDICT: pass\nEvidence: tests/evidence/__ID__/README.md");
+const MQ_BOLD = MQ("BE-980g control: bold marker on its own line", "**QA-VERDICT: pass**\nEvidence: tests/evidence/__ID__/README.md");
+const MQ_PROSE = MQ("BE-980h control: marker mid-line in plain prose", "Round 2 done, QA-VERDICT: pass.\nEvidence: tests/evidence/__ID__/README.md");
+
 // Run metadata remains the one author-independent source (§3 row 3, AC 1c):
 // accepted — but a non-QA run self-declaring its verdict is reported as A8 so
 // the residual, documented hole is never invisible.
@@ -1148,6 +1229,12 @@ const LK_TASK_BOLD = prCard("FE-960f merged PR declares `- **Task:** <id>` in a 
 const LK_CLOSES_PROSE = prCard("FE-960g `Closes` followed by prose, the id later on the line / in a quote", { body: DECLARED_CODE });
 const LK_OWN_PLUS_FOREIGN = prCard("FE-960h own merged PR + a foreign open PR that mentions the card");
 const LK_TITLE_ONLY = prCard("FE-960i merged PR names the card only in its title", { body: DECLARED_CODE });
+// t_f4daddb9 (objection #597, architect decision): a mention by an UNMERGED PR
+// triggers R9 even with no `Deliverable: code` and no branch named after the
+// card; a mention by a merged PR stays A14 only. Bodies carry no declaration.
+const MN_OPEN_TITLE = prCard("FE-961a open PR names the card only in its title, branch not named after it", { body: "**Test Types:** unit\nImplement the thing." });
+const MN_MERGED_TITLE = prCard("FE-961b merged PR names the card only in its title (control)", { body: "**Test Types:** unit\nImplement the thing." });
+const MN_CLOSED_PROSE = prCard("FE-961c PR closed unmerged mentions the card in prose", { body: "**Test Types:** unit\nImplement the thing." });
 const GH_LINK = join(root, "gh-link.json");
 writeFileSync(
   GH_LINK,
@@ -1167,8 +1254,11 @@ writeFileSync(
         merged(928, LK_OWN_PLUS_FOREIGN, sha("b"), { body: "Own PR.", headRefName: `feature/${LK_OWN_PLUS_FOREIGN}` }),
         open(929, LK_OWN_PLUS_FOREIGN, { body: `Unrelated fix; see ${LK_OWN_PLUS_FOREIGN} for context.`, headRefName: "fix/other" }),
         merged(930, LK_TITLE_ONLY, sha("b"), { title: `feat: something (${LK_TITLE_ONLY})`, body: "No declaration." }),
+        open(931, MN_OPEN_TITLE, { title: `feat: thing (${MN_OPEN_TITLE})`, body: "Implements the thing.", headRefName: "feature/other-work" }),
+        merged(932, MN_MERGED_TITLE, sha("b"), { title: `feat: thing (${MN_MERGED_TITLE})`, body: "Implements the thing.", headRefName: "feature/other-work-2" }),
+        { ...open(933, MN_CLOSED_PROSE, { body: `Abandoned attempt at ${MN_CLOSED_PROSE}.`, headRefName: "feature/abandoned" }), state: "CLOSED" },
       ],
-      branches: ["master"],
+      branches: ["master", "feature/other-work"],
     },
     null,
     2,
@@ -2555,10 +2645,14 @@ console.log("\n7. A PR links a card only by declaration — head branch or `Clos
   );
 
   // AC 4 at fixture level — the live #114 shape on t_75180b28.
+  // Amended by t_f4daddb9: the card here has NO PR of its own, so the open
+  // foreign PR that mentions it now TRIGGERS R9 (a mention may trigger, never
+  // satisfy). The real t_75180b28 had its own head-branch PR #116 — that shape
+  // is the next case (#928 + #929): the mention neither links nor triggers.
   r = prCheck(LK_PROSE_OPEN);
   check(
-    "live #114 shape: an open foreign PR (#922) that quotes the card in prose → not linked, no R9 naming it, card out of scope; A14 keeps it visible",
-    r.code === 0 && r.rules.length === 0 && r.pr && r.pr.applies === false && JSON.stringify(linkedNums(r)) === "[]" && JSON.stringify(mentionNums(r)) === "[922]" && /#922/.test(r.detail("A14_PR_MENTIONS_CARD")),
+    "#114 shape with no own PR (amended, t_f4daddb9): an open foreign PR (#922) that quotes the card in prose → not linked, but R9 applies and names #922 as an unmerged mention; A14 keeps it visible",
+    r.code === 1 && r.rules.length === 1 && r.rules[0] === "R9_PR_NOT_MERGED" && r.pr && r.pr.applies === true && JSON.stringify(linkedNums(r)) === "[]" && JSON.stringify(mentionNums(r)) === "[922]" && /#922 \(open/.test(r.detail("R9_PR_NOT_MERGED")) && /#922/.test(r.detail("A14_PR_MENTIONS_CARD")),
     show(r),
   );
   r = prCheck(LK_OWN_PLUS_FOREIGN);
@@ -2597,6 +2691,80 @@ console.log("\n7. A PR links a card only by declaration — head branch or `Clos
     "a longer id (#909 `Closes <id>9`) is neither a link nor a mention → no A14",
     r.code === 0 && r.pr && r.pr.applies === false && !r.adv.includes("A14_PR_MENTIONS_CARD"),
     show(r),
+  );
+
+  // ── t_f4daddb9: an unmerged mention TRIGGERS R9, never satisfies it ──────
+  console.log("\n7b. A mention by an unmerged PR triggers R9 (never satisfies it); a merged mention stays A14 (§5.9, t_f4daddb9):");
+  r = prCheck(MN_OPEN_TITLE);
+  check(
+    "(repro #597) open PR #931 names the card only in its title, head `feature/other-work` (pushed), card without `Deliverable: code` → applies=true, R9 naming #931; A14 kept",
+    r.code === 1 && r.rules.length === 1 && r.rules[0] === "R9_PR_NOT_MERGED" && r.pr && r.pr.applies === true && JSON.stringify(linkedNums(r)) === "[]" && JSON.stringify(r.pr.unmerged_mentioning_prs) === "[931]" && /#931 \(open; title\)/.test(r.detail("R9_PR_NOT_MERGED")) && r.adv.includes("A14_PR_MENTIONS_CARD"),
+    show(r),
+  );
+  r = prCheck(MN_MERGED_TITLE);
+  check(
+    "(control) merged PR #932 names the card only in its title, no other trigger → no R9, applies=false, A14 naming #932 (behaviour unchanged)",
+    r.code === 0 && r.rules.length === 0 && r.pr && r.pr.applies === false && /#932 \(merged; title\)/.test(r.detail("A14_PR_MENTIONS_CARD")),
+    show(r),
+  );
+  r = prCheck(MN_CLOSED_PROSE);
+  check(
+    "PR #933 closed without merge mentions the card in prose → applies=true, R9 naming #933 as closed without being merged",
+    r.code === 1 && r.rules.length === 1 && r.rules[0] === "R9_PR_NOT_MERGED" && r.pr && r.pr.applies === true && /#933 \(closed without being merged; body\)/.test(r.detail("R9_PR_NOT_MERGED")),
+    show(r),
+  );
+  r = prCheck(LK_PROSE_MERGED);
+  check(
+    "a merged mention still never SATISFIES R9: #921 (merged, prose) on a `Deliverable: code` card → R9 from the declaration only; #921 is not named as an unmerged trigger",
+    r.code === 1 && r.rules[0] === "R9_PR_NOT_MERGED" && !/#921 \(merged/.test(r.detail("R9_PR_NOT_MERGED")) && /declares `Deliverable: code`/.test(r.detail("R9_PR_NOT_MERGED")),
+    show(r),
+  );
+  r = prCheck(MN_OPEN_TITLE, GH_DOWN);
+  check(
+    "GitHub unreachable → the unmerged-mention trigger cannot be read: A11 only, never a block (open mode unchanged)",
+    r.code === 0 && r.rules.length === 0 && r.adv.includes("A11_CI_STATE_UNVERIFIABLE"),
+    show(r),
+  );
+
+  // Pure-function replay of the card's exact reproduction (no board, no network).
+  const gate = await import(new URL(`file://${GATE}`).href);
+  const stubGh = (prs, branches, failBranches = false) => ({
+    repo: "fixture-owner/fixture-repo",
+    listPullRequests: () => prs,
+    listBranches: () => {
+      if (failBranches) throw new gate.GitHubUnavailable("branches: HTTP 502");
+      return branches;
+    },
+    defaultBranch: () => "master",
+    requiredChecks: () => [],
+    commitChecks: () => ({ runs: [], statuses: [], workflow_runs: null }),
+  });
+  const repro = gate.evaluatePrRule(
+    { id: "t_abcd1234", body: "Implement the thing." },
+    stubGh([{ number: 901, title: "feat: thing (t_abcd1234)", body: "Implements the thing.", headRefName: "feature/other-work", state: "OPEN" }], ["feature/other-work"]),
+  );
+  check(
+    "evaluatePrRule — exact #597 reproduction (t_abcd1234, open #901 title-only, branch feature/other-work) → facts.applies=true + R9_PR_NOT_MERGED naming #901",
+    repro.facts.applies === true && repro.violations.length === 1 && repro.violations[0].rule === "R9_PR_NOT_MERGED" && /#901/.test(repro.violations[0].detail) && repro.advisories.some((a) => a.rule === "A14_PR_MENTIONS_CARD"),
+    JSON.stringify({ applies: repro.facts.applies, v: repro.violations.map((x) => x.rule), a: repro.advisories.map((x) => x.rule) }),
+  );
+  const ctl = gate.evaluatePrRule(
+    { id: "t_abcd1234", body: "Implement the thing." },
+    stubGh([{ number: 902, title: "feat: thing (t_abcd1234)", body: "Implements the thing.", headRefName: "feature/other-work", state: "MERGED", mergedAt: "2026-10-10T00:00:00Z", mergeCommit: { oid: "b".repeat(40) }, baseRefName: "master" }], ["master"]),
+  );
+  check(
+    "evaluatePrRule — control: same shape but #902 MERGED (branch deleted) → applies=false, no violation, A14 only",
+    ctl.facts.applies === false && ctl.violations.length === 0 && ctl.advisories.length === 1 && ctl.advisories[0].rule === "A14_PR_MENTIONS_CARD",
+    JSON.stringify({ applies: ctl.facts.applies, v: ctl.violations.map((x) => x.rule), a: ctl.advisories.map((x) => x.rule) }),
+  );
+  const brDown = gate.evaluatePrRule(
+    { id: "t_abcd1234", body: "Implement the thing." },
+    stubGh([{ number: 901, title: "feat: thing (t_abcd1234)", body: "Implements the thing.", headRefName: "feature/other-work", state: "OPEN" }], [], true),
+  );
+  check(
+    "evaluatePrRule — branch list unreadable but an unmerged PR mentions the card → R9 still applies (the trigger is already known), no A11",
+    brDown.facts.applies === true && brDown.violations.length === 1 && brDown.violations[0].rule === "R9_PR_NOT_MERGED" && !brDown.advisories.some((a) => a.rule === "A11_CI_STATE_UNVERIFIABLE"),
+    JSON.stringify({ applies: brDown.facts.applies, v: brDown.violations.map((x) => x.rule), a: brDown.advisories.map((x) => x.rule) }),
   );
 }
 
@@ -3135,6 +3303,73 @@ console.log("\n10. The audit lists every bypass — X1 exception, X2 withdrawn, 
   const nc = runGate(["check", "--task", B(1), "--db", bpDb, "--repo", repo, "--now-iso", NOW_ISO]);
   const nb = runGate(["audit", "--db", bpDb, "--repo", repo, "--now-iso", "yesterday"]);
   check("`check --now-iso` → refused (exit 3); `audit --now-iso yesterday` → refused (exit 3)", nc.code === 3 && nb.code === 3 && /ISO-8601/.test(nb.out), `check=${nc.code} audit=${nb.code} ${nb.out.slice(0, 120)}`);
+}
+
+console.log("\n11. The loose path reads only qa's own verdict, never a mentioned one (t_d8a84fe2):");
+{
+  const v = (taskId) => {
+    const r = gateJson(taskId);
+    return { r, verdict: r.parsed ? r.parsed.facts.verdict : undefined, rules: violationRules(r), invalid: r.parsed ? r.parsed.facts.invalid_verdicts : null };
+  };
+  const show = (x) => `exit=${x.r.code} verdict=${x.verdict} rules=[${x.rules.join(",")}] invalid=${JSON.stringify(x.invalid)}`;
+  const noVerdict = (x) => x.r.parsed !== null && !x.verdict && x.rules.includes("R1_QA_VERDICT_MISSING") && !x.rules.includes("R2_QA_VERDICT_INVALID");
+
+  let x = v(LV_ARCH_PREFIX);
+  check("(1) live #954 shape: `ARCH-VERDICT: approved` in a qa note → no QA verdict recorded (R1, never R2 \"approved\")", noVerdict(x), show(x));
+  x = v(LV_CODE_SPAN);
+  check("(2) a foreign `verdict: pass` inside a code span → no QA pass (R1) [old gate: recorded pass]", noVerdict(x), show(x));
+  x = v(LV_ATTRIBUTED);
+  check("(3) \"the worker verdict: pass\" in prose → attributed to another actor, no QA pass (R1) [old gate: recorded pass]", noVerdict(x), show(x));
+  x = v(LV_QUOTE);
+  check("(4) `> verdict: pass` in a block quote → no QA pass (R1) [old gate: recorded pass]", noVerdict(x), show(x));
+  x = v(LV_FENCE);
+  check("(5) `verdict: pass` inside a fenced block → no QA pass (R1) [old gate: recorded pass]", noVerdict(x), show(x));
+  x = v(LV_NOT_A_VERDICT);
+  check(
+    "(6) \"NOT a verdict: the worker verdict: pass\" → never a pass; fails closed on the off-vocabulary token \"the\" (R2), as before",
+    x.r.parsed !== null && x.verdict !== "pass" && x.rules.includes("R2_QA_VERDICT_INVALID"),
+    show(x),
+  );
+  x = v(LV_BOLD);
+  check("(7) control: bold **QA-VERDICT: pass** is still read (pass, 0 violations)", x.r.code === 0 && x.verdict === "pass" && x.rules.length === 0, show(x));
+  x = v(LV_QUOTE_THEN_REAL);
+  check("(8) control: a quoted foreign verdict is skipped and qa's own later prose verdict is read (pass, 0 violations)", x.r.code === 0 && x.verdict === "pass" && x.rules.length === 0, show(x));
+  x = v(LOOSE_QA);
+  check("(9) control: the t_df8e644a genuine loose `verdict: pass` is still read", x.r.code === 0 && x.verdict === "pass" && x.rules.length === 0, show(x));
+  x = v(LV_SELF_REVIEWER);
+  check("(10) control: qa naming itself (\"reviewer verdict: pass\") is still read — only other actors are excluded", x.r.code === 0 && x.verdict === "pass" && x.rules.length === 0, show(x));
+}
+
+console.log("\n12. The marker path skips a QA-VERDICT in a quote, fence or code span (t_a352d5a3):");
+{
+  const v = (taskId) => {
+    const r = gateJson(taskId);
+    return { r, verdict: r.parsed ? r.parsed.facts.verdict : undefined, rules: violationRules(r) };
+  };
+  const show = (x) => `exit=${x.r.code} verdict=${x.verdict} rules=[${x.rules.join(",")}]`;
+  const none = (x) => x.r.parsed !== null && !x.verdict && x.rules.includes("R1_QA_VERDICT_MISSING");
+  const clean = (x) => x.r.code === 0 && x.verdict === "pass" && x.rules.length === 0;
+
+  let x = v(MQ_FENCE);
+  check("(1) marker only inside a fenced block → no QA verdict (R1) [old gate: pass]", none(x), show(x));
+  x = v(MQ_QUOTE);
+  check("(2) marker only on a `>` quote line → no QA verdict (R1) [old gate: pass]", none(x), show(x));
+  x = v(MQ_SPAN);
+  check("(3) marker inside a code span that starts earlier → no QA verdict (R1) [old gate: pass]", none(x), show(x));
+  x = v(MQ_QUOTE_THEN_REAL);
+  check("(4) quoted `fail`, then qa's own marker `pass` → pass, 0 violations [old gate: fail, R3]", clean(x), show(x));
+  x = v(MQ_QUOTED_PASS_REAL_FAIL);
+  check(
+    "(5) quoted foreign `pass`, then qa's own marker `fail` → fail, R3 [old gate: pass, card completes]",
+    x.r.parsed !== null && x.verdict === "fail" && x.rules.includes("R3_VERDICT_NOT_TERMINAL"),
+    show(x),
+  );
+  x = v(MQ_BARE);
+  check("(6) control: bare `QA-VERDICT: pass` on its own line is read", clean(x), show(x));
+  x = v(MQ_BOLD);
+  check("(7) control: bold `**QA-VERDICT: pass**` is read", clean(x), show(x));
+  x = v(MQ_PROSE);
+  check("(8) control: a marker mid-line in plain prose is read", clean(x), show(x));
 }
 
 console.log(`\n${cases - failures.length}/${cases} cases passed`);
