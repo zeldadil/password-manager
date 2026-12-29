@@ -10,7 +10,7 @@ with a database, and with the tests passing.
 
   | Section | Latest verification | What was run |
   |---|---|---|
-  | §1 Prerequisites, §2 Clone and install | `c587a89`, 2026-12-29 | System-wide Node 22.23.4 in `/usr/bin`, non-root user, `PATH=/usr/bin:/bin`, empty `HOME`, cold pnpm store: `corepack enable` and `npm install -g pnpm@9.12.0` fail with `EACCES`; each of the three rootless pnpm routes gives pnpm 9.12.0 and a working `pnpm install` (better-sqlite3 compiled by node-gyp); the same install with no C++ compiler fails. The nvm route (`nvm use`): `b8e2c3d`, 2026-12-29. |
+  | §1 Prerequisites, §2 Clone and install | `c587a89`, 2026-12-29 | System-wide Node 22.23.4 in `/usr/bin`, non-root user, `PATH=/usr/bin:/bin`, empty `HOME`, cold pnpm store: `corepack enable` and `npm install -g pnpm@9.12.0` fail with `EACCES`; each of the three rootless pnpm routes gives pnpm 9.12.0 and a working `pnpm install` (better-sqlite3 compiled by node-gyp); the same install with no C++ compiler fails. The first-call prompts of routes 1 and 3, and their non-interactive forms, were captured on a real terminal (pseudo-terminal) on 2026-12-29. The nvm route (`nvm use`): `b8e2c3d`, 2026-12-29. |
   | §3 Environment variables | `dd7ec14`, 2026-10-10 | Table and `.env.local` loading. Later checks: the `JWT_SECRET` pitfall at `e607256`, and the `PRELOGIN_FAKE_KEY` row and pitfalls at `8433f69`, both 2026-12-29. |
   | §4 Database, §5 Migrations, §6 Seed data | `c587a89`, 2026-12-29 | `migrate` twice, the table list, `rm dev.db` then `migrate`, `migrate:generate` on an unchanged tree, no `db:seed` script. |
   | §7.1 Everything at once | `b8e2c3d`, 2026-12-29 | `pnpm dev`, API `/health` 200, Web UI `/` 200. |
@@ -80,7 +80,9 @@ pnpm --version   # -> 9.12.0 (run inside the repository)
 ```
 
 With Node from nvm (above), `corepack enable` works without root, because nvm
-installs Node in your home directory.
+installs Node in your home directory. The first `pnpm` call may ask
+`? Do you want to continue? [Y/n]` before Corepack downloads pnpm. Answer `Y`
+(see route 1 below).
 
 #### pnpm without root on a system-wide Node
 
@@ -106,8 +108,20 @@ Each one was run as a non-root user with `/usr/bin/node` 22 (see the header).
    pnpm --version   # -> 9.12.0 (run inside the repository)
    ```
 
-   The first `pnpm` call prints a `! Corepack is about to download ...
-   pnpm-9.12.0.tgz` notice, then `9.12.0`.
+   On a terminal, the first `pnpm` call stops and asks before it downloads pnpm.
+   Answer `Y`. It then prints the version (the download URL is shortened here):
+
+   ```text
+   ! Corepack is about to download https://…/pnpm/-/pnpm-9.12.0.tgz
+   ? Do you want to continue? [Y/n] Y
+   9.12.0
+   ```
+
+   To skip the question (in a script, for example), set
+   `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` before the first call. The download then
+   happens without a question, and the call prints only `9.12.0`. Without a
+   terminal (a CI job, or input from `/dev/null`), Corepack does not ask either.
+   It prints the `! Corepack is about to download ...` line and goes on.
 
 2. **npm, with a user prefix.** npm puts the `pnpm` command in `~/.local/bin`,
    which must be on your `PATH` as above:
@@ -126,8 +140,23 @@ Each one was run as a non-root user with `/usr/bin/node` 22 (see the header).
    npx pnpm@9.12.0 install
    ```
 
-   The first call prints
-   `npm warn exec The following package was not found and will be installed: pnpm@9.12.0`.
+   On a terminal, the first call stops and asks before it installs pnpm in the
+   npm cache. Answer `y`. It then prints the version:
+
+   ```text
+   Need to install the following packages:
+   pnpm@9.12.0
+   Ok to proceed? (y) y
+   9.12.0
+   ```
+
+   npm may then add an `npm notice` block about a newer npm version. It does not
+   affect pnpm, and you can ignore it.
+
+   To skip the question, use `npx --yes pnpm@9.12.0 …`. Without a terminal, npx
+   does not ask. It prints
+   `npm warn exec The following package was not found and will be installed: pnpm@9.12.0`
+   and goes on.
 
 The nvm route avoids the problem entirely.
 
