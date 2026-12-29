@@ -1,0 +1,26 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_d31b31ee/repo/packages/crypto
+
+ ✓ tests/argon2id-conformance.test.ts > SEC-001 KDF parameters — single shared source > index.ts re-exports the same object as kdf-params.ts (no second copy) 2ms
+ ✓ tests/argon2id-conformance.test.ts > SEC-001 KDF parameters — single shared source > carries exactly the SEC-001 Decision 1 values 1ms
+ ✓ tests/argon2id-conformance.test.ts > SEC-001 KDF parameters — single shared source > pins Argon2 version 1.3 (0x13) 0ms
+ ✓ tests/argon2id-conformance.test.ts > SEC-001 KDF parameters — single shared source > kdf-params.ts has no imports, so a browser test can load it as-is 1ms
+ ✓ tests/argon2id-conformance.test.ts > SEC-001 KDF parameters — single shared source > the Playwright conformance spec reads the parameters, it never re-types them 0ms
+ ✓ tests/argon2id-conformance.test.ts > argon2-browser — exact pin > package.json pins an exact version (no ^, ~, range or tag) 0ms
+ ✓ tests/argon2id-conformance.test.ts > argon2-browser — exact pin > the pinned version is the one named in kdf-params.ts 0ms
+ ✓ tests/argon2id-conformance.test.ts > argon2-browser — exact pin > the installed package is that exact version 0ms
+ ✓ tests/argon2id-conformance.test.ts > argon2-browser — exact pin > pnpm-lock.yaml locks the version with a sha512 integrity hash 1ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > hexBytes parses the RFC 9106 spaced-byte format and rejects garbage 1ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > RFC 9106 §5.3 Argon2id vector (secret + associated data) — server binding passes 3ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > RFC 9106 vector inputs are the published fill bytes 1ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > negative: dropping the associated data changes the RFC tag 2ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > there are SEC-001 vectors, all with 16-byte salts and 32-byte tags 0ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > SEC-001 vector "ascii" — deriveVaultKey (server binding) gives the frozen tag 99ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > SEC-001 vector "utf8-nfc" — deriveVaultKey (server binding) gives the frozen tag 129ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > negative: one flipped salt bit gives a different SEC-001 output 149ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  12:17:15
+   Duration  659ms (tests 75%, transform 18%, import 6%, worker 1%)
+

@@ -15,6 +15,13 @@ Defined in `playwright.config.ts` (repo root):
 | `webkit`     | WebKit  | Desktop Safari      | active |
 | `firefox-extension` | Firefox (MV3 extension) | Desktop Firefox + packaged extension | stub — activates when `apps/browser-firefox/dist` exists (BR-*) |
 
+## Specs
+
+| Spec | Purpose |
+|------|---------|
+| `smoke.spec.ts` | each engine launches and renders a DOM (QA-001c) |
+| `argon2id-conformance.spec.ts` | permanent Argon2id conformance check of the pinned `argon2-browser` (ADR-009, `t_d31b31ee`): RFC 9106 §5.3 vector + SEC-001 vectors frozen from the server binding, both library builds, byte-for-byte. Correctness only, no timing. Parameters come from `packages/crypto/src/kdf-params.ts`, vectors from `packages/crypto/tests/vectors/argon2id-vectors.ts` (re-proved against the server binding by `packages/crypto/tests/argon2id-conformance.test.ts`). |
+
 ## Run
 
 ```bash

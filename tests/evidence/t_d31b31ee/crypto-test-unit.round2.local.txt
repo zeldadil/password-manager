@@ -1,0 +1,13 @@
+
+> @password-manager/crypto@0.1.0 test:unit /home/sap/.hermes/kanban/workspaces/t_d31b31ee/repo/packages/crypto
+> vitest run
+
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_d31b31ee/repo/packages/crypto
+
+
+ Test Files  3 passed (3)
+      Tests  70 passed (70)
+   Start at  12:33:16
+   Duration  5.01s (tests 91%, transform 6%, import 3%)
+

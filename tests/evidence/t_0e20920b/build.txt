@@ -1,0 +1,5 @@
+
+> @password-manager/api@0.1.0 build /home/sap/.hermes/kanban/workspaces/t_0e20920b/repo/apps/services/api
+> node scripts/generate-openapi.mjs && tsc
+
+[openapi] generated /home/sap/.hermes/kanban/workspaces/t_0e20920b/repo/apps/services/api/openapi.json (75887 bytes) from architecture/adr/ADR-004-api-contract.yaml
