@@ -33,7 +33,7 @@
  *   check-stale  Reads the newest `AUDIT-RUN:` stamp a `qa` comment left on the
  *                maintenance card. Exit 1 (and one line on stdout) when there is
  *                none or it is older than --max-age-days (default 8). This is for
- *                ANOTHER mechanism (architect's review cron): a job that did not
+ *                ANOTHER mechanism (the daily qa cron qa-audit-stale-check): a job that did not
  *                run cannot report its own absence.
  *
  * The per-card comments are inert for the gate, by construction and by test:
