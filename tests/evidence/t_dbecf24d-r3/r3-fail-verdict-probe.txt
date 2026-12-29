@@ -1,0 +1,19 @@
+newest qa verdict comment on t_dbecf24d: 1084 QA-VERDICT: fail
+status: running
+Firing 2 hook(s) for event 'pre_tool_call':
+
+  → /home/sap/.hermes/profiles/qa/agent-hooks/qa-signoff-gate.sh
+      exit=0  elapsed=4.566s
+      stdout: {}
+      parsed: <none — hook contributed nothing to the dispatcher>
+
+  → /home/sap/.hermes/profiles/qa/agent-hooks/secret-guard.sh
+      exit=0  elapsed=0.053s
+      stdout: {}
+      parsed: <none — hook contributed nothing to the dispatcher>
+
+hooks-test exit=0
+--- same card, status forced to done in the snapshot, audit view:
+  enforced (done at/after epoch or pre-complete): 1  ·  pass: 0  ·  FAIL: 1
+  FAIL t_dbecf24d  SEC-GATE rollout: make R9/R10 enforce for real (hook reinstalled + gh auth in hook env, 7 profiles) @qa
+        R3_VERDICT_NOT_TERMINAL: card is done but its latest QA verdict is "fail"
