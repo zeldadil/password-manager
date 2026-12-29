@@ -55,20 +55,30 @@ function openDb() {
   return { sqlite, db: drizzle(sqlite, { schema }) };
 }
 
-/** A copy of the migrations folder truncated just before BE-OPB-6. */
-function makePreviousMigrationsDir(tmpRoot: string): string {
-  const dir = path.join(tmpRoot, 'migrations-prev');
+/** A copy of the migrations folder truncated around BE-OPB-6: `inclusive=false`
+ * stops just before it (the "previous schema"), `inclusive=true` right after
+ * it, so later migrations (0005+, each with its own suite) don't change the
+ * counts and objects this suite pins. */
+function makeMigrationsDirAround(tmpRoot: string, inclusive: boolean): string {
+  const dir = path.join(tmpRoot, inclusive ? 'migrations-own' : 'migrations-prev');
   fs.mkdirSync(path.join(dir, 'meta'), { recursive: true });
   const journal = JSON.parse(fs.readFileSync(path.join(MIGRATIONS_DIR, 'meta', '_journal.json'), 'utf-8'));
   const at = journal.entries.findIndex((e: { tag: string }) => e.tag === NEW_TAG);
   expect(at).toBe(4);
-  const entries = journal.entries.slice(0, at);
+  const entries = journal.entries.slice(0, inclusive ? at + 1 : at);
   for (const e of entries) {
     fs.copyFileSync(path.join(MIGRATIONS_DIR, `${e.tag}.sql`), path.join(dir, `${e.tag}.sql`));
   }
   fs.writeFileSync(path.join(dir, 'meta', '_journal.json'), JSON.stringify({ ...journal, entries }, null, 2));
   return dir;
 }
+
+function makePreviousMigrationsDir(tmpRoot: string): string {
+  return makeMigrationsDirAround(tmpRoot, false);
+}
+
+/** Set in beforeAll: the migrations folder up to and including BE-OPB-6. */
+let ownDir: string;
 
 const NOW_MS = 1_798_500_000_000;
 
@@ -103,6 +113,7 @@ describe('BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9)', () => {
   beforeAll(() => {
     tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'be-opb6-'));
     prevDir = makePreviousMigrationsDir(tmpRoot);
+    ownDir = makeMigrationsDirAround(tmpRoot, true);
   });
 
   afterAll(() => {
@@ -148,7 +159,7 @@ describe('BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9)', () => {
   describe('on an empty database (integration)', () => {
     it('applies all five migrations; token_gen is INTEGER NOT NULL DEFAULT 0; omitted → 0, NULL refused', () => {
       const { sqlite, db } = openDb();
-      migrate(db, { migrationsFolder: MIGRATIONS_DIR });
+      migrate(db, { migrationsFolder: ownDir });
       expect(migrationCount(sqlite)).toBe(5);
       const col = columns(sqlite, 'users').find((c) => c.name === 'token_gen')!;
       expect(col.type.toUpperCase()).toBe('INTEGER');
@@ -189,7 +200,7 @@ describe('BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9)', () => {
     });
 
     it('applies only BE-OPB-6 on top, WITHOUT failing on existing rows (DEFAULT backfills)', () => {
-      migrate(db, { migrationsFolder: MIGRATIONS_DIR });
+      migrate(db, { migrationsFolder: ownDir });
       expect(migrationCount(sqlite)).toBe(5);
     });
 
@@ -211,7 +222,7 @@ describe('BE-OPB-6: users.token_gen migration (ADR-008 B §5, C §9)', () => {
 
     it('yields the same users table as a fresh migration of an empty DB', () => {
       const fresh = openDb();
-      migrate(fresh.db, { migrationsFolder: MIGRATIONS_DIR });
+      migrate(fresh.db, { migrationsFolder: ownDir });
       expect(columns(sqlite, 'users')).toEqual(columns(fresh.sqlite, 'users'));
       fresh.sqlite.close();
     });

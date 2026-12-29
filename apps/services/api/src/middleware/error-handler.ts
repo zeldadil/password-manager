@@ -140,7 +140,12 @@ export function buildErrorEnvelope(error: FastifyError, request: FastifyRequest)
       errors = [{ code: ERROR_CODES[400]!, field: ':global', message: friendlyMessage(400) }];
     }
   } else {
-    errors = [{ code: machineCode(code), field: ':global', message: friendlyMessage(code) }];
+    // A route may name the offending field on a non-validation error (e.g. a
+    // 409 on `/id`, BE-RES-2) via `httpError(..., field)`. Only the field
+    // NAME is carried — the message stays the generic per-status one.
+    const named = (error as { envelopeField?: unknown }).envelopeField;
+    const field = typeof named === 'string' && named ? named : ':global';
+    errors = [{ code: machineCode(code), field, message: friendlyMessage(code) }];
   }
 
   const body: ErrorEnvelopeBody = { errors };
@@ -240,9 +245,14 @@ export function notFoundHandler(_request: FastifyRequest, _reply: FastifyReply):
  * handlers under `/api/v1` throw the result; the global error handler
  * converts it into an ADR-004 error envelope with the generic per-status
  * message.
+ *
+ * `field` (optional, BE-RES-2) names the offending request field in the
+ * envelope's `errors[0].field` instead of `:global`. Pass a field name only,
+ * never a received value.
  */
-export function httpError(statusCode: number, message = 'Error'): FastifyError {
-  const error = new Error(message) as FastifyError;
+export function httpError(statusCode: number, message = 'Error', field?: string): FastifyError {
+  const error = new Error(message) as FastifyError & { envelopeField?: string };
   error.statusCode = statusCode;
+  if (field) error.envelopeField = field;
   return error;
 }

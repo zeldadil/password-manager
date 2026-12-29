@@ -22,12 +22,12 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { syntheticAccount } from './helpers/pm-v1-register';
+import { freshIvB64, newResourceId } from './helpers/resource-fixtures';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be003e-'));
 const dbPath = join(tmpDir, 'test.db');
 
 const FAKE_SECRET_B64 = Buffer.from('synthetic-secret-payload-not-real').toString('base64');
-const FAKE_IV_B64 = Buffer.alloc(12, 0xab).toString('base64');
 const FAKE_TAG_B64 = Buffer.alloc(16, 0xcd).toString('base64');
 
 describe('BE-003e: POST/GET/PATCH/DELETE /api/v1/tags', () => {
@@ -401,10 +401,11 @@ describe('BE-003e: POST/GET/PATCH/DELETE /api/v1/tags', () => {
         url: '/api/v1/resources',
         headers: { authorization: `Bearer ${accessToken}` },
         payload: {
+          id: newResourceId(),
           name: 'Tagged Resource',
           type: 'password-and-description',
           secretCiphertext: FAKE_SECRET_B64,
-          secretIv: FAKE_IV_B64,
+          secretIv: freshIvB64(),
           secretTag: FAKE_TAG_B64,
           tagIds: [tagId],
         },
