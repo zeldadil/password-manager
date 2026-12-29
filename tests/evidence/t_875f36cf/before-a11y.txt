@@ -1,0 +1,17 @@
+
+> @password-manager/web@0.1.0 test:a11y /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/apps/web
+> vitest run --config vitest.a11y.config.ts
+
+
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/apps/web
+
+stderr | src/a11y/routes.a11y.test.tsx > axe-core — zero violations on every route > '/login' ('Login (pre-auth)')
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+
+ ✓ src/a11y/routes.a11y.test.tsx (21 tests) 1188ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  10:53:31
+   Duration  2.63s (transform 296ms, setup 0ms, collect 672ms, tests 1.19s, environment 442ms, prepare 82ms)
+

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet } from 'react-router'
 import { useThemeStore } from '../../stores/themeStore'
 import { MAIN_CONTENT_ID } from '../../a11y/RouteFocusManager'
 import Header from './Header'
