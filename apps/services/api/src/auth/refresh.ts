@@ -27,7 +27,14 @@ import { db } from '../db';
 import { sessions, refreshTokens } from '../schema';
 import { eq, and, isNull } from 'drizzle-orm';
 import { config } from '../config';
-import { signAccessToken, generateRefreshToken, hashRefreshToken, getJwtSecret, type DecodedAccessToken } from './jwt';
+import {
+  signAccessToken,
+  generateRefreshToken,
+  hashRefreshToken,
+  getJwtSecret,
+  currentTokenGen,
+  refreshTokenGen,
+} from './jwt';
 import { randomUUID } from 'node:crypto';
 
 // ─── Config ────────────────────────────────────────────────────────────────────
@@ -157,6 +164,18 @@ export function refreshPlugin(server: FastifyInstance): void {
         });
       }
 
+      // ── token_gen check (ADR-008 B §5, BE-OPB-6) ───────────────────────────
+      // A refresh token issued before the user's last password change (or one
+      // without a token_gen prefix) is revoked: same 401 as a revoked token,
+      // and nothing is rotated.
+      const tokenGen = currentTokenGen(session.userId);
+      if (tokenGen === null || refreshTokenGen(refreshToken) !== tokenGen) {
+        return reply.code(401).send({
+          error: 'Unauthorized',
+          message: 'Refresh token has been revoked or expired. Please re-unlock.',
+        });
+      }
+
       // ── Auto-lock check (BE-002d AC1) ──────────────────────────────────────
       const now = new Date();
       const lastUsed = session.lastUsedAt;
@@ -177,7 +196,7 @@ export function refreshPlugin(server: FastifyInstance): void {
       const jwtSecret = getJwtSecret();
 
       // ── Rotate refresh token (BE-002d AC1 — refresh rotation) ──────────────
-      const newRawRefreshToken = generateRefreshToken();
+      const newRawRefreshToken: string = generateRefreshToken(tokenGen);
       const newRefreshTokenHash = hashRefreshToken(newRawRefreshToken);
 
       // Revoke the old refresh token.
@@ -209,7 +228,7 @@ export function refreshPlugin(server: FastifyInstance): void {
         .where(eq(sessions.id, session.id));
 
       // ── Issue new access token ──────────────────────────────────────────────
-      const accessToken = signAccessToken(session.userId, jwtSecret, ACCESS_TOKEN_TTL_SEC, session.id);
+      const accessToken = signAccessToken(session.userId, jwtSecret, ACCESS_TOKEN_TTL_SEC, session.id, tokenGen);
 
       return reply.code(200).send({
         accessToken,

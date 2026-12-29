@@ -111,7 +111,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
         tokenType: string;
       };
       expect(body.accessToken).toBeTruthy();
-      expect(body.refreshToken).toMatch(/^[0-9a-f]{64}$/);
+      expect(body.refreshToken).toMatch(/^0\.[0-9a-f]{64}$/);
       expect(body.expiresIn).toBe(900);
       expect(body.tokenType).toBe('Bearer');
     });

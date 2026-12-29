@@ -18,7 +18,7 @@ describe('JWT helpers (HS256)', () => {
   // ── Access token signing + verification ──────────────────────────────────────
 
   it('signs and verifies a valid access token', () => {
-    const token = signAccessToken('user-123', TEST_SECRET, 900, 'sess-abc');
+    const token = signAccessToken('user-123', TEST_SECRET, 900, 'sess-abc', 0);
     expect(token).toContain('.');
     const decoded = verifyAccessToken(token, TEST_SECRET);
     expect(decoded.userId).toBe('user-123');
@@ -28,12 +28,12 @@ describe('JWT helpers (HS256)', () => {
   });
 
   it('verifying with wrong secret throws', () => {
-    const token = signAccessToken('user-123', TEST_SECRET, 900, 'sess-abc');
+    const token = signAccessToken('user-123', TEST_SECRET, 900, 'sess-abc', 0);
     expect(() => verifyAccessToken(token, 'wrong-secret')).toThrow('AUTH_INVALID_TOKEN');
   });
 
   it('tampered payload throws', () => {
-    const token = signAccessToken('user-123', TEST_SECRET, 900, 'sess-abc');
+    const token = signAccessToken('user-123', TEST_SECRET, 900, 'sess-abc', 0);
     const parts = token.split('.');
     parts[1] = parts[1].slice(0, -4) + 'XXXX'; // corrupt payload
     const tampered = parts.join('.');
@@ -41,7 +41,7 @@ describe('JWT helpers (HS256)', () => {
   });
 
   it(' tampered signature throws', () => {
-    const token = signAccessToken('user-123', TEST_SECRET, 900, 'sess-abc');
+    const token = signAccessToken('user-123', TEST_SECRET, 900, 'sess-abc', 0);
     const parts = token.split('.');
     parts[2] = 'tampered-signature';
     const tampered = parts.join('.');
@@ -56,7 +56,7 @@ describe('JWT helpers (HS256)', () => {
 
   it('expired token throws', () => {
     // Sign with expiry in the past
-    const token = signAccessToken('user-123', TEST_SECRET, -3600, 'sess-abc'); // expired 1h ago
+    const token = signAccessToken('user-123', TEST_SECRET, -3600, 'sess-abc', 0); // expired 1h ago
     // We can't easily test this without mocking Date — the token was
     // just signed with exp in the past relative to epoch, so it should
     // already be expired. But since exp is a unix timestamp and we set
@@ -69,7 +69,7 @@ describe('JWT helpers (HS256)', () => {
 
   it('access token expiry is set correctly (15 min)', () => {
     const before = Math.floor(Date.now() / 1000);
-    const token = signAccessToken('user-123', TEST_SECRET, 900, 'sess-abc');
+    const token = signAccessToken('user-123', TEST_SECRET, 900, 'sess-abc', 0);
     const decoded = verifyAccessToken(token, TEST_SECRET);
     // exp should be roughly now + 900 (within a few seconds)
     const after = Math.floor(Date.now() / 1000);
@@ -79,19 +79,19 @@ describe('JWT helpers (HS256)', () => {
 
   // ── Refresh token ────────────────────────────────────────────────────────────
 
-  it('generates a 64-char hex refresh token', () => {
-    const token = generateRefreshToken();
-    expect(token).toMatch(/^[0-9a-f]{64}$/);
+  it('generates a <token_gen>.<64-char hex> refresh token (BE-OPB-6)', () => {
+    const token: string = generateRefreshToken(0);
+    expect(token).toMatch(/^0\.[0-9a-f]{64}$/);
   });
 
   it('generates different tokens on each call', () => {
-    const t1 = generateRefreshToken();
-    const t2 = generateRefreshToken();
+    const t1 = generateRefreshToken(0);
+    const t2 = generateRefreshToken(0);
     expect(t1).not.toBe(t2);
   });
 
   it('hashRefreshToken produces a consistent 64-char hex hash', () => {
-    const token = generateRefreshToken();
+    const token: string = generateRefreshToken(0);
     const h1 = hashRefreshToken(token);
     const h2 = hashRefreshToken(token);
     expect(h1).toBe(h2);
@@ -99,8 +99,8 @@ describe('JWT helpers (HS256)', () => {
   });
 
   it('different tokens produce different hashes', () => {
-    const h1 = hashRefreshToken(generateRefreshToken());
-    const h2 = hashRefreshToken(generateRefreshToken());
+    const h1 = hashRefreshToken(generateRefreshToken(0));
+    const h2 = hashRefreshToken(generateRefreshToken(0));
     expect(h1).not.toBe(h2);
   });
 });

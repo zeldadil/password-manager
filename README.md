@@ -15,25 +15,28 @@ small, safe surface. V1 scope is defined in [PROJECT_BRIEF.md](PROJECT_BRIEF.md)
 
 | Area | Status | What exists on `master` today |
 |---|---|---|
-| **API backend** (`apps/services/api`) | **Implemented** | Fastify 5 + Drizzle ORM over SQLite. Routes: `GET /health`, `GET /openapi.json`, `POST /auth/register`, `POST /auth/unlock`, `POST /auth/lock`, `POST /auth/refresh`, `GET /auth/status`, and authenticated `/api/v1/resources`, `/api/v1/folders`, `/api/v1/tags`. |
-| **Web UI** (`apps/web`) | **Implemented** | React 18 + TypeScript + Vite SPA with pages for login/unlock, vault (resources, with search), folders, tags, password generator and settings. See the dev-server caveat in [Quick Start](#quick-start). |
-| **Crypto primitives** (`packages/crypto`) | **Implemented (server-side use)** | Argon2id KDF, AES-256-GCM AEAD, HMAC-SHA256 / JWT helpers. Used by the API at register/unlock. |
-| **Client-side key derivation (end-to-end encryption)** | **Planned** | [ADR-007](architecture/adr/ADR-007-vault-key-client-availability.md) is *Accepted — Option B* (real client-side KDF; the server never computes or sees the key). **Not yet wired:** today `/auth/register` and `/auth/unlock` receive the master password and run the KDF on the server. |
+| **API backend** (`apps/services/api`) | **Implemented** | Fastify 5 + Drizzle ORM over SQLite. Routes: `GET /health`, `GET /openapi.json`, `POST /auth/register`, `POST /auth/prelogin`, `POST /auth/unlock`, `POST /auth/lock`, `POST /auth/refresh`, `GET /auth/status`, and authenticated `/api/v1/resources`, `/api/v1/folders`, `/api/v1/tags`. |
+| **Auth protocol pm-v1, API side** | **Implemented** | [ADR-008](architecture/adr/ADR-008-auth-protocol-pm-v1.md) (the protocol behind [ADR-007](architecture/adr/ADR-007-vault-key-client-availability.md) *Option B*). `/auth/register`, `/auth/prelogin` and `/auth/unlock` take only client-derived values and reject any master-password field. The server runs no KDF (ADR-008 C §8). |
+| **Web UI** (`apps/web`) | **Implemented, login not yet on pm-v1** | React 18 + TypeScript + Vite SPA with pages for login/unlock, vault (resources, with search), folders, tags, password generator and settings. **The login page still sends the legacy master-password body, so the API rejects it (HTTP 400).** See [Quick Start](#quick-start). |
+| **Crypto primitives** (`packages/crypto`) | **Implemented** | `@password-manager/crypto/client`: the pm-v1 client derivation (NFC, Argon2id via `argon2-browser`, HKDF-SHA256, `authProof`, vault-key wrap and unwrap). The package root also exports `KDF_PARAMS`, the only part the API imports, and the older Node-side Argon2id / AES-256-GCM helpers, which no auth route calls any more. |
+| **Client-side key derivation in the Web UI** | **Planned** | The Web UI does not call the pm-v1 client yet. Register and unlock on pm-v1 in the browser: task FE-OPB-1 (`t_2d3834a5`). Password change on pm-v1: BE-OPB-6 (`t_b3c518e5`) and FE-OPB-2 (`t_a2cc6e9c`). |
 | **Firefox WebExtension** (`apps/browser-firefox`) | **Planned** | Only a Manifest V3 `manifest.json` + `package.json` scaffold exists. Capture/autofill and the Web ↔ extension bridge are designed in [ADR-002](architecture/adr/ADR-002-overall-architecture.md) §6 and [ADR-005](architecture/adr/ADR-005-extension-bridge-protocol.md) but not implemented. |
 | **PostgreSQL** production database | **Planned** | V1 development uses SQLite only. |
 | **Multi-device sync, groups/sharing, Chrome support, TOTP** | **Planned (Phase 4)** | Deferred — see [PROJECT_BRIEF.md](PROJECT_BRIEF.md) §6. |
 
 ### Design principles
 
-- Symmetric AEAD with a vault key derived from the master password — **not** OpenPGP.
+- Symmetric AEAD, with the vault key wrapped under a key derived from the master password — **not** OpenPGP.
 - No server-side keyring recovery.
-- **Current state:** the master password is sent to the server on
-  `POST /auth/register` and `POST /auth/unlock`, and the Argon2id KDF runs
-  **server-side**. The master password is never stored or logged. This is
-  **not** zero-knowledge yet.
-- **Approved target (ADR-007 Option B):** zero-knowledge — client-side KDF, so
-  the server never sees the master password or the vault key. Not yet
-  implemented — see the feature-status table above.
+- **Current state (API):** authentication follows protocol pm-v1
+  ([ADR-008](architecture/adr/ADR-008-auth-protocol-pm-v1.md)). The client
+  derives its keys from the master password (Argon2id, then HKDF) and sends only
+  derived values. The master password never goes to the server, and the server
+  never holds the plaintext vault key: it stores an HMAC of the client's
+  `authProof` and hands the wrapped vault key back to the client, which unwraps it.
+- **Not finished yet:** the Web UI is not wired to the pm-v1 client
+  (FE-OPB-1), and password change on pm-v1 is still in progress. See the
+  feature-status table above.
 - A full vault manager: password generation is a feature, not the product.
 
 See [ADR-001](architecture/adr/ADR-001-functional-patterns-from-passbolt.md) for the
@@ -45,7 +48,7 @@ Passbolt functional-pattern audit (what was adopted vs. rejected).
 |---|---|---|
 | API | Node.js 22 + TypeScript + Fastify 5 + Drizzle ORM | Implemented |
 | Web UI | React 18 + TypeScript + Vite, TanStack Query, Zustand | Implemented |
-| Crypto primitives | `packages/crypto` (`argon2`, AES-256-GCM, HMAC/JWT) | Implemented |
+| Crypto primitives | `packages/crypto` (pm-v1 client: `argon2-browser` + WebCrypto; older Node-side helpers: `argon2`, AES-256-GCM) | Implemented |
 | Shared types | `packages/shared` | Implemented (types) |
 | Database (dev) | SQLite via `better-sqlite3` | Implemented |
 | Database (production target) | PostgreSQL | Planned |
@@ -77,12 +80,12 @@ flowchart LR
     subgraph Client["Client — browser trust boundary"]
         WEB["apps/web<br/>React 18 + Vite SPA<br/>(implemented)"]
         EXT["apps/browser-firefox<br/>Firefox MV3 extension<br/>(planned — scaffold only)"]
-        CKDF["Client-side Argon2id KDF<br/>ADR-007 Option B<br/>(planned)"]
+        CKDF["packages/crypto/client<br/>pm-v1 client derivation<br/>(library merged — Web UI wiring planned)"]
     end
 
     subgraph Server["Server trust boundary — apps/services/api"]
-        API["Fastify API<br/>/health · /openapi.json · /auth/*<br/>/api/v1/resources · folders · tags"]
-        CRYPTO["packages/crypto<br/>Argon2id · AES-256-GCM · HMAC/JWT"]
+        API["Fastify API<br/>/health · /openapi.json · /auth/*<br/>/api/v1/resources · folders · tags<br/>pm-v1: HMAC check, no KDF"]
+        CRYPTO["packages/crypto<br/>KDF_PARAMS"]
         ORM["Drizzle ORM"]
     end
 
@@ -90,7 +93,7 @@ flowchart LR
     PG[("PostgreSQL<br/>(planned, production)")]
 
     WEB -->|"JSON over HTTP<br/>/auth/* · /api/v1/*"| API
-    API -->|"register / unlock:<br/>server-side KDF (current)"| CRYPTO
+    API -->|"shared constants only"| CRYPTO
     API --> ORM
     ORM --> DB
     ORM -.->|planned| PG
@@ -164,33 +167,75 @@ In a second terminal (all values below are **synthetic**):
 # API health -> {"status":"ok","version":"0.1.0",...}
 curl http://127.0.0.1:3000/health
 
-# Register a synthetic user -> HTTP 201 with id, email, username, kdfParams
-curl -X POST http://127.0.0.1:3000/auth/register \
+# pm-v1 prelogin -> HTTP 200 with salt, kdfParams, verifierSecret (for any identifier)
+curl -X POST http://127.0.0.1:3000/auth/prelogin \
   -H 'content-type: application/json' \
-  -d '{"email":"alice@example.test","username":"alice","masterPassword":"correct-horse-battery-staple"}'
+  -d '{"identifier":"alice@example.test"}'
+```
 
-# Unlock -> HTTP 200 with accessToken, refreshToken, expiresIn, tokenType "Bearer"
+**Register and unlock need a pm-v1 client.** Since BE-OPB-5 the API never receives
+the master password ([ADR-008](architecture/adr/ADR-008-auth-protocol-pm-v1.md)).
+The real flow is:
+
+1. `POST /auth/prelogin` with `{ identifier }` returns the account's `salt`,
+   `kdfParams` and `verifierSecret`.
+2. The client derives its keys from the master password: NFC, Argon2id, then
+   HKDF-SHA256, then `authProof`. See
+   [`packages/crypto/src/client-derivation.ts`](packages/crypto/src/client-derivation.ts).
+3. `POST /auth/unlock` with `{ identifier, authProof }` (32 bytes, base64)
+   returns the tokens plus `vaultKeyEncrypted`, `vaultKeyIv` and `vaultKeyTag`.
+   The client unwraps the vault key locally. Every failure returns HTTP 401
+   `{"error":"Invalid credentials"}`.
+
+`curl` cannot run step 2: deriving `authProof` takes Argon2id and HKDF, which you
+cannot do by hand. A legacy `{ email, masterPassword }` body gets HTTP 400
+(`password fields are not accepted (pm-v1)`). The reference client flow is
+`clientUnlock()` in
+[`apps/services/api/tests/helpers/pm-v1-register.ts`](apps/services/api/tests/helpers/pm-v1-register.ts),
+used by the API test suites. The Web UI does not run it yet (FE-OPB-1).
+
+To get a token for `curl` checks, register a **test-only** account whose derived
+values are random bytes. That is what the API tests do for suites that only need
+tokens (`syntheticAccount()` in the same helper). The server treats these fields
+as opaque bytes, so it accepts them. The account has **no master password**: no
+real client can unlock it, and its "wrapped vault key" is random bytes that no key
+unwraps. Verified on 2026-12-29 against `master` at `e607256`: register 201,
+unlock 200, a wrong `authProof` 401, a legacy body 400.
+
+```bash
+# Test-only account: random bytes stand in for the client-derived values
+AUTH_PROOF="$(openssl rand -base64 32)"
+REGISTER_BODY="$(printf '{"email":"alice@example.test","username":"alice","kdfParams":{"algorithm":"argon2id","memory":65536,"iterations":3,"parallelism":4,"hashLength":32},"salt":"%s","verifierSecret":"%s","authProof":"%s","vaultKeyEncrypted":"%s","vaultKeyIv":"%s","vaultKeyTag":"%s"}' \
+  "$(openssl rand -base64 16)" "$(openssl rand -base64 32)" "$AUTH_PROOF" \
+  "$(openssl rand -base64 32)" "$(openssl rand -base64 12)" "$(openssl rand -base64 16)")"
+
+# Register -> HTTP 201 with id, email, username, kdfParams
+curl -X POST http://127.0.0.1:3000/auth/register \
+  -H 'content-type: application/json' -d "$REGISTER_BODY"
+
+# Unlock -> HTTP 200 with accessToken, refreshToken, expiresIn, tokenType "Bearer",
+# vaultKeyEncrypted, vaultKeyIv, vaultKeyTag
 curl -X POST http://127.0.0.1:3000/auth/unlock \
   -H 'content-type: application/json' \
-  -d '{"email":"alice@example.test","masterPassword":"correct-horse-battery-staple"}'
+  -d "{\"identifier\":\"alice@example.test\",\"authProof\":\"$AUTH_PROOF\"}"
 ```
+
+`AUTH_PROOF` lives only in this shell. Run unlock from the same shell, or register
+a new account with another email.
 
 The OpenAPI document is served at `http://127.0.0.1:3000/openapi.json`.
 
 **Web UI under `pnpm dev`.** The Vite dev server forwards the Web UI's API calls
 (`/auth/*` and `/api/v1/*` on port 5173) to the API. The target is
 `API_PROXY_TARGET` if set, else `http://HOST:PORT` (the API's own variables), else
-`http://127.0.0.1:3000`. With the synthetic user registered above, open
-`http://localhost:5173/login` and unlock: the form gets HTTP 200 and lands on
-`/vault`.
+`http://127.0.0.1:3000`.
 
-> **Known limitation.** After unlock, the Vault page shows "Loading resources…" for a
-> few seconds, then "Failed to load resources." with a Retry button, and does not
-> list resources. Retry does not help. The Web UI's API client calls `fetch` unbound,
-> so the browser throws "Illegal invocation" before any `GET /api/v1/resources` is
-> sent.
-> The fix is tracked as task `t_76755bb3`. Until it lands, use `curl` to work with
-> folders and resources (see
+> **Known limitation: browser login does not work on `master` today.** The login
+> page (`apps/web/src/pages/LoginPage.tsx`) still sends the legacy
+> `{ masterPassword, email }` body to `POST /auth/unlock`, and the pm-v1 API answers
+> HTTP 400. The test-only account above cannot help either: it has no master
+> password. Web register and unlock on pm-v1 are task FE-OPB-1 (`t_2d3834a5`).
+> Until it lands, use `curl` to work with folders and resources (see
 > [`docs/development/setup.md`](docs/development/setup.md) §8).
 
 ### Configuration (optional)

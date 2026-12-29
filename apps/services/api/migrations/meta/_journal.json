@@ -29,6 +29,13 @@
       "when": 1798547842260,
       "tag": "0003_be_opb2_verifier_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798575205565,
+      "tag": "0004_be_opb6_token_gen",
+      "breakpoints": true
     }
   ]
 }

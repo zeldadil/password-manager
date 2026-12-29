@@ -101,7 +101,7 @@ function buildSignedToken(payload: object, secret: string): string {
 describe('BE-002h: Security — timing-attack resistance', () => {
   it('verifyAccessToken uses constant-time comparison (same-length wrong sig rejected)', () => {
     const secret = 'timing-test-secret-abc';
-    const token = signAccessToken('user-timing', secret, 900, 'sess-timing');
+    const token = signAccessToken('user-timing', secret, 900, 'sess-timing', 0);
     expect(() => verifyAccessToken(token, secret)).not.toThrow();
     expect(() => verifyAccessToken(token, 'completely-different-secret')).toThrow('AUTH_INVALID_TOKEN');
     const sameLenSecret = 'x'.repeat(secret.length);
@@ -110,7 +110,7 @@ describe('BE-002h: Security — timing-attack resistance', () => {
 
   it('tampered signature of identical length is rejected (no length-based early exit)', () => {
     const secret = 'timing-test-secret-abc';
-    const token = signAccessToken('user-timing2', secret, 900, 'sess-timing2');
+    const token = signAccessToken('user-timing2', secret, 900, 'sess-timing2', 0);
     const parts = token.split('.');
     const fakeSig = 'a'.repeat(parts[2]!.length);
     parts[2] = fakeSig;
@@ -240,7 +240,7 @@ describe('BE-002h: Security — JWT algorithm confusion resistance', () => {
   const TEST_SECRET='***';
 
   it('rejects token with alg=none and empty signature', () => {
-    const payload = { userId: 'u1', sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
+    const payload = { userId: 'u1', jti: 'j1', token_gen: 0, sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
     // Token with alg=none and NO signature (just trailing dot)
     const noSigToken = [
       b64url(Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' }))),
@@ -256,7 +256,7 @@ describe('BE-002h: Security — JWT algorithm confusion resistance', () => {
     // The key security property: an attacker cannot forge a valid token without
     // the secret, regardless of what alg the header claims. The HMAC check is
     // the source of truth, not the header alg.
-    const payload = { userId: 'u1', sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
+    const payload = { userId: 'u1', jti: 'j1', token_gen: 0, sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
     const token = buildSignedToken(payload, TEST_SECRET);
     // Token was signed with HS256. Verifier recomputes HS256. It verifies.
     // This is correct: the HMAC is what matters, not the alg header.
@@ -266,7 +266,7 @@ describe('BE-002h: Security — JWT algorithm confusion resistance', () => {
   });
 
   it('rejects token with garbage header (non-JSON base64)', () => {
-    const payload = { userId: 'u1', sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
+    const payload = { userId: 'u1', jti: 'j1', token_gen: 0, sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
     const garbageToken = `!!garbage!!.${b64url(Buffer.from(JSON.stringify(payload)))}.sig`;
     expect(() => verifyAccessToken(garbageToken, TEST_SECRET)).toThrow('AUTH_INVALID_TOKEN');
   });
@@ -279,28 +279,28 @@ describe('BE-002h: Security — JWT algorithm confusion resistance', () => {
   });
 
   it('rejects token with missing userId', () => {
-    const payload = { sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
+    const payload = { jti: 'j1', token_gen: 0, sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
     expect(() => verifyAccessToken(buildSignedToken(payload, TEST_SECRET), TEST_SECRET)).toThrow('AUTH_INVALID_TOKEN');
   });
 
   it('rejects token with missing sessionId', () => {
-    const payload = { userId: 'u1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
+    const payload = { userId: 'u1', jti: 'j1', token_gen: 0, iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
     expect(() => verifyAccessToken(buildSignedToken(payload, TEST_SECRET), TEST_SECRET)).toThrow('AUTH_INVALID_TOKEN');
   });
 
   it('rejects token with wrong type claim (not "access")', () => {
-    const payload = { userId: 'u1', sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'refresh' };
+    const payload = { userId: 'u1', jti: 'j1', token_gen: 0, sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'refresh' };
     expect(() => verifyAccessToken(buildSignedToken(payload, TEST_SECRET), TEST_SECRET)).toThrow('AUTH_INVALID_TOKEN');
   });
 
   it('rejects expired token even with valid signature', () => {
     const past = Math.floor(Date.now() / 1000) - 3600;
-    const payload = { userId: 'u1', sessionId: 's1', iat: past, exp: past, type: 'access' };
+    const payload = { userId: 'u1', jti: 'j1', token_gen: 0, sessionId: 's1', iat: past, exp: past, type: 'access' };
     expect(() => verifyAccessToken(buildSignedToken(payload, TEST_SECRET), TEST_SECRET)).toThrow('AUTH_INVALID_TOKEN');
   });
 
   it('rejects token signed with wrong secret', () => {
-    const payload = { userId: 'u1', sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
+    const payload = { userId: 'u1', jti: 'j1', token_gen: 0, sessionId: 's1', iat: Math.floor(Date.now() / 1000), exp: 9999999999, type: 'access' };
     const token = buildSignedToken(payload, TEST_SECRET);
     expect(() => verifyAccessToken(token, 'wrong-secret')).toThrow('AUTH_INVALID_TOKEN');
   });
