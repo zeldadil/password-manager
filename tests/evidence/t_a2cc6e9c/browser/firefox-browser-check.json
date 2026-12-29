@@ -1,0 +1,139 @@
+{
+  "engine": "firefox",
+  "email": "feopb2-firefox-my98rapv@example.test",
+  "steps": [
+    "register",
+    "sign in with the old password",
+    "open Settings → Change master password (in-app navigation: the session is memory only)",
+    "wrong current password",
+    "real change",
+    "unlock with the new password"
+  ],
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "body": {
+        "email": "feopb2-firefox-my98rapv@example.test",
+        "username": "feopb2firefoxmy98rapv",
+        "salt": "<16 bytes>",
+        "kdfParams": "<redacted>",
+        "verifierSecret": "<32 bytes>",
+        "authProof": "<32 bytes>",
+        "vaultKeyEncrypted": "<32 bytes>",
+        "vaultKeyIv": "<12 bytes>",
+        "vaultKeyTag": "<16 bytes>"
+      },
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/auth/prelogin",
+      "body": {
+        "identifier": "feopb2-firefox-my98rapv@example.test"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/unlock",
+      "body": {
+        "identifier": "feopb2-firefox-my98rapv@example.test",
+        "authProof": "<32 bytes>"
+      },
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/resources",
+      "body": "",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/prelogin",
+      "body": {
+        "identifier": "feopb2-firefox-my98rapv@example.test"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/prelogin",
+      "body": {
+        "identifier": "feopb2-firefox-my98rapv@example.test"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/change-password",
+      "body": {
+        "identifier": "feopb2-firefox-my98rapv@example.test",
+        "oldAuthProof": "<32 bytes>",
+        "newVerifierSecret": "<32 bytes>",
+        "newAuthProof": "<32 bytes>",
+        "newVaultKeyEncrypted": "<32 bytes>",
+        "newVaultKeyIv": "<12 bytes>",
+        "newVaultKeyTag": "<16 bytes>"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/prelogin",
+      "body": {
+        "identifier": "feopb2-firefox-my98rapv@example.test"
+      },
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/unlock",
+      "body": {
+        "identifier": "feopb2-firefox-my98rapv@example.test",
+        "authProof": "<32 bytes>"
+      },
+      "status": 200
+    }
+  ],
+  "consoleErrors": [],
+  "checks": {
+    "derivingStatusSeen": true,
+    "wrongAlertText": "The current master password is incorrect.",
+    "wrongRequests": [
+      "/auth/prelogin 200"
+    ],
+    "afterChangeUrl": "/unlock",
+    "noticeText": "Master password changed. Unlock with your new master password.",
+    "changeRequests": [
+      "/auth/prelogin 200",
+      "/auth/change-password 200"
+    ],
+    "changeBodyFields": [
+      "identifier",
+      "newAuthProof",
+      "newVaultKeyEncrypted",
+      "newVaultKeyIv",
+      "newVaultKeyTag",
+      "newVerifierSecret",
+      "oldAuthProof"
+    ],
+    "storage": {
+      "localStorage": 0,
+      "sessionStorage": 0
+    },
+    "requestsWithMasterPassword": [],
+    "authSequence": [
+      "/auth/register 201",
+      "/auth/prelogin 200",
+      "/auth/unlock 200",
+      "/auth/prelogin 200",
+      "/auth/prelogin 200",
+      "/auth/change-password 200",
+      "/auth/prelogin 200",
+      "/auth/unlock 200"
+    ]
+  },
+  "result": "PASS"
+}

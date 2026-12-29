@@ -116,6 +116,11 @@ const ROUTES: readonly RouteCase[] = [
   { path: '/folders', screen: 'Folders', resolved: '/folders' },
   { path: '/tags', screen: 'Tags', resolved: '/tags' },
   { path: '/settings', screen: 'Settings', resolved: '/settings' },
+  {
+    path: '/settings/change-password',
+    screen: 'Change master password',
+    resolved: '/settings/change-password',
+  },
   { path: '/generator', screen: 'Password generator', resolved: '/generator' },
   { path: '/', screen: 'root guard', resolved: '/login' },
   {

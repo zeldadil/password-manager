@@ -1,0 +1,58 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/packages/crypto
+
+ ✓ tests/client-derivation.test.ts > pm-v1 frozen constants (A §1.2, §1.4, §2.1) > info strings are byte-exact ASCII with the pm-v1/ prefix, no trailing NUL 3ms
+ ✓ tests/client-derivation.test.ts > pm-v1 frozen constants (A §1.2, §1.4, §2.1) > the two info strings are distinct 1ms
+ ✓ tests/client-derivation.test.ts > pm-v1 frozen constants (A §1.2, §1.4, §2.1) > wire sizes match A §2.1 and are frozen 1ms
+ ✓ tests/client-derivation.test.ts > pm-v1 frozen constants (A §1.2, §1.4, §2.1) > KDF_PARAMS are imported from kdf-params.ts, never re-typed in the client module 1ms
+ ✓ tests/client-derivation.test.ts > HKDF-SHA256 — RFC 5869 Appendix A.1, test case 1 > hkdfSha256 (WebCrypto) gives the published OKM 4ms
+ ✓ tests/client-derivation.test.ts > HKDF-SHA256 — RFC 5869 Appendix A.1, test case 1 > the published OKM is also what node:crypto hkdfSync gives (vector transcribed correctly) 0ms
+ ✓ tests/client-derivation.test.ts > HKDF-SHA256 — RFC 5869 Appendix A.1, test case 1 > negative: a changed info byte or salt byte changes the OKM 1ms
+ ✓ tests/client-derivation.test.ts > HKDF-SHA256 — RFC 5869 Appendix A.1, test case 1 > negative: invalid arguments are rejected 1ms
+ ✓ tests/client-derivation.test.ts > Argon2id step — argon2-browser 1.18.0 under Node matches the server binding > SEC-001 vector "ascii" 678ms
+ ✓ tests/client-derivation.test.ts > Argon2id step — argon2-browser 1.18.0 under Node matches the server binding > SEC-001 vector "utf8-nfc" 626ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > the frozen values are reproduced by an independent implementation (argon2 + node:crypto) 67ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > deriveClientKeys gives the frozen authProof (32 bytes) 628ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > deriveClientKeys gives the frozen vaultKey: its wrap opens under the frozen key bytes 1ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > deriveClientKeys gives the frozen vaultKey: it unwraps a record sealed under the frozen key bytes 1ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > negative: another password gives another authProof, and its vaultKey cannot unwrap 626ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > negative: another verifier_secret gives another authProof (same password and salt) 620ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > negative: wrong-size salt or verifier_secret is rejected before any derivation 1ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > the vector password really has distinct NFC and NFD forms 0ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > encodeMasterPassword maps NFC and NFD to the same UTF-8 bytes (the NFC ones) 0ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > NFD password derives the same authProof and the same vaultKey as NFC 619ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > negative control: Argon2id over the raw (un-normalized) NFD bytes gives a different IKM 72ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > the compatibility password has distinct NFC and NFKC forms (U+FB01 survives NFC only) 0ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > encodeMasterPassword keeps U+FB01 (bytes ef ac 81): NFC, not NFKC 0ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > deriveClientKeys over a U+FB01 password matches the NFC bytes, not the NFKC bytes (independent path) 765ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > produces a 32-byte ciphertext, a 12-byte IV and a 16-byte tag, openable by node:crypto 1ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > uses a fresh random IV on every wrap 3ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > does not modify the caller plaintext buffer 0ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > round-trips: unwrap(wrap(k)) is a usable AES-GCM key equal to the plaintext 1ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > negative: an altered tag is rejected (every byte position) 5ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > negative: an altered ciphertext is rejected (every byte position) 8ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > negative: an altered IV or a wrong key is rejected 2ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > negative: the unwrap error is opaque (no WebCrypto cause attached) 1ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > negative: wrong sizes are rejected (truncated tag, short IV, non-32-byte key) 1ms
+ ✓ tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > round trip: unwrap with the NEW key gives the same functional vault key 2ms
+ ✓ tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > negative: the OLD key is refused after rotation 1ms
+ ✓ tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > negative: an altered tag (every byte position) is refused with one opaque error 3ms
+ ✓ tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > negative: an altered ciphertext or IV, or a wrong old key, is refused 1ms
+ ✓ tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > negative: wrong sizes are rejected before any decryption 1ms
+ ✓ tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > uses a fresh random 12-byte IV on every re-wrap 3ms
+ ✓ tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > zeroes the intermediate plaintext buffer before returning (success and failure) 3ms
+ ✓ tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > does not modify the caller record 1ms
+ ✓ tests/client-derivation.test.ts > rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2 > works on keys from deriveClientKeys: old password → new password, same salt (B §2) 629ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > deriveClientKeys returns only { vaultKey, authProof } — authVerifierKey stays inside 0ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > vaultKey is a non-extractable AES-GCM-256 key and exportKey refuses it 1ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > the unwrapped vault key is non-extractable and exportKey refuses it 1ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > the module surface is exactly the reviewed one (no raw-key getter) 0ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > source review: no exportKey, no extractable key, no logging, no Node-only import 1ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > the server barrel (src/index.ts) does not re-export the client derivation (ADR-008 C §8) 1ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > package.json exposes the browser-safe entry @password-manager/crypto/client 0ms
+
+ Test Files  1 passed (1)
+      Tests  49 passed (49)
+   Start at  21:52:37
+   Duration  5.73s (tests 96%, transform 3%, import 1%)
+

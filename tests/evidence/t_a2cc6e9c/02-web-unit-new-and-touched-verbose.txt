@@ -1,0 +1,63 @@
+
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_a2cc6e9c/repo/apps/web
+
+ ✓ src/routes.guards.test.tsx > router guards — fail closed > redirects an unknown path to the sign-in screen 136ms
+ ✓ src/routes.guards.test.tsx > router guards — fail closed > redirects a nested unknown path under an authenticated section 24ms
+ ✓ src/routes.guards.test.tsx > router guards — fail closed > redirects a parameterised route addressed without its parameter 18ms
+ ✓ src/routes.guards.test.tsx > router guards — fail closed > never renders the authenticated shell for a guarded path 9ms
+ ✓ src/routes.guards.test.tsx > router guards — fail closed > replaces the guarded history entry instead of pushing a new one 45ms
+ ✓ src/routes.guards.test.tsx > router guards — fail closed > redirects the root path with a replace as well 8ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > collects the authenticated screens from the route table 1ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > renders /login without the authenticated shell 6ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > renders /register without the authenticated shell 8ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > renders /unlock without the authenticated shell 6ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > renders /vault inside the authenticated shell 15ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > renders /resources/:id inside the authenticated shell 17ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > renders /folders inside the authenticated shell 11ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > renders /tags inside the authenticated shell 13ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > renders /settings inside the authenticated shell 12ms
+ ✓ src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — form and accessibility > renders a labelled form at /settings/change-password inside the app shell 168ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > renders /settings/change-password inside the authenticated shell 33ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > renders /generator inside the authenticated shell 24ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > swaps the pre-auth screen for the shell on a route transition 31ms
+ ✓ src/routes.guards.test.tsx > router guards — authenticated shell boundary > returns to the pre-auth screen when the session ends 49ms
+ ✓ src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — form and accessibility > has no axe violations (idle and error states) 719ms
+ ✓ src/auth/changePassword.test.ts > unlockAccount keeps what a later password change needs (memory only) > returns the identifier and the wrapped vault key exactly as the unlock reply carried it 1407ms
+ ✓ src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — form and accessibility > links the error to the field it is about and moves focus there 336ms
+ ✓ src/routes.test.tsx > route table > defines the eight required screen paths 2ms
+ ✓ src/routes.test.tsx > route rendering > renders the Login screen at /login 115ms
+ ✓ src/routes.test.tsx > route rendering > renders the Unlock screen at /unlock 17ms
+ ✓ src/routes.test.tsx > route rendering > renders the Vault screen at /vault 32ms
+ ✓ src/routes.test.tsx > route rendering > renders the Folders screen at /folders 12ms
+ ✓ src/routes.test.tsx > route rendering > renders the Tags screen at /tags 16ms
+ ✓ src/routes.test.tsx > route rendering > renders the Settings screen at /settings 21ms
+ ✓ src/routes.test.tsx > route rendering > renders the Change master password screen at /settings/change-password 19ms
+ ✓ src/routes.test.tsx > route rendering > renders the Generator screen at /generator 28ms
+ ✓ src/routes.test.tsx > route rendering > renders the resource screen for a concrete id and exposes the id param 14ms
+ ✓ src/routes.test.tsx > app shell > wraps authenticated screens in the shell (header + sidebar + main) 16ms
+ ✓ src/routes.test.tsx > app shell > renders pre-auth screens without the shell 5ms
+ ✓ src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — happy path (AC1, AC2) > sends ONE C §6 request (no password), ends the session without /auth/lock and goes to /unlock 445ms
+ ✓ src/routes.test.tsx > fallback navigation > redirects the root path to /login 24ms
+ ✓ src/routes.test.tsx > fallback navigation > redirects unknown paths to /login (fail closed) 12ms
+ ✓ src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — happy path (AC1, AC2) > shows the deriving status and disables the form while Argon2id runs 400ms
+ ✓ src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > sends prelogin then ONE change-password request with exactly the C §6 body, and no password 1348ms
+ ✓ src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — failures (AC3) > a server 401 shows one generic message (no server text), clears the fields and keeps the session 371ms
+ ✓ src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — failures (AC3) > a wrong old password caught locally (re-wrap tag failure) shows the same message and sends no change request 370ms
+ ✓ src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — failures (AC3) > maps 429 and network failures to fixed messages 353ms
+ ✓ src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — failures (AC3) > maps a rejected fetch to the network message 350ms
+ ✓ src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — failures (AC3) > a confirmation mismatch is refused before any request 266ms
+ ✓ src/pages/ChangePasswordPage.test.tsx > ChangePasswordPage — failures (AC3) > without an unlock context in the session, explains how to proceed and shows no form 7ms
+ ✓ src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > derives oldAuthProof from the OLD password and newAuthProof from the NEW one, same salt, new random verifierSecret 1955ms
+ ✓ src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > re-wraps the SAME vault key under the new password (fresh IV); the old password no longer opens it 2532ms
+ ✓ src/auth/changePassword.test.ts > changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > after the change, unlock works with the new password and fails with the old one 2459ms
+ ✓ src/auth/changePassword.test.ts > changeMasterPassword — failures (AC3) > a wrong old password is caught client-side by the AES-GCM tag: generic error, NO change request sent 1242ms
+ ✓ src/auth/changePassword.test.ts > changeMasterPassword — failures (AC3) > a server 401 maps to the generic invalid-credentials error (body never surfaced) 1231ms
+ ✓ src/auth/changePassword.test.ts > changeMasterPassword — failures (AC3) > maps a prelogin 429 to rate-limited and a rejected fetch to network, before any derivation 1ms
+ ✓ src/auth/changePassword.test.ts > changeMasterPassword — failures (AC3) > refuses unexpected KDF parameters from prelogin (protocol), before any derivation 1ms
+ ✓ src/auth/changePassword.test.ts > changeMasterPassword — failures (AC3) > a malformed 200 reply is a protocol error 1238ms
+
+ Test Files  4 passed (4)
+      Tests  54 passed (54)
+   Start at  21:58:04
+   Duration  14.17s (transform 661ms, setup 575ms, collect 1.71s, tests 18.01s, environment 1.67s, prepare 452ms)
+
