@@ -1,0 +1,14 @@
+
+> @password-manager/web@0.1.0 test:a11y /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/apps/web
+> vitest run --config vitest.a11y.config.ts
+
+
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/apps/web
+
+ ✓ src/a11y/routes.a11y.test.tsx (21 tests) 1231ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  11:11:28
+   Duration  2.66s (transform 270ms, setup 0ms, collect 632ms, tests 1.23s, environment 448ms, prepare 101ms)
+
