@@ -27,6 +27,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
+import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-t1c17cfc8-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -81,7 +82,7 @@ describe('t_1c17cfc8: /auth/refresh signs via getJwtSecret()', () => {
     const reg = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: { masterPassword: MPW, email: 'refresh.guard@example.test', username: 'refreshguard' },
+      payload: await legacyUnlockCompatRegisterBody({ masterPassword: MPW, email: 'refresh.guard@example.test', username: 'refreshguard' }),
     });
     expect(reg.statusCode).toBe(201);
     email = (reg.json() as { email: string }).email;

@@ -1,0 +1,111 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_d3d7ac3d/repo/apps/services/api
+
+ ✓ tests/auth/register.test.ts > BE-OPB-3: POST /auth/register — success (A §2.2, §2.3) > returns 201 with exactly { id, email, username, kdfParams } 35ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: POST /auth/register — success (A §2.2, §2.3) > lower-cases email and username before storing and replying 15ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: POST /auth/register — success (A §2.2, §2.3) > accepts kdfParams with the KDF_PARAMS keys in a different order 12ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: POST /auth/register — success (A §2.2, §2.3) > stores the client fields verbatim, KDF_PARAMS, and creates the vault 12ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: verifier storage (A §2.2) > stores a 32-byte serverSalt and verifierHash = HMAC-SHA256(serverSalt, authProof) 13ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: verifier storage (A §2.2) > negative: verifierHash matches neither another proof nor the nearest wrong constructions 42ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: verifier storage (A §2.2) > generates a fresh serverSalt per registration (same authProof → different salt and hash) 24ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: verifier storage (A §2.2) > serverSalt comes from the server, never from the client (a client serverSalt field is rejected) 4ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: security — authProof never stored, logged or echoed (A §2.2, §4.3, AR-2) > authProof is absent from the DB row, the DB files, the replies and the captured logs 20ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: security — authProof never stored, logged or echoed (A §2.2, §4.3, AR-2) > the 201 reply contains none of the submitted binary material 15ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: legacy `password` field on an otherwise valid body 4ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: legacy `masterPassword` field on an otherwise valid body 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: unknown top-level field 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: missing email 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: missing username 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: missing salt 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: missing kdfParams 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: missing verifierSecret 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: missing authProof 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: missing vaultKeyEncrypted 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: missing vaultKeyIv 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: missing vaultKeyTag 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams.memory weaker (32768) 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams.memory stronger (131072) 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams.iterations 2 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams.parallelism 1 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams.hashLength 16 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams.algorithm argon2i 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams.algorithm Argon2id (case) 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams.memory as string "65536" (no coercion) 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams.iterations 3.5 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams extra key 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams missing key 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams null 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams array 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: kdfParams string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: salt decodes to 15 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: salt decodes to 17 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: salt empty string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: salt not a string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: verifierSecret decodes to 31 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: verifierSecret decodes to 33 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: verifierSecret empty string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: verifierSecret not a string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: authProof decodes to 31 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: authProof decodes to 33 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: authProof empty string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: authProof not a string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyEncrypted decodes to 31 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyEncrypted decodes to 33 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyEncrypted empty string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyEncrypted not a string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyIv decodes to 11 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyIv decodes to 13 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyIv empty string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyIv not a string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyTag decodes to 15 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyTag decodes to 17 bytes 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyTag empty string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyTag not a string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: salt without padding 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: salt in base64url alphabet 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: salt with embedded whitespace 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: salt with invalid characters 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: vaultKeyTag non-canonical padding bits 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: email not an address 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: email with whitespace 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: email not a string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: username too short 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: username too long 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: username not a string 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: the legacy { masterPassword, email, username } body, naming the password field 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400: body is a JSON array 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > 400/415: non-JSON body 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: rejection cases — 400 (A §2.1) > error replies name fields only, never the submitted values 1ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: uniqueness — 409 (A §2.1) > 409 for a duplicate email, also when only the case differs; no row added 13ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: uniqueness — 409 (A §2.1) > 409 for a duplicate username, also when only the case differs; no row added 14ms
+ ✓ tests/auth/register.test.ts > BE-OPB-3: uniqueness — 409 (A §2.1) > 409 (not 500) when a concurrent registration wins between the pre-check and the insert 13ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > accepts canonical padded base64 of every A §2.1 size 3ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects missing padding 0ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects url-safe alphabet 0ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects embedded space 0ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects trailing newline 0ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects non-canonical padding bits 0ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects too much padding 0ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects empty string 1ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects non-string null 1ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects non-string undefined 0ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects non-string 42 0ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects non-string {} 0ms
+ ✓ tests/auth/register-body.unit.test.ts > decodeStrictBase64 (A §1.4: standard alphabet, padded, canonical) > rejects non-string ["QQ=="] 0ms
+ ✓ tests/auth/register-body.unit.test.ts > kdfParamsError (A §2.1: deep-equal KDF_PARAMS) > accepts an exact copy and a key-reordered copy 0ms
+ ✓ tests/auth/register-body.unit.test.ts > kdfParamsError (A §2.1: deep-equal KDF_PARAMS) > rejects loose equality ("65536" == 65536) — strict comparison only 1ms
+ ✓ tests/auth/register-body.unit.test.ts > kdfParamsError (A §2.1: deep-equal KDF_PARAMS) > rejects an extra key, a missing key and non-objects 0ms
+ ✓ tests/auth/register-body.unit.test.ts > kdfParamsError (A §2.1: deep-equal KDF_PARAMS) > does not treat inherited properties as present 0ms
+ ✓ tests/auth/register-body.unit.test.ts > disallowedFieldError > reports password fields before any other unknown field 0ms
+ ✓ tests/auth/register-body.unit.test.ts > disallowedFieldError > allows exactly the A §2.1 field set 0ms
+ ✓ tests/auth/register-body.unit.test.ts > validateRegisterBody > decodes a valid body to buffers of the exact sizes 1ms
+ ✓ tests/auth/register-body.unit.test.ts > validateRegisterBody > pins the A §2.1 sizes 16/32/32/12/16 (+ 32 for the wrapped key) 0ms
+ ✓ tests/auth/register-body.unit.test.ts > validateRegisterBody > rejects non-object bodies 0ms
+ ✓ tests/auth/register-body.unit.test.ts > validateRegisterBody > never echoes a submitted value in the error message 0ms
+
+ Test Files  2 passed (2)
+      Tests  101 passed (101)
+   Start at  17:35:20
+   Duration  1.72s (import 40%, tests 34%, transform 25%, worker 1%)
+
+exit=0
