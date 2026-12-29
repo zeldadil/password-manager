@@ -1,29 +1,59 @@
-# negative-real.sh — 2026-12-29T12:52:47Z — Hermes Agent v1.0.6 (2026.9.24) · stable · local bfc3c81caa28
-# installers from e2d958b (branch fix/t_c2e34c24-installer-pipefail); uncommitted changes to the installers (empty = none):
+# negative-real.sh — 2026-12-29T15:33:51Z — Hermes Agent v1.0.6 (2026.9.24) · stable · local bfc3c81caa28
+# installers from 00f4c95 (branch fix/t_c2e34c24-installer-pipefail); uncommitted changes to the installers (empty = none):
 
-## install-signoff-gate.sh · negtest (hook absent, marker only in a comment): exit 1 (expected != 0) — as expected
+## install-signoff-gate.sh · negtest (profile dir read-only: config.yaml cannot be patched, hook genuinely absent): exit 1 (expected != 0) — as expected
     | QA sign-off gate installer — APPLY · profiles root: <testroot>
-    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/qa-signoff-gate.sh
-    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/signoff-gate.mjs
+    | hook source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/qa-signoff-gate.sh
+    | gate source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/signoff-gate.mjs
     | 
     | ── negtest (<testroot>/negtest)
     |    copied qa-signoff-gate.sh + signoff-gate.mjs → <testroot>/negtest/agent-hooks/
-    |    config already carries the hook entry (idempotent no-op)
+    |    Traceback (most recent call last):
+    |      File "~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/patch-config.py", line 143, in <module>
+    |        sys.exit(main())
+    |                 ~~~~^^
+    |      File "~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/patch-config.py", line 132, in main
+    |        shutil.copy2(cfg_path, backup)
+    |        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+    |      File "~/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/shutil.py", line 529, in copy2
+    |        copyfile(src, dst, follow_symlinks=follow_symlinks)
+    |        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |      File "~/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/shutil.py", line 315, in copyfile
+    |        with open(dst, 'wb') as fdst:
+    |             ~~~~^^^^^^^^^^^
+    |    PermissionError: [Errno 13] Permission denied: '<testroot>/negtest/config.yaml.bak.20261229153352'
+    |    FAIL — patcher refused (exit 1); <testroot>/negtest/config.yaml NOT patched
     |    WARN — hermes config get hooks does not list the hook
     | 
     | Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
     | Kill switch: touch ~/.hermes/signoff-gate.disabled (allows every completion while present).
     | Next: scripts/qa/hooks/verify-signoff-gate.sh --all --live
-    real hermes view of negtest: {} 
+    real hermes lists qa-signoff-gate.sh in negtest: 0
+
+## install-signoff-gate.sh · comment (marker only in a comment → repaired since PR #167): exit 0 (expected 0) — as expected
+    | QA sign-off gate installer — APPLY · profiles root: <testroot>
+    | hook source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/qa-signoff-gate.sh
+    | gate source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/signoff-gate.mjs
+    | 
+    | ── comment (<testroot>/comment)
+    |    copied qa-signoff-gate.sh + signoff-gate.mjs → <testroot>/comment/agent-hooks/
+    |    patch-config: patched <testroot>/comment/config.yaml with pre_tool_call entry matcher ^kanban_complete$ → <testroot>/comment/agent-hooks/qa-signoff-gate.sh (timeout 30, fail_closed: true) (backup: <testroot>/comment/config.yaml.bak.20261229153401)
+    |    patched <testroot>/comment/config.yaml (fail_closed: true, hooks_auto_accept: true for non-TTY workers)
+    |    verified: hermes config get hooks lists the hook
+    | 
+    | Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
+    | Kill switch: touch ~/.hermes/signoff-gate.disabled (allows every completion while present).
+    | Next: scripts/qa/hooks/verify-signoff-gate.sh --all --live
+    real hermes lists qa-signoff-gate.sh in comment: 1
 
 ## install-signoff-gate.sh · postest (fresh real install, control): exit 0 (expected 0) — as expected
     | QA sign-off gate installer — APPLY · profiles root: <testroot>
-    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/qa-signoff-gate.sh
-    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/signoff-gate.mjs
+    | hook source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/qa-signoff-gate.sh
+    | gate source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/signoff-gate.mjs
     | 
     | ── postest (<testroot>/postest)
     |    copied qa-signoff-gate.sh + signoff-gate.mjs → <testroot>/postest/agent-hooks/
-    | patch-config: patched <testroot>/postest/config.yaml (backup: <testroot>/postest/config.yaml.bak.20261229125307)
+    |    patch-config: patched <testroot>/postest/config.yaml with pre_tool_call entry matcher ^kanban_complete$ → <testroot>/postest/agent-hooks/qa-signoff-gate.sh (timeout 30, fail_closed: true) (backup: <testroot>/postest/config.yaml.bak.20261229153410)
     |    patched <testroot>/postest/config.yaml (fail_closed: true, hooks_auto_accept: true for non-TTY workers)
     |    verified: hermes config get hooks lists the hook
     | 
@@ -33,12 +63,12 @@
 
 ## install-signoff-gate.sh · removed (entry deleted entirely → installer repairs it): exit 0 (expected 0) — as expected
     | QA sign-off gate installer — APPLY · profiles root: <testroot>
-    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/qa-signoff-gate.sh
-    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/signoff-gate.mjs
+    | hook source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/qa-signoff-gate.sh
+    | gate source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/signoff-gate.mjs
     | 
     | ── removed (<testroot>/removed)
     |    copied qa-signoff-gate.sh + signoff-gate.mjs → <testroot>/removed/agent-hooks/
-    | patch-config: patched <testroot>/removed/config.yaml (backup: <testroot>/removed/config.yaml.bak.20261229125332)
+    |    patch-config: patched <testroot>/removed/config.yaml with pre_tool_call entry matcher ^kanban_complete$ → <testroot>/removed/agent-hooks/qa-signoff-gate.sh (timeout 30, fail_closed: true) (backup: <testroot>/removed/config.yaml.bak.20261229153420)
     |    patched <testroot>/removed/config.yaml (fail_closed: true, hooks_auto_accept: true for non-TTY workers)
     |    verified: hermes config get hooks lists the hook
     | 
@@ -46,29 +76,59 @@
     | Kill switch: touch ~/.hermes/signoff-gate.disabled (allows every completion while present).
     | Next: scripts/qa/hooks/verify-signoff-gate.sh --all --live
 
-## install-secret-guard.sh · negtest (hook absent, marker only in a comment): exit 1 (expected != 0) — as expected
+## install-secret-guard.sh · negtest (profile dir read-only: config.yaml cannot be patched, hook genuinely absent): exit 1 (expected != 0) — as expected
     | secret-guard installer — APPLY · profiles root: <testroot>
-    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/secret-guard.sh
-    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/secret-guard.mjs
+    | hook source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/secret-guard.sh
+    | gate source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/secret-guard.mjs
     | 
     | ── negtest (<testroot>/negtest)
     |    copied secret-guard.sh + secret-guard.mjs → <testroot>/negtest/agent-hooks/
-    |    config already carries the hook entry (idempotent no-op)
+    |    Traceback (most recent call last):
+    |      File "~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/patch-config.py", line 143, in <module>
+    |        sys.exit(main())
+    |                 ~~~~^^
+    |      File "~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/patch-config.py", line 132, in main
+    |        shutil.copy2(cfg_path, backup)
+    |        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+    |      File "~/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/shutil.py", line 529, in copy2
+    |        copyfile(src, dst, follow_symlinks=follow_symlinks)
+    |        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |      File "~/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/shutil.py", line 315, in copyfile
+    |        with open(dst, 'wb') as fdst:
+    |             ~~~~^^^^^^^^^^^
+    |    PermissionError: [Errno 13] Permission denied: '<testroot>/negtest/config.yaml.bak.20261229153424'
+    |    FAIL — patcher refused (exit 1); <testroot>/negtest/config.yaml NOT patched
     |    WARN — hermes config get hooks does not list the hook
     | 
     | Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
     | Kill switch: touch ~/.hermes/secret-guard.disabled (allows every guarded call while present).
     | Next: scripts/qa/hooks/verify-secret-guard.sh --all --live
-    real hermes view of negtest: {} 
+    real hermes lists secret-guard.sh in negtest: 0
+
+## install-secret-guard.sh · comment (marker only in a comment → repaired since PR #167): exit 0 (expected 0) — as expected
+    | secret-guard installer — APPLY · profiles root: <testroot>
+    | hook source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/secret-guard.sh
+    | gate source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/secret-guard.mjs
+    | 
+    | ── comment (<testroot>/comment)
+    |    copied secret-guard.sh + secret-guard.mjs → <testroot>/comment/agent-hooks/
+    |    patch-config: patched <testroot>/comment/config.yaml with pre_tool_call entry matcher ^(kanban_comment|kanban_create|kanban_complete)$ → <testroot>/comment/agent-hooks/secret-guard.sh (timeout 30, fail_closed: true) (backup: <testroot>/comment/config.yaml.bak.20261229153433)
+    |    patched <testroot>/comment/config.yaml (fail_closed: true, hooks_auto_accept: true for non-TTY workers)
+    |    verified: hermes config get hooks lists the hook
+    | 
+    | Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
+    | Kill switch: touch ~/.hermes/secret-guard.disabled (allows every guarded call while present).
+    | Next: scripts/qa/hooks/verify-secret-guard.sh --all --live
+    real hermes lists secret-guard.sh in comment: 1
 
 ## install-secret-guard.sh · postest (fresh real install, control): exit 0 (expected 0) — as expected
     | secret-guard installer — APPLY · profiles root: <testroot>
-    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/secret-guard.sh
-    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/secret-guard.mjs
+    | hook source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/secret-guard.sh
+    | gate source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/secret-guard.mjs
     | 
     | ── postest (<testroot>/postest)
     |    copied secret-guard.sh + secret-guard.mjs → <testroot>/postest/agent-hooks/
-    | patch-config: patched <testroot>/postest/config.yaml (backup: <testroot>/postest/config.yaml.bak.20261229125437)
+    |    patch-config: patched <testroot>/postest/config.yaml with pre_tool_call entry matcher ^(kanban_comment|kanban_create|kanban_complete)$ → <testroot>/postest/agent-hooks/secret-guard.sh (timeout 30, fail_closed: true) (backup: <testroot>/postest/config.yaml.bak.20261229153443)
     |    patched <testroot>/postest/config.yaml (fail_closed: true, hooks_auto_accept: true for non-TTY workers)
     |    verified: hermes config get hooks lists the hook
     | 
@@ -78,12 +138,12 @@
 
 ## install-secret-guard.sh · removed (entry deleted entirely → installer repairs it): exit 0 (expected 0) — as expected
     | secret-guard installer — APPLY · profiles root: <testroot>
-    | hook source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/hooks/secret-guard.sh
-    | gate source:  ~/.hermes/kanban/workspaces/t_c2e34c24/repo/scripts/qa/secret-guard.mjs
+    | hook source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/hooks/secret-guard.sh
+    | gate source:  ~/.hermes/profiles/qa/cache/scratch/wt-c2e/scripts/qa/secret-guard.mjs
     | 
     | ── removed (<testroot>/removed)
     |    copied secret-guard.sh + secret-guard.mjs → <testroot>/removed/agent-hooks/
-    | patch-config: patched <testroot>/removed/config.yaml (backup: <testroot>/removed/config.yaml.bak.20261229125528)
+    |    patch-config: patched <testroot>/removed/config.yaml with pre_tool_call entry matcher ^(kanban_comment|kanban_create|kanban_complete)$ → <testroot>/removed/agent-hooks/secret-guard.sh (timeout 30, fail_closed: true) (backup: <testroot>/removed/config.yaml.bak.20261229153455)
     |    patched <testroot>/removed/config.yaml (fail_closed: true, hooks_auto_accept: true for non-TTY workers)
     |    verified: hermes config get hooks lists the hook
     | 

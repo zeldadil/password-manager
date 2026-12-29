@@ -29,7 +29,8 @@ W="$(mktemp -d "${TMPDIR:-/tmp}/tc2-stub-XXXXXX")"
 # Mini repo: installers from SRC_REF (or the working tree), everything else from the tree.
 M="${W}/repo"
 mkdir -p "${M}/scripts/qa/hooks" "${W}/bin"
-for f in qa-signoff-gate.sh secret-guard.sh patch-config.py; do cp "${REPO}/scripts/qa/hooks/${f}" "${M}/scripts/qa/hooks/${f}"; done
+# patch-hook-entry.py: shared insertion planner used by patch-config.py since PR #167 (t_5303ac51).
+for f in qa-signoff-gate.sh secret-guard.sh patch-config.py patch-hook-entry.py; do cp "${REPO}/scripts/qa/hooks/${f}" "${M}/scripts/qa/hooks/${f}"; done
 for f in signoff-gate.mjs secret-guard.mjs; do cp "${REPO}/scripts/qa/${f}" "${M}/scripts/qa/${f}"; done
 for f in install-signoff-gate.sh install-secret-guard.sh; do
   if [ -n "${SRC_REF}" ]; then git -C "${REPO}" show "${SRC_REF}:scripts/qa/hooks/${f}" > "${M}/scripts/qa/hooks/${f}"; else cp "${REPO}/scripts/qa/hooks/${f}" "${M}/scripts/qa/hooks/${f}"; fi
@@ -44,7 +45,7 @@ case "$1 $2 $3" in
     while IFS= read -r l; do
       printf '%s\n' "$l" 2>/dev/null || exit 120   # real CLI: BrokenPipeError → exit 120
       sleep 0.02
-    done < <(grep -v '^[[:space:]]*#' "${HERMES_HOME}/config.yaml")
+    done < <(grep -v '^[[:space:]]*#' "${HERMES_HOME}/config.yaml" | if [ -n "${STUB_HIDE:-}" ]; then grep -vF "${STUB_HIDE}"; else cat; fi)
     exit "${STUB_CFG_RC:-0}" ;;
   *) echo "stub: unsupported $*" >&2; exit 9 ;;
 esac
@@ -71,10 +72,14 @@ for pair in "install-signoff-gate.sh:qa-signoff-gate.sh" "install-secret-guard.s
   printf 'model:\n  default: stub\n' > "${W}/profiles/p/config.yaml"
   run_case "${inst}" "${marker}" "present" 0 --profile p --apply
   run_case "${inst}" "${marker}" "rerun" 0 --profile p --apply
-  # Remove the hook entry, keep the marker only in a comment → installer takes the
-  # idempotent no-op path, so only the post-check can catch the missing hook.
+  # Since PR #167 a hook entry removed by hand (marker left only in a comment) is
+  # REPAIRED: the patcher appends the entry again → exit 0 and the hook is listed.
   printf 'model:\n  default: stub\n# %s entry removed by hand (negative test)\nhooks_auto_accept: true\n' "${marker}" > "${W}/profiles/p/config.yaml"
-  run_case "${inst}" "${marker}" "absent" nz --profile p --apply
+  run_case "${inst}" "${marker}" "comment-marker-repaired" 0 --profile p --apply
+  # Post-install check, negative: the entry is written but hermes does not list it
+  # (stub hides it) → the installer must exit != 0, "does not list the hook".
+  printf 'model:\n  default: stub\n' > "${W}/profiles/p/config.yaml"
+  STUB_HIDE="${marker}" run_case "${inst}" "${marker}" "absent-for-hermes" nz --profile p --apply
   printf 'model:\n  default: stub\n' > "${W}/profiles/p/config.yaml"
   STUB_CFG_RC=120 run_case "${inst}" "${marker}" "hermes-fails" nz --profile p --apply
   printf 'model:\n  default: stub\n' > "${W}/profiles/q/config.yaml"

@@ -1,12 +1,12 @@
-# verifiers-real.sh — 2026-12-29T12:52:41Z — fixed: e2d958b · pre-fix: d0e53ff
+# verifiers-real.sh — 2026-12-29T15:38:28Z — fixed: 00f4c95 · pre-fix: d0e53ff
 
-## verify-secret-guard.sh (pre-fix) --all: exit 1 · verification: 65 ok · 21 FAIL
+## verify-secret-guard.sh (pre-fix) --all: exit 1 · verification: 64 ok · 21 FAIL
     | FAIL - hermes hooks doctor reports issues — see /tmp/secret-guard-doctor-architect.txt
     | FAIL - matcher does not reference kanban_comment
-    | FAIL - hermes config get hooks does not resolve the hook for this profile
     | FAIL - hermes hooks doctor reports issues — see /tmp/secret-guard-doctor-backend.txt
-    | FAIL - hermes config get hooks does not resolve the hook for this profile
     | FAIL - hermes hooks doctor reports issues — see /tmp/secret-guard-doctor-browser.txt
+    | FAIL - hermes config get hooks does not resolve the hook for this profile
+    | FAIL - hermes hooks list does not show the hook
     | FAIL - hermes hooks doctor reports issues — see /tmp/secret-guard-doctor-docs.txt
     | FAIL - hook missing or not executable: ~/.hermes/profiles/duckai/agent-hooks/secret-guard.sh
     | FAIL - gate logic missing: ~/.hermes/profiles/duckai/agent-hooks/secret-guard.mjs
@@ -15,10 +15,10 @@
     | FAIL - hermes config get hooks does not resolve the hook for this profile
     | FAIL - hermes hooks list does not show the hook
     | FAIL - matcher does not reference kanban_comment
-    | FAIL - hermes hooks list does not show the hook
     | FAIL - hermes hooks doctor reports issues — see /tmp/secret-guard-doctor-frontend.txt
     | FAIL - hermes hooks doctor reports issues — see /tmp/secret-guard-doctor-product.txt
     | FAIL - matcher does not reference kanban_comment
+    | FAIL - hermes hooks list does not show the hook
     | FAIL - hermes hooks doctor reports issues — see /tmp/secret-guard-doctor-qa.txt
     | FAIL - hermes hooks list does not show the hook
     | FAIL - hermes hooks doctor reports issues — see /tmp/secret-guard-doctor-rex-lab.txt

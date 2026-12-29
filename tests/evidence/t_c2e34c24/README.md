@@ -53,9 +53,9 @@ Same pattern fixed wherever a status depended on a `… | grep -q` pipeline in `
 | script → output | what | result |
 |---|---|---|
 | `root-cause.sh` → `root-cause.txt` | real CLI, profile backend, read-only: strace of writes, exit status on a closed pipe, old pipe test vs capture ×10 | 2 writes; exit 120; old `ABSENT(120)` 1/10, capture 0/10 false negatives |
-| `stub-cases.sh` → `stub-cases.txt` | both installers vs a fake profile root and a stub hermes that makes the race deterministic; 5 cases each | 10/10 as expected |
+| `stub-cases.sh` → `stub-cases.txt` | both installers vs a fake profile root and a stub hermes that makes the race deterministic; 6 cases each (present, rerun, comment-marker repaired, hook absent for hermes, hermes fails, dry run) | 12/12 as expected |
 | `SRC_REF=d0e53ff stub-cases.sh` → `stub-cases.pre-fix.txt` | same cases on the pre-fix installers (red control) | `present` and `rerun` fail with the field message `does not list the hook yet` (4 misbehaving cases); the negative cases still fail as they should |
-| `negative-real.sh` → `negative-real.txt` | **AC2 negative**, real hermes, throw-away test profiles: hook entry removed with the marker left in a comment (the installer's idempotent no-op path, so only the post-check can catch it), plus a fresh-install control and a delete-then-repair case, for both installers | negtest exit 1 ×2 (`does not list the hook`); controls exit 0 ×4 |
+| `negative-real.sh` → `negative-real.txt` | **AC2 negative**, real hermes, throw-away test profiles: profile directory read-only so config.yaml cannot be patched (hook genuinely absent) → exit 1 and real hermes lists 0; plus the comment-marker repair, a fresh install and a removed-entry repair as controls | 8/8 as expected |
 | `positive-real-5x.sh` → `positive-real-5x.txt` | **AC2 positive**, real team profiles, `--apply` ×5 per installer | 10/10 runs exit 0, `verified 8/8`, 0 WARN; config.yaml and installed files byte-identical before/after (full sha256 listed). An earlier full run (12:42Z, digests printed as `name=<hex>`, reformatted because that layout trips default-rule gitleaks) was also 10/10 exit 0, so 20 clean `--apply` runs on the real profiles in total; only the second transcript is committed |
 | `verifiers-real.sh` → `verifiers-real.txt` | touched verifiers, real profiles, read-only, pre-fix vs fixed back to back | see below |
 | `no-pipe-grep-q.sh [ref]` → `no-pipe-grep-q{,.pre-fix}.txt` | static guard | 18 → 0 |
@@ -86,6 +86,32 @@ is the same as with `--profile`.
   - `matcher does not reference kanban_comment` on backend, frontend and qa: the verifier's regex requires a quoted
     `matcher: "…"`, and those configs have it unquoted.
   - `duckai` has no secret-guard.
+
+## Update after PR #167 (merge of master into this branch)
+
+PR #167 (`t_5303ac51`, merged first) fixed the same post-install check with `hooks_out="$(… || true)"` and also
+changed the patch flow (`patch-config.py` honours `--hook-marker`/`--matcher` and appends through the new shared
+planner `patch-hook-entry.py`). The merge kept this branch's check, which is stricter: a failing
+`hermes config get hooks` is reported as such (`hermes config get hooks failed (exit N)`) instead of being folded into
+"does not list the hook". All other #167 changes are taken as they are.
+
+Effects on the evidence, re-run on the merged head:
+
+- `stub-cases.sh` copies `patch-hook-entry.py` into its mini repo (without it the patcher refuses, exit 3, and the
+  installer correctly fails closed). The old `absent` case (marker left only in a comment) is now **repaired** by the
+  patcher since #167, so it became `comment-marker-repaired` (expect 0). The post-check negative is a new
+  `absent-for-hermes` case: the entry is written but the stub hermes does not list it, so the installer must exit 1.
+- `negative-real.sh`: same reason, the comment-marker case moved to `comment` (repaired, real hermes lists the hook).
+  The real negative is now a profile whose directory is read-only: config.yaml cannot be patched, real hermes lists
+  0 hooks, and the installer exits 1. A hook that is really absent after the install still fails `--apply`.
+- `positive-real-5x.sh`: 10/10 runs exit 0, `verified 8/8`, 0 WARN, no byte mismatch.
+- `root-cause.sh`: 0/10 false negatives this time for both tests. The race is timing dependent; the deterministic
+  replay is `stub-cases.txt`.
+- `no-pipe-grep-q.sh`: 0 pipe-to-`grep -q` status tests in `scripts/qa/hooks/*.sh`.
+- `verifiers-real.sh`: verify-secret-guard --all 64 ok · 21 FAIL before → 71 ok · 17 FAIL after (the 4 false FAILs of this defect are gone; the 17 left are the pre-existing doctor-tolerance, matcher-regex and duckai items listed above); verify-merge-guard --all 74 ok · 0 FAIL on both sides.
+
+`stub-cases.pre-fix.txt` and `no-pipe-grep-q.pre-fix.txt` are the original red controls (pre-fix installers at
+`d0e53ff`) and are kept unchanged.
 
 ## Reproduce
 
