@@ -1,0 +1,51 @@
+# 2026-12-29T14:45:54Z · branch HEAD b4a2a48984e3420509eab60cbea961990fde107c · snapshot /home/sap/.hermes/profiles/qa/cache/scratch/t_cb30e3ef-ev.144553/board.db
+# wrapper sha256 c1c4d143b9b85918c6a7e0a6535bf72bfb2b51c1a665424b2b8aca6c26c6db2c · stale-check sha256 b357accfb14aa39e08d26523e727438064dae9f8248bb7bdf7b4200854a35a82
+# before: AUDIT-RUN-FAILED on t_9c3f521a in snapshot = 0 · AUDIT MISSING = 0
+
+=== A1: invalid credential, no clone yet ===
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/zeldadil/qa-no-such-repo.git/'
+qa-weekly-signoff-audit: AUDIT-RUN-FAILED posted on t_9c3f521a (git clone failed (exit 128): remote: Invalid username or token. Password authentication is not supported for Git operations. fatal: Authentication failed for 'https://github.com/zeldadil/qa-no-such-repo.git/')
+wrapper exit=128
+newest qa comment: 1172 | AUDIT-RUN-FAILED: 2026-12-29T14:45:54Z / the weekly audit did not complete: git clone failed (exit 128): remote: Invalid username or token. Password authentication is not supported for Git operations. fatal: Authentication failed for 'https://github.com/zeldadil/qa-no-such-repo.git/' / This is not a run: check-stale keeps counting from the last AUDIT-RUN stamp.
+credential leaked into the notice: 0
+
+=== A2: invalid credential, existing clone (fetch fails) ===
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/zeldadil/qa-no-such-repo.git/'
+qa-weekly-signoff-audit: AUDIT-RUN-FAILED posted on t_9c3f521a (git fetch failed (exit 128): remote: Invalid username or token. Password authentication is not supported for Git operations. fatal: Authentication failed for 'https://github.com/zeldadil/qa-no-such-repo.git/')
+wrapper exit=128
+newest qa comment: 1173 | AUDIT-RUN-FAILED: 2026-12-29T14:46:00Z / the weekly audit did not complete: git fetch failed (exit 128): remote: Invalid username or token. Password authentication is not supported for Git operations. fatal: Authentication failed for 'https://github.com/zeldadil/qa-no-such-repo.git/' / This is not a run: check-stale keeps counting from the last AUDIT-RUN stamp.
+credential leaked into the notice: 0
+AUDIT-RUN-FAILED count now: 2 (expected before+2)
+
+=== B: success path (gate with QA_GATE_GITHUB=off), real clone URL ===
+signoff-audit-local: AUDIT-RUN: 2026-12-29T14:46:06Z · gate exit 1 · 86 card(s) with findings · 57 notice(s) posted, 29 already posted · report /home/sap/.hermes/profiles/qa/cache/scratch/t_cb30e3ef-ev.144553/stateB/reports/qa-signoff-audit-20261229T144606Z.txt
+wrapper exit=0
+AUDIT-RUN: 7 → 8 · AUDIT-RUN-FAILED: 2 → 2 (expected +1 / +0)
+newest qa comment: 1231 | AUDIT-RUN: 2026-12-29T14:46:06Z / result: FAIL (gate exit 1, --fail-on-a11) / revision audited: origin/master @ c1e7cc85b7e6de5d9b872b07eeaaeafd074f1011 / board: /home/sap/.hermes/profiles/qa/c
+
+=== C1: check-stale, real, live board (read only) ===
+AUDIT OK: last AUDIT-RUN: 2026-12-29T14:24:44Z (0.0 days ago, limit 8)
+stale-check exit=0
+live comments on t_9c3f521a: 8 → 8 (no write; HERMES bin is /bin/false anyway)
+
+=== C2: check-stale on the snapshot, clock = 2027-01-08T14:50:37Z ===
+AUDIT MISSING: no AUDIT-RUN: stamp on t_9c3f521a newer than 8 days (last: 2026-12-29T14:46:06Z, 10.0 days ago)
+qa-audit-stale-check: 'AUDIT MISSING 2027-01-08' posted on t_9c3f521a
+stale-check exit=1
+newest qa comment: 1232 | AUDIT MISSING 2027-01-08 / AUDIT MISSING: no AUDIT-RUN: stamp on t_9c3f521a newer than 8 days (last: 2026-12-29T14:46:06Z, 10.0 days ago) / The weekly sign-off audit (qa cron qa-weekly-signoff-audit) has not posted an AUDIT-RUN stamp within 8 days. Check the job: hermes -p qa cron list. Look for an AUDIT-RUN-FAILED notice on this card for the cause.
+--- same day again:
+AUDIT MISSING: no AUDIT-RUN: stamp on t_9c3f521a newer than 8 days (last: 2026-12-29T14:46:06Z, 10.0 days ago)
+qa-audit-stale-check: 'AUDIT MISSING 2027-01-08' already posted on t_9c3f521a today
+stale-check exit=1
+AUDIT MISSING count: 1 (expected 1)
+
+=== C3: check-stale with no clone (fallback read), clock = 2027-01-09T14:50:41Z ===
+AUDIT MISSING: no AUDIT-RUN: stamp on t_9c3f521a newer than 8 days (last: 2026-12-29T14:46:06Z; fallback read, no clone at /home/sap/.hermes/profiles/qa/cache/scratch/t_cb30e3ef-ev.144553/empty/clone)
+qa-audit-stale-check: 'AUDIT MISSING 2027-01-09' posted on t_9c3f521a
+stale-check exit=1
+newest qa comment: 1233 | AUDIT MISSING 2027-01-09 / AUDIT MISSING: no AUDIT-RUN: stamp on t_9c3f521a newer than 8 days (last: 2026-12-29T14:46:06Z; fallback read, no clone at /home/sap/.hermes/profiles/qa/cache/scratch/t_cb30e3ef-ev.144553/empty/clone) / The weekly sign-off audit (qa cron qa-weekly-signoff-audit) has not posted an AUDIT-RUN stamp within 8 days. Check the job: hermes -p qa cron list. Look for an AUD
+
+=== live board untouched by A/B/C2/C3 ===
+live AUDIT-RUN-FAILED / AUDIT MISSING on t_9c3f521a: 0
