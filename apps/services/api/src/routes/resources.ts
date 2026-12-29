@@ -63,12 +63,25 @@
  * AR-2: no secret ever reaches a log line or an error message — every
  * ciphertext/iv/tag field is treated as opaque bytes, in one direction
  * only (base64 decode on write, base64 encode on read).
+ *
+ * Client-chosen id and secret-format checks (BE-RES-2, t_7d75c413,
+ * ADR-010 §5/§9/§10):
+ *  - POST requires `id`, a canonical lowercase UUID v4 the client generated
+ *    (it is bound into the secret's AAD, §4). Missing/malformed → 400 on
+ *    `/id`. An id that already exists anywhere — any vault, soft-deleted or
+ *    not — → 409 on `/id`, the same response whoever owns it. The server
+ *    never replaces the id.
+ *  - POST and PATCH strict-decode the secret fields: secretIv = 12 bytes,
+ *    secretTag = 16 bytes, secretCiphertext >= 1 byte, else 400 naming the
+ *    field (resource-body.ts, run as a preValidation hook on the raw body).
+ *  - A secretIv already stored in the same vault (unique index
+ *    uq_resources_vault_secret_iv) → 409 on `/secretIv` + a `warn` log line
+ *    `securityEvent: 'resource_secret_iv_reuse'` carrying ids only.
  */
 
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { randomUUID } from 'node:crypto';
+import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
-import { db } from '../db';
+import { db, type Db } from '../db';
 import { folders, permissions, resourceTags, resources, tags } from '../schema';
 import { httpError } from '../middleware/error-handler';
 import { requireActiveSession, requireOwnVault } from '../middleware/auth-guard';
@@ -78,6 +91,12 @@ import {
   applyFolderPermissionMask,
   type PermissionLevel,
 } from '../services/permissions';
+import {
+  resourceIdError,
+  validateSecretFields,
+  type DecodedSecretFields,
+  type ResourceBodyError,
+} from './resource-body';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -85,6 +104,8 @@ const RESOURCE_TYPES = ['password-and-description', 'username-password-uri'] as 
 type ResourceType = (typeof RESOURCE_TYPES)[number];
 
 export interface CreateResourceBody {
+  /** Client-generated canonical lowercase UUID v4 (ADR-010 §5). */
+  id: string;
   vaultId?: string;
   name: string;
   username?: string | null;
@@ -324,6 +345,62 @@ const METADATA_SCHEMA_PROPS = {
   tagIds: { type: 'array', items: { type: 'string' } },
 } as const;
 
+// ─── ADR-010 §5/§9/§10 helpers (BE-RES-2) ───────────────────────────────────
+
+/** A 400 that flows through the global error handler exactly like an Ajv
+ * validation failure: ADR-004 envelope, `field` = the offending field. */
+function badRequest(error: ResourceBodyError): FastifyError {
+  const err = new Error('Invalid resource body') as FastifyError & { validation?: unknown };
+  err.statusCode = 400;
+  err.code = 'FST_ERR_VALIDATION';
+  err.validation = [
+    { keyword: 'adr-010', schemaPath: '', params: {}, instancePath: error.field, message: error.message },
+  ];
+  return err;
+}
+
+/** Secret fields decoded once by the preValidation hook, read by the handler. */
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+const decodedSecrets = new WeakMap<FastifyRequest, DecodedSecretFields>();
+
+function secretsOf(request: FastifyRequest): DecodedSecretFields {
+  return decodedSecrets.get(request) ?? {};
+}
+
+/** Same 409 whatever vault holds the id: no field value, no owner, no hint
+ * whether the id is the caller's own (ADR-010 §5, AC1). */
+function idConflict(): FastifyError {
+  return httpError(409, 'resource id already exists', '/id');
+}
+
+/**
+ * ADR-010 §10 / SEC-001 D4: a reused IV under the vault key is rejected and
+ * logged as a security event. The log line carries ids and the operation
+ * only — never the IV, ciphertext, tag or any other body value (AR-2).
+ */
+function ivReuse(
+  request: FastifyRequest,
+  ctx: { operation: 'create' | 'update'; userId: string; vaultId: string; resourceId: string },
+): FastifyError {
+  request.log.warn(
+    { securityEvent: 'resource_secret_iv_reuse', ...ctx },
+    'security event: resource secret IV reuse rejected (ADR-010 §10)',
+  );
+  return httpError(409, 'secretIv already used in this vault', '/secretIv');
+}
+
+/** True when `iv` is already stored for ANY resource of `vaultId`, deleted or
+ * not, the resource being edited included (re-encryption needs a fresh IV,
+ * ADR-010 §2). Must run inside the write transaction. */
+function ivTaken(tx: Tx, vaultId: string, iv: Buffer): boolean {
+  const hit = tx
+    .select({ id: resources.id })
+    .from(resources)
+    .where(and(eq(resources.vaultId, vaultId), eq(resources.secretIv, iv)))
+    .get();
+  return hit !== undefined;
+}
+
 // ─── Plugin ─────────────────────────────────────────────────────────────────
 
 export function resourcesPlugin(server: FastifyInstance): void {
@@ -381,9 +458,17 @@ export function resourcesPlugin(server: FastifyInstance): void {
       schema: {
         body: {
           type: 'object',
-          required: ['name', 'type', 'secretCiphertext', 'secretIv', 'secretTag'],
-          properties: { vaultId: { type: 'string' }, ...METADATA_SCHEMA_PROPS },
+          required: ['id', 'name', 'type', 'secretCiphertext', 'secretIv', 'secretTag'],
+          properties: { id: { type: 'string' }, vaultId: { type: 'string' }, ...METADATA_SCHEMA_PROPS },
         },
+      },
+      // ADR-010 §5 + §9 on the raw body, before Ajv coercion (resource-body.ts).
+      preValidation: async (request) => {
+        const idError = resourceIdError(request.body);
+        if (idError) throw badRequest(idError);
+        const secrets = validateSecretFields(request.body, 'create');
+        if (!secrets.ok) throw badRequest(secrets.error);
+        decodedSecrets.set(request, secrets.value);
       },
     },
     async (request, reply) => {
@@ -412,9 +497,12 @@ export function resourcesPlugin(server: FastifyInstance): void {
       const tagIds = body.tagIds ?? [];
       await validateTagIds(vault.id, tagIds);
 
+      // ADR-010 §5: the id is the client's, stored as sent — the server never
+      // replaces it (the client already bound it into the secret's AAD, §4).
+      const id = body.id;
+      const secret = secretsOf(request);
       const now = new Date();
-      const id = randomUUID();
-      await db.insert(resources).values({
+      const values: typeof resources.$inferInsert = {
         id,
         vaultId: vault.id,
         ownerId: userId,
@@ -425,9 +513,9 @@ export function resourcesPlugin(server: FastifyInstance): void {
         uri: metadataEncrypted ? null : (body.uri ?? null),
         description: metadataEncrypted ? null : (body.description ?? null),
         type: body.type,
-        secretCiphertext: b64ToBuffer(body.secretCiphertext, 'secretCiphertext'),
-        secretIv: b64ToBuffer(body.secretIv, 'secretIv'),
-        secretTag: b64ToBuffer(body.secretTag, 'secretTag'),
+        secretCiphertext: secret.secretCiphertext!,
+        secretIv: secret.secretIv!,
+        secretTag: secret.secretTag!,
         metadataEncrypted,
         metadataCiphertext: metadataEncrypted
           ? b64ToBuffer(body.metadataCiphertext!, 'metadataCiphertext')
@@ -438,7 +526,31 @@ export function resourcesPlugin(server: FastifyInstance): void {
         folderId,
         createdAt: now,
         updatedAt: now,
-      });
+      };
+
+      // Checks + insert in one IMMEDIATE transaction: the write lock is taken
+      // up front, so two concurrent creates cannot both pass the checks. The
+      // primary key and uq_resources_vault_secret_iv stay the DB-level
+      // invariant underneath.
+      //  1. id present ANYWHERE (any vault, deleted or not) → 409, identical
+      //     for every owner, so it reveals nothing about another vault (§5).
+      //     Checked first so that a client retrying the same create after a
+      //     lost response gets this plain conflict, not an IV-reuse alarm.
+      //  2. IV reuse in the caller's own vault → 409 + security event (§10).
+      const outcome = db.transaction(
+        (tx) => {
+          const existing = tx.select({ id: resources.id }).from(resources).where(eq(resources.id, id)).get();
+          if (existing) return 'id-conflict' as const;
+          if (ivTaken(tx, vault.id, values.secretIv as Buffer)) return 'iv-reuse' as const;
+          tx.insert(resources).values(values).run();
+          return 'created' as const;
+        },
+        { behavior: 'immediate' },
+      );
+      if (outcome === 'id-conflict') throw idConflict();
+      if (outcome === 'iv-reuse') {
+        throw ivReuse(request, { operation: 'create', userId, vaultId: vault.id, resourceId: id });
+      }
 
       if (tagIds.length > 0) {
         await setResourceTags(id, tagIds);
@@ -462,6 +574,12 @@ export function resourcesPlugin(server: FastifyInstance): void {
       config: { operationId: 'UpdateResource' },
       schema: {
         body: { type: 'object', properties: { ...METADATA_SCHEMA_PROPS } },
+      },
+      // ADR-010 §9 on the raw body: only the secret fields present are checked.
+      preValidation: async (request) => {
+        const secrets = validateSecretFields(request.body, 'update');
+        if (!secrets.ok) throw badRequest(secrets.error);
+        decodedSecrets.set(request, secrets.value);
       },
     },
     async (request, reply) => {
@@ -497,11 +615,10 @@ export function resourcesPlugin(server: FastifyInstance): void {
       if (body.type !== undefined) updates.type = body.type;
       if (body.favorite !== undefined) updates.favorite = body.favorite;
       if (body.folderId !== undefined) updates.folderId = body.folderId;
-      if (body.secretCiphertext !== undefined) {
-        updates.secretCiphertext = b64ToBuffer(body.secretCiphertext, 'secretCiphertext');
-      }
-      if (body.secretIv !== undefined) updates.secretIv = b64ToBuffer(body.secretIv, 'secretIv');
-      if (body.secretTag !== undefined) updates.secretTag = b64ToBuffer(body.secretTag, 'secretTag');
+      const secret = secretsOf(request);
+      if (secret.secretCiphertext) updates.secretCiphertext = secret.secretCiphertext;
+      if (secret.secretIv) updates.secretIv = secret.secretIv;
+      if (secret.secretTag) updates.secretTag = secret.secretTag;
 
       if (body.metadataEncrypted !== undefined) updates.metadataEncrypted = metadataEncrypted;
       if (metadataEncrypted) {
@@ -530,7 +647,27 @@ export function resourcesPlugin(server: FastifyInstance): void {
         }
       }
 
-      await db.update(resources).set(updates).where(eq(resources.id, resource.id));
+      // ADR-010 §10: a new secretIv must not already be stored in the
+      // resource's vault — this resource's own current IV included, since a
+      // re-encryption always draws a fresh IV (§2). Check + update share one
+      // IMMEDIATE transaction, like the create path.
+      const newIv = secret.secretIv;
+      const outcome = db.transaction(
+        (tx) => {
+          if (newIv && ivTaken(tx, resource.vaultId, newIv)) return 'iv-reuse' as const;
+          tx.update(resources).set(updates).where(eq(resources.id, resource.id)).run();
+          return 'updated' as const;
+        },
+        { behavior: 'immediate' },
+      );
+      if (outcome === 'iv-reuse') {
+        throw ivReuse(request, {
+          operation: 'update',
+          userId,
+          vaultId: resource.vaultId,
+          resourceId: resource.id,
+        });
+      }
 
       if (body.tagIds !== undefined) {
         await setResourceTags(resource.id, body.tagIds);

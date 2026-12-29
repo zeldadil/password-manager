@@ -30,6 +30,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { syntheticAccount } from './helpers/pm-v1-register';
+import { freshIvB64, newResourceId } from './helpers/resource-fixtures';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be003k-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -77,12 +78,13 @@ describe('BE-003k: Security — resource/folder/permission domain', () => {
   }
 
   const basePayload = () => ({
+    id: newResourceId(),
     name: 'Security Test Entry',
     type: 'username-password-uri' as const,
     username: 'octocat',
     uri: 'https://example.test',
     secretCiphertext: FAKE_SECRET_B64,
-    secretIv: FAKE_IV_B64,
+    secretIv: freshIvB64(),
     secretTag: FAKE_TAG_B64,
   });
 
@@ -353,23 +355,23 @@ describe('BE-003k: Security — resource/folder/permission domain', () => {
       expect(res.statusCode).toBe(400);
     });
 
-    it('garbage (non-empty, non-base64-alphabet) content is accepted as an opaque blob — intentional, since the server never interprets it', async () => {
-      // Node's Buffer.from(x, 'base64') never throws — it lenient-decodes,
-      // silently skipping characters outside the base64 alphabet. The API
-      // does not add its own well-formedness check on top, because it has
-      // no reason to: it never decrypts secretCiphertext, so a malformed
-      // value is functionally identical to a valid one from the server's
-      // perspective — both are opaque bytes it stores and returns
-      // unchanged. Real corruption is caught client-side, at decrypt time
-      // (packages/crypto), which is where it can actually be acted on.
-      const { accessToken } = await registerAndUnlock('tamper-garbage-accepted');
+    it('garbage (non-base64-alphabet) secretCiphertext is rejected with 400 naming the field (ADR-010 §9, BE-RES-2)', async () => {
+      // Superseded behavior: before ADR-010, Buffer.from(x, 'base64') lenient-
+      // decoded garbage and the API stored it as an opaque blob (201). ADR-010
+      // §9 makes the server decode the secret fields STRICTLY (standard padded
+      // base64, canonical) and check their sizes. The server still never
+      // decrypts — this is a wire-format check, not a tamper check.
+      const { accessToken } = await registerAndUnlock('tamper-garbage-rejected');
       const res = await server.inject({
         method: 'POST',
         url: '/api/v1/resources',
         headers: { authorization: `Bearer ${accessToken}` },
         payload: { ...basePayload(), secretCiphertext: '!!!not-valid-base64-content!!!' },
       });
-      expect(res.statusCode).toBe(201);
+      expect(res.statusCode).toBe(400);
+      expect((res.json() as { body: { errors: Array<{ field: string }> } }).body.errors[0]!.field).toBe(
+        '/secretCiphertext',
+      );
     });
   });
 });

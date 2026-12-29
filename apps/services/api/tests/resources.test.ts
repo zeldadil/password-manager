@@ -25,6 +25,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { syntheticAccount } from './helpers/pm-v1-register';
+import { freshIvB64, newResourceId } from './helpers/resource-fixtures';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be003b-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -155,13 +156,15 @@ describe('BE-003b: POST/GET/PATCH/DELETE /api/v1/resources', () => {
     return (res.json() as { body: { vaultId: string } }).body.vaultId;
   }
 
+  // ADR-010 §5/§10 (BE-RES-2): a client-chosen id and a fresh IV per create.
   const basePayload = () => ({
+    id: newResourceId(),
     name: 'Work Login',
     type: 'username-password-uri' as const,
     username: 'octocat',
     uri: 'https://example.test',
     secretCiphertext: FAKE_SECRET_B64,
-    secretIv: FAKE_IV_B64,
+    secretIv: freshIvB64(),
     secretTag: FAKE_TAG_B64,
   });
 
@@ -200,11 +203,12 @@ describe('BE-003b: POST/GET/PATCH/DELETE /api/v1/resources', () => {
   describe('POST /api/v1/resources', () => {
     it('creates a resource with plaintext metadata (metadataEncrypted=false, the default)', async () => {
       const { accessToken } = await registerAndUnlock('create-plain');
+      const payload = basePayload();
       const res = await server.inject({
         method: 'POST',
         url: '/api/v1/resources',
         headers: { authorization: `Bearer ${accessToken}` },
-        payload: basePayload(),
+        payload,
       });
       expect(res.statusCode).toBe(201);
       const envelope = res.json() as { header: { status: string }; body: Record<string, unknown> };
@@ -217,7 +221,7 @@ describe('BE-003b: POST/GET/PATCH/DELETE /api/v1/resources', () => {
       expect(resource.metadataEncrypted).toBe(false);
       expect(resource.metadataCiphertext).toBeNull();
       expect(resource.secretCiphertext).toBe(FAKE_SECRET_B64);
-      expect(resource.secretIv).toBe(FAKE_IV_B64);
+      expect(resource.secretIv).toBe(payload.secretIv);
       expect(resource.secretTag).toBe(FAKE_TAG_B64);
       expect(resource.favorite).toBe(false);
       expect(resource.folderId).toBeNull();
@@ -233,11 +237,12 @@ describe('BE-003b: POST/GET/PATCH/DELETE /api/v1/resources', () => {
         url: '/api/v1/resources',
         headers: { authorization: `Bearer ${accessToken}` },
         payload: {
+          id: newResourceId(),
           name: 'Encrypted Entry',
           type: 'password-and-description',
           username: 'this-should-be-ignored',
           secretCiphertext: FAKE_SECRET_B64,
-          secretIv: FAKE_IV_B64,
+          secretIv: freshIvB64(),
           secretTag: FAKE_TAG_B64,
           metadataEncrypted: true,
           metadataCiphertext: FAKE_SECRET_B64,
@@ -264,10 +269,11 @@ describe('BE-003b: POST/GET/PATCH/DELETE /api/v1/resources', () => {
         url: '/api/v1/resources',
         headers: { authorization: `Bearer ${accessToken}` },
         payload: {
+          id: newResourceId(),
           name: 'Bad',
           type: 'password-and-description',
           secretCiphertext: FAKE_SECRET_B64,
-          secretIv: FAKE_IV_B64,
+          secretIv: freshIvB64(),
           secretTag: FAKE_TAG_B64,
           metadataEncrypted: true,
         },
@@ -281,7 +287,7 @@ describe('BE-003b: POST/GET/PATCH/DELETE /api/v1/resources', () => {
         method: 'POST',
         url: '/api/v1/resources',
         headers: { authorization: `Bearer ${accessToken}` },
-        payload: { name: 'No Secret', type: 'password-and-description' },
+        payload: { id: newResourceId(), name: 'No Secret', type: 'password-and-description' },
       });
       expect(res.statusCode).toBe(400);
     });
@@ -478,11 +484,12 @@ describe('BE-003b: POST/GET/PATCH/DELETE /api/v1/resources', () => {
       // covered" (BE-003i AC1) refers to at the API layer, where the
       // server never decrypts, only stores and returns opaque bytes.
       const { accessToken } = await registerAndUnlock('get-roundtrip');
+      const payload = basePayload();
       const createRes = await server.inject({
         method: 'POST',
         url: '/api/v1/resources',
         headers: { authorization: `Bearer ${accessToken}` },
-        payload: basePayload(),
+        payload,
       });
       const id = (createRes.json() as { body: { id: string } }).body.id;
 
@@ -498,7 +505,7 @@ describe('BE-003b: POST/GET/PATCH/DELETE /api/v1/resources', () => {
         }
       ).body;
       expect(body.secretCiphertext).toBe(FAKE_SECRET_B64);
-      expect(body.secretIv).toBe(FAKE_IV_B64);
+      expect(body.secretIv).toBe(payload.secretIv);
       expect(body.secretTag).toBe(FAKE_TAG_B64);
     });
 
@@ -573,7 +580,7 @@ describe('BE-003b: POST/GET/PATCH/DELETE /api/v1/resources', () => {
         method: 'PATCH',
         url: `/api/v1/resources/${id}`,
         headers: { authorization: `Bearer ${accessToken}` },
-        payload: { secretCiphertext: newSecret, secretIv: FAKE_IV_B64, secretTag: FAKE_TAG_B64 },
+        payload: { secretCiphertext: newSecret, secretIv: freshIvB64(), secretTag: FAKE_TAG_B64 },
       });
       expect(res.statusCode).toBe(200);
       expect((res.json() as { body: { secretCiphertext: string } }).body.secretCiphertext).toBe(

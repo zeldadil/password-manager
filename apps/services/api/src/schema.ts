@@ -30,7 +30,7 @@
  * are preserved verbatim.
  */
 
-import { sqliteTable, text, integer, blob, foreignKey, index } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, blob, foreignKey, index, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { relations } from 'drizzle-orm';
 
 // ─── Common column helpers ──────────────────────────────────────────────
@@ -228,6 +228,13 @@ export const resources = sqliteTable('resources', {
   idx_resources_vault_id: index('idx_resources_vault_id').on(table.vaultId),
   idx_resources_owner_id: index('idx_resources_owner_id').on(table.ownerId),
   idx_resources_folder_id: index('idx_resources_folder_id').on(table.folderId),
+  // ADR-010 §10 / SEC-001 D4 (t_7d75c413): an AES-GCM IV is never reused
+  // under the same vault key. Covers soft-deleted rows too: a deleted
+  // resource's IV was still used under that key.
+  uq_resources_vault_secret_iv: uniqueIndex('uq_resources_vault_secret_iv').on(
+    table.vaultId,
+    table.secretIv,
+  ),
 }));
 
 // ─── Tag ───────────────────────────────────────────────────────────────
