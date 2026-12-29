@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useSession } from '../auth/SessionProvider'
+import { useLock } from '../auth/useLock'
 import { AuthError, changeMasterPassword, type AuthPhase } from '../auth/pmV1'
 
 /**
@@ -19,7 +20,20 @@ import { AuthError, changeMasterPassword, type AuthPhase } from '../auth/pmV1'
  * The typed passwords live in component state only and are cleared after every
  * attempt; nothing is persisted or logged. Every 401 — and a wrong current
  * password detected locally by the re-wrap — shows one fixed message.
+ *
+ * Client-side bound (ADR-008 C §10, decision t_09a57d85, t_5ab15091): a wrong
+ * current password fails locally and is never counted by the server lockout.
+ * After MAX_LOCAL_CURRENT_PASSWORD_FAILURES consecutive local failures in the
+ * session, the session is locked (useLock) and the user must unlock again,
+ * which the server does count. The count lives in the SessionProvider (memory
+ * only), so leaving and re-opening this page does not reset it; a successful
+ * change or a new unlock does. If the change request was sent but its reply was
+ * lost or malformed, the outcome is unknown: the page never says "not changed",
+ * it locks the session and the unlock screen explains what to do.
  */
+
+/** C §10: consecutive local wrong-current-password failures before the lock. */
+export const MAX_LOCAL_CURRENT_PASSWORD_FAILURES = 3
 
 export const CHANGE_PASSWORD_MESSAGES = Object.freeze({
   explainer:
@@ -39,6 +53,7 @@ function messageFor(err: unknown): string {
   const kind = err instanceof AuthError ? err.kind : 'protocol'
   switch (kind) {
     case 'invalid-credentials':
+    case 'wrong-current-password':
       return CHANGE_PASSWORD_MESSAGES.invalid
     case 'rate-limited':
       return CHANGE_PASSWORD_MESSAGES.throttled
@@ -53,6 +68,7 @@ const ERROR_ID = 'change-password-error'
 
 export default function ChangePasswordPage() {
   const session = useSession()
+  const lock = useLock()
   const currentRef = useRef<HTMLInputElement>(null)
   const newRef = useRef<HTMLInputElement>(null)
 
@@ -98,14 +114,31 @@ export default function ChangePasswordPage() {
         { onPhase: setPhase },
       )
       clearFields()
+      session.resetChangePasswordFailures()
       // Every token is revoked server-side (B §5): end the session locally and
       // send the user to unlock with the new password.
       await session.endAfterPasswordChange()
     } catch (err) {
-      setError(messageFor(err))
-      setErrorField('current')
       // Security: drop every typed password after a failed attempt.
       clearFields()
+      const kind = err instanceof AuthError ? err.kind : null
+      if (kind === 'outcome-unknown') {
+        // The server may have committed the change (C §10): never say "not
+        // changed". Lock; the unlock screen says which password to try.
+        await lock({ changePasswordLocked: 'outcome-unknown' })
+        return
+      }
+      if (
+        kind === 'wrong-current-password' &&
+        session.recordChangePasswordFailure() >= MAX_LOCAL_CURRENT_PASSWORD_FAILURES
+      ) {
+        // Local guesses are not counted by the server: hand over to unlock,
+        // which is (C §10).
+        await lock({ changePasswordLocked: 'too-many-attempts' })
+        return
+      }
+      setError(messageFor(err))
+      setErrorField('current')
     } finally {
       setLoading(false)
       setPhase(null)

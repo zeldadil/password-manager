@@ -1,0 +1,234 @@
+[
+  {
+    "id": "N1-counter-removed (negative control)",
+    "file": "apps/web/src/pages/ChangePasswordPage.tsx",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  5 failed | 18 passed (23)",
+    "failedTests": [
+      "× C §10 — bound on local wrong-current-password failures (AC1) > 3 consecutive local failures lock the session (useLock) and send NO change request 2312ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > the count is session-scoped: 2 failures, leave the page, come back, 1 failure → locked, no change request 2036ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > a new unlock resets the count: 3 failures → lock → unlock → 2 more failures do not lock 1933ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > a token refresh does NOT reset the count (only a new unlock does) 1896ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > the lock notice on the unlock screen has no axe violations 1868ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > 3 consecutive local failures lock the session (useLock) and send NO change request"
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N1b-counter-removed (integration, real crypto)",
+    "file": "apps/web/src/pages/ChangePasswordPage.tsx",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  1 failed | 2 passed (3)",
+    "failedTests": [
+      "× t_5ab15091: change-password bound + unknown outcome (ADR-008 C §10), full stack > AC1: 3 wrong current passwords (real AES-GCM tag failures) lock the session; nothing reached /auth/change-password; a new unlock is required and resets the count 34850ms",
+      "FAIL  tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C §10), full stack > AC1: 3 wrong current passwords (real AES-GCM tag failures) lock the session; nothing reached /auth/change-password; a new unlock is required and resets the count"
+    ],
+    "spec": "tests/integration/web/vitest.config.ts tests/integration/web/pm-v1-change-password-bound.integration.test.tsx"
+  },
+  {
+    "id": "N2-counter-page-local (useRef in the page, not the session)",
+    "file": "apps/web/src/pages/ChangePasswordPage.tsx",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  1 failed | 22 passed (23)",
+    "failedTests": [
+      "× C §10 — bound on local wrong-current-password failures (AC1) > the count is session-scoped: 2 failures, leave the page, come back, 1 failure → locked, no change request 2091ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > the count is session-scoped: 2 failures, leave the page, come back, 1 failure → locked, no change request"
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N3-bound-off-by-one (> instead of >=)",
+    "file": "apps/web/src/pages/ChangePasswordPage.tsx",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  5 failed | 18 passed (23)",
+    "failedTests": [
+      "× C §10 — bound on local wrong-current-password failures (AC1) > 3 consecutive local failures lock the session (useLock) and send NO change request 2369ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > the count is session-scoped: 2 failures, leave the page, come back, 1 failure → locked, no change request 2074ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > a new unlock resets the count: 3 failures → lock → unlock → 2 more failures do not lock 1961ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > a token refresh does NOT reset the count (only a new unlock does) 1967ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > the lock notice on the unlock screen has no axe violations 1928ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > 3 consecutive local failures lock the session (useLock) and send NO change request"
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N4-token-refresh-resets-count",
+    "file": "apps/web/src/auth/SessionProvider.tsx",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  1 failed | 22 passed (23)",
+    "failedTests": [
+      "× C §10 — bound on local wrong-current-password failures (AC1) > a token refresh does NOT reset the count (only a new unlock does) 1980ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > a token refresh does NOT reset the count (only a new unlock does)"
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N5-server-401-counted-locally",
+    "file": "apps/web/src/pages/ChangePasswordPage.tsx",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  1 failed | 22 passed (23)",
+    "failedTests": [
+      "× C §10 — bound on local wrong-current-password failures (AC1) > server 401s are not counted locally (the server counts them): 3 in a row do not lock 1903ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > server 401s are not counted locally (the server counts them): 3 in a row do not lock"
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N6-lock-without-auth-lock (session dropped, no POST /auth/lock)",
+    "file": "apps/web/src/pages/ChangePasswordPage.tsx",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  5 failed | 18 passed (23)",
+    "failedTests": [
+      "× C §10 — bound on local wrong-current-password failures (AC1) > 3 consecutive local failures lock the session (useLock) and send NO change request 1881ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > the count is session-scoped: 2 failures, leave the page, come back, 1 failure → locked, no change request 1783ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > a new unlock resets the count: 3 failures → lock → unlock → 2 more failures do not lock 1755ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > a token refresh does NOT reset the count (only a new unlock does) 1113ms",
+      "× C §10 — bound on local wrong-current-password failures (AC1) > the lock notice on the unlock screen has no axe violations 1204ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > 3 consecutive local failures lock the session (useLock) and send NO change request"
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N7-lost-reply-reported-as-network",
+    "file": "apps/web/src/auth/pmV1.ts",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  1 failed | 11 passed (12)",
+    "failedTests": [
+      "× changeMasterPassword — failures (AC3) > a reply lost AFTER the server committed the change is an UNKNOWN outcome; the change did happen 1702ms",
+      "FAIL  src/auth/changePassword.test.ts > changeMasterPassword — failures (AC3) > a reply lost AFTER the server committed the change is an UNKNOWN outcome; the change did happen"
+    ],
+    "spec": "src/auth/changePassword.test.ts"
+  },
+  {
+    "id": "N7b-lost-reply-reported-as-network (page)",
+    "file": "apps/web/src/auth/pmV1.ts",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  2 failed | 21 passed (23)",
+    "failedTests": [
+      "× C §10 — unknown outcome after the change request was sent (AC2) > reply lost (fetch rejected after send) → the unknown-outcome message and a lock, never \"could not be changed\" 1669ms",
+      "× C §10 — unknown outcome after the change request was sent (AC2) > the guidance stays on the unlock screen after a refused unlock (\"use the old one\") 1353ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — unknown outcome after the change request was sent (AC2) > reply lost (fetch rejected after send) → the unknown-outcome message and a lock, never \"could not be changed\"",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — unknown outcome after the change request was sent (AC2) > the guidance stays on the unlock screen after a refused unlock (\"use the old one\")"
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N8-every-non-2xx-definitive (5xx not unknown)",
+    "file": "apps/web/src/auth/pmV1.ts",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  5 failed | 18 passed (23)",
+    "failedTests": [
+      "× C §10 — unknown outcome after the change request was sent (AC2) > 504 from a proxy → the unknown-outcome message and a lock, never \"could not be changed\" 1329ms",
+      "× C §10 — unknown outcome after the change request was sent (AC2) > 502 from a proxy → the unknown-outcome message and a lock, never \"could not be changed\" 1326ms",
+      "× C §10 — unknown outcome after the change request was sent (AC2) > 503 → the unknown-outcome message and a lock, never \"could not be changed\" 1337ms",
+      "× C §10 — unknown outcome after the change request was sent (AC2) > 500 → the unknown-outcome message and a lock, never \"could not be changed\" 1289ms",
+      "× C §10 — unknown outcome after the change request was sent (AC2) > 404 (not a definitive refusal) → the unknown-outcome message and a lock, never \"could not be changed\" 1380ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — unknown outcome after the change request was sent (AC2) > 504 from a proxy → the unknown-outcome message and a lock, never \"could not be changed\""
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N9-423-not-definitive",
+    "file": "apps/web/src/auth/pmV1.ts",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  1 failed | 22 passed (23)",
+    "failedTests": [
+      "× C §10 — unknown outcome after the change request was sent (AC2) > a definitive 423 stays on the page with its fixed message and does not lock 1345ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — unknown outcome after the change request was sent (AC2) > a definitive 423 stays on the page with its fixed message and does not lock"
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N10-malformed-2xx-is-protocol",
+    "file": "apps/web/src/auth/pmV1.ts",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  1 failed | 22 passed (23)",
+    "failedTests": [
+      "× C §10 — unknown outcome after the change request was sent (AC2) > malformed 2xx (missing fields) → the unknown-outcome message and a lock, never \"could not be changed\" 1332ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — unknown outcome after the change request was sent (AC2) > malformed 2xx (missing fields) → the unknown-outcome message and a lock, never \"could not be changed\""
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N11-unknown-outcome-not-locked",
+    "file": "apps/web/src/pages/ChangePasswordPage.tsx",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  9 failed | 14 passed (23)",
+    "failedTests": [
+      "× C §10 — unknown outcome after the change request was sent (AC2) > reply lost (fetch rejected after send) → the unknown-outcome message and a lock, never \"could not be changed\" 1336ms",
+      "× C §10 — unknown outcome after the change request was sent (AC2) > malformed 2xx (missing fields) → the unknown-outcome message and a lock, never \"could not be changed\" 1336ms",
+      "× C §10 — unknown outcome after the change request was sent (AC2) > malformed 2xx (not JSON) → the unknown-outcome message and a lock, never \"could not be changed\" 1364ms",
+      "× C §10 — unknown outcome after the change request was sent (AC2) > 504 from a proxy → the unknown-outcome message and a lock, never \"could not be changed\" 1315ms",
+      "× C §10 — unknown outcome after the change request was sent (AC2) > 502 from a proxy → the unknown-outcome message and a lock, never \"could not be changed\" 1316ms",
+      "× C §10 — unknown outcome after the change request was sent (AC2) > 503 → the unknown-outcome message and a lock, never \"could not be changed\" 1297ms"
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N12-unknown-guidance-hidden-after-refused-unlock",
+    "file": "apps/web/src/auth/MasterPasswordForm.tsx",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  1 failed | 22 passed (23)",
+    "failedTests": [
+      "× C §10 — unknown outcome after the change request was sent (AC2) > the guidance stays on the unlock screen after a refused unlock (\"use the old one\") 498ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — unknown outcome after the change request was sent (AC2) > the guidance stays on the unlock screen after a refused unlock (\"use the old one\")"
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  },
+  {
+    "id": "N13-clear-and-unlock-do-not-reset (both resets removed)",
+    "file": "apps/web/src/auth/SessionProvider.tsx",
+    "applied": true,
+    "exitCode": 1,
+    "timedOut": false,
+    "killed": true,
+    "summary": "Tests  1 failed | 22 passed (23)",
+    "failedTests": [
+      "× C §10 — bound on local wrong-current-password failures (AC1) > a new unlock resets the count: 3 failures → lock → unlock → 2 more failures do not lock 2493ms",
+      "FAIL  src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > a new unlock resets the count: 3 failures → lock → unlock → 2 more failures do not lock"
+    ],
+    "spec": "src/pages/ChangePasswordPage.bound.test.tsx"
+  }
+]

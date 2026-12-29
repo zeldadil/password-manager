@@ -1,0 +1,12 @@
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_5ab15091/repo
+stderr | tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C §10), full stack > AC1: 3 wrong current passwords (real AES-GCM tag failures) lock the session; nothing reached /auth/change-password; a new unlock is required and resets the count
+stderr | tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C §10), full stack > AC1: 3 wrong current passwords (real AES-GCM tag failures) lock the session; nothing reached /auth/change-password; a new unlock is required and resets the count
+ ✓ tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C §10), full stack > AC1: 3 wrong current passwords (real AES-GCM tag failures) lock the session; nothing reached /auth/change-password; a new unlock is required and resets the count 9000ms
+stderr | tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C §10), full stack > AC2: reply lost after the server committed → unknown-outcome guidance + locked session; the new password then unlocks
+ ✓ tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C §10), full stack > AC2: reply lost after the server committed → unknown-outcome guidance + locked session; the new password then unlocks 3355ms
+stderr | tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C §10), full stack > AC2: proxy 504 after the server committed → unknown-outcome guidance + locked session; the new password then unlocks
+ ✓ tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C §10), full stack > AC2: proxy 504 after the server committed → unknown-outcome guidance + locked session; the new password then unlocks 3390ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  22:50:34
+   Duration  20.25s (transform 632ms, setup 135ms, collect 1.46s, tests 17.93s, environment 440ms, prepare 83ms)

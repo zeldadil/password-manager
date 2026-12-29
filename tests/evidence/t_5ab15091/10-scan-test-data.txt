@@ -1,0 +1,33 @@
+
+> password-manager@0.1.0 scan:test-data /home/sap/.hermes/kanban/workspaces/t_5ab15091/repo
+> node scripts/qa/scan-test-data.mjs
+
+scan:test-data — synthetic-data enforcement (AR-4)
+repo root: /home/sap/.hermes/kanban/workspaces/t_5ab15091/repo
+scanning:  113 test file(s)
+
+  FAIL  apps/services/api/tests/auth/security.test.ts
+        line 103: secret-shaped material (inline credential assignment)
+        line 112: secret-shaped material (inline credential assignment)
+        line 365: dictionary/memorized password ("hunter2")
+        line 365: dictionary/memorized password ("secret123")
+  FAIL  apps/services/api/tests/be001h.integration.test.ts
+        line 120: real (non-reserved) domain "doc.info"
+        line 121: real (non-reserved) domain "doc.info"
+        line 122: real (non-reserved) domain "doc.info"
+  FAIL  apps/services/api/tests/migration.test.ts
+        line 70: real (non-reserved) domain "fk.to"
+  FAIL  apps/services/api/tests/openapi.test.ts
+        line 43: real (non-reserved) domain "doc.info"
+        line 44: real (non-reserved) domain "doc.info"
+        line 45: real (non-reserved) domain "doc.info"
+  FAIL  apps/web/src/components/PasswordGeneratorPanel.test.tsx
+        line 154: real (non-reserved) domain "https://www.eff.org"
+  FAIL  packages/crypto/tests/vault.test.ts
+        line 185: secret-shaped material (inline credential assignment)
+  FAIL  tests/e2e/smoke.spec.ts
+        line 21: real (non-reserved) domain "test.info"
+
+scanned 113 file(s), 14 finding(s)
+RESULT: FAIL — synthetic-data policy violated
+ ELIFECYCLE  Command failed with exit code 1.
