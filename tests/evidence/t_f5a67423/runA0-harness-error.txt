@@ -1,0 +1,112 @@
+start 2026-12-29T21:12:56Z  HOME=/home/sap/.hermes/profiles/qa/cache/scratch/t_f5a67423/homeA  PATH=/usr/bin:/bin
+$ command -v pnpm || echo "no pnpm on PATH"; ls -A "$HOME"
+no pnpm on PATH
+[exit 0, 2 ms]
+
+$ git clone -q --depth 1 https://github.com/nvm-sh/nvm.git "$HOME/.nvm" && git -C "$HOME/.nvm" log -1 --format=%h
+4271338
+[exit 0, 1002 ms]
+
+$ git clone https://github.com/zeldadil/password-manager.git
+Cloning into 'password-manager'...
+[exit 0, 1903 ms]
+
+$ git rev-parse HEAD; ls -d node_modules .env .env.local
+b8e2c3d852f543d6b466a5d356ca57552ff06019
+ls: cannot access 'node_modules': No such file or directory
+ls: cannot access '.env': No such file or directory
+ls: cannot access '.env.local': No such file or directory
+[exit 2, 4 ms]
+
+$ . "$NVM_DIR/nvm.sh" && nvm install
+N/A: version "v22" is not yet installed.
+
+You need to run `nvm install` to install and use the node version specified in `.nvmrc`.
+[exit 3, 424 ms]
+
+N/A: version "v22" is not yet installed.
+
+You need to run `nvm install` to install and use the node version specified in `.nvmrc`.
+$ nvm use
+Found '/home/sap/.hermes/profiles/qa/cache/scratch/t_f5a67423/A/password-manager/.nvmrc' with version <22>
+N/A: version "v22" is not yet installed.
+
+You need to run `nvm install` to install and use the node version specified in `.nvmrc`.
+[exit 3, 225 ms]
+
+N/A: version "v22" is not yet installed.
+
+You need to run `nvm install` to install and use the node version specified in `.nvmrc`.
+$ node --version; command -v node
+v22.23.4
+/usr/bin/node
+[exit 0, 10 ms]
+
+$ corepack enable
+Internal Error: EACCES: permission denied, symlink '../lib/node_modules/corepack/dist/pnpm.js' -> '/usr/bin/pnpm'
+    at async Object.symlink (node:internal/fs/promises:1001:10)
+    at async EnableCommand.generatePosixLink (/usr/lib/node_modules/corepack/dist/lib/corepack.cjs:14322:5)
+    at async Promise.all (index 0)
+    at async EnableCommand.execute (/usr/lib/node_modules/corepack/dist/lib/corepack.cjs:14303:5)
+    at async EnableCommand.validateAndExecute (/usr/lib/node_modules/corepack/dist/lib/corepack.cjs:1352:26)
+    at async _Cli.run (/usr/lib/node_modules/corepack/dist/lib/corepack.cjs:2462:22)
+    at async Object.runMain (/usr/lib/node_modules/corepack/dist/lib/corepack.cjs:14832:19)
+[exit 1, 94 ms]
+
+$ pnpm --version; command -v pnpm
+runA.sh: line 19: pnpm: command not found
+[exit 1, 6 ms]
+
+$ pnpm install
+runA.sh: line 19: pnpm: command not found
+[exit 127, 6 ms]
+
+$ pnpm --filter @password-manager/api migrate
+runA.sh: line 19: pnpm: command not found
+[exit 127, 6 ms]
+
+$ pnpm --filter @password-manager/api migrate
+runA.sh: line 19: pnpm: command not found
+[exit 127, 6 ms]
+
+$ pnpm dev   (background, log in /home/sap/.hermes/profiles/qa/cache/scratch/t_f5a67423/A/devA.log)
+[api ready after TIMEOUT ms, web ready after TIMEOUT ms]
+
+$ curl -sS -i -w "\n[http %{http_code} %{time_total}s]\n" http://127.0.0.1:3000/health
+curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
+
+[http 000 0.000211s]
+[exit 7, 11 ms]
+
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' http://127.0.0.1:3000/openapi.json
+000 
+[exit 7, 10 ms]
+
+$ curl -sS -i -w "\n[http %{http_code} %{time_total}s]\n" http://localhost:5173/
+curl: (7) Failed to connect to localhost port 5173 after 0 ms: Couldn't connect to server
+
+[http 000 0.000234s]
+[exit 7, 11 ms]
+
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' http://localhost:5173/login
+000 
+[exit 7, 12 ms]
+
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' http://localhost:5173/src/main.tsx
+000 
+[exit 7, 11 ms]
+
+$ grep -E "<title>|id=\"root\"|src/main.tsx" apps/web/index.html
+    <title>Password Manager</title>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+[exit 0, 4 ms]
+
+$ ss -ltnp | grep -E '127.0.0.1:(3000|5173)\b'
+[exit 1, 19 ms]
+
+$ ss -ltnp | grep -E '127.0.0.1:(3000|5173)\b' || echo 'ports released'
+ports released
+[exit 0, 19 ms]
+
+end 2026-12-29T21:15:07Z

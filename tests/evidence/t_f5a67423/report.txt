@@ -1,0 +1,86 @@
+DOC-001f (t_f5a67423) - QA independent re-run of docs/development/setup.md
+==========================================================================
+Reviewer: qa (review run 2413). Date: 2026-12-29, 21:12-21:18 UTC.
+Repo: zeldadil/password-manager, master b8e2c3d852f543d6b466a5d356ca57552ff06019
+(git ls-remote at 21:11 UTC). Host: Ubuntu 24.04, Linux 6.8.0-155, user uid 1000,
+no sudo/root used.
+
+Why a re-run: the docs run (attempt 1) used a pnpm 9.12.0 that was already in
+~/.local/bin, a warm pnpm store, and ran each command in a separate shell, so its
+`nvm use` did not carry over (its node stayed /usr/bin/node v22.23.4). The route
+setup.md recommends (nvm -> corepack enable -> pnpm install) was therefore never
+exercised. This re-run removes all three shortcuts.
+
+Files in this directory
+-----------------------
+runA.sh / runA.txt   Scenario A: brand-new user. Empty HOME (cold pnpm store, no
+                     corepack cache, no pnpm anywhere on PATH), PATH=/usr/bin:/bin,
+                     nvm installed by git clone as in its README, then setup.md
+                     sections 1, 2, 5 and 7.1 run in ONE shell, as written.
+devA.txt             The `pnpm dev` output of scenario A.
+runB.sh / runB.txt   Scenario B: brand-new user with no nvm, Node 22 system-wide in
+                     /usr/bin (setup.md: "If you already have Node 22, skip this
+                     step"). Checks the D1 claim.
+runA0-harness-error.txt  First attempt of scenario A, discarded: my harness
+                     sourced nvm.sh inside the repo (.nvmrc auto-use failed, so
+                     `nvm install` never ran). Kept for transparency; not a
+                     setup.md defect.
+
+Scenario A results (the acceptance criterion)
+---------------------------------------------
+step                                   exit  time
+git clone (setup.md 2)                 0     1.4 s
+clean check: node_modules/.env/.env.local absent  (ls exit 2, all three absent)
+nvm install (reads .nvmrc 22)          0     5.0 s  -> node v22.24.0
+nvm use                                0     0.3 s
+corepack enable                        0     0.1 s
+pnpm --version                         0     1.6 s  -> 9.12.0 (corepack download)
+pnpm install (cold store)              0     104.2 s  downloaded 437, "Done in 1m 44s"
+pnpm --filter @password-manager/api migrate   0  1.3 s  "All migrations applied successfully."
+same again (idempotency)               0     1.2 s  same line
+pnpm dev                               running; Vite "ready in 292 ms" (1.5 s after
+                                       launch), API "listening at
+                                       http://127.0.0.1:3000 (development)" 2.5 s
+                                       after launch
+GET http://127.0.0.1:3000/health       HTTP 200 {"status":"ok","version":"0.1.0",...}
+GET http://127.0.0.1:3000/openapi.json 200 application/json; charset=utf-8
+GET http://localhost:5173/             HTTP 200 text/html, 558 bytes,
+                                       <title>Password Manager</title>, <div id="root">,
+                                       /src/main.tsx (same as apps/web/index.html);
+                                       ETag W/"22e-2SqbeXWpFw56U/RTqoYHAz8VgqY",
+                                       identical to the docs run2.log
+GET http://localhost:5173/login        200 text/html
+GET http://localhost:5173/src/main.tsx 200 text/javascript
+After SIGTERM to the process group: ports 3000/5173 released.
+Only startup warning: the documented PRELOGIN_FAKE_KEY development warning.
+
+=> Acceptance criterion 1 PASSES on the nvm route, from a truly clean user state.
+
+Scenario B results (D1 check)
+-----------------------------
+/usr/bin/node v22.23.4, npm prefix /usr, /usr/lib/node_modules root-owned.
+corepack enable          -> EACCES symlink ... -> '/usr/bin/pnpm'
+npm install -g pnpm@9.12.0 -> EACCES mkdir '/usr/lib/node_modules/pnpm'
+command -v pnpm          -> none
+(the exit codes in runB.txt read 0 because each command is piped to head/grep;
+the error lines are the evidence.)
+=> D1 reproduced: on a system-wide Node without root, setup.md as written leaves
+   the user with no pnpm. Already routed to t_87168ce6.
+
+New finding D6 (not in the docs report)
+---------------------------------------
+setup.md section 1 says the C/C++ toolchain is "normally not required" because
+"better-sqlite3 ships prebuilt binaries for Node 22 on common platforms". That is
+false for the pinned better-sqlite3 9.6.0: the cold install printed
+"prebuild-install warn install No prebuilt binaries found (target=22.24.0 ...)"
+and compiled it with node-gyp (python3/make/g++ from the host). The v9.6.0
+GitHub release (2024-04-26) ships linux-x64 node assets only for ABI v108, v115
+and v120; Node 22 is ABI v127, so no Node 22 prebuild exists on any platform.
+Every fresh install on Node 22 therefore needs python3, make and g++; it worked
+here only because the host has them. The docs run did not see this because its
+pnpm store was warm. Inferred, not reproduced: on a host without g++ the install
+would fail. Routed to t_87168ce6 (docs fix; architect may instead choose a
+better-sqlite3 bump that has Node 22 prebuilds - backend decision).
+
+Not run (outside this card's criterion): setup.md 8 steps 3-8 (the docs run
+covered steps 1-4 as a bonus; not re-checked here).

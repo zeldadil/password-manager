@@ -1,0 +1,23 @@
+
+> password-manager@0.1.0 dev /home/sap/.hermes/profiles/qa/cache/scratch/t_f5a67423/A/password-manager
+> pnpm -r --parallel --filter '**' run dev
+
+Scope: 5 of 6 workspace projects
+apps/services/api dev$ tsx watch src/index.ts
+apps/web dev$ vite
+apps/web dev:   VITE v8.3.0  ready in 292 ms
+apps/web dev:   ➜  Local:   http://localhost:5173/
+apps/web dev:   ➜  Network: use --host to expose
+apps/services/api dev: {"level":40,"time":1798579041079,"pid":2538868,"hostname":"ai-server","msg":"PRELOGIN_FAKE_KEY is not set: using a random per-process key (allowed outside production only)"}
+apps/services/api dev: [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3000 (development)
+apps/services/api dev: {"level":30,"time":1798579041183,"pid":2538868,"hostname":"ai-server","msg":"Server listening at http://127.0.0.1:3000"}
+apps/services/api dev: {"level":30,"time":1798579041352,"pid":2538868,"hostname":"ai-server","reqId":"req-1","req":{"method":"GET","url":"/health","host":"127.0.0.1:3000","remoteAddress":"127.0.0.1","remotePort":47244},"msg":"incoming request"}
+apps/services/api dev: {"level":30,"time":1798579041357,"pid":2538868,"hostname":"ai-server","reqId":"req-1","res":{"statusCode":200},"responseTime":4.3410399999997935,"msg":"request completed"}
+apps/services/api dev: {"level":30,"time":1798579041369,"pid":2538868,"hostname":"ai-server","reqId":"req-2","req":{"method":"GET","url":"/openapi.json","host":"127.0.0.1:3000","remoteAddress":"127.0.0.1","remotePort":47256},"msg":"incoming request"}
+apps/services/api dev: {"level":30,"time":1798579041370,"pid":2538868,"hostname":"ai-server","reqId":"req-2","res":{"statusCode":200},"responseTime":0.7739379999998164,"msg":"request completed"}
+apps/services/api dev: [api] SIGTERM received — closing server
+ ELIFECYCLE  Command failed.
+apps/services/api dev: Failed
+/home/sap/.hermes/profiles/qa/cache/scratch/t_f5a67423/A/password-manager/apps/services/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @password-manager/api@0.1.0 dev: `tsx watch src/index.ts`
+Command failed with signal "SIGTERM"
