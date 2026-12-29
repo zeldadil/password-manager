@@ -83,7 +83,7 @@ flowchart LR
     subgraph Server["Server trust boundary — apps/services/api"]
         API["Fastify API<br/>/health · /openapi.json · /auth/*<br/>/api/v1/resources · folders · tags"]
         CRYPTO["packages/crypto<br/>Argon2id · AES-256-GCM · HMAC/JWT"]
-        ORM["Drizzle ORM"]
+        ORM["Drizzle ORM]
     end
 
     DB[("SQLite dev.db<br/>(implemented, dev)")]
