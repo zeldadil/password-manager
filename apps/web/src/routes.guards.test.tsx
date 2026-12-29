@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
 import { routes } from './routes'
 import { SessionProvider } from './auth/SessionProvider'
+import { authenticatedTestSession } from './auth/testSession'
 import { createQueryClient } from './queryClient'
 
 /** Wraps every child route in SessionProvider so components that call useSession()
@@ -14,7 +15,12 @@ function wrapRoutes(routeList: RouteObject[]): RouteObject[] {
   const root = routeList[0]
   const wrappedChildren: RouteObject[] | undefined = root.children?.map((child) => ({
     ...child,
-    element: <SessionProvider>{child.element}</SessionProvider>,
+    // Authenticated: this suite covers the route table's fail-closed and shell
+    // boundary contract for a signed-in user. The session half (no session →
+    // /login on a known screen) lives in src/auth/RequireAuth.test.tsx.
+    element: (
+      <SessionProvider initialSession={authenticatedTestSession()}>{child.element}</SessionProvider>
+    ),
   }))
   return [
     {
@@ -40,9 +46,9 @@ const routesWithSession: RouteObject[] = wrapRoutes(routes)
  *     path never renders it;
  *  4. route transitions swap the pre-auth screen for the shell and back.
  *
- * A session-based guard (redirect a *known* screen when no session exists) is
- * not part of this table: no client session signal exists yet. See the FE-001i
- * handoff note.
+ * The session-based guard (redirect a *known* screen when no session exists) is
+ * the RequireAuth layout route added by t_a96da1c1; its tests live in
+ * src/auth/RequireAuth.test.tsx. This suite renders with an active session.
  */
 
 function renderEntries(entries: string[], index = entries.length - 1) {

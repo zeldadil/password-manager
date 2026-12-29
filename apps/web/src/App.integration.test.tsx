@@ -3,23 +3,24 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
+import { authenticatedTestSession } from './auth/testSession'
 import { createQueryClient } from './queryClient'
-import { routes } from './routes'
+import { buildRoutes, routes } from './routes'
 
 /**
  * FE-001j — Integration tests (task t_4ccd2652).
  *
  * Scope (decision t_4a892f1d (b)): the app's route table is fail-closed —
- * `/` and `*` redirect to `/login` with `replace`, and there is no session-based
- * guard (nothing reads the token store for routing). These integration specs
- * exercise the full route table through the RouterProvider, covering:
+ * `/` and `*` redirect to `/login` with `replace`. Since t_a96da1c1 a
+ * session-based guard (RequireAuth) also redirects known screens to `/login`
+ * when no in-memory session is active. These integration specs exercise the
+ * full route table through the RouterProvider, covering:
  *
- *  1. Route transitions — every owned screen renders; transitions through the
- *     shell UI (header brand link, user menu) swap screens and preserve the
- *     shell boundary.
- *  2. Auth redirect (unauthenticated → /login) — the fail-closed redirect: root
- *     and unknown paths land on /login; known screens render without a session
- *     (no session guard exists yet — that is the scoped design, not a gap).
+ *  1. Route transitions — every owned screen renders (signed in); transitions
+ *     through the shell UI (header brand link, user menu) swap screens and
+ *     preserve the shell boundary.
+ *  2. Auth redirect (unauthenticated → /login) — signed out, root, unknown
+ *     paths and known screens all land on /login.
  *  3. Layout responsiveness — the AppShell grid renders at the jsdom default
  *     viewport and stays coherent when the viewport is narrowed. The sidebar
  *     collapse/expand control is not wired yet — that is flagged, not fabricated.
@@ -42,12 +43,22 @@ function renderRouter(router: ReturnType<typeof createMemoryRouter>) {
   return router
 }
 
+// Authenticated screens sit behind the RequireAuth session guard (t_a96da1c1),
+// so the default helpers render with an active in-memory test session. The
+// fail-closed redirect specs use the signed-out helpers — the production route
+// table exactly as main.tsx mounts it, with no session.
+const signedInRoutes = () => buildRoutes({ initialSession: authenticatedTestSession() })
+
 function renderAt(initialPath: string) {
-  return renderRouter(createMemoryRouter(routes, { initialEntries: [initialPath] }))
+  return renderRouter(createMemoryRouter(signedInRoutes(), { initialEntries: [initialPath] }))
 }
 
 function renderEntries(initialEntries: string[], index = initialEntries.length - 1) {
-  return renderRouter(createMemoryRouter(routes, { initialEntries, initialIndex: index }))
+  return renderRouter(createMemoryRouter(signedInRoutes(), { initialEntries, initialIndex: index }))
+}
+
+function renderSignedOutAt(initialPath: string) {
+  return renderRouter(createMemoryRouter(routes, { initialEntries: [initialPath] }))
 }
 
 // ── 1. Route transitions ───────────────────────────────────────────────────────
@@ -212,39 +223,41 @@ describe('App — route transitions (integration)', () => {
 describe('App — auth redirect: fail-closed to /login (integration)', () => {
   /**
    * The route table is fail-closed: `/` and `*` redirect to `/login` with
-   * `replace`. There is no session-based guard, so a known screen (`/vault`)
-   * renders even with no session. This is the scoped design — see t_4a892f1d (b).
+   * `replace`. Since t_a96da1c1 the RequireAuth session guard also redirects a
+   * known screen (`/vault`, ...) to `/login` when no session is active. These
+   * specs render signed out, as the app starts (tokens are never persisted).
    */
 
   it('redirects the root path to /login and sets the title', () => {
-    renderAt('/')
+    renderSignedOutAt('/')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Login' })).toBeTruthy()
     expect(document.title).toBe('Sign in · Password Manager')
   })
 
   it('redirects an unknown path to /login', () => {
-    renderAt('/no/such/route')
+    renderSignedOutAt('/no/such/route')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Login' })).toBeTruthy()
   })
 
   it('redirects the wildcard path to /login', () => {
-    renderAt('/something/bogus/with/many/segments')
+    renderSignedOutAt('/something/bogus/with/many/segments')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Login' })).toBeTruthy()
   })
 
-  it('renders a known screen without a session (no session guard exists)', () => {
-    // The scoped AC (t_4a892f1d (b)) owns this behaviour: there is no session
-    // guard, so /vault renders for an unauthenticated visitor. The unit lane
-    // pins the shell boundary; this integration confirms the route table honours
-    // that contract end to end.
-    renderAt('/vault')
+  it('redirects a known screen to /login without a session (session guard)', () => {
+    // Previously (t_4a892f1d (b)) /vault rendered for an unauthenticated
+    // visitor; the RequireAuth guard (t_a96da1c1) now redirects it, with
+    // replace, and the authenticated shell is never rendered.
+    const router = renderSignedOutAt('/vault')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Vault' })).toBeTruthy()
-    expect(screen.getByRole('banner')).toBeTruthy()
-    expect(screen.getByRole('main')).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/login')
+    expect(router.state.historyAction).toBe('REPLACE')
+    expect(screen.getByRole('heading', { level: 1, name: 'Login' })).toBeTruthy()
+    expect(document.title).toBe('Sign in · Password Manager')
+    expect(screen.queryByRole('banner')).toBeNull()
   })
 
   it('sets the document title for each owned route', () => {
