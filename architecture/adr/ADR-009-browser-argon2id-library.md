@@ -18,8 +18,8 @@ SEC-001's parameters (Argon2id v1.3, m = 65536 KiB, t = 3, p = 4, 32-byte output
 must be byte-identical to what the server binding (`argon2` npm package, libargon2) produces for the same
 inputs, on every engine we ship to, otherwise a user cannot unlock.
 
-Two WASM libraries were measured on `t_b37ce45a` (QA, comments #384 and #387, re-verified in verdict
-#531):
+Two WASM libraries were measured on `t_b37ce45a` (QA, comments #384 and #387, re-verified in
+verdict #531):
 
 | | `argon2-browser` 1.18.0 | `hash-wasm` 4.12.0 |
 |---|---|---|

@@ -1,0 +1,6 @@
+# markdownlint-cli2@0.14.0 on the branch, after the fixes (exit code on the last line)
+markdownlint-cli2 v0.14.0 (markdownlint v0.35.0)
+Finding: **/*.md !**/node_modules/** !.worktrees/** !**/tests/evidence/** !scripts/qa/fixtures/**
+Linting: 32 file(s)
+Summary: 0 error(s)
+exit=0

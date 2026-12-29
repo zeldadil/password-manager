@@ -31,6 +31,9 @@ name: CI
 # Deferred to later QA cards (kept out of scope here):
 #   - Unit coverage thresholds (Tier A 80/70/90) ............... QA-001e
 #
+# DOC-001e.1 (t_d4cbe6c1) added the `docs-lint` job (markdownlint-cli2,
+# pinned 0.14.0). Like `sast`, it is independent of `install-lockfile`.
+#
 # NOTE: the root `pnpm -r --parallel --filter '**' run <script>` delegation
 # (inherited from ARC-001e) silently skips workspaces that do not define the
 # script and returns exit 0 even when NO workspace runs it. That vacuous-pass
@@ -369,3 +372,20 @@ jobs:
             **/web-ext-lint*.txt
           if-no-files-found: warn
           retention-days: 14
+
+  docs-lint:
+    name: docs-lint
+    # DOC-001e.1 (t_d4cbe6c1): Markdown lint of the whole repository with the
+    # project config `.markdownlint-cli2.jsonc` (globs + ignores + rule options
+    # live there, so this command and a local run lint the same files).
+    # Version pinned on purpose: a newer markdownlint can add rules and turn the
+    # job red without any doc change. Independent of `install-lockfile`: it
+    # needs no workspace dependencies.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Lint Markdown (markdownlint-cli2 0.14.0)
+        run: npx --yes markdownlint-cli2@0.14.0

@@ -270,7 +270,7 @@ tracked here as an open dependency, not a missing §4 row.
 
 The checklist is validated mechanically with `scripts/qa/validate-checklist.mjs` (see `tests/evidence/t_11c01f92/`):
 
-```
+```text
 node scripts/qa/validate-checklist.mjs tests/security/NEGATIVE_TEST_CHECKLIST.md
 ```
 

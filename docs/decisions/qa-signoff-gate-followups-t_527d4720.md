@@ -7,7 +7,7 @@ workflow ships and is verified, but a GitHub-hosted runner structurally cannot s
 board (`~/.hermes/kanban.db` on the trusted host), so the weekly run is red until the board
 transport lands. This doc records the transport decision.
 
-### Board transport for the scheduled audit (follow-up to CI-001h §10.1)
+## Board transport for the scheduled audit (follow-up to CI-001h §10.1)
 
 - **Decision:** The scheduled `qa-signoff-audit` workflow runs on a **self-hosted runner** registered
   on the trusted host, driven by the repository variable `QA_SIGNOFF_AUDIT_RUNNER`. No board file
@@ -50,7 +50,7 @@ transport lands. This doc records the transport decision.
   (`feature/t_430aa9a3`, gate script + `QA_SIGN_OFF_GATE.md`), PR #17 (`feature/t_ea0783c5`,
   `qa-signoff-audit.yml`).
 
-### Privacy outcome for the rejected option 2
+## Privacy outcome for the rejected option 2
 
 - **Outcome:** Option 2 (publish a board snapshot) is **not** chosen and **not** implemented. The repo
   is public and the board contains card titles, bodies, comments, evidence paths and assignees; no
@@ -60,7 +60,7 @@ transport lands. This doc records the transport decision.
 - **References:** `PROJECT_BRIEF.md` (repo is public); this card's board privacy scan (card title/body/
   comment/evidence columns present in `tasks` table of `~/.hermes/kanban.db`).
 
-### Merge order note (from the parent card, re-stated for the next reader)
+## Merge order note (from the parent card, re-stated for the next reader)
 
 - PR #17 (`feature/t_ea0783c5`, this workflow) calls `scripts/qa/signoff-gate.mjs`, which ships with
   **PR #16** (`feature/t_430aa9a3`). Land #16 first or together with this card, otherwise the job

@@ -6,7 +6,9 @@
 
 ## 1. Why worktrees
 
-The password-manager repo is a monorepo with four workspaces (`apps/web`, `apps/browser-firefox`, `apps/services/api`, `packages/shared`) plus `tests/`, `docs/`, and `architecture/adr/`. Multiple agents work in parallel on different Kanban tasks. Shared worktrees give each agent an isolated checkout of the same repo so:
+The password-manager repo is a monorepo with four workspaces (`apps/web`, `apps/browser-firefox`, `apps/services/api`,
+`packages/shared`) plus `tests/`, `docs/`, and `architecture/adr/`. Multiple agents work in parallel on different Kanban
+tasks. Shared worktrees give each agent an isolated checkout of the same repo so:
 
 - Agents never step on each other's uncommitted changes.
 - Each task branch can be diffed, reviewed, and PR'd independently.
@@ -20,7 +22,7 @@ This matches the monorepo + parallel-agent model in PROJECT_BRIEF.md section 5 a
 
 Every Kanban task gets one branch:
 
-```
+```text
 feature/<task-id>
 ```
 
@@ -30,7 +32,8 @@ Examples:
 - `feature/t_ac6a1f3f` — next child task
 - `feature/t_aed3f3d1` — next child task
 
-Task IDs are the Kanban task IDs (e.g. `t_7ec83773`), not ARC codes. This keeps the branch name stable even if the ARC label changes.
+Task IDs are the Kanban task IDs (e.g. `t_7ec83773`), not ARC codes. This keeps the branch name stable even if the ARC
+label changes.
 
 **Rules:**
 
@@ -44,7 +47,7 @@ Task IDs are the Kanban task IDs (e.g. `t_7ec83773`), not ARC codes. This keeps 
 
 Worktrees live under the repo's `.worktrees/` directory so they're colocated and easy to clean up:
 
-```
+```text
 password-manager/
 ├── .git/                 # main repo
 ├── .worktrees/
@@ -59,7 +62,8 @@ password-manager/
 └── ...
 ```
 
-Each worktree is a full checkout with its own working directory but shares the main repo's `.git` object store (standard git worktree behavior — no duplication of history).
+Each worktree is a full checkout with its own working directory but shares the main repo's `.git` object store (standard
+git worktree behavior — no duplication of history).
 
 ---
 
@@ -124,21 +128,27 @@ The `master` branch protection rule requires these status checks to pass before 
 - Do not allow bypassing the above (no admin bypass in V1).
 - Restrict who can push to matching branches (maintainers only).
 
-These checks are declared in the repo's CI config (GitHub Actions workflow file) — see the CI task in the backlog for the exact workflow definition.
+These checks are declared in the repo's CI config (GitHub Actions workflow file) — see the CI task in the backlog for
+the exact workflow definition.
 
 ---
 
 ## 7. CI workflow file (baseline)
 
-The CI workflow is defined in `.github/workflows/ci.yml` (created by the CI setup task). It runs on every push to `feature/*` and on PRs to `master`. The `secret-scan` job runs gitleaks as a separate step so a failed scan blocks the PR independently of the build.
+The CI workflow is defined in `.github/workflows/ci.yml` (created by the CI setup task). It runs on every push to
+`feature/*` and on PRs to `master`. The `secret-scan` job runs gitleaks as a separate step so a failed scan blocks the
+PR independently of the build.
 
 ---
 
 ## 8. Housekeeping
 
-- Stale worktrees (branches that exist but no active task) should be removed periodically: `git worktree list` to audit, `git worktree remove` + `git branch -d` to clean up.
-- If a task is re-assigned or retried, reuse the same worktree path (`.worktrees/<task-id>`) — don't create a new one. If the old worktree still exists, remove it first.
-- The `.worktrees/` directory is not committed (it's in `.gitignore` via the global git worktree behavior — worktrees are not tracked as part of the repo).
+- Stale worktrees (branches that exist but no active task) should be removed periodically: `git worktree list` to audit,
+  `git worktree remove` + `git branch -d` to clean up.
+- If a task is re-assigned or retried, reuse the same worktree path (`.worktrees/<task-id>`) — don't create a new one.
+  If the old worktree still exists, remove it first.
+- The `.worktrees/` directory is not committed (it's in `.gitignore` via the global git worktree behavior — worktrees
+  are not tracked as part of the repo).
 
 ---
 

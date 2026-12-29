@@ -1,0 +1,57 @@
+=== CLAUDE.md (2 differing block line(s))
+  + <p><strong>Cause réelle, trouvée en lisant <code>hermes_cli/kanban_db.py</code></strong> (<code>/home/sap/.hermes/hermes-agent/</code>, fonction <code>block_task</code>, ligne ~3208) : la transition SQL est explicitement <code>WHERE status IN ('running', 'ready')</code> — bloquer une tâche <code>t…
+  - <p><strong>Cause réelle, trouvée en lisant <code>hermes_cli/kanban_db.py</code></strong> (<code>/home/sap/.hermes/hermes-agent/</code>, fonction <code>block_task</code>, ligne ~3208) : la transition SQL est explicitement <code>WHERE status IN ('running', 'ready')</code> — bloquer une tâche <code>t…
+=== PROJECT_BRIEF.md (20 differing block line(s))
+  + <li>
+  + <p><strong>Decision:</strong> Monorepo layout is exactly:
+  + </p>
+  - <li><strong>Decision:</strong> Monorepo layout is exactly:
+  + </pre>
+  + <p><code>packages/crypto/</code> sits at the monorepo root (not inside <code>packages/shared/</code>) so it can be reviewed as a single security boundary. No app may bypass it. Runtime adapters (Web Crypto for browser, Node <code>crypto</code> for API) are thin wrappers in each app. (ADR-002 §2.1/…
+  + </p>
+  - </pre><code>packages/crypto/</code> sits at the monorepo root (not inside <code>packages/shared/</code>) so it can be reviewed as a single security boundary. No app may bypass it. Runtime adapters (Web Crypto for browser, Node <code>crypto</code> for API) are thin wrappers in each app. (ADR-002 §2…
+  + <li>
+  + <p><strong>Rationale:</strong> Matches PROJECT_BRIEF.md stack section. Separating crypto interfaces from runtime implementations keeps the security boundary auditable and testable in isolation — critical for a product that stores user secrets. The isolated-root placement is an original decision (A…
+  + </p>
+  - <li><strong>Rationale:</strong> Matches PROJECT_BRIEF.md stack section. Separating crypto interfaces from runtime implementations keeps the security boundary auditable and testable in isolation — critical for a product that stores user secrets. The isolated-root placement is an original decision (…
+  + <li>
+  + <p><strong>Owner:</strong> architect
+  + </p>
+  - <li><strong>Owner:</strong> architect
+  + <li>
+  + <p><strong>Reconciliation note (2026-09-17):</strong> PROJECT_BRIEF.md kickoff draft said <code>packages/shared/crypto/</code> (§9, commit fd555c1-era text). ADR-002 (§2.1, §2.3, §5.3, §9.3) records <code>packages/crypto/</code> at monorepo root as an original decision. ADR-002 wins — it is the au…
+  + </p>
+  - <li><strong>Reconciliation note (2026-09-17):</strong> PROJECT_BRIEF.md kickoff draft said <code>packages/shared/crypto/</code> (§9, commit fd555c1-era text). ADR-002 (§2.1, §2.3, §5.3, §9.3) records <code>packages/crypto/</code> at monorepo root as an original decision. ADR-002 wins — it is the a…
+=== architecture/adr/ADR-002-overall-architecture.md (2 differing block line(s))
+  + <tr><td><code>LOCK_STATE_CHANGED</code></td><td>Web → Extension</td><td>Notify extension that vault locked/unlocked</td><td><code>{ state: &quot;locked&quot; | &quot;unlocked&quot;, ts: number }</code></td>
+  - <tr><td><code>LOCK_STATE_CHANGED</code></td><td>Web → Extension</td><td>Notify extension that vault locked/unlocked</td><td>`{ state: &quot;locked&quot;</td>
+=== architecture/adr/ADR-005-extension-bridge-protocol.md (2 differing block line(s))
+  + <tr><td><code>LOCK_STATE_CHANGED</code></td><td>Web → Extension</td><td>Notify extension that vault locked or unlocked</td><td><code>{ state: &quot;locked&quot; | &quot;unlocked&quot;, ts: number }</code></td>
+  - <tr><td><code>LOCK_STATE_CHANGED</code></td><td>Web → Extension</td><td>Notify extension that vault locked or unlocked</td><td>`{ state: &quot;locked&quot;</td>
+=== docs/decisions/qa-signoff-gate-followups-t_527d4720.md (12 differing block line(s))
+  + <h2>Board transport for the scheduled audit (follow-up to CI-001h §10.1)
+  + </h2>
+  - <h3>Board transport for the scheduled audit (follow-up to CI-001h §10.1)
+  - </h3>
+  + <h2>Privacy outcome for the rejected option 2
+  + </h2>
+  - <h3>Privacy outcome for the rejected option 2
+  - </h3>
+  + <h2>Merge order note (from the parent card, re-stated for the next reader)
+  + </h2>
+  - <h3>Merge order note (from the parent card, re-stated for the next reader)
+  - </h3>
+=== docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md (12 differing block line(s))
+  + <h2>What this card does <em>not</em> claim
+  + </h2>
+  - <h3>What this card does <em>not</em> claim
+  - </h3>
+  + <li><strong><code>t_ea0783c5</code> (CI-001h, PR #17)</strong> delivered <code>.github/workflows/qa-signoff-audit.yml</code>: weekly <code>schedule: 17 6 * * 1</code> + <code>workflow_dispatch</code>, its own file so <code>ci.yml</code> (the known hotspot) gains no hunk, <strong>not</strong> a req…
+  - <li><strong><code>t_ea0783c5</code> (CI-001h, PR #17)</strong> delivered <code>.github/workflows/qa-signoff-audit.yml</code>: weekly <code>schedule: 17 6 * * 1</code>
+  - <ul>
+  - <li><code>workflow_dispatch</code>, its own file so <code>ci.yml</code> (the known hotspot) gains no hunk, <strong>not</strong> a required check, audit output + exit code surfaced in the job summary, artifact uploaded, and a deliberate <strong>&quot;AUDIT NOT RUN&quot; red</strong> when no board i…
+  - </ul>
+  - </li>
+  + <tr><td>decision recorded in <code>PROJECT_BRIEF.md</code> §9</td><td><code>git show origin/master:PROJECT_BRIEF.md</code>; §9 is <em>&quot;Decisions Log (from kickoff — 2026-09-16)&quot;</em>; grep for <code>grandfather|pre-epoch|sign-off gate</code> → <strong>no hit</strong></td><td><strong>not …
+  - <tr><td>decision recorded in <code>PROJECT_BRIEF.md</code> §9</td><td><code>git show origin/master:PROJECT_BRIEF.md</code>; §9 is <em>&quot;Decisions Log (from kickoff — 2026-09-16)&quot;</em>; grep for `grandfather</td><td>pre-epoch</td>
+files changed: 26; identical rendering: 20; different: 6
