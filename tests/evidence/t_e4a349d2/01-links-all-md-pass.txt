@@ -1,0 +1,113 @@
+# base master 4df306a + this branch's working tree, node v22.23.4
+$ node scripts/qa/validate-docs.mjs --checks=links --all-md
+doc-validation — Secure Password Manager
+repo root: /home/sap/.hermes/kanban/workspaces/t_e4a349d2/repo
+checks:    links
+targets:   34 file(s)
+
+--- ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+
+--- CLAUDE.md (20436 bytes, 362 lines) ---
+
+--- PROJECT_BRIEF.md (20462 bytes, 295 lines) ---
+
+--- QA_SIGN_OFF_GATE.md (104002 bytes, 949 lines) ---
+
+--- README.md (14932 bytes, 285 lines) ---
+
+--- SECURITY.md (10575 bytes, 200 lines) ---
+
+--- TEST_STRATEGY.md (42358 bytes, 684 lines) ---
+
+--- WORKTREE_STRATEGY.md (5790 bytes, 160 lines) ---
+
+--- apps/web/README.md (3101 bytes, 77 lines) ---
+
+--- apps/web/THIRD_PARTY_NOTICES.md (831 bytes, 17 lines) ---
+
+--- architecture/adr/ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+
+--- architecture/adr/ADR-002-overall-architecture.md (42837 bytes, 725 lines) ---
+
+--- architecture/adr/ADR-003-data-model.md (41678 bytes, 671 lines) ---
+
+--- architecture/adr/ADR-005-extension-bridge-protocol.md (30027 bytes, 450 lines) ---
+
+--- architecture/adr/ADR-006-workspace-manifest-crypto-path.md (3174 bytes, 70 lines) ---
+
+--- architecture/adr/ADR-007-vault-key-client-availability.md (23224 bytes, 377 lines) ---
+
+--- architecture/adr/ADR-008-auth-protocol-pm-v1.md (25389 bytes, 599 lines) ---
+
+--- architecture/adr/ADR-009-browser-argon2id-library.md (8529 bytes, 121 lines) ---
+
+--- architecture/adr/PROJECT_BRIEF.md (4222 bytes, 81 lines) ---
+
+--- architecture/adr/SEC-001-threat-model.md (36404 bytes, 666 lines) ---
+
+--- architecture/kanban/backlog.md (35363 bytes, 1025 lines) ---
+
+--- docs/decisions/ARCH-DECISION-t_18230e85.md (4027 bytes, 56 lines) ---
+
+--- docs/decisions/SEC-001-gate-policy-2026-09-18.md (2074 bytes, 40 lines) ---
+
+--- docs/decisions/pre-epoch-grandfathering-t_4f872624.md (4062 bytes, 59 lines) ---
+
+--- docs/decisions/qa-signoff-gate-followups-t_527d4720.md (5490 bytes, 70 lines) ---
+
+--- docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md (33654 bytes, 446 lines) ---
+
+--- docs/development/setup.md (23032 bytes, 508 lines) ---
+
+--- docs/process/lessons-learned.md (11826 bytes, 240 lines) ---
+
+--- docs/security/gitleaks-baseline.md (41020 bytes, 520 lines) ---
+
+--- scripts/qa/fixtures/t_75180b28-comment-551.md (3512 bytes, 52 lines) ---
+
+--- tests/coverage-gates/README.md (3911 bytes, 100 lines) ---
+
+--- tests/e2e/README.md (4003 bytes, 84 lines) ---
+
+--- tests/fixtures/README.md (3347 bytes, 70 lines) ---
+
+--- tests/security/NEGATIVE_TEST_CHECKLIST.md (30839 bytes, 326 lines) ---
+
+OK    [ADR-001-functional-patterns-from-passbolt.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [CLAUDE.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [PROJECT_BRIEF.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [QA_SIGN_OFF_GATE.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [README.md] links: 27 relative link(s) resolved, 1 external link(s) skipped (offline)
+OK    [SECURITY.md] links: 4 relative link(s) resolved, 2 external link(s) skipped (offline)
+OK    [TEST_STRATEGY.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [WORKTREE_STRATEGY.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [apps/web/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [apps/web/THIRD_PARTY_NOTICES.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-002-overall-architecture.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-003-data-model.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-005-extension-bridge-protocol.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-006-workspace-manifest-crypto-path.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-007-vault-key-client-availability.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-008-auth-protocol-pm-v1.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-009-browser-argon2id-library.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/PROJECT_BRIEF.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/SEC-001-threat-model.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/kanban/backlog.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/decisions/ARCH-DECISION-t_18230e85.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/decisions/SEC-001-gate-policy-2026-09-18.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/decisions/pre-epoch-grandfathering-t_4f872624.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/decisions/qa-signoff-gate-followups-t_527d4720.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/development/setup.md] links: 5 relative link(s) resolved, 1 external link(s) skipped (offline)
+OK    [docs/process/lessons-learned.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/security/gitleaks-baseline.md] links: 0 relative link(s) resolved, 4 external link(s) skipped (offline)
+OK    [scripts/qa/fixtures/t_75180b28-comment-551.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [tests/coverage-gates/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [tests/e2e/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [tests/fixtures/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [tests/security/NEGATIVE_TEST_CHECKLIST.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+
+summary: 34 ok, 0 warning(s), 0 error(s)
+RESULT: PASS
+exit=0

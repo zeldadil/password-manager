@@ -451,6 +451,26 @@ dependencies to run browsers"* and a list of the missing libraries (for example,
 WebKit needs `libgtk-4.so.1`). Run `pnpm test:e2e:install`, which uses
 `--with-deps`, to fix it.
 
+<!-- markdownlint-disable-next-line MD036 -->
+**8. Documentation checks (only if you changed a `.md` file)**
+
+The CI job `docs-lint` runs these two checks. Neither needs `pnpm install`, and
+the link check never goes to the network:
+
+```bash
+npx --yes markdownlint-cli2@0.14.0                       # Markdown style, config in .markdownlint-cli2.jsonc
+node scripts/qa/validate-docs.mjs --checks=links --all-md # relative links and #anchors
+```
+
+The link check reads every `.md` file tracked by git, except `tests/evidence/`.
+Each relative link must point to a file or folder that exists. A `#fragment`
+must match a heading of the target file, using GitHub's anchor rules (for
+example, `## 7.3 Web UI ↔ API` becomes `#73-web-ui--api`), or an explicit
+`<a id="...">`. Links that start with a scheme, such as `https:` or `mailto:`, are
+skipped. Expected: `RESULT: PASS` and exit code 0. A broken link prints the file,
+the line and the reason, then `RESULT: FAIL` with exit code 1. A new or
+untracked file is only checked after `git add`.
+
 ---
 
 ## Troubleshooting

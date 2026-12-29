@@ -1,0 +1,42 @@
+$ node scripts/qa/validate-docs.links.selftest.mjs --verbose
+PASS  A relative file link
+PASS  A parent-relative link from a subdirectory
+PASS  A directory link
+PASS  A root-relative link (GitHub resolves / to the repo root)
+PASS  A same-file anchor
+PASS  A cross-file anchor with dots, plus and parentheses
+PASS  A cross-file anchor with a slash
+PASS  A anchor of a heading with code and emphasis
+PASS  A a <tag> inside a heading code span is text
+PASS  A duplicate heading gets -1
+PASS  A setext heading anchor
+PASS  A explicit HTML id anchor
+PASS  A angle-bracket destination with a space
+PASS  A percent-encoded space
+PASS  A link with a title
+PASS  A image
+PASS  A reference definition
+PASS  A external links are skipped, never fetched
+PASS  A link inside a fenced block is ignored
+PASS  A link inside inline code is ignored
+PASS  A line fragment on a non-Markdown file is not an anchor
+PASS  A heading inside a fence is not an anchor, but the file still resolves
+PASS  B missing file
+PASS  B missing same-file anchor
+PASS  B missing cross-file anchor
+PASS  B heading inside a fence is not an anchor
+PASS  B wrong duplicate suffix
+PASS  B link that leaves the repository
+PASS  B broken image
+PASS  B broken reference definition
+PASS  B broken link next to a valid one on the same line
+PASS  B malformed percent-encoding
+PASS  C tests/evidence/** is not checked
+PASS  C nested tests/evidence/** is not checked
+PASS  C untracked Markdown is not checked
+PASS  C every tracked .md is checked, at any depth
+PASS  C unknown check name exits 2
+PASS  C unknown option exits 2
+PASS  C explicit file argument without --all-md
+validate-docs links selftest: 39/39 passed
+exit=0
