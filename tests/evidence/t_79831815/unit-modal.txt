@@ -1,26 +1,35 @@
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — metadata > loads GET /api/v1/resources/:id and shows the metadata, with the password masked 253ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — metadata > shows a dash for empty optional fields and hides their copy buttons 129ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — metadata > shows an error with a retry when the metadata cannot be loaded 77ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — metadata > never keeps the secret triple in the query cache 30ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > fetches the resource again and decrypts the secret client-side 95ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > Hide drops the plaintext from the document again 132ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > a ciphertext bound to another resource fails with the generic error and no plaintext 85ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > a tampered tag fails with the generic error 60ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > a failed fetch on Reveal shows a load error, not a decryption error 74ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > without a vault key, Reveal and Copy password are disabled and say why 69ms
- ✓ src/pages/VaultPage.detail.test.tsx > VaultPage — resource detail modal > View opens the modal; Reveal decrypts; Close drops the plaintext and restores focus 621ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — copy buttons > copies the username and the URI 105ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — copy buttons > copies the password without ever showing it 92ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — copy buttons > copies an already revealed password without a new request 169ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — copy buttons > reports a clipboard failure 81ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — copy buttons > a decryption failure on Copy password copies nothing 105ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > drops the revealed plaintext when the session locks 140ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > discards a decryption that completes after the session locked 153ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > writes nothing to localStorage or sessionStorage 114ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > never logs the plaintext 89ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > marks the revealed password as not translatable 74ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — dialog behaviour and accessibility > moves focus into the dialog and closes on Escape and on the Close button 58ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — dialog behaviour and accessibility > keeps Tab focus inside the dialog 343ms
- ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — dialog behaviour and accessibility > has no axe violations or incomplete results, masked and revealed 483ms
+
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_79831815/repo/apps/web
+
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — metadata > loads GET /api/v1/resources/:id and shows the metadata, with the password masked 174ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — metadata > shows a dash for empty optional fields and hides their copy buttons 50ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — metadata > shows an error with a retry when the metadata cannot be loaded 49ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — metadata > never keeps the secret triple in the query cache 18ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > fetches the resource again and decrypts the secret client-side 55ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > Hide drops the plaintext from the document again 99ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > a ciphertext bound to another resource fails with the generic error and no plaintext 55ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > a tampered tag fails with the generic error 44ms
+ ✓ src/pages/VaultPage.detail.test.tsx > VaultPage — resource detail modal > View opens the modal; Reveal decrypts; Close drops the plaintext and restores focus 378ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > a failed fetch on Reveal shows a load error, not a decryption error 54ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — Reveal > without a vault key, Reveal and Copy password are disabled and say why 34ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — copy buttons > copies the username and the URI 69ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — copy buttons > copies the password without ever showing it 46ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — copy buttons > copies an already revealed password without a new request 61ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — copy buttons > reports a clipboard failure 37ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — copy buttons > a decryption failure on Copy password copies nothing 43ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > drops the revealed plaintext when the session locks 55ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > discards a decryption that completes after the session locked 75ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > Copy password: a lock during the decryption puts nothing on the clipboard 102ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > Copy password: closing the modal during the decryption puts nothing on the clipboard 87ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > writes nothing to localStorage or sessionStorage 51ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > never logs the plaintext 35ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — secret lifetime (security gate) > marks the revealed password as not translatable 37ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — dialog behaviour and accessibility > moves focus into the dialog and closes on Escape and on the Close button 34ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — dialog behaviour and accessibility > keeps Tab focus inside the dialog 208ms
+ ✓ src/components/ResourceDetailModal.test.tsx > ResourceDetailModal — dialog behaviour and accessibility > has no axe violations or incomplete results, masked and revealed 180ms
+
  Test Files  2 passed (2)
-      Tests  24 passed (24)
+      Tests  26 passed (26)
+   Start at  23:51:27
+   Duration  3.16s (transform 547ms, setup 268ms, collect 1.17s, tests 2.14s, environment 921ms, prepare 185ms)
+

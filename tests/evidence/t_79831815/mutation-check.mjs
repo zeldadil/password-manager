@@ -14,6 +14,14 @@ const spec = 'src/components/ResourceDetailModal.test.tsx'
 
 const probes = [
   {
+    // Negative control requested by QA verdict #1331 / architect: without this
+    // guard a lock or close landing mid-decrypt still writes the plaintext to
+    // the system clipboard. Both Copy-password race tests must go red.
+    id: 'N1 no stillValid(key) before copyText (Copy password race)',
+    from: "if (stillValid(key)) await copyText(password, 'Password copied.')",
+    to: "await copyText(password, 'Password copied.')",
+  },
+  {
     id: 'M1 plaintext kept after lock',
     from: '    setRevealed(null)\n    setPending(false)\n  }, [vaultKey])',
     to: '    setPending(false)\n  }, [vaultKey])',
@@ -81,7 +89,7 @@ for (const p of probes) {
     const out = `${r.stdout}\n${r.stderr}`
     const failed = r.status !== 0
     const summary = (out.match(/Tests\s+[^\n]+/) ?? ['(no summary)'])[0].trim()
-    const names = [...out.matchAll(/ ×\s+(.+?)\s+\d+ms/g)].map((m) => m[1]).slice(0, 3)
+    const names = [...out.matchAll(/ ×\s+(.+?)\s+\d+ms/g)].map((m) => m[1]).slice(0, 5)
     console.log(`${p.id}: ${failed ? 'KILLED' : 'SURVIVED'} — ${summary}`)
     for (const n of names) console.log(`    × ${n}`)
     if (!failed) failures++

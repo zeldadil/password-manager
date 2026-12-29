@@ -16,7 +16,7 @@
  * AR-4: synthetic data only (example.test hosts, short generated literals).
  */
 
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -400,6 +400,55 @@ describe('ResourceDetailModal — secret lifetime (security gate)', () => {
     })
 
     expect(document.body.textContent).not.toContain(PLAIN_PW)
+  })
+
+  // QA verdict #1331 (attachment 331): the stillValid(key) guard before the
+  // clipboard write is the only thing that keeps a plaintext password off the
+  // system clipboard — which outlives the lock — when a lock or a close lands
+  // while Copy password is still fetching/decrypting. Both tests go red if
+  // that guard is removed (negative control in tests/evidence/t_79831815/).
+  async function startPendingCopyPassword() {
+    const user = userEvent.setup() // installs the clipboard stub
+    const { dialog, sealed } = await openWithMetadata()
+    await navigator.clipboard.writeText('clip-sentinel')
+    let release!: (r: Response) => void
+    fetchStub.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          release = resolve
+        }),
+    )
+    const writeSpy = vi.spyOn(navigator.clipboard, 'writeText')
+    await user.click(within(dialog).getByRole('button', { name: 'Copy password' }))
+    return { sealed, user, writeSpy, release: (r: Response) => release(r) }
+  }
+
+  it('Copy password: a lock during the decryption puts nothing on the clipboard', async () => {
+    const { sealed, user, writeSpy, release } = await startPendingCopyPassword()
+    await user.click(screen.getByRole('button', { name: 'test-lock' }))
+
+    await act(async () => {
+      release(envelope(resourceDto(sealed)))
+      await new Promise((r) => setTimeout(r, 50))
+    })
+
+    expect(writeSpy).not.toHaveBeenCalled()
+    expect(await navigator.clipboard.readText()).toBe('clip-sentinel')
+    expect(document.body.textContent).not.toContain('Password copied.')
+    expect(document.body.textContent).not.toContain(PLAIN_PW)
+  })
+
+  it('Copy password: closing the modal during the decryption puts nothing on the clipboard', async () => {
+    const { sealed, writeSpy, release } = await startPendingCopyPassword()
+    cleanup() // the modal is unmounted, as VaultPage does on close
+
+    await act(async () => {
+      release(envelope(resourceDto(sealed)))
+      await new Promise((r) => setTimeout(r, 50))
+    })
+
+    expect(writeSpy).not.toHaveBeenCalled()
+    expect(await navigator.clipboard.readText()).toBe('clip-sentinel')
   })
 
   it('writes nothing to localStorage or sessionStorage', async () => {
