@@ -1,0 +1,196 @@
+## unit rc=1
+
+ RUN  v3.2.7 <qa-scratch>/rv/apps/web
+
+ ❯ src/auth/MasterPasswordForm.test.tsx (8 tests | 3 failed) 2329ms
+   × pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session 425ms
+     → expected null to be { type: 'secret', …(4) } // Object.is equality
+   × pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on lock 286ms
+     → expected null to be { type: 'secret', …(4) } // Object.is equality
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on sign-out and lands on /login  334ms
+   × pm-v1 unlock form — two steps, vault key in memory only (AC2) > keeps the vault key across a token refresh (rotation is not a lock) 304ms
+     → expected null to be { type: 'secret', …(4) } // Object.is equality
+   ✓ pm-v1 unlock form — UI states (AC3) > shows the "deriving" state while Argon2id runs, then proceeds  316ms
+   ✓ pm-v1 unlock form — UI states (AC3) > shows one generic message on 401, never the server detail, and clears the password 231ms
+   ✓ pm-v1 unlock form — UI states (AC3) > shows a fixed message on 429 from prelogin 207ms
+   ✓ pm-v1 unlock form — UI states (AC3) > treats a 200 whose vault key does not unwrap as a failure: no session 222ms
+ ✓ src/pages/UnlockPage.test.tsx (9 tests) 1783ms
+   ✓ UnlockPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  411ms
+ ✓ src/pages/RegisterPage.test.tsx (8 tests) 3353ms
+   ✓ RegisterPage > POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in  645ms
+   ✓ RegisterPage > refuses mismatched master passwords without calling the API  433ms
+   ✓ RegisterPage > shows the "deriving" state while Argon2id runs  400ms
+   ✓ RegisterPage > shows a fixed message on 409 (never the server text) and clears both passwords  454ms
+   ✓ RegisterPage > shows a fixed message on 400 (never the server text) and clears both passwords  379ms
+   ✓ RegisterPage > shows a fixed message on 500 (never the server text) and clears both passwords  446ms
+   ✓ RegisterPage > shows a network message when the request cannot be sent  427ms
+ ✓ src/auth/RequireAuth.test.tsx (24 tests) 676ms
+ ✓ src/pages/LoginPage.test.tsx (9 tests) 2062ms
+   ✓ LoginPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  404ms
+   ✓ LoginPage > disables the submit button while loading  347ms
+ ✓ src/auth/sessionExtend.test.tsx (3 tests) 362ms
+ ✓ src/components/layout/Header.test.tsx (8 tests) 435ms
+ ✓ src/auth/sessionRejection.test.tsx (4 tests) 286ms
+ ✓ src/auth/pmV1.test.ts (19 tests) 11225ms
+   ✓ registration body (ADR-008 A §2.1) > has exactly the A §2.1 fields with the A §2.1 byte sizes, and no master-password field  795ms
+   ✓ registration body (ADR-008 A §2.1) > draws salt, verifierSecret and the vault key from crypto.getRandomValues and zeroes the vault-key buffer after wrapping  1354ms
+   ✓ registration body (ADR-008 A §2.1) > POSTs the body to /auth/register, reports deriving → registering, and never sends the master password  676ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 409 from /auth/register to AuthError(conflict)  654ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 400 from /auth/register to AuthError(bad-request)  657ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 429 from /auth/register to AuthError(rate-limited)  635ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 500 from /auth/register to AuthError(server)  639ms
+   ✓ registration body (ADR-008 A §2.1) > maps a rejected fetch to AuthError(network)  640ms
+   ✓ two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey  1301ms
+   ✓ two-step unlock (ADR-008 A §3) > the same password in NFD form unlocks an account registered in NFC (ADR-008 C §1)  1298ms
+   ✓ two-step unlock (ADR-008 A §3) > a wrong password gets AuthError(invalid-credentials) from the 401, without sending the password  1291ms
+   ✓ two-step unlock (ADR-008 A §3) > a 200 whose wrapped key does not unwrap under the derived key is a protocol error (no session)  1277ms
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  3 failed | 89 passed (92)
+   Start at  21:09:18
+   Duration  19.05s (transform 872ms, setup 1.41s, collect 3.61s, tests 22.51s, environment 4.53s, prepare 1.06s)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session
+AssertionError: expected null to be { type: 'secret', …(4) } // Object.is equality
+
+- Expected: 
+{
+  "algorithm": {
+    "length": 256,
+    "name": "AES-GCM",
+  },
+  "extractable": false,
+  "label": "unwrapped-vault-key",
+  "type": "secret",
+  "usages": [
+    "encrypt",
+    "decrypt",
+  ],
+}
+
++ Received: 
+null
+
+ ❯ src/auth/MasterPasswordForm.test.tsx:168:40
+    166|     expect(vi.mocked(unwrapVaultKey)).toHaveBeenCalledTimes(1)
+    167| 
+    168|     expect(captured.session?.vaultKey).toBe(FAKE_UNWRAPPED_VAULT_KEY)
+       |                                        ^
+    169|     expect(captured.session?.accessToken).toBe('tok')
+    170| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on lock
+AssertionError: expected null to be { type: 'secret', …(4) } // Object.is equality
+
+- Expected: 
+{
+  "algorithm": {
+    "length": 256,
+    "name": "AES-GCM",
+  },
+  "extractable": false,
+  "label": "unwrapped-vault-key",
+  "type": "secret",
+  "usages": [
+    "encrypt",
+    "decrypt",
+  ],
+}
+
++ Received: 
+null
+
+ ❯ src/auth/MasterPasswordForm.test.tsx:185:40
+    183|     await submit(user, 'Sign in')
+    184|     await screen.findByRole('heading', { name: 'Vault', level: 1 })
+    185|     expect(captured.session?.vaultKey).toBe(FAKE_UNWRAPPED_VAULT_KEY)
+       |                                        ^
+    186| 
+    187|     await user.click(screen.getByRole('button', { name: 'Lock vault' }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > keeps the vault key across a token refresh (rotation is not a lock)
+AssertionError: expected null to be { type: 'secret', …(4) } // Object.is equality
+
+- Expected: 
+{
+  "algorithm": {
+    "length": 256,
+    "name": "AES-GCM",
+  },
+  "extractable": false,
+  "label": "unwrapped-vault-key",
+  "type": "secret",
+  "usages": [
+    "encrypt",
+    "decrypt",
+  ],
+}
+
++ Received: 
+null
+
+ ❯ src/auth/MasterPasswordForm.test.tsx:220:40
+    218|     await user.click(screen.getByRole('button', { name: 'Refresh sessi…
+    219|     await waitFor(() => expect(captured.session?.accessToken).toBe('to…
+    220|     expect(captured.session?.vaultKey).toBe(FAKE_UNWRAPPED_VAULT_KEY)
+       |                                        ^
+    221|   })
+    222| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+## integration rc=1
+
+ RUN  v3.2.7 <qa-scratch>/rv
+
+ ❯ tests/integration/web/pm-v1-register-unlock.integration.test.tsx (6 tests | 2 failed) 6491ms
+   ✓ FE-OPB-1: pm-v1 registration through the web UI (AC1) > registers with a client-derived A §2.1 body, shows "deriving", and no request carries the master password  1413ms
+   ✓ FE-OPB-1: pm-v1 registration through the web UI (AC1) > a second registration with the same email shows the fixed conflict message  1066ms
+   × FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key 1072ms
+     → expected null to be an instance of CryptoKey
+   × FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it 947ms
+     → expected null to be an instance of CryptoKey
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > a wrong password shows one generic message (no server detail) and leaves no session  863ms
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > an unknown account gets the same generic message (prelogin answers with stable fake parameters)  923ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  21:09:38
+   Duration  9.09s (transform 673ms, setup 234ms, collect 1.59s, tests 6.49s, environment 460ms, prepare 84ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key
+AssertionError: expected null to be an instance of CryptoKey
+ ❯ tests/integration/web/pm-v1-register-unlock.integration.test.tsx:304:24
+    302|       // The session holds a non-extractable AES-256-GCM CryptoKey…
+    303|       const vaultKey = probe.session?.vaultKey;
+    304|       expect(vaultKey).toBeInstanceOf(CryptoKey);
+       |                        ^
+    305|       expect(vaultKey!.extractable).toBe(false);
+    306|       expect(vaultKey!.algorithm).toMatchObject({ name: 'AES-GCM', len…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it
+AssertionError: expected null to be an instance of CryptoKey
+ ❯ tests/integration/web/pm-v1-register-unlock.integration.test.tsx:335:39
+    333|       await signIn(user, MASTER_PW);
+    334|       await screen.findByRole('heading', { name: 'Vault', level: 1 });
+    335|       expect(probe.session?.vaultKey).toBeInstanceOf(CryptoKey);
+       |                                       ^
+    336| 
+    337|       // Lock (header button) → /unlock, vault key gone.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+

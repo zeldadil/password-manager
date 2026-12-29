@@ -1,0 +1,1922 @@
+## unit rc=1
+
+ RUN  v3.2.7 <qa-scratch>/rv/apps/web
+
+ ✓ src/pages/LoginPage.test.tsx (9 tests) 1723ms
+   ✓ LoginPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  426ms
+ ❯ src/auth/MasterPasswordForm.test.tsx (8 tests | 1 failed) 3377ms
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session  515ms
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on lock  324ms
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on sign-out and lands on /login 258ms
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > keeps the vault key across a token refresh (rotation is not a lock) 253ms
+   × pm-v1 unlock form — UI states (AC3) > shows the "deriving" state while Argon2id runs, then proceeds 1247ms
+     → Unable to find role="status"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <main
+      aria-live="polite"
+      class="login-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="true"
+        class="login-form"
+        novalidate=""
+      >
+        <h1
+          class="login-heading"
+        >
+          Login
+        </h1>
+        <label
+          class="login-label"
+          for="email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="username"
+          class="login-input"
+          disabled=""
+          id="email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value="form-user@example.test"
+        />
+        <label
+          class="login-label"
+          for="masterPassword"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="login-input"
+          disabled=""
+          id="masterPassword"
+          placeholder="Enter your master password"
+          required=""
+          type="password"
+          value="form-test-master-password-001"
+        />
+        <button
+          class="login-button"
+          disabled=""
+          type="submit"
+        >
+          Signing in...
+        </button>
+        <p
+          class="login-alt"
+        >
+          No account yet? 
+          <a
+            data-discover="true"
+            href="/register"
+          >
+            Create an account
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <main
+      aria-live="polite"
+      class="login-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="true"
+        class="login-form"
+        novalidate=""
+      >
+        <h1
+          class="login-heading"
+        >
+          Login
+        </h1>
+        <label
+          class="login-label"
+          for="email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="username"
+          class="login-input"
+          disabled=""
+          id="email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value="form-user@example.test"
+        />
+        <label
+          class="login-label"
+          for="masterPassword"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="login-input"
+          disabled=""
+          id="masterPassword"
+          placeholder="Enter your master password"
+          required=""
+          type="password"
+          value="form-test-master-password-001"
+        />
+        <button
+          class="login-button"
+          disabled=""
+          type="submit"
+        >
+          Signing in...
+        </button>
+        <p
+          class="login-alt"
+        >
+          No account yet? 
+          <a
+            data-discover="true"
+            href="/register"
+          >
+            Create an account
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+   ✓ pm-v1 unlock form — UI states (AC3) > shows one generic message on 401, never the server detail, and clears the password 246ms
+   ✓ pm-v1 unlock form — UI states (AC3) > shows a fixed message on 429 from prelogin 256ms
+   ✓ pm-v1 unlock form — UI states (AC3) > treats a 200 whose vault key does not unwrap as a failure: no session 271ms
+ ✓ src/pages/UnlockPage.test.tsx (9 tests) 1971ms
+   ✓ UnlockPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  464ms
+ ✓ src/auth/RequireAuth.test.tsx (24 tests) 571ms
+ ✓ src/auth/sessionExtend.test.tsx (3 tests) 394ms
+ ❯ src/pages/RegisterPage.test.tsx (8 tests | 1 failed) 4789ms
+   ✓ RegisterPage > renders a labelled form and is routed at /register 152ms
+   ✓ RegisterPage > POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in  678ms
+   ✓ RegisterPage > refuses mismatched master passwords without calling the API  450ms
+   × RegisterPage > shows the "deriving" state while Argon2id runs 1467ms
+     → Unable to find an element with the text: Deriving your encryption key… This can take a few seconds.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Create account · Password Manager
+    </div>
+    <main
+      aria-live="polite"
+      class="register-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="true"
+        class="register-form"
+        novalidate=""
+      >
+        <h1
+          class="register-heading"
+        >
+          Create account
+        </h1>
+        <label
+          class="register-label"
+          for="register-email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="email"
+          class="register-input"
+          disabled=""
+          id="register-email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value="new-user@example.test"
+        />
+        <label
+          class="register-label"
+          for="register-username"
+        >
+          Username
+        </label>
+        <input
+          autocomplete="username"
+          class="register-input"
+          disabled=""
+          id="register-username"
+          required=""
+          type="text"
+          value="newuser"
+        />
+        <label
+          class="register-label"
+          for="register-master-password"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="register-input"
+          disabled=""
+          id="register-master-password"
+          required=""
+          type="password"
+          value="register-test-master-password-001"
+        />
+        <label
+          class="register-label"
+          for="register-confirm-password"
+        >
+          Confirm master password
+        </label>
+        <input
+          autocomplete="off"
+          class="register-input"
+          disabled=""
+          id="register-confirm-password"
+          required=""
+          type="password"
+          value="register-test-master-password-001"
+        />
+        <button
+          class="register-button"
+          disabled=""
+          type="submit"
+        >
+          Creating account...
+        </button>
+        <p
+          class="register-alt"
+        >
+          Already have an account? 
+          <a
+            data-discover="true"
+            href="/login"
+          >
+            Sign in
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Create account · Password Manager
+    </div>
+    <main
+      aria-live="polite"
+      class="register-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="true"
+        class="register-form"
+        novalidate=""
+      >
+        <h1
+          class="register-heading"
+        >
+          Create account
+        </h1>
+        <label
+          class="register-label"
+          for="register-email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="email"
+          class="register-input"
+          disabled=""
+          id="register-email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value="new-user@example.test"
+        />
+        <label
+          class="register-label"
+          for="register-username"
+        >
+          Username
+        </label>
+        <input
+          autocomplete="username"
+          class="register-input"
+          disabled=""
+          id="register-username"
+          required=""
+          type="text"
+          value="newuser"
+        />
+        <label
+          class="register-label"
+          for="register-master-password"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="register-input"
+          disabled=""
+          id="register-master-password"
+          required=""
+          type="password"
+          value="register-test-master-password-001"
+        />
+        <label
+          class="register-label"
+          for="register-confirm-password"
+        >
+          Confirm master password
+        </label>
+        <input
+          autocomplete="off"
+          class="register-input"
+          disabled=""
+          id="register-confirm-password"
+          required=""
+          type="password"
+          value="register-test-master-password-001"
+        />
+        <button
+          class="register-button"
+          disabled=""
+          type="submit"
+        >
+          Creating account...
+        </button>
+        <p
+          class="register-alt"
+        >
+          Already have an account? 
+          <a
+            data-discover="true"
+            href="/login"
+          >
+            Sign in
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+   ✓ RegisterPage > shows a fixed message on 409 (never the server text) and clears both passwords  536ms
+   ✓ RegisterPage > shows a fixed message on 400 (never the server text) and clears both passwords  520ms
+   ✓ RegisterPage > shows a fixed message on 500 (never the server text) and clears both passwords  510ms
+   ✓ RegisterPage > shows a network message when the request cannot be sent  475ms
+ ✓ src/components/layout/Header.test.tsx (8 tests) 394ms
+ ✓ src/auth/sessionRejection.test.tsx (4 tests) 269ms
+ ❯ src/auth/pmV1.test.ts (19 tests | 2 failed) 12658ms
+   ✓ base64 wire encoding (ADR-008 A §1.4) > round-trips bytes with the standard padded alphabet 2ms
+   ✓ base64 wire encoding (ADR-008 A §1.4) > rejects url-safe, unpadded, non-string and wrong-length values 1ms
+   ✓ registration body (ADR-008 A §2.1) > has exactly the A §2.1 fields with the A §2.1 byte sizes, and no master-password field  886ms
+   ✓ registration body (ADR-008 A §2.1) > draws salt, verifierSecret and the vault key from crypto.getRandomValues and zeroes the vault-key buffer after wrapping  1437ms
+   × registration body (ADR-008 A §2.1) > POSTs the body to /auth/register, reports deriving → registering, and never sends the master password 745ms
+     → expected [ 'registering' ] to deeply equal [ 'deriving', 'registering' ]
+   ✓ registration body (ADR-008 A §2.1) > maps a 409 from /auth/register to AuthError(conflict)  742ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 400 from /auth/register to AuthError(bad-request)  832ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 429 from /auth/register to AuthError(rate-limited)  771ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 500 from /auth/register to AuthError(server)  722ms
+   ✓ registration body (ADR-008 A §2.1) > maps a rejected fetch to AuthError(network)  746ms
+   × two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey 1344ms
+     → expected [ 'prelogin', 'unlocking' ] to deeply equal [ 'prelogin', 'deriving', 'unlocking' ]
+   ✓ two-step unlock (ADR-008 A §3) > the same password in NFD form unlocks an account registered in NFC (ADR-008 C §1)  1598ms
+   ✓ two-step unlock (ADR-008 A §3) > a wrong password gets AuthError(invalid-credentials) from the 401, without sending the password  1451ms
+   ✓ two-step unlock (ADR-008 A §3) > rejects prelogin parameters other than KDF_PARAMS before deriving or sending anything 1ms
+   ✓ two-step unlock (ADR-008 A §3) > rejects a malformed prelogin salt as a protocol error 1ms
+   ✓ two-step unlock (ADR-008 A §3) > maps a 429 from prelogin to AuthError(rate-limited) 1ms
+   ✓ two-step unlock (ADR-008 A §3) > maps a network failure to AuthError(network) 0ms
+   ✓ two-step unlock (ADR-008 A §3) > a 200 whose wrapped key does not unwrap under the derived key is a protocol error (no session)  1376ms
+   ✓ two-step unlock (ADR-008 A §3) > AuthError messages never carry server text or user input 0ms
+
+ Test Files  3 failed | 6 passed (9)
+      Tests  4 failed | 88 passed (92)
+   Start at  21:06:32
+   Duration  13.46s (transform 816ms, setup 1.42s, collect 2.59s, tests 26.15s, environment 4.84s, prepare 1.14s)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — UI states (AC3) > shows the "deriving" state while Argon2id runs, then proceeds
+TestingLibraryElementError: Unable to find role="status"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <main
+      aria-live="polite"
+      class="login-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="true"
+        class="login-form"
+        novalidate=""
+      >
+        <h1
+          class="login-heading"
+        >
+          Login
+        </h1>
+        <label
+          class="login-label"
+          for="email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="username"
+          class="login-input"
+          disabled=""
+          id="email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value="form-user@example.test"
+        />
+        <label
+          class="login-label"
+          for="masterPassword"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="login-input"
+          disabled=""
+          id="masterPassword"
+          placeholder="Enter your master password"
+          required=""
+          type="password"
+          value="form-test-master-password-001"
+        />
+        <button
+          class="login-button"
+          disabled=""
+          type="submit"
+        >
+          Signing in...
+        </button>
+        <p
+          class="login-alt"
+        >
+          No account yet? 
+          <a
+            data-discover="true"
+            href="/register"
+          >
+            Create an account
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <main
+      aria-live="polite"
+      class="login-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="true"
+        class="login-form"
+        novalidate=""
+      >
+        <h1
+          class="login-heading"
+        >
+          Login
+        </h1>
+        <label
+          class="login-label"
+          for="email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="username"
+          class="login-input"
+          disabled=""
+          id="email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value="form-user@example.test"
+        />
+        <label
+          class="login-label"
+          for="masterPassword"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="login-input"
+          disabled=""
+          id="masterPassword"
+          placeholder="Enter your master password"
+          required=""
+          type="password"
+          value="form-test-master-password-001"
+        />
+        <button
+          class="login-button"
+          disabled=""
+          type="submit"
+        >
+          Signing in...
+        </button>
+        <p
+          class="login-alt"
+        >
+          No account yet? 
+          <a
+            data-discover="true"
+            href="/register"
+          >
+            Create an account
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/auth/MasterPasswordForm.test.tsx:237:33
+    235|     await submit(user, 'Sign in')
+    236| 
+    237|     const status = await screen.findByRole('status')
+       |                                 ^
+    238|     expect(status).toHaveTextContent(AUTH_MESSAGES.deriving)
+    239|     expect(screen.getByRole('button', { name: 'Deriving key...' })).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > POSTs the body to /auth/register, reports deriving → registering, and never sends the master password
+AssertionError: expected [ 'registering' ] to deeply equal [ 'deriving', 'registering' ]
+
+- Expected
++ Received
+
+  [
+-   "deriving",
+    "registering",
+  ]
+
+ ❯ src/auth/pmV1.test.ts:268:22
+    266| 
+    267|       expect(account).toEqual({ id: 'u-1', email: EMAIL, username: USE…
+    268|       expect(phases).toEqual(['deriving', 'registering'])
+       |                      ^
+    269|       expect(calls.map((c) => [c.url, c.init?.method])).toEqual([['/au…
+    270|       expectNoPasswordIn(calls, MASTER_PW)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey
+AssertionError: expected [ 'prelogin', 'unlocking' ] to deeply equal [ 'prelogin', 'deriving', 'unlocking' ]
+
+- Expected
++ Received
+
+  [
+    "prelogin",
+-   "deriving",
+    "unlocking",
+  ]
+
+ ❯ src/auth/pmV1.test.ts:334:22
+    332|       })
+    333| 
+    334|       expect(phases).toEqual(['prelogin', 'deriving', 'unlocking'])
+       |                      ^
+    335|       expect(calls.map((c) => c.url)).toEqual(['/auth/prelogin', '/aut…
+    336|       expect(JSON.parse(String(calls[0].init?.body))).toEqual({ identi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/pages/RegisterPage.test.tsx > RegisterPage > shows the "deriving" state while Argon2id runs
+TestingLibraryElementError: Unable to find an element with the text: Deriving your encryption key… This can take a few seconds.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Create account · Password Manager
+    </div>
+    <main
+      aria-live="polite"
+      class="register-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="true"
+        class="register-form"
+        novalidate=""
+      >
+        <h1
+          class="register-heading"
+        >
+          Create account
+        </h1>
+        <label
+          class="register-label"
+          for="register-email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="email"
+          class="register-input"
+          disabled=""
+          id="register-email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value="new-user@example.test"
+        />
+        <label
+          class="register-label"
+          for="register-username"
+        >
+          Username
+        </label>
+        <input
+          autocomplete="username"
+          class="register-input"
+          disabled=""
+          id="register-username"
+          required=""
+          type="text"
+          value="newuser"
+        />
+        <label
+          class="register-label"
+          for="register-master-password"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="register-input"
+          disabled=""
+          id="register-master-password"
+          required=""
+          type="password"
+          value="register-test-master-password-001"
+        />
+        <label
+          class="register-label"
+          for="register-confirm-password"
+        >
+          Confirm master password
+        </label>
+        <input
+          autocomplete="off"
+          class="register-input"
+          disabled=""
+          id="register-confirm-password"
+          required=""
+          type="password"
+          value="register-test-master-password-001"
+        />
+        <button
+          class="register-button"
+          disabled=""
+          type="submit"
+        >
+          Creating account...
+        </button>
+        <p
+          class="register-alt"
+        >
+          Already have an account? 
+          <a
+            data-discover="true"
+            href="/login"
+          >
+            Sign in
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Create account · Password Manager
+    </div>
+    <main
+      aria-live="polite"
+      class="register-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="true"
+        class="register-form"
+        novalidate=""
+      >
+        <h1
+          class="register-heading"
+        >
+          Create account
+        </h1>
+        <label
+          class="register-label"
+          for="register-email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="email"
+          class="register-input"
+          disabled=""
+          id="register-email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value="new-user@example.test"
+        />
+        <label
+          class="register-label"
+          for="register-username"
+        >
+          Username
+        </label>
+        <input
+          autocomplete="username"
+          class="register-input"
+          disabled=""
+          id="register-username"
+          required=""
+          type="text"
+          value="newuser"
+        />
+        <label
+          class="register-label"
+          for="register-master-password"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="register-input"
+          disabled=""
+          id="register-master-password"
+          required=""
+          type="password"
+          value="register-test-master-password-001"
+        />
+        <label
+          class="register-label"
+          for="register-confirm-password"
+        >
+          Confirm master password
+        </label>
+        <input
+          autocomplete="off"
+          class="register-input"
+          disabled=""
+          id="register-confirm-password"
+          required=""
+          type="password"
+          value="register-test-master-password-001"
+        />
+        <button
+          class="register-button"
+          disabled=""
+          type="submit"
+        >
+          Creating account...
+        </button>
+        <p
+          class="register-alt"
+        >
+          Already have an account? 
+          <a
+            data-discover="true"
+            href="/login"
+          >
+            Sign in
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/RegisterPage.test.tsx:164:25
+    162|     await user.click(screen.getByRole('button', { name: 'Create accoun…
+    163| 
+    164|     expect(await screen.findByText(REGISTER_MESSAGES.deriving)).toHave…
+       |                         ^
+    165|     expect(screen.getByRole('button', { name: 'Deriving key...' })).to…
+    166| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+## integration rc=1
+
+ RUN  v3.2.7 <qa-scratch>/rv
+
+ ❯ tests/integration/web/pm-v1-register-unlock.integration.test.tsx (6 tests | 2 failed) 47870ms
+   × FE-OPB-1: pm-v1 registration through the web UI (AC1) > registers with a client-derived A §2.1 body, shows "deriving", and no request carries the master password 21334ms
+     → Unable to find an element with the text: Deriving your encryption key… This can take a few seconds.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Sign in · Password Manager
+    </div>
+    <main
+      aria-live="polite"
+      class="login-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="false"
+        class="login-form"
+        novalidate=""
+      >
+        <h1
+          class="login-heading"
+        >
+          Login
+        </h1>
+        <p
+          class="login-notice"
+          role="status"
+        >
+          Account created. Sign in to unlock your vault.
+        </p>
+        <label
+          class="login-label"
+          for="email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="username"
+          class="login-input"
+          id="email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value=""
+        />
+        <label
+          class="login-label"
+          for="masterPassword"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="login-input"
+          id="masterPassword"
+          placeholder="Enter your master password"
+          required=""
+          type="password"
+          value=""
+        />
+        <button
+          class="login-button"
+          disabled=""
+          type="submit"
+        >
+          Sign in
+        </button>
+        <p
+          class="login-alt"
+        >
+          No account yet? 
+          <a
+            data-discover="true"
+            href="/register"
+          >
+            Create an account
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Sign in · Password Manager
+    </div>
+    <main
+      aria-live="polite"
+      class="login-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="false"
+        class="login-form"
+        novalidate=""
+      >
+        <h1
+          class="login-heading"
+        >
+          Login
+        </h1>
+        <p
+          class="login-notice"
+          role="status"
+        >
+          Account created. Sign in to unlock your vault.
+        </p>
+        <label
+          class="login-label"
+          for="email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="username"
+          class="login-input"
+          id="email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value=""
+        />
+        <label
+          class="login-label"
+          for="masterPassword"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="login-input"
+          id="masterPassword"
+          placeholder="Enter your master password"
+          required=""
+          type="password"
+          value=""
+        />
+        <button
+          class="login-button"
+          disabled=""
+          type="submit"
+        >
+          Sign in
+        </button>
+        <p
+          class="login-alt"
+        >
+          No account yet? 
+          <a
+            data-discover="true"
+            href="/register"
+          >
+            Create an account
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+   ✓ FE-OPB-1: pm-v1 registration through the web UI (AC1) > a second registration with the same email shows the fixed conflict message  1257ms
+   × FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key 20984ms
+     → Unable to find an element with the text: Deriving your encryption key… This can take a few seconds.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Vault · Password Manager
+    </div>
+    <div
+      class="app-shell"
+    >
+      <header
+        class="app-header"
+      >
+        <a
+          class="app-header__brand"
+          data-discover="true"
+          href="/vault"
+        >
+          Password Manager
+        </a>
+        <div
+          class="app-header__actions"
+        >
+          <button
+            aria-label="Lock vault"
+            class="app-header__lock"
+            title="Lock vault"
+            type="button"
+          >
+            Lock
+          </button>
+          <button
+            aria-label="Switch to light mode"
+            aria-pressed="true"
+            class="app-header__theme-toggle"
+            title="Switch to light mode"
+            type="button"
+          >
+            Light
+          </button>
+          <div
+            class="app-header__user"
+          >
+            <button
+              aria-expanded="false"
+              class="app-header__user-toggle"
+              type="button"
+            >
+              Account
+            </button>
+          </div>
+        </div>
+      </header>
+      <aside
+        aria-label="Vault navigation"
+        class="app-sidebar"
+      >
+        <nav
+          aria-labelledby="app-sidebar__folders-heading"
+          class="app-sidebar__section"
+        >
+          <h2
+            class="app-sidebar__heading"
+            id="app-sidebar__folders-heading"
+          >
+            Folders
+          </h2>
+        </nav>
+        <nav
+          aria-labelledby="app-sidebar__tags-heading"
+          class="app-sidebar__section"
+        >
+          <h2
+            class="app-sidebar__heading"
+            id="app-sidebar__tags-heading"
+          >
+            Tags
+          </h2>
+        </nav>
+      </aside>
+      <main
+        class="app-main"
+        id="main-content"
+        tabindex="-1"
+      >
+        <div
+          class="vault-page"
+          data-theme="dark"
+        >
+          <h1
+            class="vault-heading"
+          >
+            Vault
+          </h1>
+          <div
+            class="vault-search"
+          >
+            <label
+              class="vault-search-label"
+              for="vault-search-input"
+            >
+              Search
+            </label>
+            <input
+              class="vault-search-input"
+              id="vault-search-input"
+              placeholder="Search by name, username, or URI"
+              type="search"
+              value=""
+            />
+          </div>
+          <div
+            class="vault-toolbar"
+          >
+            <span
+              aria-live="polite"
+              class="vault-count"
+            >
+              0
+               resource
+              s
+            </span>
+            <button
+              aria-label="Refresh resource list"
+              class="vault-refresh-button"
+              type="button"
+            >
+              Refresh
+            </button>
+          </div>
+          <p
+            class="vault-empty"
+          >
+            No resources yet.
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Vault · Password Manager
+    </div>
+    <div
+      class="app-shell"
+    >
+      <header
+        class="app-header"
+      >
+        <a
+          class="app-header__brand"
+          data-discover="true"
+          href="/vault"
+        >
+          Password Manager
+        </a>
+        <div
+          class="app-header__actions"
+        >
+          <button
+            aria-label="Lock vault"
+            class="app-header__lock"
+            title="Lock vault"
+            type="button"
+          >
+            Lock
+          </button>
+          <button
+            aria-label="Switch to light mode"
+            aria-pressed="true"
+            class="app-header__theme-toggle"
+            title="Switch to light mode"
+            type="button"
+          >
+            Light
+          </button>
+          <div
+            class="app-header__user"
+          >
+            <button
+              aria-expanded="false"
+              class="app-header__user-toggle"
+              type="button"
+            >
+              Account
+            </button>
+          </div>
+        </div>
+      </header>
+      <aside
+        aria-label="Vault navigation"
+        class="app-sidebar"
+      >
+        <nav
+          aria-labelledby="app-sidebar__folders-heading"
+          class="app-sidebar__section"
+        >
+          <h2
+            class="app-sidebar__heading"
+            id="app-sidebar__folders-heading"
+          >
+            Folders
+          </h2>
+        </nav>
+        <nav
+          aria-labelledby="app-sidebar__tags-heading"
+          class="app-sidebar__section"
+        >
+          <h2
+            class="app-sidebar__heading"
+            id="app-sidebar__tags-heading"
+          >
+            Tags
+          </h2>
+        </nav>
+      </aside>
+      <main
+        class="app-main"
+        id="main-content"
+        tabindex="-1"
+      >
+        <div
+          class="vault-page"
+          data-theme="dark"
+        >
+          <h1
+            class="vault-heading"
+          >
+            Vault
+          </h1>
+          <div
+            class="vault-search"
+          >
+            <label
+              class="vault-search-label"
+              for="vault-search-input"
+            >
+              Search
+            </label>
+            <input
+              class="vault-search-input"
+              id="vault-search-input"
+              placeholder="Search by name, username, or URI"
+              type="search"
+              value=""
+            />
+          </div>
+          <div
+            class="vault-toolbar"
+          >
+            <span
+              aria-live="polite"
+              class="vault-count"
+            >
+              0
+               resource
+              s
+            </span>
+            <button
+              aria-label="Refresh resource list"
+              class="vault-refresh-button"
+              type="button"
+            >
+              Refresh
+            </button>
+          </div>
+          <p
+            class="vault-empty"
+          >
+            No resources yet.
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it  2293ms
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > a wrong password shows one generic message (no server detail) and leaves no session  871ms
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > an unknown account gets the same generic message (prelogin answers with stable fake parameters)  927ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  21:06:47
+   Duration  50.43s (transform 693ms, setup 149ms, collect 1.63s, tests 47.87s, environment 474ms, prepare 93ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 registration through the web UI (AC1) > registers with a client-derived A §2.1 body, shows "deriving", and no request carries the master password
+TestingLibraryElementError: Unable to find an element with the text: Deriving your encryption key… This can take a few seconds.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Sign in · Password Manager
+    </div>
+    <main
+      aria-live="polite"
+      class="login-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="false"
+        class="login-form"
+        novalidate=""
+      >
+        <h1
+          class="login-heading"
+        >
+          Login
+        </h1>
+        <p
+          class="login-notice"
+          role="status"
+        >
+          Account created. Sign in to unlock your vault.
+        </p>
+        <label
+          class="login-label"
+          for="email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="username"
+          class="login-input"
+          id="email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value=""
+        />
+        <label
+          class="login-label"
+          for="masterPassword"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="login-input"
+          id="masterPassword"
+          placeholder="Enter your master password"
+          required=""
+          type="password"
+          value=""
+        />
+        <button
+          class="login-button"
+          disabled=""
+          type="submit"
+        >
+          Sign in
+        </button>
+        <p
+          class="login-alt"
+        >
+          No account yet? 
+          <a
+            data-discover="true"
+            href="/register"
+          >
+            Create an account
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Sign in · Password Manager
+    </div>
+    <main
+      aria-live="polite"
+      class="login-page"
+      id="main-content"
+      tabindex="-1"
+    >
+      <form
+        aria-busy="false"
+        class="login-form"
+        novalidate=""
+      >
+        <h1
+          class="login-heading"
+        >
+          Login
+        </h1>
+        <p
+          class="login-notice"
+          role="status"
+        >
+          Account created. Sign in to unlock your vault.
+        </p>
+        <label
+          class="login-label"
+          for="email"
+        >
+          Email
+        </label>
+        <input
+          autocomplete="username"
+          class="login-input"
+          id="email"
+          placeholder="you@example.test"
+          required=""
+          type="email"
+          value=""
+        />
+        <label
+          class="login-label"
+          for="masterPassword"
+        >
+          Master password
+        </label>
+        <input
+          autocomplete="off"
+          class="login-input"
+          id="masterPassword"
+          placeholder="Enter your master password"
+          required=""
+          type="password"
+          value=""
+        />
+        <button
+          class="login-button"
+          disabled=""
+          type="submit"
+        >
+          Sign in
+        </button>
+        <p
+          class="login-alt"
+        >
+          No account yet? 
+          <a
+            data-discover="true"
+            href="/register"
+          >
+            Create an account
+          </a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/integration/web/pm-v1-register-unlock.integration.test.tsx:226:27
+    224| 
+    225|       // AC3: the derivation state is visible while Argon2id runs.
+    226|       expect(await screen.findByText(REGISTER_MESSAGES.deriving)).toHa…
+       |                           ^
+    227| 
+    228|       // Success → sign-in screen with a confirmation.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key
+TestingLibraryElementError: Unable to find an element with the text: Deriving your encryption key… This can take a few seconds.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Vault · Password Manager
+    </div>
+    <div
+      class="app-shell"
+    >
+      <header
+        class="app-header"
+      >
+        <a
+          class="app-header__brand"
+          data-discover="true"
+          href="/vault"
+        >
+          Password Manager
+        </a>
+        <div
+          class="app-header__actions"
+        >
+          <button
+            aria-label="Lock vault"
+            class="app-header__lock"
+            title="Lock vault"
+            type="button"
+          >
+            Lock
+          </button>
+          <button
+            aria-label="Switch to light mode"
+            aria-pressed="true"
+            class="app-header__theme-toggle"
+            title="Switch to light mode"
+            type="button"
+          >
+            Light
+          </button>
+          <div
+            class="app-header__user"
+          >
+            <button
+              aria-expanded="false"
+              class="app-header__user-toggle"
+              type="button"
+            >
+              Account
+            </button>
+          </div>
+        </div>
+      </header>
+      <aside
+        aria-label="Vault navigation"
+        class="app-sidebar"
+      >
+        <nav
+          aria-labelledby="app-sidebar__folders-heading"
+          class="app-sidebar__section"
+        >
+          <h2
+            class="app-sidebar__heading"
+            id="app-sidebar__folders-heading"
+          >
+            Folders
+          </h2>
+        </nav>
+        <nav
+          aria-labelledby="app-sidebar__tags-heading"
+          class="app-sidebar__section"
+        >
+          <h2
+            class="app-sidebar__heading"
+            id="app-sidebar__tags-heading"
+          >
+            Tags
+          </h2>
+        </nav>
+      </aside>
+      <main
+        class="app-main"
+        id="main-content"
+        tabindex="-1"
+      >
+        <div
+          class="vault-page"
+          data-theme="dark"
+        >
+          <h1
+            class="vault-heading"
+          >
+            Vault
+          </h1>
+          <div
+            class="vault-search"
+          >
+            <label
+              class="vault-search-label"
+              for="vault-search-input"
+            >
+              Search
+            </label>
+            <input
+              class="vault-search-input"
+              id="vault-search-input"
+              placeholder="Search by name, username, or URI"
+              type="search"
+              value=""
+            />
+          </div>
+          <div
+            class="vault-toolbar"
+          >
+            <span
+              aria-live="polite"
+              class="vault-count"
+            >
+              0
+               resource
+              s
+            </span>
+            <button
+              aria-label="Refresh resource list"
+              class="vault-refresh-button"
+              type="button"
+            >
+              Refresh
+            </button>
+          </div>
+          <p
+            class="vault-empty"
+          >
+            No resources yet.
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+    <div
+      aria-atomic="true"
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      Vault · Password Manager
+    </div>
+    <div
+      class="app-shell"
+    >
+      <header
+        class="app-header"
+      >
+        <a
+          class="app-header__brand"
+          data-discover="true"
+          href="/vault"
+        >
+          Password Manager
+        </a>
+        <div
+          class="app-header__actions"
+        >
+          <button
+            aria-label="Lock vault"
+            class="app-header__lock"
+            title="Lock vault"
+            type="button"
+          >
+            Lock
+          </button>
+          <button
+            aria-label="Switch to light mode"
+            aria-pressed="true"
+            class="app-header__theme-toggle"
+            title="Switch to light mode"
+            type="button"
+          >
+            Light
+          </button>
+          <div
+            class="app-header__user"
+          >
+            <button
+              aria-expanded="false"
+              class="app-header__user-toggle"
+              type="button"
+            >
+              Account
+            </button>
+          </div>
+        </div>
+      </header>
+      <aside
+        aria-label="Vault navigation"
+        class="app-sidebar"
+      >
+        <nav
+          aria-labelledby="app-sidebar__folders-heading"
+          class="app-sidebar__section"
+        >
+          <h2
+            class="app-sidebar__heading"
+            id="app-sidebar__folders-heading"
+          >
+            Folders
+          </h2>
+        </nav>
+        <nav
+          aria-labelledby="app-sidebar__tags-heading"
+          class="app-sidebar__section"
+        >
+          <h2
+            class="app-sidebar__heading"
+            id="app-sidebar__tags-heading"
+          >
+            Tags
+          </h2>
+        </nav>
+      </aside>
+      <main
+        class="app-main"
+        id="main-content"
+        tabindex="-1"
+      >
+        <div
+          class="vault-page"
+          data-theme="dark"
+        >
+          <h1
+            class="vault-heading"
+          >
+            Vault
+          </h1>
+          <div
+            class="vault-search"
+          >
+            <label
+              class="vault-search-label"
+              for="vault-search-input"
+            >
+              Search
+            </label>
+            <input
+              class="vault-search-input"
+              id="vault-search-input"
+              placeholder="Search by name, username, or URI"
+              type="search"
+              value=""
+            />
+          </div>
+          <div
+            class="vault-toolbar"
+          >
+            <span
+              aria-live="polite"
+              class="vault-count"
+            >
+              0
+               resource
+              s
+            </span>
+            <button
+              aria-label="Refresh resource list"
+              class="vault-refresh-button"
+              type="button"
+            >
+              Refresh
+            </button>
+          </div>
+          <p
+            class="vault-empty"
+          >
+            No resources yet.
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/integration/web/pm-v1-register-unlock.integration.test.tsx:289:27
+    287| 
+    288|       await signIn(user, MASTER_PW);
+    289|       expect(await screen.findByText(AUTH_MESSAGES.deriving)).toHaveAt…
+       |                           ^
+    290|       expect(await screen.findByRole('heading', { name: 'Vault', level…
+    291| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+

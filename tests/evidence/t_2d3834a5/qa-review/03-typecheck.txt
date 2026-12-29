@@ -1,0 +1,16 @@
+# node v22.23.5 pnpm 9.12.0
+# tree 84934a0d0cf7dcdeaebd1a6d3bec447dd8396aa4 = merge of origin/master 8e7c6dd4a8ba5cca659faec740356ebc4e10243f + pr185 55f2cd8261dee8af1fae68d12587e13b50f918b6
+# date 2026-12-29T21:00:47Z
+# cmd: pnpm typecheck
+
+> password-manager@0.1.0 typecheck <qa-scratch>/rv
+> pnpm -r --parallel --filter '**' run typecheck
+
+Scope: 5 of 6 workspace projects
+apps/services/api typecheck$ tsc --noEmit
+apps/web typecheck$ tsc -b
+packages/crypto typecheck$ tsc --noEmit
+packages/crypto typecheck: Done
+apps/services/api typecheck: Done
+apps/web typecheck: Done
+# exit 0

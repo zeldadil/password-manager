@@ -1,0 +1,19 @@
+# node v22.23.5 pnpm 9.12.0
+# tree 84934a0d0cf7dcdeaebd1a6d3bec447dd8396aa4 = merge of origin/master 8e7c6dd4a8ba5cca659faec740356ebc4e10243f + pr185 55f2cd8261dee8af1fae68d12587e13b50f918b6
+# date 2026-12-29T21:01:12Z
+# cmd: pnpm --filter ./apps/web run test:a11y
+
+> @password-manager/web@0.1.0 test:a11y <qa-scratch>/rv/apps/web
+> vitest run --config vitest.a11y.config.ts
+
+
+ RUN  v3.2.7 <qa-scratch>/rv/apps/web
+
+ ✓ src/a11y/routes.a11y.test.tsx (22 tests) 1330ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  21:01:13
+   Duration  3.09s (transform 433ms, setup 0ms, collect 897ms, tests 1.33s, environment 478ms, prepare 102ms)
+
+# exit 0

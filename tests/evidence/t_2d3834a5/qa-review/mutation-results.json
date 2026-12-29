@@ -1,0 +1,386 @@
+[
+ {
+  "unit_rc": 0,
+  "unit": {
+   "files": "9 passed (9)",
+   "tests": "92 passed (92)",
+   "failed_files": [],
+   "timeouts": 0
+  },
+  "integ_rc": 0,
+  "integ": {
+   "files": "1 passed (1)",
+   "tests": "6 passed (6)",
+   "failed_files": [],
+   "timeouts": 0
+  },
+  "id": "M00-control"
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "2 failed | 7 passed (9)",
+   "tests": "3 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/pmV1.test.ts",
+    "src/pages/RegisterPage.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 1,
+  "integ": {
+   "files": "1 failed (1)",
+   "tests": "4 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "tests/integration/web/pm-v1-register-unlock.integration.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "id": "M01-register-body-adds-masterPassword",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "2 failed | 7 passed (9)",
+   "tests": "2 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/pmV1.test.ts",
+    "src/pages/RegisterPage.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 0,
+  "integ": {
+   "files": "1 passed (1)",
+   "tests": "6 passed (6)",
+   "failed_files": [],
+   "timeouts": 0
+  },
+  "id": "M02-no-zeroing-of-plaintext-vault-key",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "1 failed | 8 passed (9)",
+   "tests": "2 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/pmV1.test.ts"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 0,
+  "integ": {
+   "files": "1 passed (1)",
+   "tests": "6 passed (6)",
+   "failed_files": [],
+   "timeouts": 0
+  },
+  "id": "M03-salt-not-from-csprng",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "1 failed | 8 passed (9)",
+   "tests": "2 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/pmV1.test.ts"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 0,
+  "integ": {
+   "files": "1 passed (1)",
+   "tests": "6 passed (6)",
+   "failed_files": [],
+   "timeouts": 0
+  },
+  "id": "M04-verifierSecret-not-from-csprng",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "4 failed | 5 passed (9)",
+   "tests": "5 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/MasterPasswordForm.test.tsx",
+    "src/auth/pmV1.test.ts",
+    "src/pages/LoginPage.test.tsx",
+    "src/pages/UnlockPage.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 1,
+  "integ": {
+   "files": "1 failed (1)",
+   "tests": "4 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "tests/integration/web/pm-v1-register-unlock.integration.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "id": "M05-unlock-body-adds-password",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "3 failed | 6 passed (9)",
+   "tests": "4 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/MasterPasswordForm.test.tsx",
+    "src/auth/pmV1.test.ts",
+    "src/pages/RegisterPage.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 1,
+  "integ": {
+   "files": "1 failed (1)",
+   "tests": "2 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "tests/integration/web/pm-v1-register-unlock.integration.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "id": "M06-no-deriving-phase",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "1 failed | 8 passed (9)",
+   "tests": "1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/pmV1.test.ts"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 0,
+  "integ": {
+   "files": "1 passed (1)",
+   "tests": "6 passed (6)",
+   "failed_files": [],
+   "timeouts": 0
+  },
+  "id": "M07-prelogin-kdf-check-removed",
+  "killed": true
+ },
+ {
+  "unit_rc": 0,
+  "unit": {
+   "files": "9 passed (9)",
+   "tests": "92 passed (92)",
+   "failed_files": [],
+   "timeouts": 0
+  },
+  "integ_rc": 0,
+  "integ": {
+   "files": "1 passed (1)",
+   "tests": "6 passed (6)",
+   "failed_files": [],
+   "timeouts": 0
+  },
+  "id": "M08-unlock-authProof-not-zeroed",
+  "killed": false
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "1 failed | 8 passed (9)",
+   "tests": "2 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/MasterPasswordForm.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 1,
+  "integ": {
+   "files": "1 failed (1)",
+   "tests": "1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "tests/integration/web/pm-v1-register-unlock.integration.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "id": "M09-clear-keeps-vault-key",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "1 failed | 8 passed (9)",
+   "tests": "3 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/MasterPasswordForm.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 1,
+  "integ": {
+   "files": "1 failed (1)",
+   "tests": "2 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "tests/integration/web/pm-v1-register-unlock.integration.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "id": "M10-login-ignores-vault-key",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "1 failed | 8 passed (9)",
+   "tests": "1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/MasterPasswordForm.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 0,
+  "integ": {
+   "files": "1 passed (1)",
+   "tests": "6 passed (6)",
+   "failed_files": [],
+   "timeouts": 0
+  },
+  "id": "M11-refresh-drops-vault-key",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "1 failed | 8 passed (9)",
+   "tests": "1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/MasterPasswordForm.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 1,
+  "integ": {
+   "files": "1 failed (1)",
+   "tests": "2 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "tests/integration/web/pm-v1-register-unlock.integration.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "id": "M12-login-writes-sessionStorage",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "1 failed | 8 passed (9)",
+   "tests": "1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/MasterPasswordForm.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 1,
+  "integ": {
+   "files": "1 failed (1)",
+   "tests": "2 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "tests/integration/web/pm-v1-register-unlock.integration.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "id": "M13-login-opens-indexedDB",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "1 failed | 8 passed (9)",
+   "tests": "1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/MasterPasswordForm.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 1,
+  "integ": {
+   "files": "1 failed (1)",
+   "tests": "1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "tests/integration/web/pm-v1-register-unlock.integration.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "id": "M14-signOut-only-navigates",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "3 failed | 6 passed (9)",
+   "tests": "3 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/MasterPasswordForm.test.tsx",
+    "src/pages/LoginPage.test.tsx",
+    "src/pages/UnlockPage.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 1,
+  "integ": {
+   "files": "1 failed (1)",
+   "tests": "2 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "tests/integration/web/pm-v1-register-unlock.integration.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "id": "M15-401-shows-server-text",
+  "killed": true
+ },
+ {
+  "unit_rc": 0,
+  "unit": {
+   "files": "9 passed (9)",
+   "tests": "92 passed (92)",
+   "failed_files": [],
+   "timeouts": 0
+  },
+  "integ_rc": 1,
+  "integ": {
+   "files": "1 failed (1)",
+   "tests": "1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "tests/integration/web/pm-v1-register-unlock.integration.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "id": "M16-lock-sends-json-content-type",
+  "killed": true
+ },
+ {
+  "unit_rc": 1,
+  "unit": {
+   "files": "1 failed | 8 passed (9)",
+   "tests": "1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "src/auth/MasterPasswordForm.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "integ_rc": 1,
+  "integ": {
+   "files": "1 failed (1)",
+   "tests": "1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+   "failed_files": [
+    "tests/integration/web/pm-v1-register-unlock.integration.test.tsx"
+   ],
+   "timeouts": 0
+  },
+  "id": "M17-deriving-status-hidden-in-form",
+  "killed": true
+ }
+]

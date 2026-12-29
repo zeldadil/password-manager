@@ -1,0 +1,68 @@
+M00-control: killed=None unit_rc=0 integ_rc=0 timeouts=0
+M01-register-body-adds-masterPassword: killed=True unit_rc=1 integ_rc=1 timeouts=0
+    FAIL src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > POSTs the body to /auth/register, reports deriving → registering, and never sends the master password
+    FAIL src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > has exactly the A §2.1 fields with the A §2.1 byte sizes, and no master-password field
+    FAIL src/pages/RegisterPage.test.tsx > RegisterPage > POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 registration through the web UI (AC1) > a second registration with the same email shows the fixed conflict message
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 registration through the web UI (AC1) > registers with a client-derived A §2.1 body, shows "deriving", and no request carries the mast
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it
+M02-no-zeroing-of-plaintext-vault-key: killed=True unit_rc=1 integ_rc=0 timeouts=0
+    FAIL src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > draws salt, verifierSecret and the vault key from crypto.getRandomValues and zeroes the vault-key buffer after wr
+    FAIL src/pages/RegisterPage.test.tsx > RegisterPage > POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in
+M03-salt-not-from-csprng: killed=True unit_rc=1 integ_rc=0 timeouts=0
+    FAIL src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > draws salt, verifierSecret and the vault key from crypto.getRandomValues and zeroes the vault-key buffer after wr
+    FAIL src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey
+M04-verifierSecret-not-from-csprng: killed=True unit_rc=1 integ_rc=0 timeouts=0
+    FAIL src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > draws salt, verifierSecret and the vault key from crypto.getRandomValues and zeroes the vault-key buffer after wr
+    FAIL src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey
+M05-unlock-body-adds-password: killed=True unit_rc=1 integ_rc=1 timeouts=0
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session
+    FAIL src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > a wrong password gets AuthError(invalid-credentials) from the 401, without sending the password
+    FAIL src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey
+    FAIL src/pages/LoginPage.test.tsx > LoginPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault
+    FAIL src/pages/UnlockPage.test.tsx > UnlockPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > a wrong password shows one generic message (no server detail) and leaves no session
+M06-no-deriving-phase: killed=True unit_rc=1 integ_rc=1 timeouts=0
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — UI states (AC3) > shows the "deriving" state while Argon2id runs, then proceeds
+    FAIL src/auth/pmV1.test.ts > registration body (ADR-008 A §2.1) > POSTs the body to /auth/register, reports deriving → registering, and never sends the master password
+    FAIL src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey
+    FAIL src/pages/RegisterPage.test.tsx > RegisterPage > shows the "deriving" state while Argon2id runs
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 registration through the web UI (AC1) > registers with a client-derived A §2.1 body, shows "deriving", and no request carries the mast
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is t
+M07-prelogin-kdf-check-removed: killed=True unit_rc=1 integ_rc=0 timeouts=0
+    FAIL src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > rejects prelogin parameters other than KDF_PARAMS before deriving or sending anything
+M08-unlock-authProof-not-zeroed: killed=False unit_rc=0 integ_rc=0 timeouts=0
+M09-clear-keeps-vault-key: killed=True unit_rc=1 integ_rc=1 timeouts=0
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on lock
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on sign-out and lands on /login
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it
+M10-login-ignores-vault-key: killed=True unit_rc=1 integ_rc=1 timeouts=0
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on lock
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > keeps the vault key across a token refresh (rotation is not a lock)
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is t
+M11-refresh-drops-vault-key: killed=True unit_rc=1 integ_rc=0 timeouts=0
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > keeps the vault key across a token refresh (rotation is not a lock)
+M12-login-writes-sessionStorage: killed=True unit_rc=1 integ_rc=1 timeouts=0
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is t
+M13-login-opens-indexedDB: killed=True unit_rc=1 integ_rc=1 timeouts=0
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is t
+M14-signOut-only-navigates: killed=True unit_rc=1 integ_rc=1 timeouts=0
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on sign-out and lands on /login
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it
+M15-401-shows-server-text: killed=True unit_rc=1 integ_rc=1 timeouts=0
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — UI states (AC3) > shows one generic message on 401, never the server detail, and clears the password
+    FAIL src/pages/LoginPage.test.tsx > LoginPage > shows a generic error message on 401 (never echoes the server payload)
+    FAIL src/pages/UnlockPage.test.tsx > UnlockPage > shows a generic error message on 401 (never echoes the server payload)
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > a wrong password shows one generic message (no server detail) and leaves no session
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > an unknown account gets the same generic message (prelogin answers with stable fake pa
+M16-lock-sends-json-content-type: killed=True unit_rc=0 integ_rc=1 timeouts=0
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it
+M17-deriving-status-hidden-in-form: killed=True unit_rc=1 integ_rc=1 timeouts=0
+    FAIL src/auth/MasterPasswordForm.test.tsx > pm-v1 unlock form — UI states (AC3) > shows the "deriving" state while Argon2id runs, then proceeds
+    FAIL tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is t

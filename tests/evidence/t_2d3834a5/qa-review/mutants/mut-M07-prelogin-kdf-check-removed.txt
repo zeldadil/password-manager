@@ -1,0 +1,157 @@
+## unit rc=1
+
+ RUN  v3.2.7 <qa-scratch>/rv/apps/web
+
+ ✓ src/auth/MasterPasswordForm.test.tsx (8 tests) 2342ms
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session  482ms
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on lock  354ms
+ ✓ src/pages/RegisterPage.test.tsx (8 tests) 3616ms
+   ✓ RegisterPage > POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in  585ms
+   ✓ RegisterPage > refuses mismatched master passwords without calling the API  366ms
+   ✓ RegisterPage > shows the "deriving" state while Argon2id runs  452ms
+   ✓ RegisterPage > shows a fixed message on 409 (never the server text) and clears both passwords  440ms
+   ✓ RegisterPage > shows a fixed message on 400 (never the server text) and clears both passwords  517ms
+   ✓ RegisterPage > shows a fixed message on 500 (never the server text) and clears both passwords  514ms
+   ✓ RegisterPage > shows a network message when the request cannot be sent  549ms
+ ✓ src/pages/UnlockPage.test.tsx (9 tests) 2168ms
+   ✓ UnlockPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  548ms
+   ✓ UnlockPage > disables the submit button while loading  319ms
+ ✓ src/pages/LoginPage.test.tsx (9 tests) 1990ms
+   ✓ LoginPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  470ms
+   ✓ LoginPage > disables the submit button while loading  339ms
+ ✓ src/auth/RequireAuth.test.tsx (24 tests) 653ms
+ ✓ src/components/layout/Header.test.tsx (8 tests) 349ms
+ ✓ src/auth/sessionExtend.test.tsx (3 tests) 369ms
+ ✓ src/auth/sessionRejection.test.tsx (4 tests) 282ms
+ ❯ src/auth/pmV1.test.ts (19 tests | 1 failed) 13563ms
+   ✓ base64 wire encoding (ADR-008 A §1.4) > round-trips bytes with the standard padded alphabet 3ms
+   ✓ base64 wire encoding (ADR-008 A §1.4) > rejects url-safe, unpadded, non-string and wrong-length values 1ms
+   ✓ registration body (ADR-008 A §2.1) > has exactly the A §2.1 fields with the A §2.1 byte sizes, and no master-password field  784ms
+   ✓ registration body (ADR-008 A §2.1) > draws salt, verifierSecret and the vault key from crypto.getRandomValues and zeroes the vault-key buffer after wrapping  1366ms
+   ✓ registration body (ADR-008 A §2.1) > POSTs the body to /auth/register, reports deriving → registering, and never sends the master password  681ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 409 from /auth/register to AuthError(conflict)  788ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 400 from /auth/register to AuthError(bad-request)  924ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 429 from /auth/register to AuthError(rate-limited)  1074ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 500 from /auth/register to AuthError(server)  741ms
+   ✓ registration body (ADR-008 A §2.1) > maps a rejected fetch to AuthError(network)  827ms
+   ✓ two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey  1489ms
+   ✓ two-step unlock (ADR-008 A §3) > the same password in NFD form unlocks an account registered in NFC (ADR-008 C §1)  1572ms
+   ✓ two-step unlock (ADR-008 A §3) > a wrong password gets AuthError(invalid-credentials) from the 401, without sending the password  1375ms
+   × two-step unlock (ADR-008 A §3) > rejects prelogin parameters other than KDF_PARAMS before deriving or sending anything 648ms
+     → expected [ '/auth/prelogin', '/auth/unlock' ] to deeply equal [ '/auth/prelogin' ]
+   ✓ two-step unlock (ADR-008 A §3) > rejects a malformed prelogin salt as a protocol error 2ms
+   ✓ two-step unlock (ADR-008 A §3) > maps a 429 from prelogin to AuthError(rate-limited) 0ms
+   ✓ two-step unlock (ADR-008 A §3) > maps a network failure to AuthError(network) 0ms
+   ✓ two-step unlock (ADR-008 A §3) > a 200 whose wrapped key does not unwrap under the derived key is a protocol error (no session)  1285ms
+   ✓ two-step unlock (ADR-008 A §3) > AuthError messages never carry server text or user input 0ms
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 91 passed (92)
+   Start at  21:07:38
+   Duration  14.30s (transform 835ms, setup 1.29s, collect 2.63s, tests 25.33s, environment 4.73s, prepare 1.24s)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/pmV1.test.ts > two-step unlock (ADR-008 A §3) > rejects prelogin parameters other than KDF_PARAMS before deriving or sending anything
+AssertionError: expected [ '/auth/prelogin', '/auth/unlock' ] to deeply equal [ '/auth/prelogin' ]
+
+- Expected
++ Received
+
+  [
+    "/auth/prelogin",
++   "/auth/unlock",
+  ]
+
+ ❯ src/auth/pmV1.test.ts:413:37
+    411|       unlockAccount(EMAIL, MASTER_PW, { fetch: fetchImpl, onPhase: (p)…
+    412|     ).rejects.toMatchObject({ kind: 'protocol' })
+    413|     expect(calls.map((c) => c.url)).toEqual(['/auth/prelogin'])
+       |                                     ^
+    414|     expect(phases).toEqual(['prelogin'])
+    415|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+## integration rc=0
+
+ RUN  v3.2.7 <qa-scratch>/rv
+
+ ✓ tests/integration/web/pm-v1-register-unlock.integration.test.tsx (6 tests) 9550ms
+   ✓ FE-OPB-1: pm-v1 registration through the web UI (AC1) > registers with a client-derived A §2.1 body, shows "deriving", and no request carries the master password  1731ms
+   ✓ FE-OPB-1: pm-v1 registration through the web UI (AC1) > a second registration with the same email shows the fixed conflict message  1068ms
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key  1967ms
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it  2241ms
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > a wrong password shows one generic message (no server detail) and leaves no session  900ms
+   ✓ FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > an unknown account gets the same generic message (prelogin answers with stable fake parameters)  1225ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  21:07:53
+   Duration  11.96s (transform 635ms, setup 145ms, collect 1.52s, tests 9.55s, environment 461ms, prepare 88ms)
+
+stderr | tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key
+Warning: An update to VaultPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at VaultPage (<qa-scratch>/rv/apps/web/src/pages/VaultPage.tsx:33:63)
+    at RenderedRoute (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at main
+    at div
+    at AppShell (<qa-scratch>/rv/apps/web/src/components/layout/AppShell.tsx:22:21)
+    at RenderedRoute (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (<qa-scratch>/rv/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (<qa-scratch>/rv/apps/web/src/auth/SessionProvider.tsx:46:28)
+    at A11yLayout
+    at RenderedRoute (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file://<qa-scratch>/rv/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key
+Warning: An update to VaultPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at VaultPage (<qa-scratch>/rv/apps/web/src/pages/VaultPage.tsx:33:63)
+    at RenderedRoute (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at main
+    at div
+    at AppShell (<qa-scratch>/rv/apps/web/src/components/layout/AppShell.tsx:22:21)
+    at RenderedRoute (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (<qa-scratch>/rv/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (<qa-scratch>/rv/apps/web/src/auth/SessionProvider.tsx:46:28)
+    at A11yLayout
+    at RenderedRoute (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (<qa-scratch>/rv/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file://<qa-scratch>/rv/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+

@@ -1,0 +1,21 @@
+# node v22.23.5 pnpm 9.12.0
+# tree 84934a0d0cf7dcdeaebd1a6d3bec447dd8396aa4 = merge of origin/master 8e7c6dd4a8ba5cca659faec740356ebc4e10243f + pr185 55f2cd8261dee8af1fae68d12587e13b50f918b6
+# date 2026-12-29T21:01:05Z
+# cmd: pnpm --filter ./apps/web run build
+
+> @password-manager/web@0.1.0 build <qa-scratch>/rv/apps/web
+> tsc -b && vite build
+
+vite v8.3.0 building client environment for production...
+transforming...
+✓ 121 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.40 kB │ gzip:   0.27 kB
+dist/assets/argon2-DGswqUG8.js     14.21 kB
+dist/assets/argon2-BUCifEKR.wasm   25.72 kB │ gzip:  11.73 kB
+dist/assets/index-BAnN03g5.css     14.52 kB │ gzip:   2.95 kB
+dist/assets/index-BR9QZAxH.js     389.85 kB │ gzip: 130.49 kB
+
+✓ built in 300ms
+# exit 0
