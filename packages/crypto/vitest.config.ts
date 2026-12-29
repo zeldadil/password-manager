@@ -5,6 +5,7 @@ export default defineConfig({
     globals: false,
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    setupFiles: ['tests/setup/argon2-browser-node.ts'],
     deps: {
       interopDefault: true,
     },
