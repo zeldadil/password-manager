@@ -1,0 +1,80 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_ee73a91a/repo/apps/services/api
+
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > constants are the A §6.1 values (5 failures, 15 minutes) 2ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > 4 consecutive failures do not lock; the correct proof still works 153ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > the 5th failure locks the account for 15 minutes (DB state) 121ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > while locked: the correct proof is refused with the same body, by email and by username 87ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > while locked: attempts are not counted and the lockout is not extended 82ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > lockout is not observable: locked, wrong proof and unknown account answer identically 98ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > return to normal: refused 1 s before expiry, accepted after expiry, counter reset 106ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > after expiry a wrong proof counts from 1 again (no immediate re-lock) 150ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > after expiry, 5 new failures lock again 214ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > a success resets the counter (3 failures, success, 4 failures → still not locked) 148ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > the counter is per account: locking A does not affect B 101ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > concurrent wrong attempts cannot slip past the threshold 73ms
+ ✓ tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1) > prelogin never touches failed_attempts (A §6.3) 104ms
+ ✓ tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > unlock never calls unlockVaultKey / deriveVaultKey / registerMasterPassword (success, wrong, unknown, locked) 138ms
+ ✓ tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding 4ms
+ ✓ tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > wrong proof: one HMAC-SHA256 keyed with the stored serverSalt, one timingSafeEqual against verifierHash 37ms
+ ✓ tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > unknown account: one HMAC-SHA256 with a random 32-byte salt, one timingSafeEqual against a random 32-byte target 3ms
+ ✓ tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > unknown account: the random salt and target differ on every request 3ms
+ ✓ tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > locked account: nothing is compared (A §3.2 step 2) 85ms
+ ✓ tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > success: the proof HMAC is keyed with the stored serverSalt and compared once 15ms
+ ✓ tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > authProof never reaches the logs, in any encoding (whole capture since createServer) 50ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > accepts { identifier, authProof } and decodes 32 bytes 3ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > normalizes the identifier exactly like prelogin (trim + lowercase) 1ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects not an object 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects an array 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects masterPassword 13ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects password 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects legacy email selector 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects legacy username selector 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects identifier missing 1ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects identifier a number 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects identifier blank 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects identifier too long 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects authProof missing 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects authProof empty 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects authProof 31 bytes 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects authProof 33 bytes 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects authProof unpadded 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects authProof url-safe 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects authProof with whitespace 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > rejects authProof as byte array 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > accepts an identifier of exactly MAX_IDENTIFIER_LENGTH characters 0ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > error messages never echo the received values 1ms
+ ✓ tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > disallowedUnlockFieldError names forbidden password keys before other unknown keys 0ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > full client flow: prelogin → derive → unlock → client unwraps its own vault key 700ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 200 body has exactly the A §3.2 fields, in order 14ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > returns the wrapped vault key exactly as registered/stored (the server does not unwrap it) 14ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > access token is a valid JWT for this user, 15-minute expiry 14ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > each unlock creates a session and a refresh token row, with a fresh refresh token 27ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > identifier may be the username 15ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > identifier is lowercased and trimmed (A §3.2 step 1) 26ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > the response carries no verifier or KDF material 14ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > wrong master password (real derivation) → 401 Invalid credentials 701ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > wrong authProof (random 32 bytes) → 401 Invalid credentials 34ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > a valid proof of ANOTHER account does not unlock this one 58ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > unknown account → same status, same bytes, same content-type as a wrong proof 41ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > unknown account through the full client flow (fake prelogin params) → same 401 652ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > unknown account writes nothing (no user row, no counter anywhere) 2ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 400 for legacy { masterPassword, email } body — same answer for a known and an unknown identifier 3ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 400 for masterPassword next to a valid proof — same answer for a known and an unknown identifier 1ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 400 for unknown extra field — same answer for a known and an unknown identifier 1ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 400 for missing authProof — same answer for a known and an unknown identifier 1ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 400 for authProof of 31 bytes — same answer for a known and an unknown identifier 1ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 400 for authProof of 33 bytes — same answer for a known and an unknown identifier 1ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 400 for authProof unpadded — same answer for a known and an unknown identifier 1ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 400 for authProof url-safe alphabet — same answer for a known and an unknown identifier 1ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 400 for authProof not a string — same answer for a known and an unknown identifier 1ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 400 for identifier not a string — same answer for a known and an unknown identifier 1ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > 400 for identifier blank — same answer for a known and an unknown identifier 1ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > malformed bodies never move the lockout counter 1ms
+ ✓ tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1) > unlock leaves server_salt / verifier_hash untouched and never stores authProof 23ms
+
+ Test Files  4 passed (4)
+      Tests  71 passed (71)
+   Start at  19:45:52
+   Duration  9.37s (tests 63%, import 29%, transform 7%)
+

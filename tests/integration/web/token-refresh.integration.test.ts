@@ -24,13 +24,14 @@ import { createServer } from '../../../apps/services/api/src/server';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { legacyUnlockCompatRegisterBody } from '../../../apps/services/api/tests/helpers/pm-v1-register';
+import { syntheticAccount } from '../../../apps/services/api/tests/helpers/pm-v1-register';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-fe002g-refresh-'));
 const dbPath = join(tmpDir, 'test.db');
 
 const TEST_EMAIL = 'refresh-token-test@example.test';
-const TEST_PASSWORD = 'test-refresh-password-2024';
+/** pm-v1 account (BE-OPB-5): opaque synthetic proof, enough to get tokens. */
+const ACCOUNT = syntheticAccount({ email: TEST_EMAIL, username: 'refreshuser' });
 
 let serverInstance: ReturnType<typeof createServer>;
 
@@ -52,7 +53,7 @@ beforeAll(async () => {
   const regRes = await serverInstance.inject({
     method: 'POST',
     url: '/auth/register',
-    payload: await legacyUnlockCompatRegisterBody({ masterPassword: TEST_PASSWORD, email: TEST_EMAIL, username: 'refreshuser' }),
+    payload: ACCOUNT.registerBody,
   });
   expect(regRes.statusCode).toBe(201);
 });
@@ -71,7 +72,7 @@ describe('AC-f: refresh token rotation chain (multi-hop)', () => {
     const u = await serverInstance.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { email: TEST_EMAIL, masterPassword: TEST_PASSWORD },
+      payload: ACCOUNT.unlockBody(),
     });
     const tokens: string[] = [(u.json() as { refreshToken: string }).refreshToken];
 
@@ -132,14 +133,14 @@ describe('AC-f: refresh token rotation chain (multi-hop)', () => {
     const uA = await serverInstance.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { email: TEST_EMAIL, masterPassword: TEST_PASSWORD },
+      payload: ACCOUNT.unlockBody(),
     });
     const rtA0 = (uA.json() as { refreshToken: string }).refreshToken;
 
     const uB = await serverInstance.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { email: TEST_EMAIL, masterPassword: TEST_PASSWORD },
+      payload: ACCOUNT.unlockBody(),
     });
     const rtB0 = (uB.json() as { refreshToken: string }).refreshToken;
 
@@ -196,7 +197,7 @@ describe('lock → refresh fails; re-unlock → refresh works', () => {
     const u = await serverInstance.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { email: TEST_EMAIL, masterPassword: TEST_PASSWORD },
+      payload: ACCOUNT.unlockBody(),
     });
     const rt = (u.json() as { refreshToken: string }).refreshToken;
     const t = (u.json() as { accessToken: string }).accessToken;
@@ -219,7 +220,7 @@ describe('lock → refresh fails; re-unlock → refresh works', () => {
     const u1 = await serverInstance.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { email: TEST_EMAIL, masterPassword: TEST_PASSWORD },
+      payload: ACCOUNT.unlockBody(),
     });
     const rt1 = (u1.json() as { refreshToken: string }).refreshToken;
     const t1 = (u1.json() as { accessToken: string }).accessToken;
@@ -233,7 +234,7 @@ describe('lock → refresh fails; re-unlock → refresh works', () => {
     const u2 = await serverInstance.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: { email: TEST_EMAIL, masterPassword: TEST_PASSWORD },
+      payload: ACCOUNT.unlockBody(),
     });
     const rt2 = (u2.json() as { refreshToken: string }).refreshToken;
 

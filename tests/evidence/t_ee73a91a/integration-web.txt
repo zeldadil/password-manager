@@ -1,0 +1,27 @@
+
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_ee73a91a/repo
+
+ ✓ tests/integration/web/token-refresh.integration.test.ts > AC-f: refresh token rotation chain (multi-hop) > three consecutive refreshes each rotate; all prior tokens rejected 264ms
+ ✓ tests/integration/web/token-refresh.integration.test.ts > AC-f: refresh token rotation chain (multi-hop) > rotation chain works under concurrent sessions — refreshing A does not break B 226ms
+ ✓ tests/integration/web/rate-limit.integration.test.tsx > AC-3: rate-limit UI (backend + frontend) > backend locks out after 5 consecutive failed attempts 116ms
+ ✓ tests/integration/web/rate-limit.integration.test.tsx > AC-3: rate-limit UI (backend + frontend) > correct proof after lockout still fails (server-side lockout) 2ms
+ ↓ tests/integration/web/rate-limit.integration.test.tsx > AC-3: rate-limit UI (backend + frontend) > UI shows rate-limit countdown after 5 consecutive failed attempts
+ ↓ tests/integration/web/rate-limit.integration.test.tsx > AC-3: rate-limit UI (backend + frontend) > countdown decrements and form re-enables when it expires
+ ↓ tests/integration/web/auth-flow.integration.test.tsx > AC-a: full login → vault → lock → unlock lifecycle > login POSTs masterPassword + email to /auth/unlock and redirects to /vault
+ ↓ tests/integration/web/auth-flow.integration.test.tsx > AC-a: full login → vault → lock → unlock lifecycle > lock navigates to /unlock after clicking the lock button on the vault page
+ ↓ tests/integration/web/auth-flow.integration.test.tsx > AC-a: full login → vault → lock → unlock lifecycle > re-unlock after lock returns to /vault
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-b: fresh unlock after lock invalidates old session > new unlock issues a different refresh token from the pre-lock one 97ms
+ ✓ tests/integration/web/token-refresh.integration.test.ts > lock → refresh fails; re-unlock → refresh works > refresh after lock returns 401 62ms
+ ✓ tests/integration/web/token-refresh.integration.test.ts > lock → refresh fails; re-unlock → refresh works > refresh works after re-unlock following a lock 152ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-b: fresh unlock after lock invalidates old session > old access token rejected by GET /auth/status after re-unlock + lock 87ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-b: fresh unlock after lock invalidates old session > old refresh token rejected by POST /auth/refresh after re-unlock + lock 115ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-c: lock is idempotent > two consecutive locks both return 200 locked 50ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-d: status correctness & no enumeration leak > status response has exactly { status, sessionId, expiresAt } when unlocked 30ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-d: status correctness & no enumeration leak > status response after lock is 401 with no session material leaked 60ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx > AC-d: status correctness & no enumeration leak > status for unknown user returns same 401 as locked — no enumeration 57ms
+
+ Test Files  3 passed (3)
+      Tests  13 passed | 5 skipped (18)
+   Start at  19:46:14
+   Duration  3.70s (transform 848ms, setup 481ms, collect 4.65s, tests 2.20s, environment 1.98s, prepare 450ms)
+

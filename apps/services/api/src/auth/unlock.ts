@@ -1,44 +1,78 @@
-/** @fileoverview Unlock route - POST /auth/unlock (BE-002b + BE-002e).
+/** @fileoverview Unlock route — POST /auth/unlock, protocol pm-v1 (BE-OPB-5,
+ * t_ee73a91a; normative reference ADR-008 Part A §3.2, §3.3, §6, Part C §8).
  *
- * Accepts a master password + user identifier (email or username), re-derives
- * the vault key from the stored KDF record, decrypts the wrapped vault key,
- * and returns a short-lived JWT (15 min) + a rotated refresh token (30 days).
+ *   request  (A §3.2): { identifier, authProof }  — authProof: 32 bytes, base64
+ *   success  (A §3.2): 200 { accessToken, refreshToken, expiresIn, tokenType,
+ *                            vaultKeyEncrypted, vaultKeyIv, vaultKeyTag }
+ *   failure  (A §3.2): 401 { error: "Invalid credentials" } — ONE body for every
+ *                      cause (unknown account, wrong proof, lockout)
  *
- * BE-002e additions:
- *   - Constant-time comparison: timingSafeEqual for secret comparisons.
- *   - Generic error: both "user not found" and "wrong password" return 401
- *     with "Invalid credentials" - no user-enumeration leak.
- *   - Rate limiting: 5 consecutive failed attempts -> 15-minute lockout.
- *     failedAttempts counter resets on success or lockout expiry.
- *   - Dummy KDF for non-existent users: prevents timing-based user enumeration.
+ * Server processing, in the order of A §3.2:
+ *   1. Look up the user by identifier (lowercased, trimmed; email or username),
+ *      with the same predicate as prelogin (prelogin.ts) so both steps resolve
+ *      the same account.
+ *   2. Account locked out (locked_until > now, §6.2) → generic 401, nothing
+ *      compared.
+ *   3. candidate = HMAC-SHA256(key = serverSalt, message = authProof). Unknown
+ *      account → a per-request random 32-byte serverSalt.
+ *   4. timingSafeEqual(candidate, verifierHash). Unknown account → a random
+ *      32-byte target, so the comparison always executes and always fails.
+ *   5. Mismatch → failed_attempts + 1, lockout at MAX_FAILED_ATTEMPTS for
+ *      LOCKOUT_DURATION_MS (§6.1), generic 401.
+ *   6. Match → failed_attempts = 0, locked_until = NULL, tokens issued.
+ *   A lockout that has expired resets the counter (§6.1) before step 5/6.
  *
- * AR-2: No real secrets in logs - the master password is transient input
- *       only, never logged, never stored.
- * AR-3: Tests in tests/auth/unlock.test.ts + wrong-password.test.ts.
+ * Steps 1–6 run inside ONE synchronous better-sqlite3 transaction: there is no
+ * `await` between reading the counter and writing it back, so concurrent
+ * requests cannot interleave and slip extra guesses past the lockout.
+ *
+ * The wrapped vault key is returned AS STORED. The server never unwraps it and
+ * never holds the plaintext vault key; the client unwraps it with its own
+ * vaultKey (A §3.2). The server runs no key derivation (C §8): the only
+ * primitives are HMAC-SHA256, timingSafeEqual and randomBytes from node:crypto
+ * (AR-1). `unlockVaultKey()` and `burnDummyKdf()` are gone from this path:
+ * every unlock costs one HMAC, whether the account exists or not (A §3.3).
+ *
+ * The lockout counter is per account, not per IP, and is not coupled to the
+ * prelogin IP limiter (A §6.3).
+ *
+ * AR-2: authProof is removed from the request body and its decoded bytes are
+ * zeroed as soon as the candidate is computed; it is never stored or logged.
+ * Nothing in this file writes to the log.
+ * AR-3: tests/auth/unlock.test.ts (integration), tests/auth/wrong-password.test.ts
+ * (lockout), tests/auth/security.test.ts (security), tests/auth/unlock-body.unit.test.ts.
  */
 
-import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { eq } from 'drizzle-orm';
 import { db } from '../db';
 import { users, sessions, refreshTokens } from '../schema';
-import { eq, or } from 'drizzle-orm';
-import { unlockVaultKey, deriveVaultKey, type KdfRegistrationRecord } from '@password-manager/crypto';
 import { signAccessToken, generateRefreshToken, hashRefreshToken, getJwtSecret } from './jwt';
-import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { identifierMatch, pickIdentifiedUser } from './prelogin';
+import { SERVER_SALT_BYTES } from './register';
+import { validateUnlockBody, disallowedUnlockFieldError, type UnlockValidationError } from './unlock-body';
 
 // ─── Config ────────────────────────────────────────────────────────────────────
 
-const ACCESS_TOKEN_TTL_SEC = 15 * 60; // 15 minutes
+export const ACCESS_TOKEN_TTL_SEC = 15 * 60; // 15 minutes (A §3.2 expiresIn: 900)
 const REFRESH_TOKEN_TTL_DAYS = 30;
 
-const MAX_FAILED_ATTEMPTS = 5;
-const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
+/** A §6.1 — carried over unchanged from the legacy route. */
+export const MAX_FAILED_ATTEMPTS = 5;
+export const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
+
+/** verifierHash size (HMAC-SHA256 output, A §4.2). */
+const VERIFIER_HASH_BYTES = 32;
+
+/** A §3.2 — the single failure body, for every cause. */
+export const INVALID_CREDENTIALS = 'Invalid credentials';
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
 export interface UnlockBody {
-  masterPassword: string;
-  email?: string;
-  username?: string;
+  identifier: string;
+  authProof: string;
 }
 
 export interface UnlockResponse {
@@ -46,33 +80,94 @@ export interface UnlockResponse {
   refreshToken: string;
   expiresIn: number;
   tokenType: 'Bearer';
+  vaultKeyEncrypted: string;
+  vaultKeyIv: string;
+  vaultKeyTag: string;
 }
 
-// ─── Constant-time helpers ─────────────────────────────────────────────────────
+// ─── Helpers ───────────────────────────────────────────────────────────────────
 
-/** Timing-safe Buffer equality - prevents timing attacks on secret comparisons. */
-function timingSafeBufEq(a: Buffer, b: Buffer): boolean {
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
+/** A 400 that flows through the global error handler like an Ajv failure. */
+function badRequest(error: UnlockValidationError): FastifyError {
+  const err = new Error('Invalid unlock body') as FastifyError;
+  err.statusCode = 400;
+  err.code = 'FST_ERR_VALIDATION';
+  err.validation = [
+    { keyword: 'pm-v1', schemaPath: '', params: {}, instancePath: error.field, message: error.message },
+  ];
+  return err;
 }
 
-/** Dummy KDF burn - prevents timing-based user enumeration.
- *
- * When a user doesn't exist, we still run Argon2id for ~1s with a random salt
- * so that the response time is indistinguishable from a real unlock attempt
- * with a wrong password.
- */
-async function burnDummyKdf(): Promise<void> {
-  const dummySalt = Buffer.alloc(16);
-  for (let i = 0; i < dummySalt.length; i++) {
-    dummySalt[i] = Math.floor(Math.random() * 256);
-  }
-  await deriveVaultKey(Buffer.from('dummy'), dummySalt);
+function sendInvalidCredentials(reply: FastifyReply) {
+  return reply.code(401).send({ error: INVALID_CREDENTIALS });
 }
 
-/** Generic auth failure response - same for wrong password and unknown user. */
-async function sendGenericAuthError(reply: FastifyReply): Promise<void> {
-  return reply.code(401).send({ error: 'Unauthorized', message: 'Invalid credentials' });
+type VerifyOutcome =
+  | { ok: false }
+  | {
+      ok: true;
+      userId: string;
+      vaultKeyEncrypted: Buffer;
+      vaultKeyIv: Buffer;
+      vaultKeyTag: Buffer;
+    };
+
+/** A §3.2 steps 1–6, synchronously, in one transaction. Consumes (zeroes)
+ * `authProof`. */
+function verifyAuthProof(identifier: string, authProof: Buffer, nowMs: number): VerifyOutcome {
+  return db.transaction((tx) => {
+    // 1. Lookup.
+    const rows = tx.select().from(users).where(identifierMatch(identifier)).limit(2).all();
+    const user = pickIdentifiedUser(rows, identifier);
+
+    // 2. Lockout: generic 401 without comparing anything (§6.2).
+    const lockedUntilMs = user?.lockedUntil ? user.lockedUntil.getTime() : 0;
+    if (user && lockedUntilMs > nowMs) {
+      authProof.fill(0);
+      return { ok: false } as const;
+    }
+
+    // 3. candidate = HMAC-SHA256(serverSalt, authProof); random salt for an
+    //    unknown account, so the work has the same shape.
+    const serverSalt = user ? user.serverSalt : randomBytes(SERVER_SALT_BYTES);
+    const candidate = createHmac('sha256', serverSalt).update(authProof).digest();
+    authProof.fill(0);
+
+    // 4. Constant-time comparison; random target for an unknown account, so
+    //    it always executes and always fails. A stored hash of the wrong size
+    //    (impossible through register) counts as a mismatch, never a throw.
+    const target = user ? user.verifierHash : randomBytes(VERIFIER_HASH_BYTES);
+    const equal = target.length === candidate.length && timingSafeEqual(candidate, target);
+
+    if (!user) return { ok: false } as const;
+
+    const now = new Date(nowMs);
+    // §6.1: an expired lockout resets the counter.
+    const lockoutExpired = lockedUntilMs > 0;
+    const previousFailures = lockoutExpired ? 0 : (user.failedAttempts ?? 0);
+
+    if (!equal) {
+      // 5. Mismatch: count it, lock at the threshold.
+      const failedAttempts = previousFailures + 1;
+      const lockedUntil =
+        failedAttempts >= MAX_FAILED_ATTEMPTS ? new Date(nowMs + LOCKOUT_DURATION_MS) : null;
+      tx.update(users).set({ failedAttempts, lockedUntil, updatedAt: now }).where(eq(users.id, user.id)).run();
+      return { ok: false } as const;
+    }
+
+    // 6. Match: reset the counter, clear the lockout.
+    tx.update(users)
+      .set({ failedAttempts: 0, lockedUntil: null, updatedAt: now })
+      .where(eq(users.id, user.id))
+      .run();
+    return {
+      ok: true,
+      userId: user.id,
+      vaultKeyEncrypted: user.vaultKeyEncrypted,
+      vaultKeyIv: user.vaultKeyIv,
+      vaultKeyTag: user.vaultKeyTag,
+    } as const;
+  });
 }
 
 // ─── Plugin ────────────────────────────────────────────────────────────────────
@@ -81,213 +176,107 @@ export function unlockPlugin(server: FastifyInstance): void {
   server.post<{ Body: UnlockBody; Reply: UnlockResponse }>(
     '/auth/unlock',
     {
+      // Reject password-shaped / unknown keys BEFORE schema validation, so a
+      // legacy { masterPassword, email } body is named in the 400.
+      preValidation: async (request) => {
+        const body = request.body;
+        if (typeof body === 'object' && body !== null && !Array.isArray(body)) {
+          const disallowed = disallowedUnlockFieldError(body as unknown as Record<string, unknown>);
+          if (disallowed) throw badRequest(disallowed);
+        }
+      },
       schema: {
-        body: {
-          type: 'object',
-          required: ['masterPassword'],
-          properties: {
-            masterPassword: { type: 'string', minLength: 8 },
-            email: { type: 'string', format: 'email' },
-            username: { type: 'string', minLength: 3, maxLength: 32 },
-          },
-        },
+        // Only the top-level shape: the fields themselves are checked on the
+        // raw JSON by validateUnlockBody (no Ajv coercion / stripping).
+        body: { type: 'object', required: ['identifier', 'authProof'] },
         response: {
+          // Fastify serializes ONLY these properties, in this order.
           200: {
             type: 'object',
+            required: [
+              'accessToken',
+              'refreshToken',
+              'expiresIn',
+              'tokenType',
+              'vaultKeyEncrypted',
+              'vaultKeyIv',
+              'vaultKeyTag',
+            ],
             properties: {
               accessToken: { type: 'string' },
               refreshToken: { type: 'string' },
               expiresIn: { type: 'integer' },
               tokenType: { type: 'string', enum: ['Bearer'] },
+              vaultKeyEncrypted: { type: 'string' },
+              vaultKeyIv: { type: 'string' },
+              vaultKeyTag: { type: 'string' },
             },
-          },
-          400: {
-            description: 'Bad Request',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    error: { type: 'string' },
-                    message: { type: 'string' },
-                  },
-                },
-              },
-            },
+            additionalProperties: false,
           },
           401: {
-            description: 'Unauthorized',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    error: { type: 'string' },
-                    message: { type: 'string' },
-                  },
-                },
-              },
-            },
-          },
-          404: {
-            description: 'Not Found',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    error: { type: 'string' },
-                    message: { type: 'string' },
-                  },
-                },
-              },
-            },
+            description: 'Unauthorized — one body for every failure cause',
+            type: 'object',
+            required: ['error'],
+            properties: { error: { type: 'string' } },
+            additionalProperties: false,
           },
         },
       },
     },
     async (request: FastifyRequest<{ Body: UnlockBody }>, reply: FastifyReply) => {
-      const { masterPassword, email, username } = request.body;
+      const result = validateUnlockBody(request.body);
+      if (!result.ok) throw badRequest(result.error);
+      const { identifier, authProof } = result.value;
+      // AR-2: nothing later in the request lifecycle sees the wire copy.
+      delete (request.body as Partial<UnlockBody>).authProof;
 
-      // Must provide at least one user identifier.
-      if (!email && !username) {
-        return reply.code(400).send({
-          error: 'Bad Request',
-          message: 'Either email or username is required to identify the user',
-        });
-      }
+      const outcome = verifyAuthProof(identifier, authProof, Date.now());
+      if (!outcome.ok) return sendInvalidCredentials(reply);
 
-      // Look up user by email OR username.
-      let userRow;
-      if (email && username) {
-        userRow = await db.query.users.findFirst({
-          where: or(eq(users.email, email.toLowerCase()), eq(users.username, username.toLowerCase())),
-        });
-      } else if (email) {
-        userRow = await db.query.users.findFirst({
-          where: eq(users.email, email.toLowerCase()),
-        });
-  } else {
-        userRow = await db.query.users.findFirst({
-          where: eq(users.username, username!.toLowerCase()),
-        });
-      }
-
-      // ── Rate limit check ─────────────────────────────────────────────────
-      // If locked out, reject immediately with generic 401.
-      if (userRow) {
-        const nowMs = Date.now();
-        const lockedUntil = userRow.lockedUntil
-          ? new Date(userRow.lockedUntil).getTime()
-          : 0;
-
-        if (lockedUntil > nowMs) {
-          return await sendGenericAuthError(reply);
-        }
-
-        // Lockout expired - reset counter and clear lockout.
-        if (lockedUntil > 0) {
-          await db
-            .update(users)
-            .set({ failedAttempts: 0, lockedUntil: null, updatedAt: new Date() })
-            .where(eq(users.id, userRow.id));
-          // Re-fetch fresh state.
-          userRow = await db.query.users.findFirst({
-            where: eq(users.id, userRow.id),
-          });
-        }
-      }
-
-      // ── User not found - burn dummy KDF, then generic 401 (AC1) ─────────
-      if (!userRow) {
-        await burnDummyKdf();
-        return await sendGenericAuthError(reply);
-      }
-
-      // Reconstruct KDF registration record from DB columns.
-      const record: KdfRegistrationRecord = {
-        kdfParams: typeof userRow.kdfParams === 'string'
-          ? JSON.parse(userRow.kdfParams)
-          : userRow.kdfParams,
-        salt: userRow.salt,
-        vaultKeyEncrypted: userRow.vaultKeyEncrypted,
-        vaultKeyIv: userRow.vaultKeyIv,
-        vaultKeyTag: userRow.vaultKeyTag,
-      };
-
-      const passwordBuffer = Buffer.from(masterPassword, 'utf-8');
-      let vaultKey: Buffer;
+      // ── Issue tokens ──────────────────────────────────────────────────
+      const { userId } = outcome;
       const now = new Date();
-      try {
-        vaultKey = await unlockVaultKey(passwordBuffer, record);
-      } catch {
-        // Decryption failure = wrong master password.
-        // Increment failed attempts counter (AC1 rate limiting).
-        const newFailedAttempts = (userRow.failedAttempts ?? 0) + 1;
-
-        if (newFailedAttempts >= MAX_FAILED_ATTEMPTS) {
-          // Lock out for 15 minutes.
-          const lockedUntil = new Date(now.getTime() + LOCKOUT_DURATION_MS);
-          await db
-            .update(users)
-            .set({
-              failedAttempts: newFailedAttempts,
-              lockedUntil,
-              updatedAt: now,
-            })
-            .where(eq(users.id, userRow.id));
-        } else {
-          await db
-            .update(users)
-            .set({ failedAttempts: newFailedAttempts, updatedAt: now })
-            .where(eq(users.id, userRow.id));
-        }
-
-        // Generic 401 - never reveal "wrong password" vs "user not found".
-        return await sendGenericAuthError(reply);
-      }
-
-      // ── Success - reset counter, issue tokens ───────────────────────────
-      const userId = userRow.id;
-
-      // Reset failed-attempts counter on successful unlock.
-      await db
-        .update(users)
-        .set({ failedAttempts: 0, lockedUntil: null, updatedAt: now })
-        .where(eq(users.id, userId));
-
       const sessionId = randomUUID();
       const accessToken = signAccessToken(userId, getJwtSecret(), ACCESS_TOKEN_TTL_SEC, sessionId);
       const rawRefreshToken = generateRefreshToken();
       const refreshTokenHash = hashRefreshToken(rawRefreshToken);
-
       const expiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_DAYS * 86400000);
 
-      await db.insert(sessions).values({
-        id: sessionId,
-        userId,
-        refreshTokenHash,
-        expiresAt,
-        lastUsedAt: now,
-        createdAt: now,
-        updatedAt: now,
+      db.transaction((tx) => {
+        tx.insert(sessions)
+          .values({
+            id: sessionId,
+            userId,
+            refreshTokenHash,
+            expiresAt,
+            lastUsedAt: now,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .run();
+        tx.insert(refreshTokens)
+          .values({
+            id: randomUUID(),
+            userId,
+            tokenHash: refreshTokenHash,
+            issuedAt: now,
+            expiresAt,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .run();
       });
 
-      await db.insert(refreshTokens).values({
-        id: randomUUID(),
-        userId,
-        tokenHash: refreshTokenHash,
-        issuedAt: now,
-        expiresAt,
-        createdAt: now,
-        updatedAt: now,
-      });
-
+      const b64 = (bytes: Buffer) => bytes.toString('base64');
       return reply.code(200).send({
         accessToken,
         refreshToken: rawRefreshToken,
         expiresIn: ACCESS_TOKEN_TTL_SEC,
         tokenType: 'Bearer',
+        // Wrapped vault key, as stored — the client unwraps it (A §3.2).
+        vaultKeyEncrypted: b64(outcome.vaultKeyEncrypted),
+        vaultKeyIv: b64(outcome.vaultKeyIv),
+        vaultKeyTag: b64(outcome.vaultKeyTag),
       });
     },
   );

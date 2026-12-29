@@ -8,7 +8,10 @@ import { setTestDbOverride } from '../../src/db';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { legacyUnlockCompatRegisterBody } from '../helpers/pm-v1-register';
+import { syntheticAccount } from '../helpers/pm-v1-register';
+
+/** pm-v1 account (BE-OPB-5): opaque synthetic proof, enough to get tokens. */
+const ACCOUNT = syntheticAccount({ email: 'lock.test@example.test', username: 'locktest' });
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be002c-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -39,11 +42,7 @@ describe('BE-002c: POST /auth/lock + GET /auth/status', () => {
     const registerRes = await server.inject({
       method: 'POST',
       url: '/auth/register',
-      payload: await legacyUnlockCompatRegisterBody({
-        masterPassword: 'test-lock-password-67890',
-        email: 'lock.test@example.test',
-        username: 'locktest',
-      }),
+      payload: ACCOUNT.registerBody,
     });
 
     expect(registerRes.statusCode).toBe(201);
@@ -55,10 +54,7 @@ describe('BE-002c: POST /auth/lock + GET /auth/status', () => {
     const unlockRes = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-lock-password-67890',
-        email: registeredEmail,
-      },
+      payload: ACCOUNT.unlockBody(registeredEmail),
     });
 
     expect(unlockRes.statusCode).toBe(200);
@@ -112,10 +108,7 @@ describe('BE-002c: POST /auth/lock + GET /auth/status', () => {
     const unlockRes = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-lock-password-67890',
-        email: registeredEmail,
-      },
+      payload: ACCOUNT.unlockBody(registeredEmail),
     });
     expect(unlockRes.statusCode).toBe(200);
     const body = unlockRes.json() as { accessToken: string };
@@ -138,10 +131,7 @@ describe('BE-002c: POST /auth/lock + GET /auth/status', () => {
     const unlockRes = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-lock-password-67890',
-        email: registeredEmail,
-      },
+      payload: ACCOUNT.unlockBody(registeredEmail),
     });
     const freshToken = (unlockRes.json() as { accessToken: string }).accessToken;
 
@@ -198,10 +188,7 @@ describe('BE-002c: POST /auth/lock + GET /auth/status', () => {
     const unlockRes = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-lock-password-67890',
-        email: registeredEmail,
-      },
+      payload: ACCOUNT.unlockBody(registeredEmail),
     });
     const freshToken = (unlockRes.json() as { accessToken: string }).accessToken;
 
@@ -246,10 +233,7 @@ describe('BE-002c: POST /auth/lock + GET /auth/status', () => {
     const unlockRes = await server.inject({
       method: 'POST',
       url: '/auth/unlock',
-      payload: {
-        masterPassword: 'test-lock-password-67890',
-        email: registeredEmail,
-      },
+      payload: ACCOUNT.unlockBody(registeredEmail),
     });
     const freshToken = (unlockRes.json() as { accessToken: string }).accessToken;
 

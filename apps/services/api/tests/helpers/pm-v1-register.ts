@@ -1,27 +1,40 @@
-/** @fileoverview Test fixtures for the pm-v1 `POST /auth/register` body
- * (ADR-008 A §2.1, BE-OPB-3 t_d3d7ac3d). Synthetic data only (AR-4).
+/** @fileoverview pm-v1 test accounts for the auth suites (ADR-008 A §2.1,
+ * §3; BE-OPB-3 t_d3d7ac3d, BE-OPB-5 t_ee73a91a). Synthetic data only (AR-4).
  *
- * Two builders:
+ * Builders:
  *
  *  - `syntheticRegisterBody()` — random bytes of the exact A §2.1 sizes. Enough
  *    for every registration test: the server treats all of these fields as
  *    opaque bytes (it never derives, never unwraps).
  *
- *  - `legacyUnlockCompatRegisterBody()` — TRANSITIONAL, removed by BE-OPB-5
- *    (t_ee73a91a). Until BE-OPB-5 lands, `POST /auth/unlock` is still the
- *    legacy master-password route: the server re-derives a key from the
- *    password and decrypts `vaultKeyEncrypted` with it. Suites that need a
- *    working unlock (tokens for folders/resources/tags, lock, refresh, …)
- *    therefore register a body whose wrapped vault key is the legacy record
- *    produced by the EXISTING `registerMasterPassword()` (packages/crypto,
- *    unchanged). This is not a pm-v1 construction and not new crypto: it only
- *    moves the call that the old route made server-side into the test, so the
- *    legacy unlock keeps working against a pm-v1 registration. `authProof` is
- *    random; BE-OPB-5 replaces this helper with a real client derivation.
+ *  - `syntheticAccount()` — a synthetic registration body plus the matching
+ *    unlock body. Its `authProof` is random: the server only ever computes
+ *    HMAC-SHA256(serverSalt, authProof) over it (A §3.2), so a random 32-byte
+ *    proof is indistinguishable, server-side, from a derived one. Used by the
+ *    suites that only need tokens (folders, tags, resources, lock, refresh, …).
+ *
+ *  - `derivedAccount()` — REAL client derivation through the merged pm-v1
+ *    client (`@password-manager/crypto/client`, BE-OPB-1): NFC → Argon2id →
+ *    HKDF → authProof, and the vault key wrapped under the derived vaultKey.
+ *    No new construction: the helper only calls the shipped client functions.
+ *
+ *  - `clientUnlock()` — the full two-step client flow of A §3: prelogin, derive
+ *    from the returned salt + verifierSecret, POST /auth/unlock, unwrap the
+ *    returned vault key LOCALLY.
+ *
+ * Proofs and keys built here never reach a log: tests only send them through
+ * `server.inject()`.
  */
 
 import { randomBytes } from 'node:crypto';
-import { KDF_PARAMS, registerMasterPassword } from '@password-manager/crypto';
+import type { FastifyInstance } from 'fastify';
+import { KDF_PARAMS } from '@password-manager/crypto';
+import {
+  deriveClientKeys,
+  unwrapVaultKey,
+  wrapVaultKey,
+  type ClientCryptoKey,
+} from '@password-manager/crypto/client';
 
 export interface PmV1RegisterBody {
   email: string;
@@ -35,7 +48,30 @@ export interface PmV1RegisterBody {
   vaultKeyTag: string;
 }
 
-const b64 = (n: number) => randomBytes(n).toString('base64');
+/** pm-v1 unlock body, A §3.2. */
+export interface PmV1UnlockBody {
+  identifier: string;
+  authProof: string;
+}
+
+export interface PmV1TestAccount {
+  email: string;
+  username: string;
+  registerBody: PmV1RegisterBody;
+  /** base64; the value the client sends at unlock. */
+  authProof: string;
+  /** A §3.2 body; `identifier` defaults to the email. */
+  unlockBody(identifier?: string): PmV1UnlockBody;
+}
+
+export interface DerivedTestAccount extends PmV1TestAccount {
+  masterPassword: string;
+  /** The synthetic plaintext vault key wrapped at registration (test-only). */
+  plaintextVaultKey: Uint8Array;
+}
+
+const b64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64');
+const randomB64 = (n: number) => randomBytes(n).toString('base64');
 
 /** Random, size-exact pm-v1 registration body (A §2.1). */
 export function syntheticRegisterBody(
@@ -45,32 +81,143 @@ export function syntheticRegisterBody(
   return {
     email: identity.email,
     username: identity.username,
-    salt: b64(16),
+    salt: randomB64(16),
     kdfParams: { ...KDF_PARAMS },
-    verifierSecret: b64(32),
-    authProof: b64(32),
-    vaultKeyEncrypted: b64(32),
-    vaultKeyIv: b64(12),
-    vaultKeyTag: b64(16),
+    verifierSecret: randomB64(32),
+    authProof: randomB64(32),
+    vaultKeyEncrypted: randomB64(32),
+    vaultKeyIv: randomB64(12),
+    vaultKeyTag: randomB64(16),
     ...overrides,
   } as PmV1RegisterBody;
 }
 
-/** TRANSITIONAL (until BE-OPB-5, t_ee73a91a): pm-v1 body whose wrapped vault
- * key lets the still-legacy `POST /auth/unlock` succeed with `masterPassword`. */
-export async function legacyUnlockCompatRegisterBody(input: {
-  masterPassword: string;
+function toAccount(registerBody: PmV1RegisterBody): PmV1TestAccount {
+  const { email, username, authProof } = registerBody;
+  return {
+    email,
+    username,
+    registerBody,
+    authProof,
+    unlockBody: (identifier = email) => ({ identifier, authProof }),
+  };
+}
+
+/** Synthetic account: random opaque authProof (see file header). */
+export function syntheticAccount(identity: { email: string; username: string }): PmV1TestAccount {
+  return toAccount(syntheticRegisterBody(identity));
+}
+
+/** Real pm-v1 client registration (A §1 + §2.1) through packages/crypto/client. */
+export async function derivedAccount(input: {
   email: string;
   username: string;
-}): Promise<PmV1RegisterBody> {
-  const record = await registerMasterPassword(Buffer.from(input.masterPassword, 'utf-8'));
-  return syntheticRegisterBody(
-    { email: input.email, username: input.username },
-    {
-      salt: record.salt.toString('base64'),
-      vaultKeyEncrypted: record.vaultKeyEncrypted.toString('base64'),
-      vaultKeyIv: record.vaultKeyIv.toString('base64'),
-      vaultKeyTag: record.vaultKeyTag.toString('base64'),
-    },
+  masterPassword: string;
+}): Promise<DerivedTestAccount> {
+  const salt = new Uint8Array(randomBytes(16));
+  const verifierSecret = new Uint8Array(randomBytes(32));
+  const plaintextVaultKey = new Uint8Array(randomBytes(32));
+  const { vaultKey, authProof } = await deriveClientKeys(input.masterPassword, salt, verifierSecret);
+  const wrapped = await wrapVaultKey(vaultKey, plaintextVaultKey);
+  const registerBody: PmV1RegisterBody = {
+    email: input.email,
+    username: input.username,
+    salt: b64(salt),
+    kdfParams: { ...KDF_PARAMS },
+    verifierSecret: b64(verifierSecret),
+    authProof: b64(authProof),
+    vaultKeyEncrypted: b64(wrapped.vaultKeyEncrypted),
+    vaultKeyIv: b64(wrapped.vaultKeyIv),
+    vaultKeyTag: b64(wrapped.vaultKeyTag),
+  };
+  const { masterPassword } = input;
+  return { ...toAccount(registerBody), masterPassword, plaintextVaultKey };
+}
+
+/** POST /auth/register with the account's body; throws unless 201. */
+export async function registerAccount(
+  server: FastifyInstance,
+  account: PmV1TestAccount,
+): Promise<{ id: string; email: string; username: string }> {
+  const res = await server.inject({ method: 'POST', url: '/auth/register', payload: account.registerBody });
+  if (res.statusCode !== 201) throw new Error(`register failed: ${res.statusCode}`);
+  return res.json();
+}
+
+/** POST /auth/unlock with the account's proof; throws unless 200. */
+export async function unlockAccount(
+  server: FastifyInstance,
+  account: PmV1TestAccount,
+  identifier?: string,
+): Promise<{
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  tokenType: 'Bearer';
+  vaultKeyEncrypted: string;
+  vaultKeyIv: string;
+  vaultKeyTag: string;
+}> {
+  const res = await server.inject({ method: 'POST', url: '/auth/unlock', payload: account.unlockBody(identifier) });
+  if (res.statusCode !== 200) throw new Error(`unlock failed: ${res.statusCode}`);
+  return res.json();
+}
+
+/** Full client unlock (A §3): prelogin → derive → unlock → local unwrap.
+ * `vaultKey` is set only on a 200 whose wrapped key unwraps under the
+ * derived key. */
+export async function clientUnlock(
+  server: FastifyInstance,
+  identifier: string,
+  masterPassword: string,
+  opts: { remoteAddress?: string } = {},
+): Promise<{
+  preloginStatus: number;
+  unlock: Awaited<ReturnType<FastifyInstance['inject']>>;
+  vaultKey?: ClientCryptoKey;
+}> {
+  const pre = await server.inject({
+    method: 'POST',
+    url: '/auth/prelogin',
+    payload: { identifier },
+    remoteAddress: opts.remoteAddress,
+  });
+  const { salt, verifierSecret } = pre.json() as { salt: string; verifierSecret: string };
+  const keys = await deriveClientKeys(
+    masterPassword,
+    new Uint8Array(Buffer.from(salt, 'base64')),
+    new Uint8Array(Buffer.from(verifierSecret, 'base64')),
   );
+  const unlock = await server.inject({
+    method: 'POST',
+    url: '/auth/unlock',
+    payload: { identifier, authProof: b64(keys.authProof) },
+  });
+  keys.authProof.fill(0);
+  if (unlock.statusCode !== 200) return { preloginStatus: pre.statusCode, unlock };
+  const body = unlock.json() as { vaultKeyEncrypted: string; vaultKeyIv: string; vaultKeyTag: string };
+  const vaultKey = await unwrapVaultKey(keys.vaultKey, {
+    vaultKeyEncrypted: new Uint8Array(Buffer.from(body.vaultKeyEncrypted, 'base64')),
+    vaultKeyIv: new Uint8Array(Buffer.from(body.vaultKeyIv, 'base64')),
+    vaultKeyTag: new Uint8Array(Buffer.from(body.vaultKeyTag, 'base64')),
+  });
+  return { preloginStatus: pre.statusCode, unlock, vaultKey };
+}
+
+/** True iff `vaultKey` (non-extractable) is the AES-256-GCM key whose raw
+ * bytes are `plaintextVaultKey`: encrypt under one, decrypt under the other. */
+export async function sameVaultKey(vaultKey: ClientCryptoKey, plaintextVaultKey: Uint8Array): Promise<boolean> {
+  const subtle = globalThis.crypto.subtle;
+  const reference = await subtle.importKey('raw', new Uint8Array(plaintextVaultKey), 'AES-GCM', false, [
+    'decrypt',
+  ]);
+  const iv = new Uint8Array(randomBytes(12));
+  const probe = new Uint8Array(randomBytes(16));
+  const sealed = await subtle.encrypt({ name: 'AES-GCM', iv }, vaultKey, probe);
+  try {
+    const opened = new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv }, reference, sealed));
+    return Buffer.from(opened).equals(Buffer.from(probe));
+  } catch {
+    return false;
+  }
 }
