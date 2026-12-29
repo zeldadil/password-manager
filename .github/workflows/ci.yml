@@ -35,6 +35,8 @@ name: CI
 # pinned 0.14.0). Like `sast`, it is independent of `install-lockfile`.
 # DOC-001e.2 (t_e4a349d2) added the offline relative-link check to it
 # (scripts/qa/validate-docs.mjs --checks=links --all-md + its self-test).
+# DOC-001e.4 (t_b99a4111) added the Mermaid render check to it
+# (scripts/qa/validate-mermaid.mjs + its self-test).
 #
 # NOTE: the root `pnpm -r --parallel --filter '**' run <script>` delegation
 # (inherited from ARC-001e) silently skips workspaces that do not define the
@@ -414,3 +416,15 @@ jobs:
       - name: Self-test of the policy hygiene check (non-vacuity)
         if: ${{ !cancelled() }}
         run: node scripts/qa/validate-docs.hygiene.selftest.mjs
+      # DOC-001e.4 (t_b99a4111): every ```mermaid block of every tracked `.md`
+      # (minus tests/evidence/** and scripts/qa/fixtures/**) is rendered to SVG
+      # by the real Mermaid engine (mermaid-cli + headless Chromium). Versions
+      # are pinned inside the script (mermaid-cli 12.2.0, mermaid 12.4.1,
+      # puppeteer 25.19.0); the first call downloads them and Chromium, the
+      # self-test then reuses the npx cache.
+      - name: Render Mermaid diagrams (validate-mermaid.mjs, mermaid-cli pinned)
+        if: ${{ !cancelled() }}
+        run: node scripts/qa/validate-mermaid.mjs
+      - name: Self-test of the Mermaid render check (non-vacuity)
+        if: ${{ !cancelled() }}
+        run: node scripts/qa/validate-mermaid.selftest.mjs

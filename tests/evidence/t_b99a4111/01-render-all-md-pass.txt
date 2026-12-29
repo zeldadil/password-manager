@@ -1,0 +1,7 @@
+# node scripts/qa/validate-mermaid.mjs  (branch on origin/master dd8121a, node v22.23.4, 2026-12-29T20:00:17Z)
+validate-mermaid: 35 Markdown file(s) scanned, 2 mermaid block(s) found
+engine: @mermaid-js/mermaid-cli@12.2.0 + mermaid@12.4.1 + puppeteer@25.19.0
+ok   README.md:75 — rendered (212082 bytes of SVG)
+ok   architecture/kanban/backlog.md:901 — rendered (331067 bytes of SVG)
+validate-mermaid: all 2 mermaid block(s) rendered
+exit=0
