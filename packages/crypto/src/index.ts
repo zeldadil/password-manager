@@ -110,3 +110,8 @@ export * from './vault';
 
 /** JWT signing and verification utilities. */
 export * from './jwt';
+
+// pm-v1 client derivation (ADR-008 A §1 + C §1) is deliberately NOT re-exported
+// here: it lives behind the browser-safe entry `@password-manager/crypto/client`
+// (src/client-derivation.ts). The server runs no key derivation on any auth path
+// (ADR-008 C §8), so the server barrel does not offer it.

@@ -1,0 +1,4 @@
+
+> @password-manager/crypto@0.1.0 typecheck /home/sap/.hermes/kanban/workspaces/t_7a8b2791/repo/packages/crypto
+> tsc --noEmit
+

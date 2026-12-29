@@ -1,0 +1,119 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_7a8b2791/repo/packages/crypto
+
+ ✓ tests/crypto.test.ts > KDF_PARAMS (SEC-001 Decision 1) > has algorithm "argon2id" 2ms
+ ✓ tests/crypto.test.ts > KDF_PARAMS (SEC-001 Decision 1) > memory is 64 MiB expressed in KiB (65536) 0ms
+ ✓ tests/crypto.test.ts > KDF_PARAMS (SEC-001 Decision 1) > iterations is 3 0ms
+ ✓ tests/crypto.test.ts > KDF_PARAMS (SEC-001 Decision 1) > parallelism is 4 0ms
+ ✓ tests/crypto.test.ts > KDF_PARAMS (SEC-001 Decision 1) > hashLength is 32 bytes (AES-256) 0ms
+ ✓ tests/crypto.test.ts > KDF_PARAMS (SEC-001 Decision 1) > exports as StoredKdfParams type 0ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > encrypt returns ciphertext, iv (12 bytes), and tag (16 bytes) 2ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > decrypt recovers the original plaintext 1ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > different iv each encryption (random nonce — SEC-001 Decision 4) 1ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > generates no IV collisions across a large sample (statistical reuse detection) 144ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > throws on decrypt with wrong key (tag verification failure) 2ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > throws when ciphertext is tampered 2ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > throws when tag is modified 0ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > throws when iv is wrong (decryption produces wrong plaintext or fails) 0ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > throws when AAD does not match 1ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > throws when key is not 32 bytes 0ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > throws when iv is not 12 bytes 0ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > throws when tag is not 16 bytes 0ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > handles empty plaintext 0ms
+ ✓ tests/crypto.test.ts > encrypt / decrypt (AES-256-GCM) > handles large plaintext (> 1 MB) 20ms
+ ✓ tests/crypto.test.ts > registerMasterPassword (AC1 + AC2) > returns a record with all required fields 168ms
+ ✓ tests/vault.test.ts > encryptVaultData / decryptVaultData (AC1) > encrypts and decrypts vault name 4ms
+ ✓ tests/vault.test.ts > encryptVaultData / decryptVaultData (AC1) > encrypts and decrypts vault name + description 1ms
+ ✓ tests/vault.test.ts > encryptVaultData / decryptVaultData (AC1) > round-trips through base64 (simulates DB persistence) 1ms
+ ✓ tests/vault.test.ts > encryptVaultData / decryptVaultData (AC1) > different plaintexts produce different ciphertexts 2ms
+ ✓ tests/vault.test.ts > encryptVaultData / decryptVaultData (AC1) > random nonce per encryption (SEC-001 Decision 4) 4ms
+ ✓ tests/vault.test.ts > encryptVaultData / decryptVaultData (AC1) > custom version is preserved 1ms
+ ✓ tests/vault.test.ts > AAD binding to vault ID (AC2) > same plaintext + different vault ID → different ciphertext 4ms
+ ✓ tests/vault.test.ts > AAD binding to vault ID (AC2) > ciphertext for vault-a cannot be decrypted with vault-b (AAD mismatch) 2ms
+ ✓ tests/vault.test.ts > AAD binding to vault ID (AC2) > wrong key on decrypt is rejected even with correct vault ID 334ms
+ ✓ tests/crypto.test.ts > registerMasterPassword (AC1 + AC2) > kdfParams matches KDF_PARAMS 170ms
+ ✓ tests/vault.test.ts > Negative tests (AR-3) > wrong key → authentication failure 1ms
+ ✓ tests/vault.test.ts > Negative tests (AR-3) > tampered ciphertext → authentication failure 1ms
+ ✓ tests/vault.test.ts > Negative tests (AR-3) > tampered tag → authentication failure 0ms
+ ✓ tests/vault.test.ts > Negative tests (AR-3) > tampered IV → authentication failure or wrong plaintext (never original) 0ms
+ ✓ tests/vault.test.ts > Negative tests (AR-3) > empty vault name is valid 0ms
+ ✓ tests/client-derivation.test.ts > pm-v1 frozen constants (A §1.2, §1.4, §2.1) > info strings are byte-exact ASCII with the pm-v1/ prefix, no trailing NUL 3ms
+ ✓ tests/client-derivation.test.ts > pm-v1 frozen constants (A §1.2, §1.4, §2.1) > the two info strings are distinct 1ms
+ ✓ tests/client-derivation.test.ts > pm-v1 frozen constants (A §1.2, §1.4, §2.1) > wire sizes match A §2.1 and are frozen 1ms
+ ✓ tests/client-derivation.test.ts > pm-v1 frozen constants (A §1.2, §1.4, §2.1) > KDF_PARAMS are imported from kdf-params.ts, never re-typed in the client module 1ms
+ ✓ tests/client-derivation.test.ts > HKDF-SHA256 — RFC 5869 Appendix A.1, test case 1 > hkdfSha256 (WebCrypto) gives the published OKM 8ms
+ ✓ tests/client-derivation.test.ts > HKDF-SHA256 — RFC 5869 Appendix A.1, test case 1 > the published OKM is also what node:crypto hkdfSync gives (vector transcribed correctly) 1ms
+ ✓ tests/client-derivation.test.ts > HKDF-SHA256 — RFC 5869 Appendix A.1, test case 1 > negative: a changed info byte or salt byte changes the OKM 2ms
+ ✓ tests/client-derivation.test.ts > HKDF-SHA256 — RFC 5869 Appendix A.1, test case 1 > negative: invalid arguments are rejected 2ms
+ ✓ tests/client-derivation.test.ts > Argon2id step — argon2-browser 1.18.0 under Node matches the server binding > SEC-001 vector "ascii" 956ms
+ ✓ tests/crypto.test.ts > registerMasterPassword (AC1 + AC2) > salt is 16 bytes (random) 341ms
+ ✓ tests/vault.test.ts > End-to-end: register → encrypt vault → decrypt > full flow with synthetic password 342ms
+ ✓ tests/crypto.test.ts > registerMasterPassword (AC1 + AC2) > vaultKeyEncrypted is non-empty ciphertext 127ms
+ ✓ tests/argon2id-conformance.test.ts > SEC-001 KDF parameters — single shared source > index.ts re-exports the same object as kdf-params.ts (no second copy) 2ms
+ ✓ tests/argon2id-conformance.test.ts > SEC-001 KDF parameters — single shared source > carries exactly the SEC-001 Decision 1 values 1ms
+ ✓ tests/argon2id-conformance.test.ts > SEC-001 KDF parameters — single shared source > pins Argon2 version 1.3 (0x13) 0ms
+ ✓ tests/argon2id-conformance.test.ts > SEC-001 KDF parameters — single shared source > kdf-params.ts has no imports, so a browser test can load it as-is 1ms
+ ✓ tests/argon2id-conformance.test.ts > SEC-001 KDF parameters — single shared source > the Playwright conformance spec reads the parameters, it never re-types them 0ms
+ ✓ tests/argon2id-conformance.test.ts > argon2-browser — exact pin > package.json pins an exact version (no ^, ~, range or tag) 0ms
+ ✓ tests/argon2id-conformance.test.ts > argon2-browser — exact pin > the pinned version is the one named in kdf-params.ts 0ms
+ ✓ tests/argon2id-conformance.test.ts > argon2-browser — exact pin > the installed package is that exact version 0ms
+ ✓ tests/argon2id-conformance.test.ts > argon2-browser — exact pin > pnpm-lock.yaml locks the version with a sha512 integrity hash 1ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > hexBytes parses the RFC 9106 spaced-byte format and rejects garbage 1ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > RFC 9106 §5.3 Argon2id vector (secret + associated data) — server binding passes 11ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > RFC 9106 vector inputs are the published fill bytes 1ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > negative: dropping the associated data changes the RFC tag 3ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > there are SEC-001 vectors, all with 16-byte salts and 32-byte tags 0ms
+ ✓ tests/crypto.test.ts > registerMasterPassword (AC1 + AC2) > vaultKeyIv is 12 bytes 127ms
+ ✓ tests/crypto.test.ts > registerMasterPassword (AC1 + AC2) > vaultKeyTag is 16 bytes 139ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > SEC-001 vector "ascii" — deriveVaultKey (server binding) gives the frozen tag 150ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > SEC-001 vector "utf8-nfc" — deriveVaultKey (server binding) gives the frozen tag 161ms
+ ✓ tests/client-derivation.test.ts > Argon2id step — argon2-browser 1.18.0 under Node matches the server binding > SEC-001 vector "utf8-nfc" 731ms
+ ✓ tests/crypto.test.ts > registerMasterPassword (AC1 + AC2) > different passwords produce different encrypted vault keys 326ms
+ ✓ tests/argon2id-conformance.test.ts > frozen vectors match the server binding (argon2 npm package) > negative: one flipped salt bit gives a different SEC-001 output 161ms
+ ✓ tests/crypto.test.ts > registerMasterPassword (AC1 + AC2) > AAD binds encrypted key to user ID 333ms
+ ✓ tests/crypto.test.ts > unlockVaultKey (AC1 — verification) > correct password returns the vault key 92ms
+ ✓ tests/crypto.test.ts > unlockVaultKey (AC1 — verification) > unlock key can decrypt data encrypted with the registration key 94ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > the frozen values are reproduced by an independent implementation (argon2 + node:crypto) 153ms
+ ✓ tests/crypto.test.ts > unlockVaultKey (AC1 — verification) > wrong password throws authentication failure 94ms
+ ✓ tests/crypto.test.ts > unlockVaultKey (AC1 — verification) > empty password throws (different key → tag mismatch) 105ms
+ ✓ tests/crypto.test.ts > unlockVaultKey (AC1 — verification) > tampered salt breaks unlock (different derived key) 93ms
+ ✓ tests/crypto.test.ts > unlockVaultKey (AC1 — verification) > tampered ciphertext breaks unlock 91ms
+ ✓ tests/crypto.test.ts > unlockVaultKey (AC1 — verification) > tampered tag breaks unlock 93ms
+ ✓ tests/crypto.test.ts > deriveVaultKey determinism > same password + same salt → same vault key 186ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > deriveClientKeys gives the frozen authProof (32 bytes) 663ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > deriveClientKeys gives the frozen vaultKey: its wrap opens under the frozen key bytes 3ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > deriveClientKeys gives the frozen vaultKey: it unwraps a record sealed under the frozen key bytes 2ms
+ ✓ tests/crypto.test.ts > deriveVaultKey determinism > different passwords → different keys 187ms
+ ✓ tests/crypto.test.ts > Storage format round-trip (AC2) > register → serialize → deserialize → unlock works end-to-end 189ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > negative: another password gives another authProof, and its vaultKey cannot unwrap 668ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > negative: another verifier_secret gives another authProof (same password and salt) 622ms
+ ✓ tests/client-derivation.test.ts > reference vector (password, salt, verifier_secret → vaultKey, authProof) > negative: wrong-size salt or verifier_secret is rejected before any derivation 1ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > the vector password really has distinct NFC and NFD forms 0ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > encodeMasterPassword maps NFC and NFD to the same UTF-8 bytes (the NFC ones) 0ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > NFD password derives the same authProof and the same vaultKey as NFC 613ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > negative control: Argon2id over the raw (un-normalized) NFD bytes gives a different IKM 63ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > the compatibility password has distinct NFC and NFKC forms (U+FB01 survives NFC only) 0ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > encodeMasterPassword keeps U+FB01 (bytes ef ac 81): NFC, not NFKC 0ms
+ ✓ tests/client-derivation.test.ts > Unicode normalization (ADR-008 C §1 — NFC before Argon2id) > deriveClientKeys over a U+FB01 password matches the NFC bytes, not the NFKC bytes (independent path) 748ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > produces a 32-byte ciphertext, a 12-byte IV and a 16-byte tag, openable by node:crypto 1ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > uses a fresh random IV on every wrap 3ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > does not modify the caller plaintext buffer 0ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > round-trips: unwrap(wrap(k)) is a usable AES-GCM key equal to the plaintext 1ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > negative: an altered tag is rejected (every byte position) 5ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > negative: an altered ciphertext is rejected (every byte position) 9ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > negative: an altered IV or a wrong key is rejected 2ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > negative: the unwrap error is opaque (no WebCrypto cause attached) 1ms
+ ✓ tests/client-derivation.test.ts > wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2) > negative: wrong sizes are rejected (truncated tag, short IV, non-32-byte key) 1ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > deriveClientKeys returns only { vaultKey, authProof } — authVerifierKey stays inside 0ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > vaultKey is a non-extractable AES-GCM-256 key and exportKey refuses it 1ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > the unwrapped vault key is non-extractable and exportKey refuses it 1ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > the module surface is exactly the reviewed one (no raw-key getter) 0ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > source review: no exportKey, no extractable key, no logging, no Node-only import 1ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > the server barrel (src/index.ts) does not re-export the client derivation (ADR-008 C §8) 1ms
+ ✓ tests/client-derivation.test.ts > key confinement — no derived key leaves the functions in clear > package.json exposes the browser-safe entry @password-manager/crypto/client 0ms
+
+ Test Files  4 passed (4)
+      Tests  110 passed (110)
+   Start at  17:00:21
+   Duration  5.69s (tests 93%, transform 5%, import 1%)
+
