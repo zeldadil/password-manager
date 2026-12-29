@@ -441,6 +441,33 @@ eb6044b8bb263182953dedd5af817cb01eeba6ad:tests/evidence/t_e348e0b7/trufflehog-or
 </details>
 
 
+## Groups added after t_76461419
+
+### G7 — QA evidence: fake credential in a failure-simulation script (1 fingerprint)
+
+`t_cb30e3ef` (PR #171). The first commit of
+`tests/evidence/t_cb30e3ef/evidence-run.sh` held a deliberately invalid
+credential inside a clone URL
+(`https://x-access-token:<fake>@github.com/zeldadil/qa-no-such-repo.git`). The
+URL points at a repository that does not exist, so that GitHub answers `Invalid
+username or token` the way the weekly audit cron saw it during the 7-week
+outage. The value has never been a credential. gitleaks flags it as
+`generic-api-key`. The next commit of the same PR assembles the value at run
+time, so no later commit carries the literal. This single commit-scoped
+fingerprint covers the first commit only.
+
+| rule | file | fingerprints |
+|---|---|---|
+| `generic-api-key` | `tests/evidence/t_cb30e3ef/evidence-run.sh` | 1 |
+
+<details><summary>fingerprints</summary>
+
+```text
+f38587f42f32319f965d80b4040a4f406b731014:tests/evidence/t_cb30e3ef/evidence-run.sh:generic-api-key:24
+```
+
+</details>
+
 ## Maintenance
 
 * **A new finding on a PR or push** (`secret-scan` red): if it is a real

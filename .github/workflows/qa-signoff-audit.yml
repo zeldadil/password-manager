@@ -48,6 +48,7 @@ on:
       - "scripts/qa/signoff-audit-local.mjs"
       - "scripts/qa/signoff-audit-local.selftest.mjs"
       - "scripts/qa/cron/qa-weekly-signoff-audit.sh"
+      - "scripts/qa/cron/qa-audit-stale-check.sh"
       - "scripts/qa/secret-guard.mjs"
       - "scripts/qa/merge-guard.mjs"
       - "scripts/qa/merge-guard.selftest.mjs"
@@ -163,7 +164,7 @@ jobs:
 
       - name: Cron wrapper parses (bash -n)
         shell: bash
-        run: bash -n scripts/qa/cron/qa-weekly-signoff-audit.sh
+        run: bash -n scripts/qa/cron/qa-weekly-signoff-audit.sh && bash -n scripts/qa/cron/qa-audit-stale-check.sh
 
       - name: Reporter selftest
         shell: bash

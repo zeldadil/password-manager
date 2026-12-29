@@ -20,6 +20,13 @@
 #     or reassigns a card, and sends nothing to Telegram.
 #   * exit != 0 only for an operational failure (fetch, worktree, reporter
 #     exit 2/3). Findings on the board are not a failure of this job.
+#   * a failure BEFORE the reporter (clone, fetch, worktree — e.g. an invalid
+#     GitHub token) still writes to the board: an `AUDIT-RUN-FAILED: <ISO>`
+#     comment on the maintenance card with the cause (credentials redacted),
+#     same format as the reporter's own failure notice (t_cb30e3ef). The
+#     reporter posts its own notice when IT fails, so the two never double up.
+#     check-stale (scripts/qa/cron/qa-audit-stale-check.sh, daily qa cron) is
+#     the independent alarm for a job that did not run at all.
 #
 # Overrides (tests / relocation): QA_AUDIT_REPO_URL, QA_AUDIT_BOARD,
 # QA_AUDIT_MAINTENANCE_CARD, QA_AUDIT_STATE_DIR, QA_AUDIT_HERMES_BIN, QA_AUDIT_REF.
@@ -39,6 +46,46 @@ REPORTS="$STATE/reports"
 
 mkdir -p "$STATE" "$REPORTS"
 
+# ── Pre-reporter failure → AUDIT-RUN-FAILED on the board (t_cb30e3ef) ────────
+# Until the reporter starts, any failing command trips the ERR trap below.
+# The notice goes through the Hermes CLI with HERMES_KANBAN_DB=<board>, argv
+# only, like the reporter. If even that write fails, the job still exits
+# non-zero and the daily check-stale alarm catches the gap.
+PHASE="start"
+ERRLOG="$STATE/.last-error"
+: > "$ERRLOG"
+# Run a command, keep its stderr for the notice, and still show it to the cron log.
+run_logged() {
+  local rc=0
+  "$@" 2>"$ERRLOG.cur" || rc=$?
+  cat "$ERRLOG.cur" >&2
+  cat "$ERRLOG.cur" >> "$ERRLOG"
+  return "$rc"
+}
+redact() { sed -E 's#(https?://)[^/@[:space:]]+@#\1<redacted>@#g; s#(gh[pousr]_)[A-Za-z0-9_]+#\1<redacted>#g'; }
+post_failed() {
+  local code="$1" stamp reason
+  stamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  reason="$PHASE failed (exit $code)"
+  if [ -s "$ERRLOG" ]; then
+    reason="$reason: $(tail -n 3 "$ERRLOG" | redact | tr '\n' ' ' | sed -E 's/[[:space:]]+$//' | cut -c1-400)"
+  fi
+  local body
+  body="$(printf 'AUDIT-RUN-FAILED: %s\nthe weekly audit did not complete: %s\nThis is not a run: check-stale keeps counting from the last AUDIT-RUN stamp.' "$stamp" "$reason")"
+  if HERMES_KANBAN_DB="$BOARD" "$HERMES_BIN" kanban comment --author qa "$MAINT" "$body" >/dev/null 2>&1; then
+    echo "qa-weekly-signoff-audit: AUDIT-RUN-FAILED posted on $MAINT ($reason)" >&2
+  else
+    echo "qa-weekly-signoff-audit: $reason — and the AUDIT-RUN-FAILED notice could not be posted on $MAINT" >&2
+  fi
+}
+on_err() {
+  local code=$?
+  trap - ERR
+  post_failed "$code"
+  exit "$code"
+}
+trap on_err ERR
+
 # One run at a time (a manual `cronjob run` during the weekly tick).
 exec 9>"$STATE/.lock"
 if ! flock -n 9; then
@@ -47,9 +94,11 @@ if ! flock -n 9; then
 fi
 
 if [ ! -d "$CLONE/.git" ]; then
-  git clone --quiet --no-checkout "$REPO_URL" "$CLONE"
+  PHASE="git clone"
+  run_logged git clone --quiet --no-checkout "$REPO_URL" "$CLONE"
 fi
-git -C "$CLONE" fetch --quiet --prune origin
+PHASE="git fetch"
+run_logged git -C "$CLONE" fetch --quiet --prune origin
 git -C "$CLONE" worktree prune
 
 WT="$(mktemp -d "$STATE/wt.XXXXXX")"
@@ -60,7 +109,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-git -C "$CLONE" worktree add --quiet --detach "$WT" "$REF"
+PHASE="git worktree add $REF"
+run_logged git -C "$CLONE" worktree add --quiet --detach "$WT" "$REF"
 
 # Local copies of the reports: the board keeps its own (attachments are copied
 # into the board's attachment store); keep 90 days here.
@@ -73,6 +123,9 @@ cd "$WT"
 # budget exhausted", i.e. a red audit caused by its own budget. No hook timeout
 # applies here, so give it 10 minutes; a real GitHub failure is still A11.
 export QA_GATE_GH_BUDGET_MS="${QA_GATE_GH_BUDGET_MS:-600000}"
+# From here the reporter owns failure reporting (it posts AUDIT-RUN-FAILED
+# itself on exit 2): drop the trap so a reporter failure is not reported twice.
+trap - ERR
 node scripts/qa/signoff-audit-local.mjs run \
   --db "$BOARD" \
   --repo "$WT" \
