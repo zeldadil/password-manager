@@ -113,7 +113,7 @@ flowchart LR
 | **Firefox** | **no minimum pinned yet** | Only needed for the **planned** WebExtension. The manifest is Manifest V3 and sets no `strict_min_version`; Firefox enables MV3 by default from release 109, so use a current release. A minimum version will be pinned when the extension ships. |
 | **Playwright browsers** | managed by the repo | Only for `pnpm test:e2e`; install them with `pnpm test:e2e:install`. |
 
-<!-- markdownlint-disable-next-line MD036 -- bold lead-in of the table notes, not a heading -->
+<!-- markdownlint-disable-next-line MD036 -->
 **Platform notes**
 
 - **Linux** (Ubuntu is the team's reference environment): `better-sqlite3` and

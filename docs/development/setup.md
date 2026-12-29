@@ -322,7 +322,7 @@ documentation is not part of this guide.
 With `pnpm dev` running (§7.1), open a **second terminal**. All values are
 synthetic.
 
-<!-- markdownlint-disable MD036 -- bold lead-ins of the checklist steps, not headings -->
+<!-- markdownlint-disable MD036 -->
 
 **1. API health**
 

@@ -720,5 +720,5 @@ ADR-004, ADR-005, BE-001a, etc.) are blocked on ADR-002 + ADR-001 + SEC-001 per 
 
 ---
 
-<!-- markdownlint-disable-next-line MD036 -- signature line of the ADR, not a heading -->
+<!-- markdownlint-disable-next-line MD036 -->
 *Date: 2026-09-16 · Author: Architect · Status: Proposed · References: ADR-001, SEC-001, PROJECT_BRIEF.md*

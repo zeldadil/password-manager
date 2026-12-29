@@ -666,5 +666,5 @@ are blocked on ADR-001 + ADR-002 + SEC-001 + this ADR per the backlog dependency
 
 ---
 
-<!-- markdownlint-disable-next-line MD036 -- signature line of the ADR, not a heading -->
+<!-- markdownlint-disable-next-line MD036 -->
 *Date: 2026-09-16 · Author: Architect · Status: Proposed · References: ADR-001, ADR-002, SEC-001, PROJECT_BRIEF.md*

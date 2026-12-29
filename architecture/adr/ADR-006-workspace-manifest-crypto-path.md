@@ -65,5 +65,5 @@ ADR-004, ADR-005, SEC-001 all already reference `packages/crypto/` correctly.
 
 ---
 
-<!-- markdownlint-disable-next-line MD036 -- signature line of the ADR, not a heading -->
+<!-- markdownlint-disable-next-line MD036 -->
 *Date: 2026-09-17 · Author: Architect · Status: Proposed*
