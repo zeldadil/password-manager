@@ -1,0 +1,387 @@
+
+> @password-manager/web@0.1.0 test /home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/apps/web
+> vitest run
+
+
+ RUN  v3.2.7 /home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/apps/web
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage > renders the heading and create form
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage > renders the tag list section with count
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage > renders each tag as a card with name and delete button
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage > creates a tag and clears the form on success
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+ ✓ src/a11y/routes.a11y.test.tsx (23 tests) 2195ms
+stderr | src/pages/TagsPage.test.tsx > TagsPage > shows a form error when creating with an empty name
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage > shows a form error on API failure
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage > deletes a tag on confirm
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage > shows a loading state while tags are fetching
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage > shows an error state when the tags API fails
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > renders resource items with current tags
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+ ✓ src/a11y/a11y.test.tsx (29 tests) 3829ms
+   ✓ accessibility baseline > login form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > links the password input to its error via aria-describedby  314ms
+   ✓ accessibility baseline > login form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > announces auth errors through an assertive live region  416ms
+   ✓ accessibility baseline > login form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > moves focus to the master password field on a plain auth error  347ms
+   ✓ accessibility baseline > login form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > submits the form on Enter from either input (keyboard-only operable)  390ms
+   ✓ accessibility baseline > login form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > keeps the submit button keyboard-reachable and disabled only while loading  472ms
+   ✓ accessibility baseline > unlock form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > keeps the submit button keyboard-reachable and disabled only while loading  341ms
+stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > expands a resource to show tag assignment controls
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > assigns tags to a resource by name
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > removes a tag from a resource
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > clears the assign input after a successful assign
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+ ✓ src/pages/TagsPage.test.tsx (14 tests) 5557ms
+   ✓ TagsPage > renders the heading and create form  564ms
+   ✓ TagsPage > renders the tag list section with count  308ms
+   ✓ TagsPage > renders each tag as a card with name and delete button  626ms
+   ✓ TagsPage > creates a tag and clears the form on success  482ms
+   ✓ TagsPage > shows a form error when creating with an empty name  430ms
+   ✓ TagsPage > shows a form error on API failure  413ms
+   ✓ TagsPage > deletes a tag on confirm  325ms
+   ✓ TagsPage — resource tag assignment > renders resource items with current tags  395ms
+   ✓ TagsPage — resource tag assignment > expands a resource to show tag assignment controls  388ms
+   ✓ TagsPage — resource tag assignment > assigns tags to a resource by name  357ms
+   ✓ TagsPage — resource tag assignment > clears the assign input after a successful assign  525ms
+ ✓ src/components/layout/FolderTree.test.tsx (39 tests) 1203ms
+stderr | src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > the count is session-scoped: 2 failures, leave the page, come back, 1 failure → locked, no change request
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+    at QueryClientProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+ ✓ src/pages/UnlockPage.test.tsx (9 tests) 1685ms
+   ✓ UnlockPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  393ms
+stderr | src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > a new unlock resets the count: 3 failures → lock → unlock → 2 more failures do not lock
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+    at QueryClientProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+ ✓ src/pages/LoginPage.test.tsx (9 tests) 1728ms
+   ✓ LoginPage > runs prelogin then POSTs { identifier, authProof } to /auth/unlock (no master password) and redirects to /vault  359ms
+   ✓ LoginPage > disables the submit button while loading  307ms
+ ✓ src/api/client.test.ts (20 tests) 49ms
+stderr | src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > 2 failures then a success reset the count: after unlocking again, 2 failures still do not lock
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+    at QueryClientProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | src/App.integration.test.tsx > App — route transitions (integration) > back from a guarded path lands on the previous real screen
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+    at QueryClientProvider (file:///home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+ ✓ src/App.integration.test.tsx (27 tests) 748ms
+ ✓ src/pages/VaultPage.test.tsx (14 tests) 3689ms
+   ✓ VaultPage — authenticated > renders the heading and the six column headers  399ms
+   ✓ VaultPage — search bar (FE-003c) > debounces: does not refetch on every keystroke, only once typing settles  486ms
+   ✓ VaultPage — search bar (FE-003c) > shows the matching resources returned by a search  516ms
+   ✓ VaultPage — search bar (FE-003c) > shows a search-specific empty message when no resources match  518ms
+ ✓ src/generator/generator.test.ts (25 tests) 619ms
+ ✓ src/pages/ChangePasswordPage.test.tsx (11 tests) 4294ms
+   ✓ ChangePasswordPage — form and accessibility > has no axe violations (idle and error states)  673ms
+   ✓ ChangePasswordPage — form and accessibility > links the error to the field it is about and moves focus there  340ms
+   ✓ ChangePasswordPage — happy path (AC1, AC2) > sends ONE C §6 request (no password), ends the session without /auth/lock and goes to /unlock  497ms
+   ✓ ChangePasswordPage — happy path (AC1, AC2) > shows the deriving status and disables the form while Argon2id runs  457ms
+   ✓ ChangePasswordPage — failures (AC3) > a server 401 shows one generic message (no server text), clears the fields and keeps the session  467ms
+   ✓ ChangePasswordPage — failures (AC3) > a wrong old password caught locally (re-wrap tag failure) shows the same message and sends no change request  477ms
+   ✓ ChangePasswordPage — failures (AC3) > maps 429 and network failures to fixed messages  434ms
+   ✓ ChangePasswordPage — failures (AC3) > maps a rejected fetch BEFORE the change request (prelogin) to the network message  429ms
+   ✓ ChangePasswordPage — failures (AC3) > a confirmation mismatch is refused before any request  331ms
+ ✓ src/auth/MasterPasswordForm.test.tsx (8 tests) 2492ms
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > calls prelogin, then unlock, and puts the unwrapped vault key in the session  517ms
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on lock  363ms
+   ✓ pm-v1 unlock form — two steps, vault key in memory only (AC2) > clears the vault key on sign-out and lands on /login  311ms
+ ✓ src/components/layout/FolderTree.integration.test.tsx (16 tests) 597ms
+ ✓ src/api/envelope.test.ts (11 tests) 31ms
+ ✓ src/pages/ChangePasswordPage.bound.test.tsx (23 tests) 19354ms
+   ✓ C §10 — bound on local wrong-current-password failures (AC1) > 3 consecutive local failures lock the session (useLock) and send NO change request  2121ms
+   ✓ C §10 — bound on local wrong-current-password failures (AC1) > the count is session-scoped: 2 failures, leave the page, come back, 1 failure → locked, no change request  1529ms
+   ✓ C §10 — bound on local wrong-current-password failures (AC1) > a new unlock resets the count: 3 failures → lock → unlock → 2 more failures do not lock  2321ms
+   ✓ C §10 — bound on local wrong-current-password failures (AC1) > 2 failures then a success reset the count: after unlocking again, 2 failures still do not lock  2148ms
+   ✓ C §10 — bound on local wrong-current-password failures (AC1) > a token refresh does NOT reset the count (only a new unlock does)  1071ms
+   ✓ C §10 — bound on local wrong-current-password failures (AC1) > server 401s are not counted locally (the server counts them): 3 in a row do not lock  1129ms
+   ✓ C §10 — bound on local wrong-current-password failures (AC1) > the lock notice on the unlock screen has no axe violations  1184ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > reply lost (fetch rejected after send) → the unknown-outcome message and a lock, never "could not be changed"  444ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > malformed 2xx (missing fields) → the unknown-outcome message and a lock, never "could not be changed"  457ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > malformed 2xx (not JSON) → the unknown-outcome message and a lock, never "could not be changed"  410ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > 504 from a proxy → the unknown-outcome message and a lock, never "could not be changed"  468ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > 502 from a proxy → the unknown-outcome message and a lock, never "could not be changed"  423ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > 503 → the unknown-outcome message and a lock, never "could not be changed"  407ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > 500 → the unknown-outcome message and a lock, never "could not be changed"  383ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > 404 (not a definitive refusal) → the unknown-outcome message and a lock, never "could not be changed"  447ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > the guidance stays on the unlock screen after a refused unlock ("use the old one")  796ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > a definitive 400 stays on the page with its fixed message and does not lock  665ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > a definitive 401 stays on the page with its fixed message and does not lock  818ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > a definitive 423 stays on the page with its fixed message and does not lock  651ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > a definitive 429 stays on the page with its fixed message and does not lock  779ms
+   ✓ C §10 — unknown outcome after the change request was sent (AC2) > a network error BEFORE the change request (prelogin) is a plain, retryable network error  695ms
+ ✓ src/components/PasswordGeneratorPanel.test.tsx (20 tests) 2885ms
+   ✓ PasswordGeneratorPanel — password mode > generates a 20-character password from all four sets by default  331ms
+   ✓ PasswordGeneratorPanel — password mode > requires at least one character set  330ms
+   ✓ PasswordGeneratorPanel — accessibility > has no axe violations or undecided checks in either mode or in the error state  647ms
+ ✓ src/components/layout/layout.contract.test.tsx (15 tests) 614ms
+ ✓ src/auth/sessionExtend.test.tsx (3 tests) 397ms
+ ✓ src/components/AutoLockBanner.test.tsx (9 tests) 619ms
+ ✓ src/auth/RequireAuth.test.tsx (24 tests) 908ms
+ ✓ src/api/folders.test.ts (11 tests) 22ms
+ ✓ src/components/layout/FolderNameDialog.test.tsx (20 tests) 409ms
+ ✓ src/routes.guards.test.tsx (19 tests) 593ms
+ ✓ src/components/layout/FolderContextMenu.test.tsx (17 tests) 681ms
+ ✓ src/auth/sessionRejection.test.tsx (4 tests) 527ms
+ ✓ src/pages/RegisterPage.test.tsx (8 tests) 5367ms
+   ✓ RegisterPage > POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in  626ms
+   ✓ RegisterPage > refuses mismatched master passwords without calling the API  597ms
+   ✓ RegisterPage > shows the "deriving" state while Argon2id runs  791ms
+   ✓ RegisterPage > shows a fixed message on 409 (never the server text) and clears both passwords  902ms
+   ✓ RegisterPage > shows a fixed message on 400 (never the server text) and clears both passwords  959ms
+   ✓ RegisterPage > shows a fixed message on 500 (never the server text) and clears both passwords  694ms
+   ✓ RegisterPage > shows a network message when the request cannot be sent  614ms
+ ✓ src/api/tags.test.ts (9 tests) 17ms
+ ✓ src/components/layout/TagsList.test.tsx (11 tests) 622ms
+ ✓ src/stores/themeToggle.test.ts (8 tests) 41ms
+ ✓ src/components/layout/Header.test.tsx (8 tests) 510ms
+ ✓ src/api/errors.test.ts (9 tests) 14ms
+ ✓ src/theme.test.ts (3 tests) 23ms
+ ✓ src/routes.test.tsx (14 tests) 1007ms
+ ✓ src/components/layout/Sidebar.test.tsx (9 tests) 654ms
+ ✓ src/crypto/argon2Loader.test.ts (5 tests) 32ms
+ ✓ src/api/tokenStore.test.ts (6 tests) 15ms
+ ✓ src/components/layout/AppShell.test.tsx (5 tests) 370ms
+ ✓ src/hooks/useDebouncedValue.test.ts (5 tests) 38ms
+ ✓ src/queryClient.test.ts (4 tests) 4ms
+ ✓ src/stores/themeStore.test.ts (4 tests) 7ms
+ ✓ src/stores/uiStore.test.ts (3 tests) 13ms
+ ✓ src/App.test.tsx (1 test) 224ms
+ ✓ dev-proxy.test.ts (8 tests) 994ms
+   ✓ vite dev server (apps/web/vite.config.ts) forwards API calls > SPA routes are still served by Vite (index.html)  563ms
+ ✓ vitest.node-guard.test.ts (7 tests) 7ms
+ ✓ src/auth/pmV1.test.ts (19 tests) 12719ms
+   ✓ registration body (ADR-008 A §2.1) > has exactly the A §2.1 fields with the A §2.1 byte sizes, and no master-password field  1057ms
+   ✓ registration body (ADR-008 A §2.1) > draws salt, verifierSecret and the vault key from crypto.getRandomValues and zeroes the vault-key buffer after wrapping  1833ms
+   ✓ registration body (ADR-008 A §2.1) > POSTs the body to /auth/register, reports deriving → registering, and never sends the master password  819ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 409 from /auth/register to AuthError(conflict)  798ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 400 from /auth/register to AuthError(bad-request)  891ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 429 from /auth/register to AuthError(rate-limited)  723ms
+   ✓ registration body (ADR-008 A §2.1) > maps a 500 from /auth/register to AuthError(server)  671ms
+   ✓ registration body (ADR-008 A §2.1) > maps a rejected fetch to AuthError(network)  657ms
+   ✓ two-step unlock (ADR-008 A §3) > prelogin → derive → unlock → local unwrap yields the registered vault key as a non-extractable CryptoKey  1328ms
+   ✓ two-step unlock (ADR-008 A §3) > the same password in NFD form unlocks an account registered in NFC (ADR-008 C §1)  1325ms
+   ✓ two-step unlock (ADR-008 A §3) > a wrong password gets AuthError(invalid-credentials) from the 401, without sending the password  1305ms
+   ✓ two-step unlock (ADR-008 A §3) > a 200 whose wrapped key does not unwrap under the derived key is a protocol error (no session)  1296ms
+ ✓ src/auth/changePassword.test.ts (12 tests) 19282ms
+   ✓ unlockAccount keeps what a later password change needs (memory only) > returns the identifier and the wrapped vault key exactly as the unlock reply carried it  2596ms
+   ✓ changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > sends prelogin then ONE change-password request with exactly the C §6 body, and no password  1801ms
+   ✓ changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > derives oldAuthProof from the OLD password and newAuthProof from the NEW one, same salt, new random verifierSecret  2298ms
+   ✓ changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > re-wraps the SAME vault key under the new password (fresh IV); the old password no longer opens it  2703ms
+   ✓ changeMasterPassword — happy path (AC1, ADR-008 B §1–§3, C §5/§6) > after the change, unlock works with the new password and fails with the old one  2636ms
+   ✓ changeMasterPassword — failures (AC3) > a wrong old password is caught client-side by the AES-GCM tag: generic error, NO change request sent  1316ms
+   ✓ changeMasterPassword — failures (AC3) > a server 401 maps to the generic invalid-credentials error (body never surfaced)  1298ms
+   ✓ changeMasterPassword — failures (AC3) > a malformed 200 reply is an UNKNOWN outcome, not a failure (C §10)  1292ms
+   ✓ changeMasterPassword — failures (AC3) > a reply lost AFTER the server committed the change is an UNKNOWN outcome; the change did happen  1993ms
+   ✓ changeMasterPassword — failures (AC3) > a 504 after the request was sent is an UNKNOWN outcome (a proxy can answer after a commit)  1346ms
+
+ Test Files  46 passed (46)
+      Tests  578 passed (578)
+   Start at  23:01:39
+   Duration  64.60s (transform 1.89s, setup 9.51s, collect 11.78s, tests 97.68s, environment 31.98s, prepare 7.95s)
+

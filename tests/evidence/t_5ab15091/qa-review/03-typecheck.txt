@@ -1,0 +1,4 @@
+
+> @password-manager/web@0.1.0 typecheck /home/sap/.hermes/profiles/qa/cache/scratch/r5ab/repo/apps/web
+> tsc -b
+

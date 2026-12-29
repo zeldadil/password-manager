@@ -1,0 +1,19 @@
+Q1 not-JSON 2xx (readJson catch) -> protocol: KILLED (exit 1) Tests  1 failed | 45 passed (46) [expect kill] timeouts=0
+Q2 400 not definitive: KILLED (exit 1) Tests  1 failed | 45 passed (46) [expect kill] timeouts=0
+Q3 401 not definitive: KILLED (exit 1) Tests  4 failed | 42 passed (46) [expect kill] timeouts=0
+Q4 429 not definitive: KILLED (exit 1) Tests  2 failed | 44 passed (46) [expect kill] timeouts=0
+Q5 every 4xx definitive (404 -> failed): KILLED (exit 1) Tests  1 failed | 45 passed (46) [expect kill] timeouts=0
+Q6 bound = 2: KILLED (exit 1) Tests  7 failed | 39 passed (46) [expect kill] timeouts=0
+Q7 pre-fix: local rewrap failure -> invalid-credentials: KILLED (exit 1) Tests  6 failed | 40 passed (46) [expect kill] timeouts=0
+Q8 useLock drops navState (token branch): KILLED (exit 1) Tests  13 failed | 33 passed (46) [expect kill] timeouts=0
+Q9 unknown outcome locks with too-many-attempts notice: KILLED (exit 1) Tests  9 failed | 37 passed (46) [expect kill] timeouts=0
+Q10 messageFor: wrong-current-password case dropped: KILLED (exit 1) Tests  7 failed | 39 passed (46) [expect kill] timeouts=0
+Q11 provider counter never stored (returns cur+1): KILLED (exit 1) Tests  5 failed | 41 passed (46) [expect kill] timeouts=0
+Q12 pre-send network error treated as unknown + lock: KILLED (exit 1) Tests  2 failed | 44 passed (46) [expect kill] timeouts=0
+Q13 counter also counts pre-send network errors: SURVIVED (exit 0) Tests  46 passed (46) [expect survive-ok (decision: not required by AC)] timeouts=0
+E1 only explicit reset on success removed: SURVIVED (exit 0) Tests  46 passed (46) [expect survive (claimed equivalent)] timeouts=0
+E2 only clear() reset removed: SURVIVED (exit 0) Tests  46 passed (46) [expect survive (claimed equivalent)] timeouts=0
+E3 only unlock (login with vaultKey) reset removed: SURVIVED (exit 0) Tests  46 passed (46) [expect survive (claimed equivalent)] timeouts=0
+E4 success-reset AND clear() reset removed (login reset kept): SURVIVED (exit 0) Tests  46 passed (46) [expect survive (login reset alone covers)] timeouts=0
+E5 success-reset AND unlock reset removed (clear reset kept): SURVIVED (exit 0) Tests  46 passed (46) [expect survive (clear reset alone covers)] timeouts=0
+E6 all three resets removed: KILLED (exit 1) Tests  2 failed | 44 passed (46) [expect kill] timeouts=0

@@ -1,0 +1,6 @@
+2026-12-29T22:53:48.3809893Z apps/web test:unit: stderr | src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > the count is session-scoped: 2 failures, leave the page, come back, 1 failure → locked, no change request
+2026-12-29T22:53:50.2320562Z apps/web test:unit: stderr | src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > a new unlock resets the count: 3 failures → lock → unlock → 2 more failures do not lock
+2026-12-29T22:53:52.1771961Z apps/web test:unit: stderr | src/pages/ChangePasswordPage.bound.test.tsx > C §10 — bound on local wrong-current-password failures (AC1) > 2 failures then a success reset the count: after unlocking again, 2 failures still do not lock
+2026-12-29T22:53:54.4854132Z apps/web test:unit:  ✓ src/pages/ChangePasswordPage.test.tsx (11 tests) 3374ms
+2026-12-29T22:54:01.0299904Z apps/web test:unit:  ✓ src/pages/ChangePasswordPage.bound.test.tsx (23 tests) 15082ms
+2026-12-29T22:54:28.6728770Z apps/web test:unit:  ✓ src/auth/changePassword.test.ts (12 tests) 16593ms
