@@ -110,5 +110,10 @@ export function mockCryptoClient<T extends object>(actual: T) {
       vaultKeyTag: filled(16, 5),
     })),
     unwrapVaultKey: vi.fn(async () => FAKE_UNWRAPPED_VAULT_KEY),
+    rewrapVaultKey: vi.fn(async () => ({
+      vaultKeyEncrypted: filled(32, 6),
+      vaultKeyIv: filled(12, 7),
+      vaultKeyTag: filled(16, 8),
+    })),
   }
 }

@@ -144,6 +144,7 @@ describe('router guards — authenticated shell boundary', () => {
       '/folders',
       '/tags',
       '/settings',
+      '/settings/change-password',
       '/generator',
     ])
   })

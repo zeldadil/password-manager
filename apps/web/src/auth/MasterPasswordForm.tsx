@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { useSession } from './SessionProvider'
+import { useSession, type PasswordChangedState } from './SessionProvider'
 import { AuthError, unlockAccount, type AuthPhase } from './pmV1'
 import { MAIN_CONTENT_ID } from '../a11y/RouteFocusManager'
 
@@ -33,6 +33,7 @@ export const AUTH_MESSAGES = Object.freeze({
   network: 'Network error — please try again.',
   failed: 'Unlock failed. Please try again.',
   deriving: 'Deriving your encryption key… This can take a few seconds.',
+  passwordChanged: 'Master password changed. Unlock with your new master password.',
 })
 
 function formatTime(seconds: number): string {
@@ -72,6 +73,11 @@ export default function MasterPasswordForm({ variant }: MasterPasswordFormProps)
 
   const justRegistered =
     variant === 'login' && (location.state as { registered?: boolean } | null)?.registered === true
+  // After a master-password change the session was ended (tokens revoked
+  // server-side, ADR-008 B §5) and the user lands here (FE-OPB-2).
+  const passwordChanged =
+    variant === 'unlock' &&
+    (location.state as Partial<PasswordChangedState> | null)?.passwordChanged === true
 
   const [email, setEmail] = useState('')
   const [masterPassword, setMasterPassword] = useState('')
@@ -151,9 +157,16 @@ export default function MasterPasswordForm({ variant }: MasterPasswordFormProps)
       setFailedAttempts(0)
       setEmail('')
       setMasterPassword('')
-      // Tokens and the unwrapped vault key go to the in-memory session only
+      // Tokens, the unwrapped vault key and the account context (identifier +
+      // wrapped key, for a password change) go to the in-memory session only
       // (SEC-001, ADR-008 A §3.2) — never to any browser storage.
-      session.login(result.accessToken, result.refreshToken, result.expiresIn, result.vaultKey)
+      session.login(
+        result.accessToken,
+        result.refreshToken,
+        result.expiresIn,
+        result.vaultKey,
+        result.account,
+      )
       navigate('/vault', { replace: true })
     } catch (err) {
       const kind = err instanceof AuthError ? err.kind : 'protocol'
@@ -214,6 +227,11 @@ export default function MasterPasswordForm({ variant }: MasterPasswordFormProps)
         {justRegistered && !error ? (
           <p className={`${p}-notice`} role="status">
             Account created. Sign in to unlock your vault.
+          </p>
+        ) : null}
+        {passwordChanged && !error ? (
+          <p className={`${p}-notice`} role="status">
+            {AUTH_MESSAGES.passwordChanged}
           </p>
         ) : null}
 

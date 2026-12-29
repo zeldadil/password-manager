@@ -15,7 +15,7 @@
  * nothing derived is printed (assertions compare hex strings, never log them).
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import argon2Browser from 'argon2-browser';
 import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -374,6 +374,145 @@ describe('wrapVaultKey / unwrapVaultKey — AES-256-GCM (A §2.1, §3.2)', () =>
   });
 });
 
+// ─── Vault-key re-wrap (ADR-008 B §2; architect decision on t_a2cc6e9c) ─────
+
+describe('rewrapVaultKey — AES-256-GCM decrypt (old key) then encrypt (new key), B §2', () => {
+  // Fast, non-Argon2 test keys with the usages deriveClientKeys gives `vaultKey`.
+  const oldKekBytes = Uint8Array.from({ length: 32 }, (_, i) => 0x60 + i);
+  const newKekBytes = Uint8Array.from({ length: 32 }, (_, i) => 0xa0 + i);
+  const kek = (bytes: Uint8Array) =>
+    subtle.importKey('raw', bytes, { name: 'AES-GCM', length: 256 }, false, ['decrypt', 'encrypt', 'unwrapKey']);
+
+  it('round trip: unwrap with the NEW key gives the same functional vault key', async () => {
+    const oldKek = await kek(oldKekBytes);
+    const newKek = await kek(newKekBytes);
+    const before = await wrapVaultKey(oldKek, PLAINTEXT_VAULT_KEY);
+    const after = await client.rewrapVaultKey(oldKek, newKek, before);
+
+    expect(after.vaultKeyEncrypted.length).toBe(32);
+    expect(after.vaultKeyIv.length).toBe(12);
+    expect(after.vaultKeyTag.length).toBe(16);
+    // Independent check: node:crypto opens the new record under the new key bytes.
+    expect(toHex(nodeUnwrap(newKekBytes, after))).toBe(toHex(PLAINTEXT_VAULT_KEY));
+
+    // Functional check: the key unwrapped after rotation decrypts what the key
+    // unwrapped before rotation encrypted.
+    const keyBefore = await unwrapVaultKey(oldKek, before);
+    const keyAfter = await unwrapVaultKey(newKek, after);
+    const iv = randomBytes(12);
+    const sealed = await subtle.encrypt({ name: 'AES-GCM', iv }, keyBefore, utf8('rewrap probe'));
+    const opened = await subtle.decrypt({ name: 'AES-GCM', iv }, keyAfter, sealed);
+    expect(new TextDecoder().decode(opened)).toBe('rewrap probe');
+  });
+
+  it('negative: the OLD key is refused after rotation', async () => {
+    const oldKek = await kek(oldKekBytes);
+    const after = await client.rewrapVaultKey(oldKek, await kek(newKekBytes), await wrapVaultKey(oldKek, PLAINTEXT_VAULT_KEY));
+    await expect(unwrapVaultKey(oldKek, after)).rejects.toThrow('pm-v1: vault key unwrap failed');
+    expect(() => nodeUnwrap(oldKekBytes, after)).toThrow();
+  });
+
+  it('negative: an altered tag (every byte position) is refused with one opaque error', async () => {
+    const oldKek = await kek(oldKekBytes);
+    const newKek = await kek(newKekBytes);
+    const w = await wrapVaultKey(oldKek, PLAINTEXT_VAULT_KEY);
+    for (let i = 0; i < 16; i++) {
+      const err = await client
+        .rewrapVaultKey(oldKek, newKek, { ...w, vaultKeyTag: flipBit(w.vaultKeyTag, i) })
+        .catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(Error);
+      expect((err as Error).message).toBe('pm-v1: vault key rewrap failed');
+      expect((err as Error).cause).toBeUndefined();
+    }
+  });
+
+  it('negative: an altered ciphertext or IV, or a wrong old key, is refused', async () => {
+    const oldKek = await kek(oldKekBytes);
+    const newKek = await kek(newKekBytes);
+    const w = await wrapVaultKey(oldKek, PLAINTEXT_VAULT_KEY);
+    await expect(
+      client.rewrapVaultKey(oldKek, newKek, { ...w, vaultKeyEncrypted: flipBit(w.vaultKeyEncrypted, 5) }),
+    ).rejects.toThrow('pm-v1: vault key rewrap failed');
+    await expect(client.rewrapVaultKey(oldKek, newKek, { ...w, vaultKeyIv: flipBit(w.vaultKeyIv) })).rejects.toThrow(
+      'pm-v1: vault key rewrap failed',
+    );
+    await expect(client.rewrapVaultKey(newKek, newKek, w)).rejects.toThrow('pm-v1: vault key rewrap failed');
+  });
+
+  it('negative: wrong sizes are rejected before any decryption', async () => {
+    const oldKek = await kek(oldKekBytes);
+    const newKek = await kek(newKekBytes);
+    const w = await wrapVaultKey(oldKek, PLAINTEXT_VAULT_KEY);
+    await expect(client.rewrapVaultKey(oldKek, newKek, { ...w, vaultKeyTag: w.vaultKeyTag.slice(0, 12) })).rejects.toThrow(RangeError);
+    await expect(client.rewrapVaultKey(oldKek, newKek, { ...w, vaultKeyIv: w.vaultKeyIv.slice(0, 8) })).rejects.toThrow(RangeError);
+    await expect(
+      client.rewrapVaultKey(oldKek, newKek, { ...w, vaultKeyEncrypted: w.vaultKeyEncrypted.slice(1) }),
+    ).rejects.toThrow(RangeError);
+  });
+
+  it('uses a fresh random 12-byte IV on every re-wrap', async () => {
+    const oldKek = await kek(oldKekBytes);
+    const newKek = await kek(newKekBytes);
+    const w = await wrapVaultKey(oldKek, PLAINTEXT_VAULT_KEY);
+    const ivs = new Set<string>([toHex(w.vaultKeyIv)]);
+    for (let i = 0; i < 16; i++) ivs.add(toHex((await client.rewrapVaultKey(oldKek, newKek, w)).vaultKeyIv));
+    expect(ivs.size).toBe(17);
+  });
+
+  it('zeroes the intermediate plaintext buffer before returning (success and failure)', async () => {
+    const oldKek = await kek(oldKekBytes);
+    const newKek = await kek(newKekBytes);
+    const w = await wrapVaultKey(oldKek, PLAINTEXT_VAULT_KEY);
+    const captured: ArrayBuffer[] = [];
+    const realDecrypt = subtle.decrypt.bind(subtle);
+    const spyDecrypt = vi.spyOn(subtle, 'decrypt').mockImplementation(async (algorithm, key, data) => {
+      const out = await realDecrypt(algorithm, key, data);
+      captured.push(out);
+      return out;
+    });
+    try {
+      // Success path: the buffer WebCrypto handed back holds zeros afterwards.
+      await client.rewrapVaultKey(oldKek, newKek, w);
+      expect(captured).toHaveLength(1);
+      expect([...new Uint8Array(captured[0])].every((b) => b === 0)).toBe(true);
+
+      // Failure after decryption (encrypt rejects): still zeroed.
+      const spyEncrypt = vi.spyOn(subtle, 'encrypt').mockRejectedValueOnce(new Error('synthetic failure'));
+      await expect(client.rewrapVaultKey(oldKek, newKek, w)).rejects.toThrow('pm-v1: vault key rewrap failed');
+      expect(captured).toHaveLength(2);
+      expect([...new Uint8Array(captured[1])].every((b) => b === 0)).toBe(true);
+      spyEncrypt.mockRestore();
+    } finally {
+      spyDecrypt.mockRestore();
+    }
+  });
+
+  it('does not modify the caller record', async () => {
+    const oldKek = await kek(oldKekBytes);
+    const w = await wrapVaultKey(oldKek, PLAINTEXT_VAULT_KEY);
+    const snapshot = [toHex(w.vaultKeyEncrypted), toHex(w.vaultKeyIv), toHex(w.vaultKeyTag)];
+    await client.rewrapVaultKey(oldKek, await kek(newKekBytes), w);
+    expect([toHex(w.vaultKeyEncrypted), toHex(w.vaultKeyIv), toHex(w.vaultKeyTag)]).toEqual(snapshot);
+  });
+
+  it('works on keys from deriveClientKeys: old password → new password, same salt (B §2)', async () => {
+    const oldKeys = await refKeys();
+    const newKeys = await deriveClientKeys('rewrap-new-synthetic-passphrase', REF.salt, REF.verifierBytes);
+    const before = await wrapVaultKey(oldKeys.vaultKey, PLAINTEXT_VAULT_KEY);
+    const after = await client.rewrapVaultKey(oldKeys.vaultKey, newKeys.vaultKey, before);
+    const keyAfter = await unwrapVaultKey(newKeys.vaultKey, after);
+    expect(keyAfter.extractable).toBe(false);
+    await expect(unwrapVaultKey(oldKeys.vaultKey, after)).rejects.toThrow('unwrap failed');
+    // Same functional key as before rotation.
+    const keyBefore = await unwrapVaultKey(oldKeys.vaultKey, before);
+    const iv = randomBytes(12);
+    const sealed = await subtle.encrypt({ name: 'AES-GCM', iv }, keyAfter, utf8('derived rewrap'));
+    expect(new TextDecoder().decode(await subtle.decrypt({ name: 'AES-GCM', iv }, keyBefore, sealed))).toBe(
+      'derived rewrap',
+    );
+  }, 2 * KDF_TIMEOUT);
+});
+
 // ─── Key confinement (AC3 "aucune clé exportée en clair") ───────────────────
 
 describe('key confinement — no derived key leaves the functions in clear', () => {
@@ -386,7 +525,8 @@ describe('key confinement — no derived key leaves the functions in clear', () 
     const { vaultKey } = await refKeys();
     expect(vaultKey.extractable).toBe(false);
     expect(vaultKey.algorithm).toMatchObject({ name: 'AES-GCM', length: 256 });
-    expect([...vaultKey.usages].sort()).toEqual(['encrypt', 'unwrapKey']);
+    // 'decrypt' is needed by rewrapVaultKey (B §2, architect decision on t_a2cc6e9c).
+    expect([...vaultKey.usages].sort()).toEqual(['decrypt', 'encrypt', 'unwrapKey']);
     await expect(subtle.exportKey('raw', vaultKey)).rejects.toThrow();
     await expect(subtle.exportKey('jwk', vaultKey)).rejects.toThrow();
   }, KDF_TIMEOUT);
@@ -400,13 +540,21 @@ describe('key confinement — no derived key leaves the functions in clear', () 
   }, KDF_TIMEOUT);
 
   it('the module surface is exactly the reviewed one (no raw-key getter)', () => {
+    // The resource-secret entries come from src/resource-secret.ts (ADR-010, t_daefb0ed),
+    // re-exported here because this file is the `@password-manager/crypto/client` entry.
     expect(Object.keys(client).sort()).toEqual([
       'PM_V1_INFO_AUTH_VERIFIER',
       'PM_V1_INFO_VAULT_ENCRYPTION_KEY',
+      'PM_V1_RESOURCE_AAD_PREFIX',
       'PM_V1_SIZES',
+      'RESOURCE_SECRET_DECRYPTION_FAILED',
+      'RESOURCE_SECRET_SIZES',
+      'decryptResourceSecret',
       'deriveClientKeys',
       'encodeMasterPassword',
+      'encryptResourceSecret',
       'hkdfSha256',
+      'rewrapVaultKey',
       'unwrapVaultKey',
       'wrapVaultKey',
     ]);

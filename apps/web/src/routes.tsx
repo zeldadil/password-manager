@@ -3,6 +3,7 @@ import A11yLayout from './a11y/A11yLayout'
 import RequireAuth from './auth/RequireAuth'
 import type { SessionState } from './auth/SessionProvider'
 import AppShell from './components/layout/AppShell'
+import ChangePasswordPage from './pages/ChangePasswordPage'
 import FoldersPage from './pages/FoldersPage'
 import GeneratorPage from './pages/GeneratorPage'
 import LoginPage from './pages/LoginPage'
@@ -53,6 +54,7 @@ export function buildRoutes({ initialSession }: BuildRoutesOptions = {}): RouteO
                 { path: '/folders', element: <FoldersPage /> },
                 { path: '/tags', element: <TagsPage /> },
                 { path: '/settings', element: <SettingsPage /> },
+                { path: '/settings/change-password', element: <ChangePasswordPage /> },
                 { path: '/generator', element: <GeneratorPage /> },
               ],
             },
