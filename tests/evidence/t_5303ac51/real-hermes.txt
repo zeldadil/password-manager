@@ -1,0 +1,112 @@
+hermes: ~/.local/bin/hermes · Hermes Agent v1.0.6 (2026.9.24) · stable · local bfc3c81caa28
+== before: HERMES_HOME=<tmp>/rx hermes config get hooks
+pre_tool_call:
+  - matcher: ^kanban_complete$
+    command: 
+      <tmp>/rx/agent-hooks/qa-signoff-gate.sh
+    timeout: 30
+    fail_closed: true
+== round 1: install-secret-guard.sh --apply
+secret-guard installer — APPLY · profiles root: <tmp>
+hook source:  <repo>/scripts/qa/hooks/secret-guard.sh
+gate source:  <repo>/scripts/qa/secret-guard.mjs
+
+── rx (<tmp>/rx)
+   copied secret-guard.sh + secret-guard.mjs → <tmp>/rx/agent-hooks/
+   patch-config: patched <tmp>/rx/config.yaml with pre_tool_call entry matcher ^(kanban_comment|kanban_create|kanban_complete)$ → <tmp>/rx/agent-hooks/secret-guard.sh (timeout 30, fail_closed: true) (backup: <tmp>/rx/config.yaml.bak.<ts>)
+   patched <tmp>/rx/config.yaml (fail_closed: true, hooks_auto_accept: true for non-TTY workers)
+   verified: hermes config get hooks lists the hook
+
+Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
+Kill switch: touch ~/.hermes/secret-guard.disabled (allows every guarded call while present).
+Next: scripts/qa/hooks/verify-secret-guard.sh --all --live
+exit: 0
+== round 1: install-merge-guard.sh --apply
+merge-guard installer — APPLY · profiles root: <tmp> · excluded: architect
+hook source:  <repo>/scripts/qa/hooks/merge-guard.sh (sha256 d25eabe9307c…)
+gate source:  <repo>/scripts/qa/merge-guard.mjs (sha256 d20aab094b5b…)
+matcher:      ^(terminal|process_manage|execute_code|tool_call|mcp__.*merge.*)$
+python:       python3
+
+── rx (<tmp>/rx)
+   copied merge-guard.sh + merge-guard.mjs → <tmp>/rx/agent-hooks/
+   patch-hook-entry: patched <tmp>/rx/config.yaml (backup: <tmp>/rx/config.yaml.bak.<ts>)
+   approve-hook: recorded pre_tool_call consent for <tmp>/rx/agent-hooks/merge-guard.sh in <tmp>/rx/shell-hooks-allowlist.json
+   verified: hermes hooks list →    - <tmp>/rx/agent-hooks/merge-guard.sh matcher='^(terminal|process_manage|execute_code|tool_call|mcp__.*merge.*)$' (timeout=15s, ✓ allowed)
+
+Next: scripts/qa/hooks/verify-merge-guard.sh --all --live
+exit: 0
+== after round 1: config.yaml sha256 2ea5db161e56aacfc1ec1a0e26f1dce503c83647d73b0f8b52929be753d79e09
+== hermes config get hooks
+pre_tool_call:
+  - matcher: ^kanban_complete$
+    command: 
+      <tmp>/rx/agent-hooks/qa-signoff-gate.sh
+    timeout: 30
+    fail_closed: true
+  - matcher: ^(kanban_comment|kanban_create|kanban_complete)$
+    command: 
+      <tmp>/rx/agent-hooks/secret-guard.sh
+    timeout: 30
+    fail_closed: true
+  - matcher: ^(terminal|process_manage|execute_code|tool_call|mcp__.*merge.*)$
+    command: 
+      <tmp>/rx/agent-hooks/merge-guard.sh
+    timeout: 15
+    fail_closed: true
+== hermes hooks list
+Configured shell hooks (3 total):
+
+  [pre_tool_call]
+    - <tmp>/rx/agent-hooks/qa-signoff-gate.sh matcher='^kanban_complete$' (timeout=30s, ✗ not allowlisted)
+    - <tmp>/rx/agent-hooks/secret-guard.sh matcher='^(kanban_comment|kanban_create|kanban_complete)$' (timeout=30s, ✗ not allowlisted)
+    - <tmp>/rx/agent-hooks/merge-guard.sh matcher='^(terminal|process_manage|execute_code|tool_call|mcp__.*merge.*)$' (timeout=15s, ✓ allowed)
+      approved_at: 2026-12-29T13:09:57.287406Z
+
+== round 2 (idempotence): both installers --apply again
+secret-guard installer — APPLY · profiles root: <tmp>
+hook source:  <repo>/scripts/qa/hooks/secret-guard.sh
+gate source:  <repo>/scripts/qa/secret-guard.mjs
+
+── rx (<tmp>/rx)
+   copied secret-guard.sh + secret-guard.mjs → <tmp>/rx/agent-hooks/
+   patch-config: hook already present in <tmp>/rx/config.yaml (secret-guard.sh, no change)
+   config already carries the hook entry (idempotent no-op)
+   verified: hermes config get hooks lists the hook
+
+Rollback: restore <profile>/config.yaml.bak.<timestamp> and delete <profile>/agent-hooks/.
+Kill switch: touch ~/.hermes/secret-guard.disabled (allows every guarded call while present).
+Next: scripts/qa/hooks/verify-secret-guard.sh --all --live
+exit: 0
+merge-guard installer — APPLY · profiles root: <tmp> · excluded: architect
+hook source:  <repo>/scripts/qa/hooks/merge-guard.sh (sha256 d25eabe9307c…)
+gate source:  <repo>/scripts/qa/merge-guard.mjs (sha256 d20aab094b5b…)
+matcher:      ^(terminal|process_manage|execute_code|tool_call|mcp__.*merge.*)$
+python:       python3
+
+── rx (<tmp>/rx)
+   copied merge-guard.sh + merge-guard.mjs → <tmp>/rx/agent-hooks/
+   patch-hook-entry: merge-guard.sh already present in <tmp>/rx/config.yaml (no change)
+   approve-hook: recorded pre_tool_call consent for <tmp>/rx/agent-hooks/merge-guard.sh in <tmp>/rx/shell-hooks-allowlist.json
+   verified: hermes hooks list →    - <tmp>/rx/agent-hooks/merge-guard.sh matcher='^(terminal|process_manage|execute_code|tool_call|mcp__.*merge.*)$' (timeout=15s, ✓ allowed)
+
+Next: scripts/qa/hooks/verify-merge-guard.sh --all --live
+exit: 0
+== after round 2: config.yaml sha256 2ea5db161e56aacfc1ec1a0e26f1dce503c83647d73b0f8b52929be753d79e09 (unchanged)
+== backups: 0
+== final config.yaml hooks block
+hooks:
+  pre_tool_call:
+    - matcher: ^kanban_complete$
+      command: <tmp>/rx/agent-hooks/qa-signoff-gate.sh
+      timeout: 30
+      fail_closed: true
+    - matcher: "^(kanban_comment|kanban_create|kanban_complete)$"
+      command: "<tmp>/rx/agent-hooks/secret-guard.sh"
+      timeout: 30
+      fail_closed: true
+    - matcher: "^(terminal|process_manage|execute_code|tool_call|mcp__.*merge.*)$"
+      command: "<tmp>/rx/agent-hooks/merge-guard.sh"
+      timeout: 15
+      fail_closed: true
+hooks_auto_accept: true

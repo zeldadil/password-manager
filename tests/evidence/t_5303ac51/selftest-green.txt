@@ -1,0 +1,42 @@
+HEAD: b905954e2e8c8facc02f2b30f6216846f7155228 · python3 3.14.9
+hooks dir under test: <repo>/scripts/qa/hooks
+  sha256 2b0d6784f73b403cf191ec81c084f4aa7f1a5ff16fea62872d34aec5b6b2bc8a  patch-config.py
+  sha256 979222f65dbc196967681354af79c2958990916fdce55183dbd126a611bbb031  patch-hook-entry.py
+  sha256 40ef6ef89b52cd55fd019e11dbde28de5fed533ca6d47995ee3e28e66efe0e95  install-secret-guard.sh
+  sha256 821b7a88768b8adc7fa45aff2cfb41830dd78639c2b2e8a10ee9e8848c280866  install-merge-guard.sh
+  sha256 f42a04d5113c597f469b3a9e619b5edc5be7490c891c88884e4a9bb658f4e3fe  install-signoff-gate.sh
+
+PASS  U1[signoff-mid-file.yaml] secret-guard added next to the sign-off hook (rc 0, 'patched')
+PASS  U1[signoff-mid-file.yaml] every original line kept, other keys unchanged, one backup
+PASS  U2[signoff-mid-file.yaml] merge-guard appended → 3 entries in order
+PASS  U2[signoff-mid-file.yaml] two patches → two distinct backups, one of them is the original config
+PASS  U3[signoff-mid-file.yaml] second run of all three patchers: rc 0, 'already present', file byte-identical, no new backup
+PASS  U1[signoff-appended.yaml] secret-guard added next to the sign-off hook (rc 0, 'patched')
+PASS  U1[signoff-appended.yaml] every original line kept, other keys unchanged, one backup
+PASS  U2[signoff-appended.yaml] merge-guard appended → 3 entries in order
+PASS  U2[signoff-appended.yaml] two patches → two distinct backups, one of them is the original config
+PASS  U3[signoff-appended.yaml] second run of all three patchers: rc 0, 'already present', file byte-identical, no new backup
+PASS  U5 back-compat: no flags → sign-off entry ^kanban_complete$, timeout 30, fail_closed, hooks_auto_accept
+PASS  U6 a comment naming the hook script does not count as an installed hook
+PASS  U5 secret-guard then appended; re-runs change nothing
+PASS  U7 `hooks:` with another event only: pre_tool_call added, post_tool_call kept
+PASS  U8 inline `hooks: {...}`: refused (rc≠0), file untouched, no backup, no 'patched'
+PASS  U8b empty inline `hooks: {}` (accepted by the pre-fix patcher): sign-off then secret-guard → 2 entries
+PASS  U9 --dry-run: rc 0, 'DRY RUN' naming the secret-guard entry, file untouched, no backup
+PASS  U10 --opt=value form accepted
+PASS  U11 marker that is not part of the command refused (exit 3, file untouched)
+PASS  U12 unknown option refused (exit 3, file untouched)
+PASS  I1 secret-guard dry run on a profile with the sign-off hook: 'would patch', nothing written
+PASS  I2 secret-guard --apply: entry really written, installer announces 'patched'
+PASS  I3 merge-guard --apply after it: 3 entries
+PASS  I4 second --apply of the three installers: rc 0, config byte-identical, none announces 'patched'
+PASS  I5 dry run after install reports 'already', not 'would patch'
+PASS  I6 reverse order (merge-guard, then secret-guard): 3 entries, secret-guard announced 'patched'
+PASS  I7 patcher refusal: installer exits non-zero, does NOT announce 'patched', config untouched
+PASS  I7 same for install-signoff-gate.sh
+PASS  I8 fresh profile: sign-off, secret-guard, merge-guard installers in turn → 3 entries, hooks_auto_accept true
+PASS  I8 second round changes nothing and announces nothing
+PASS  I9 post-check: hermes exiting non-zero after an early-closed pipe is not a false 'WARN' (both installers, rc 0)
+
+31/31 checks passed
+selftest exit: 0

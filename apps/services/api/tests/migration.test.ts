@@ -132,16 +132,17 @@ describe('BE-001a: DB Migration System', () => {
       expect(fs.existsSync(migrationFile)).toBe(true);
     });
 
-    it('migration journal (_journal.json) records the baseline, BE-002e rate-limiting, and BE-003c secrets migrations', () => {
+    it('migration journal (_journal.json) records the baseline, BE-002e rate-limiting, BE-003c secrets, and BE-OPB-2 verifier migrations', () => {
       const journalPath = path.resolve(MIGRATIONS_DIR, 'meta', '_journal.json');
       expect(fs.existsSync(journalPath)).toBe(true);
       const journal = JSON.parse(fs.readFileSync(journalPath, 'utf-8'));
       expect(journal.version).toBe('7');
       expect(journal.dialect).toBe('sqlite');
-      expect(journal.entries).toHaveLength(3);
+      expect(journal.entries).toHaveLength(4);
       expect(journal.entries[0].tag).toBe('0000_baseline_schema');
       expect(journal.entries[1].tag).toBe('0001_be002e_rate_limiting');
       expect(journal.entries[2].tag).toBe('0002_be003c_secrets_table');
+      expect(journal.entries[3].tag).toBe('0003_be_opb2_verifier_columns');
     });
   });
 
@@ -201,6 +202,10 @@ describe('BE-001a: DB Migration System', () => {
       expect(cols).toContain('created_at');
       expect(cols).toContain('updated_at');
       expect(cols).toContain('deleted_at');
+      // pm-v1 verifier material (ADR-008 A §4.2, BE-OPB-2)
+      expect(cols).toContain('verifier_secret');
+      expect(cols).toContain('server_salt');
+      expect(cols).toContain('verifier_hash');
     });
 
     it('does NOT store master password in any form', () => {

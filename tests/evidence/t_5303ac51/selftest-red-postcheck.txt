@@ -1,0 +1,5 @@
+reverted post-check in install-secret-guard.sh: 1 pipe form, 0 hooks_out refs
+reverted post-check in install-signoff-gate.sh: 1 pipe form, 0 hooks_out refs
+FAIL  I9 post-check: hermes exiting non-zero after an early-closed pipe is not a false 'WARN' (both installers, rc 0)  — rcs=[1, 1] outs=['secret-guard installer — APPLY · profiles root: <tmp>/profiles\nhook source:  <ab-copy>/scripts/qa/hooks/secret-guard.sh\ngate source:  <ab-copy>/scripts/qa
+30/31 checks passed
+selftest exit: 1

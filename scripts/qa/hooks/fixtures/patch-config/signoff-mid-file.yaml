@@ -1,0 +1,20 @@
+# Synthetic profile config (t_5303ac51 fixture) — shape of a live profile after
+# Hermes rewrote it: the sign-off hook sits in the middle of the file, values
+# unquoted, other top-level keys before and after it.
+model:
+  default: example-model
+  provider: example-provider
+agent:
+  max_turns: 90 # inline comment that must survive
+hooks:
+  pre_tool_call:
+    - matcher: ^kanban_complete$
+      command: __PROFILE__/agent-hooks/qa-signoff-gate.sh
+      timeout: 30
+      fail_closed: true
+hooks_auto_accept: true
+cron:
+  catch_up_missed: true
+# trailing comment that must survive
+kanban:
+  review_dispatch: true

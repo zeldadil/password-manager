@@ -1,0 +1,6 @@
+# Synthetic profile config (t_5303ac51 fixture) — `hooks:` as an inline flow
+# mapping, a form the patcher refuses to edit: it must exit non-zero, leave the
+# file untouched, and the installer must not announce "patched".
+model:
+  default: example-model
+hooks: {post_tool_call: []}
