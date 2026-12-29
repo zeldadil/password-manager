@@ -7,9 +7,12 @@ with a database, and with the tests passing.
   Node.js v22.23.3 and pnpm 9.12.0, on 2026-10-10. Every command in this guide was
   run from a fresh clone. Where a command printed something, the output is quoted.
   §7.3 (Vite dev proxy) was updated on 2026-10-11 against `master` at `0930d9f`:
-  with `PORT=3311 pnpm dev`, `POST /auth/register` and `POST /auth/unlock` sent to
-  port 5173 returned 201 and 200 from the API. The browser login step comes from
-  QA's evidence (`tests/evidence/t_99248680/README.md`).
+  with `PORT=3311 pnpm dev`, the proxy forwarded `POST /auth/register` and
+  `POST /auth/unlock` from port 5173 to the API (201 and 200, with the auth bodies of
+  the time, before pm-v1).
+  The auth steps (§3 pitfalls, §7.3, §7.4, §8 steps 3 to 5) were re-verified on
+  2026-12-29 against `master` at `e607256`, after the API moved to protocol pm-v1
+  (BE-OPB-3/4/5, [ADR-008](../../architecture/adr/ADR-008-auth-protocol-pm-v1.md)).
 - **Example values:** all emails, passwords and secrets in this guide are
   **synthetic**. Never put real credentials into examples, `.env` files or issues.
 
@@ -29,8 +32,9 @@ with a database, and with the tests passing.
 > | `pnpm dev`: API (port 3000) + Web UI (port 5173) | Implemented |
 > | OpenAPI document (`/openapi.json`) | Implemented |
 > | Swagger UI (interactive API docs page) | **Planned**. Not served. |
-> | Web UI talking to the API under `pnpm dev` (Vite dev proxy, browser login) | Implemented ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)) |
-> | Vault page listing resources in the browser after unlock | **Known limitation**: shows "Failed to load resources." (after a brief "Loading resources…") until task `t_76755bb3` lands ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)) |
+> | Auth on protocol pm-v1 (`/auth/register`, `/auth/prelogin`, `/auth/unlock`; no master password on the wire) | Implemented in the API ([§8](#8-verification-checklist), step 3) |
+> | Web UI talking to the API under `pnpm dev` (Vite dev proxy) | Implemented ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)) |
+> | Browser login (Web UI register / unlock on pm-v1) | **Planned**, task FE-OPB-1 (`t_2d3834a5`). Today the login page sends the legacy body and gets HTTP 400 ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)) |
 > | Playwright E2E | Implemented as a browser-matrix smoke test. It does not drive the app yet. |
 
 ---
@@ -310,17 +314,18 @@ Set `API_PROXY_TARGET` only when the API runs somewhere `HOST`/`PORT` in the Vit
 shell do not describe, for example when you start the Web UI on its own
 (`pnpm --filter @password-manager/web dev`) against an API on another port.
 
-With a registered synthetic user (§8, step 3), open `http://localhost:5173/login`
-and unlock. The request `POST /auth/unlock` returns HTTP 200 and the browser
-lands on `/vault` (verified by QA, `tests/evidence/t_99248680/README.md`).
+**Browser login does not work on `master` today.** The login page
+(`apps/web/src/pages/LoginPage.tsx`) still sends the legacy
+`{ masterPassword, email }` body to `POST /auth/unlock`. The API is on protocol
+pm-v1 and rejects that body with HTTP 400 (`password fields are not accepted (pm-v1)`;
+verified with the same body through `curl`). The Web UI has no register page, and
+the test-only account from §8 has no master password, so no browser unlock is
+possible until task FE-OPB-1 (`t_2d3834a5`) wires the pm-v1 client into the Web UI.
+Until then, use the `curl` checks in §8 to work with folders and resources.
 
-**Known limitation:** after unlock, the Vault page shows "Loading resources…" for a
-few seconds, then "Failed to load resources." with a Retry button, and does not
-list resources. Retry does not help. The Web UI's API client
-(`apps/web/src/api/client.ts`) calls `fetch` unbound, so the browser throws
-`TypeError: … Illegal invocation` before any `GET /api/v1/resources` is sent.
-The fix is tracked as task `t_76755bb3`. Until it lands, use the `curl` checks in
-§8 to work with folders and resources.
+The earlier Vault-page limitation (unbound `fetch`, task `t_76755bb3`) was fixed on
+`master` by PR #150. It has not been re-checked in a browser since, because the
+Vault page cannot be reached without a browser login.
 
 ### 7.4 Running in production mode (local check only)
 
@@ -336,8 +341,9 @@ Never commit a secret value. Without `PRELOGIN_FAKE_KEY`, this command stops at
 once with `[api] startup refused: PRELOGIN_FAKE_KEY must be set in production`
 (§3).
 
-Verified: the API logs `listening at http://127.0.0.1:3000 (production)`, register
-and unlock work, and on `SIGTERM` it logs `[api] SIGTERM received — closing server`
+Verified (2026-12-29, `master` at `e607256`): the API logs
+`listening at http://127.0.0.1:3000 (production)`, the §8 pm-v1 register and unlock
+steps work, and on `SIGTERM` it logs `[api] SIGTERM received — closing server`
 and shuts down cleanly. Use a strong, randomly generated secret for any real
 deployment. Never use the example value above. The deployment and runbook
 documentation is not part of this guide.
@@ -371,32 +377,89 @@ OpenAPI JSON. To browse it, paste it into any OpenAPI viewer. A Swagger UI page 
 
 **3. Register and unlock a synthetic user**
 
+The API is on protocol pm-v1
+([ADR-008](../../architecture/adr/ADR-008-auth-protocol-pm-v1.md) A §2 and §3). It
+never receives the master password, and it rejects any `masterPassword` or
+`password` field with HTTP 400 (`password fields are not accepted (pm-v1)`). A real
+unlock has three steps:
+
+1. `POST /auth/prelogin` with `{ identifier }` (email or username). The answer is
+   always HTTP 200 with `salt`, `kdfParams` and `verifierSecret`, whether the
+   account exists or not (unknown accounts get stable fake values). Rate limit:
+   20 requests per minute per client IP, then HTTP 429.
+2. The client derives its keys from the master password and those values: NFC,
+   Argon2id, HKDF-SHA256, then `authProof` (32 bytes). The implementation is
+   `deriveClientKeys()` in `@password-manager/crypto/client`
+   (`packages/crypto/src/client-derivation.ts`).
+3. `POST /auth/unlock` with `{ identifier, authProof }`, `authProof` in standard
+   padded base64. HTTP 200 returns `accessToken`, `refreshToken`,
+   `"expiresIn":900`, `"tokenType":"Bearer"`, and the wrapped vault key
+   (`vaultKeyEncrypted`, `vaultKeyIv`, `vaultKeyTag`), which the client unwraps
+   locally. Every failure (unknown account, wrong proof, locked account) returns
+   HTTP 401 `{"error":"Invalid credentials"}`. Five wrong proofs in a row lock the
+   account for 15 minutes.
+
+`curl` cannot do step 2: an `authProof` cannot be derived by hand. The full
+client flow (prelogin, derive, unlock, local unwrap) is `clientUnlock()` in
+[`apps/services/api/tests/helpers/pm-v1-register.ts`](../../apps/services/api/tests/helpers/pm-v1-register.ts),
+and `derivedAccount()` in the same file builds a real pm-v1 registration body.
+They run inside the API test suites. No command-line pm-v1 client exists, and the
+Web UI does not use pm-v1 yet (FE-OPB-1).
+
+Prelogin works with `curl`:
+
 ```bash
-curl -X POST http://127.0.0.1:3000/auth/register \
+curl -X POST http://127.0.0.1:3000/auth/prelogin \
   -H 'content-type: application/json' \
-  -d '{"email":"alice@example.test","username":"alice","masterPassword":"correct-horse-battery-staple"}'
+  -d '{"identifier":"alice@example.test"}'
+```
+
+Expected: HTTP 200 with `salt` (16 bytes), `kdfParams` (`"algorithm":"argon2id"`)
+and `verifierSecret` (32 bytes), all base64.
+
+To get tokens for the `curl` checks below, register a **test-only** account in which
+random bytes stand in for every client-derived value. The API test suites do the
+same when they only need tokens (`syntheticAccount()` in the helper above). The
+server stores these fields as opaque bytes and runs no KDF, so it accepts them.
+This account has **no master password**: a real client can never unlock it, and its
+wrapped vault key is random bytes. Use it for API checks only.
+
+```bash
+# Test-only account: random bytes stand in for the client-derived values
+AUTH_PROOF="$(openssl rand -base64 32)"
+REGISTER_BODY="$(printf '{"email":"alice@example.test","username":"alice","kdfParams":{"algorithm":"argon2id","memory":65536,"iterations":3,"parallelism":4,"hashLength":32},"salt":"%s","verifierSecret":"%s","authProof":"%s","vaultKeyEncrypted":"%s","vaultKeyIv":"%s","vaultKeyTag":"%s"}' \
+  "$(openssl rand -base64 16)" "$(openssl rand -base64 32)" "$AUTH_PROOF" \
+  "$(openssl rand -base64 32)" "$(openssl rand -base64 12)" "$(openssl rand -base64 16)")"
+
+curl -X POST http://127.0.0.1:3000/auth/register \
+  -H 'content-type: application/json' -d "$REGISTER_BODY"
 ```
 
 Expected: HTTP 201 with `id`, `email`, `username` and `kdfParams`
-(`"algorithm":"argon2id"`). If you register the same email again, you get HTTP 409
+(`"algorithm":"argon2id"`). `kdfParams` must equal the server's `KDF_PARAMS`
+exactly, and every binary field must decode to its exact size, or you get HTTP 400
+naming the field. If you register the same email again, you get HTTP 409
 `"A user with this email already exists"`. That is expected when you repeat this
-checklist against the same `dev.db`.
+checklist against the same `dev.db`: use another email, or delete `dev.db` and run
+`migrate` again.
 
 ```bash
 curl -X POST http://127.0.0.1:3000/auth/unlock \
   -H 'content-type: application/json' \
-  -d '{"email":"alice@example.test","masterPassword":"correct-horse-battery-staple"}'
+  -d "{\"identifier\":\"alice@example.test\",\"authProof\":\"$AUTH_PROOF\"}"
 ```
 
-Expected: HTTP 200 with `accessToken`, `refreshToken`, `"expiresIn":900` and
-`"tokenType":"Bearer"`.
+Expected: HTTP 200 with `accessToken`, `refreshToken`, `"expiresIn":900`,
+`"tokenType":"Bearer"`, `vaultKeyEncrypted`, `vaultKeyIv` and `vaultKeyTag`.
+`AUTH_PROOF` exists only in the shell that registered the account: run step 4 in the
+same shell.
 
 **4. Call an authenticated endpoint**
 
 ```bash
 TOKEN=$(curl -s -X POST http://127.0.0.1:3000/auth/unlock \
   -H 'content-type: application/json' \
-  -d '{"email":"alice@example.test","masterPassword":"correct-horse-battery-staple"}' \
+  -d "{\"identifier\":\"alice@example.test\",\"authProof\":\"$AUTH_PROOF\"}" \
   | sed -E 's/.*"accessToken":"([^"]+)".*/\1/')
 
 curl -X POST http://127.0.0.1:3000/api/v1/folders \
@@ -412,12 +475,13 @@ HTTP 401.
 
 **5. Web UI**
 
-Open `http://localhost:5173/login` in a browser and unlock with the synthetic
-user from step 3. Expected: the browser lands on `/vault`, with the Lock and
-Account buttons. The Vault page then shows "Loading resources…" for a few
-seconds, followed by "Failed to load resources." and a Retry button. That error is
-the known limitation tracked as task `t_76755bb3`
-([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)), not a setup error.
+Open `http://localhost:5173/login`. Expected today: the page loads, but unlock
+fails. The login page still sends the legacy `{ masterPassword, email }` body, and
+the API answers HTTP 400 (`password fields are not accepted (pm-v1)`). This is a
+known gap, not a setup error: Web UI register and unlock on pm-v1 are task
+FE-OPB-1 (`t_2d3834a5`) ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)). The
+test-only account from step 3 cannot be used in the browser: it has no master
+password.
 
 **6. Tests**
 
@@ -537,7 +601,10 @@ a diagram that passes here can still look different on github.com.
 | API exits at startup with `[api] startup refused: PRELOGIN_FAKE_KEY must be set in production` | `NODE_ENV=production` and `PRELOGIN_FAKE_KEY` is not set. Set it to the output of `openssl rand -base64 32`, from your env or secret store (§3). |
 | API exits at startup with `PRELOGIN_FAKE_KEY must be the standard base64 encoding of exactly 32 bytes` | The value is malformed: wrong length, hex, base64url, missing `=` padding or extra whitespace. This check applies in every environment. Generate a new value with `openssl rand -base64 32` (§3). |
 | Browser unlock fails under `pnpm dev`: POST `/auth/unlock` (or any `/api/v1/*` request) returns HTTP 502 `text/plain`, and the Vite log shows `[vite] http proxy error: /auth/unlock` | The request is not reaching the API through the dev proxy. Check that the API is running, and that the proxy target matches it: `HOST`/`PORT` in the shell that runs `pnpm dev`, or `API_PROXY_TARGET` (§7.3). |
-| After unlock, `/vault` shows "Failed to load resources." with a Retry button (after a brief "Loading resources…") | Known limitation, task `t_76755bb3` (§7.3). Use `curl` (§8) for resources until it is fixed. |
+| Browser unlock returns HTTP 400 with `password fields are not accepted (pm-v1)` | Known gap: the login page still sends the legacy master-password body. Fixed by task FE-OPB-1 (`t_2d3834a5`). Use `curl` (§8) until then (§7.3). |
+| `curl` register or unlock returns HTTP 400 naming `/masterPassword`, `/email` or another field | The body is not a pm-v1 body. Register takes the A §2.1 fields, unlock takes only `identifier` and `authProof`, all binary values in standard padded base64 of the exact size (§8, step 3). |
+| Unlock returns HTTP 401 `{"error":"Invalid credentials"}` | Unknown identifier, wrong `authProof` (for example `AUTH_PROOF` from another shell), or the account is locked for 15 minutes after five failures. The body is the same for every cause, by design (§8, step 3). |
+| `POST /auth/prelogin` returns HTTP 429 | More than 20 prelogin requests per minute from your IP. Wait a minute. |
 
 ---
 
@@ -551,8 +618,11 @@ the owning tasks land:
 - **Dev seed command** (`pnpm db:seed` or similar) to load synthetic demo data into
   `dev.db`.
 - **Swagger UI** page for the API. Only `/openapi.json` is served today.
-- **Vault resource list in the browser** after unlock (task `t_76755bb3`, fix for
-  the unbound `fetch` in the Web UI's API client).
+- **Web UI register and unlock on pm-v1** (task FE-OPB-1, `t_2d3834a5`): prelogin,
+  client derivation and the vault key in memory only. Until it lands, browser login
+  fails with HTTP 400 (§7.3).
+- **Password change on pm-v1** (API: BE-OPB-6, `t_b3c518e5`; Web UI: FE-OPB-2,
+  `t_a2cc6e9c`).
 - **App-level Playwright E2E flows** (QA-002) that start the app and use
   `E2E_BASE_URL`.
 - **Browser extension** (`apps/browser-firefox` is a scaffold only).
