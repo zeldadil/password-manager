@@ -59,5 +59,10 @@ const modulePath = fileURLToPath(import.meta.url);
 const isMain = entryPoint === modulePath;
 
 if (isMain) {
-  void main();
+  main().catch((err: unknown) => {
+    // Startup refused (e.g. PRELOGIN_FAKE_KEY missing in production). The
+    // messages name configuration variables, never their values.
+    console.error(`[api] startup refused: ${err instanceof Error ? err.message : 'unknown error'}`);
+    process.exit(1);
+  });
 }

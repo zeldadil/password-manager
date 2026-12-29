@@ -1,0 +1,5 @@
+
+> @password-manager/api@0.1.0 typecheck /home/sap/.hermes/kanban/workspaces/t_9a736039/repo/apps/services/api
+> tsc --noEmit
+
+exit 0

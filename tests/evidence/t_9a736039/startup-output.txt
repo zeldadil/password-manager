@@ -1,0 +1,8 @@
+== 1. production, PRELOGIN_FAKE_KEY unset
+[api] startup refused: PRELOGIN_FAKE_KEY must be set in production
+exit code: 1
+== 2. production, PRELOGIN_FAKE_KEY = 31 bytes (malformed)
+[api] startup refused: PRELOGIN_FAKE_KEY must be the standard base64 encoding of exactly 32 bytes
+exit code: 1
+== 3. production, valid synthetic 32-byte key
+POST /auth/prelogin → HTTP 200, keys: "salt":"kdfParams":"algorithm":"memory":"iterations":"parallelism":"hashLength":"verifierSecret":

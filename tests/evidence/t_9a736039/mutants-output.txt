@@ -1,0 +1,18 @@
+KILLED       M1 no lowercase
+KILLED       M2 no trim
+KILLED       M3 swapped prefixes
+KILLED       M4 salt from HMAC tail
+KILLED       M5 fresh randomness per call
+KILLED       M6 known account gets fake params
+KILLED       M7 limit off by one (21/min)
+KILLED       M8 window never resets
+KILLED       M9 limiter keyed globally
+KILLED       M10 prelogin bumps failed_attempts
+KILLED       M11 no production check
+KILLED       M12 key length not enforced
+KILLED       M13 key logged
+KILLED       M14 identifier logged
+KILLED       M15 limit after validation (handler)
+restored     src/auth/prelogin.ts
+restored     src/auth/prelogin-key.ts
+restored     src/auth/ip-rate-limit.ts
