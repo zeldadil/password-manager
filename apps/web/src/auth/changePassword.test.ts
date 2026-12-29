@@ -15,8 +15,11 @@
  *    CSPRNG verifierSecret; vault key re-wrapped (same functional key, new IV);
  *    no request carries either master password.
  *  - AC3: wrong old password (detected client-side by the AES-GCM tag, no
- *    change request sent); server 401 mapped to the generic error.
- *  - Error mapping (429 / network / malformed reply / unexpected KDF params).
+ *    change request sent → `wrong-current-password`); server 401 mapped to
+ *    the generic error.
+ *  - Error mapping (429 / network / unexpected KDF params before the request;
+ *    malformed 2xx, lost reply after a commit, 504 → `outcome-unknown`,
+ *    ADR-008 C §10, t_5ab15091).
  *
  * AR-4: synthetic data only (example.test identities, generated passwords).
  */
@@ -354,8 +357,10 @@ describe('changeMasterPassword — failures (AC3)', () => {
       ).catch((e: unknown) => e)
 
       expect(err).toBeInstanceOf(AuthError)
-      expect((err as AuthError).kind).toBe('invalid-credentials')
-      expect((err as AuthError).message).toBe('pm-v1 auth failed: invalid-credentials')
+      // Its own kind: nothing was sent, so the server did not count it; the page
+      // bounds these attempts (ADR-008 C §10, t_5ab15091).
+      expect((err as AuthError).kind).toBe('wrong-current-password')
+      expect((err as AuthError).message).toBe('pm-v1 auth failed: wrong-current-password')
       expect(calls.map((c) => c.url)).toEqual(['/auth/prelogin'])
       expectNoPasswordIn(calls, WRONG_PW, NEW_PW)
     },
@@ -432,7 +437,7 @@ describe('changeMasterPassword — failures (AC3)', () => {
   })
 
   it(
-    'a malformed 200 reply is a protocol error',
+    'a malformed 200 reply is an UNKNOWN outcome, not a failure (C §10)',
     async () => {
       const { account, session } = await fixture()
       const { fetchImpl: inner } = fakeServer(account, [])
@@ -443,7 +448,48 @@ describe('changeMasterPassword — failures (AC3)', () => {
           { account: session, oldMasterPassword: OLD_PW, newMasterPassword: NEW_PW },
           { fetch: fetchImpl },
         ),
-      ).rejects.toMatchObject({ kind: 'protocol', status: 200 })
+      ).rejects.toMatchObject({ kind: 'outcome-unknown', status: 200 })
+    },
+    SLOW,
+  )
+
+  it(
+    'a reply lost AFTER the server committed the change is an UNKNOWN outcome; the change did happen',
+    async () => {
+      const { account, session, vaultKey } = await fixture()
+      const calls: Captured[] = []
+      const { fetchImpl: inner } = fakeServer(account, calls)
+      // The request reaches the server (which commits), then the reply is lost.
+      const fetchImpl: FetchLike = async (url, init) => {
+        const res = await inner(url, init)
+        if (url === '/auth/change-password') throw new TypeError('connection reset')
+        return res
+      }
+      await expect(
+        changeMasterPassword(
+          { account: session, oldMasterPassword: OLD_PW, newMasterPassword: NEW_PW },
+          { fetch: fetchImpl },
+        ),
+      ).rejects.toMatchObject({ kind: 'outcome-unknown' })
+      expect(calls.map((c) => c.url)).toEqual(['/auth/prelogin', '/auth/change-password'])
+      // Which is why the page must not say "not changed": the new password unlocks.
+      const again = await unlockAccount(EMAIL, NEW_PW, { fetch: inner })
+      expect(await aesRoundTrip(vaultKey, again.vaultKey)).toBe(true)
+    },
+    2 * SLOW,
+  )
+
+  it(
+    'a 504 after the request was sent is an UNKNOWN outcome (a proxy can answer after a commit)',
+    async () => {
+      const { account, session } = await fixture()
+      const { fetchImpl } = fakeServer(account, [], { changeStatus: 504 })
+      await expect(
+        changeMasterPassword(
+          { account: session, oldMasterPassword: OLD_PW, newMasterPassword: NEW_PW },
+          { fetch: fetchImpl },
+        ),
+      ).rejects.toMatchObject({ kind: 'outcome-unknown', status: 504 })
     },
     SLOW,
   )

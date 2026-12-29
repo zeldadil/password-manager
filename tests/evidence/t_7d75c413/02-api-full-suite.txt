@@ -1,0 +1,5 @@
+ Test Files  42 passed (42)
+      Tests  1036 passed (1036)
+   Duration  58.01s (tests 56%, import 40%, transform 3%, setup 1%)
+master baseline:  Test Files  39 passed (39)
+master baseline:       Tests  929 passed (929)

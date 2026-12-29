@@ -47,7 +47,16 @@ import { KDF_PARAMS } from '@password-manager/crypto/kdf-params'
  * A §3.2).
  */
 export type AuthErrorKind =
-  | 'invalid-credentials' // 401 from /auth/unlock or /auth/change-password; wrong old password
+  | 'invalid-credentials' // 401 from /auth/unlock or /auth/change-password
+  // Password change only: the current password failed to open the wrapped vault
+  // key locally (AES-GCM tag); nothing was sent, so the server did not count it
+  // (ADR-008 C §10, decision t_09a57d85).
+  | 'wrong-current-password'
+  // Password change only: POST /auth/change-password was sent, but the reply
+  // was lost (fetch rejected), a malformed 2xx, or a non-definitive status
+  // (e.g. 5xx). The server may have committed the change: the outcome is
+  // unknown, not a failure (C §10).
+  | 'outcome-unknown'
   | 'rate-limited' // 429
   | 'conflict' // 409 from /auth/register (email or username taken)
   | 'bad-request' // 400
@@ -75,6 +84,13 @@ function errorForStatus(status: number): AuthError {
   if (status === 400) return new AuthError('bad-request', status)
   return new AuthError('server', status)
 }
+
+/**
+ * Statuses from POST /auth/change-password that prove the change was NOT
+ * committed: bad request, wrong proof, locked account, rate limit. Every other
+ * non-2xx after the request was sent is an unknown outcome (C §10).
+ */
+const DEFINITIVE_CHANGE_REFUSALS: ReadonlySet<number> = new Set([400, 401, 423, 429])
 
 // ─── Wire encoding (A §1.4: standard alphabet, with padding) ────────────────
 
@@ -413,10 +429,16 @@ export interface ChangePasswordBody {
  * server answered 200; every token of the account is then revoked server-side
  * (B §5), so the caller must end the session and unlock again with the new
  * password. Rejects with AuthError:
- *  - `invalid-credentials` — server 401 (wrong proof, lockout), or the old
- *    password failed to open the wrapped vault key locally (AES-GCM tag), in
- *    which case no change request is sent at all;
- *  - `rate-limited`, `network`, `bad-request`, `server`, `protocol` as elsewhere.
+ *  - `wrong-current-password` — the old password failed to open the wrapped
+ *    vault key locally (AES-GCM tag); no change request is sent at all, so the
+ *    caller must bound these attempts itself (ADR-008 C §10);
+ *  - `invalid-credentials` — server 401 (wrong proof, lockout);
+ *  - `outcome-unknown` — the change request WAS sent but its reply was lost
+ *    (fetch rejected), was a malformed 2xx, or was any non-2xx other than the
+ *    definitive 400/401/423/429 (e.g. a proxy 502/503/504): the server may
+ *    have committed the change (C §10). Never report this as "not changed";
+ *  - `rate-limited`, `bad-request`, `server` (423) for the definitive
+ *    refusals; `network` and `protocol` only before the change request.
  */
 export async function changeMasterPassword(
   input: ChangePasswordInput,
@@ -447,7 +469,7 @@ export async function changeMasterPassword(
     try {
       rewrapped = await rewrapVaultKey(oldKeys.vaultKey, newKeys.vaultKey, wrapped)
     } catch {
-      throw new AuthError('invalid-credentials')
+      throw new AuthError('wrong-current-password')
     }
 
     // C §6: ONE request carrying the old proof and every new value.
@@ -464,15 +486,34 @@ export async function changeMasterPassword(
     newKeys.authProof.fill(0)
 
     options.onPhase?.('changing')
-    const res = await postJson(fetchImpl, '/auth/change-password', JSON.stringify(body))
-    if (!res.ok) throw errorForStatus(res.status)
-    const json = await readJson(res)
+    // From here on the request may have reached the server and been committed
+    // (C §10): only a well-formed 2xx or a DEFINITIVE refusal (400, 401, 423,
+    // 429) is a known outcome. Anything else — a lost reply, a malformed 2xx,
+    // any 5xx (a proxy 502/503/504 can arrive after the server committed), any
+    // other status — is an UNKNOWN outcome, never a failure (QA condition on
+    // t_09a57d85).
+    let res: Response
+    try {
+      res = await postJson(fetchImpl, '/auth/change-password', JSON.stringify(body))
+    } catch {
+      throw new AuthError('outcome-unknown')
+    }
+    if (!res.ok) {
+      if (DEFINITIVE_CHANGE_REFUSALS.has(res.status)) throw errorForStatus(res.status)
+      throw new AuthError('outcome-unknown', res.status)
+    }
+    let json: Record<string, unknown>
+    try {
+      json = await readJson(res)
+    } catch {
+      throw new AuthError('outcome-unknown', res.status)
+    }
     if (
       typeof json.id !== 'string' ||
       typeof json.email !== 'string' ||
       typeof json.username !== 'string'
     ) {
-      throw new AuthError('protocol', res.status)
+      throw new AuthError('outcome-unknown', res.status)
     }
   } finally {
     oldKeys.authProof.fill(0)

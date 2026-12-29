@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { useSession, type PasswordChangedState } from './SessionProvider'
+import {
+  useSession,
+  type ChangePasswordLockedState,
+  type PasswordChangedState,
+} from './SessionProvider'
 import { AuthError, unlockAccount, type AuthPhase } from './pmV1'
 import { MAIN_CONTENT_ID } from '../a11y/RouteFocusManager'
+
+type UnlockNavStateFields = PasswordChangedState & ChangePasswordLockedState
 
 /**
  * Master-password form shared by LoginPage and UnlockPage (FE-OPB-1, t_2d3834a5).
@@ -34,6 +40,11 @@ export const AUTH_MESSAGES = Object.freeze({
   failed: 'Unlock failed. Please try again.',
   deriving: 'Deriving your encryption key… This can take a few seconds.',
   passwordChanged: 'Master password changed. Unlock with your new master password.',
+  // The change form locked the session (ADR-008 C §10, t_5ab15091).
+  changePasswordAttempts:
+    'Too many incorrect current master passwords. The vault was locked: unlock again to continue.',
+  changePasswordUnknown:
+    'Unknown outcome: unlock with your new master password; if it is refused, use the old one.',
 })
 
 function formatTime(seconds: number): string {
@@ -73,11 +84,19 @@ export default function MasterPasswordForm({ variant }: MasterPasswordFormProps)
 
   const justRegistered =
     variant === 'login' && (location.state as { registered?: boolean } | null)?.registered === true
+  const navState =
+    variant === 'unlock' ? (location.state as Partial<UnlockNavStateFields> | null) : null
   // After a master-password change the session was ended (tokens revoked
   // server-side, ADR-008 B §5) and the user lands here (FE-OPB-2).
-  const passwordChanged =
-    variant === 'unlock' &&
-    (location.state as Partial<PasswordChangedState> | null)?.passwordChanged === true
+  const passwordChanged = navState?.passwordChanged === true
+  // The change form locked the session (C §10): too many local failures, or an
+  // unknown outcome after the change request was sent.
+  const lockNotice =
+    navState?.changePasswordLocked === 'outcome-unknown'
+      ? AUTH_MESSAGES.changePasswordUnknown
+      : navState?.changePasswordLocked === 'too-many-attempts'
+        ? AUTH_MESSAGES.changePasswordAttempts
+        : null
 
   const [email, setEmail] = useState('')
   const [masterPassword, setMasterPassword] = useState('')
@@ -232,6 +251,13 @@ export default function MasterPasswordForm({ variant }: MasterPasswordFormProps)
         {passwordChanged && !error ? (
           <p className={`${p}-notice`} role="status">
             {AUTH_MESSAGES.passwordChanged}
+          </p>
+        ) : null}
+        {/* The unknown-outcome guidance stays up after a refused unlock: that
+            is exactly when "use the old one" applies. */}
+        {lockNotice && (!error || lockNotice === AUTH_MESSAGES.changePasswordUnknown) ? (
+          <p className={`${p}-notice`} role="status">
+            {lockNotice}
           </p>
         ) : null}
 
