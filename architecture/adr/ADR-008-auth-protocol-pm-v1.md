@@ -50,6 +50,15 @@ false positive on the word "secret" followed by a separator.
    columns. Part B adds `token_gen INTEGER NOT NULL DEFAULT 0` to `users` for immediate session revocation.
    Both migrations are additive; `token_gen` ships with the password-change implementation, not with
    registration/unlock.
+10. **Current password checked locally at password change (amends B §1, decision t_09a57d85).** The client must
+    open the wrapped vault key with the old HKDF key before it can build the single request of C §6. A wrong current
+    password therefore fails locally on the AES-GCM tag, and no `/auth/change-password` request is sent, so the
+    server-side lockout of §6 does not count these guesses. To bound them, the client locks the session after
+    **3 consecutive local failures** on the change form; the user must unlock again, and unlock is counted by the
+    server (§6). The counter lives in memory only and resets on success or on a new unlock. If the reply to
+    `/auth/change-password` is lost or malformed after the request was sent, the client reports an unknown outcome
+    (not a failure) and locks the session: unlocking with the new password, or else the old one, settles it. No
+    "deliberate failure" request is defined, because that would need a body no ADR specifies.
 
 ## Part A — Unified protocol: registration, two-step unlock, storage, leak statement, rate limiting
 
