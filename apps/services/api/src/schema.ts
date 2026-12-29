@@ -70,6 +70,18 @@ export const users = sqliteTable('users', {
   vaultKeyIv: blob('vault_key_iv', { mode: 'buffer' }).notNull(),
   vaultKeyTag: blob('vault_key_tag', { mode: 'buffer' }).notNull(),
 
+  // pm-v1 verifier material — ADR-008 Part A §4.2 (BE-OPB-2, t_0e20920b).
+  // Additive, NOT NULL, no backfill default: no real users exist, test
+  // accounts are recreated (A §4.2). Each column holds exactly 32 bytes.
+  //  - verifier_secret — client-generated random (A §1.3), not confidential,
+  //    returned at prelogin (A §3.1).
+  //  - server_salt — server-generated CSPRNG, HMAC key for verifier_hash (A §2.2).
+  //  - verifier_hash — HMAC-SHA256(server_salt, authProof) (A §2.2).
+  // authProof itself is NEVER stored (A §4.3).
+  verifierSecret: blob('verifier_secret', { mode: 'buffer' }).notNull(),
+  serverSalt: blob('server_salt', { mode: 'buffer' }).notNull(),
+  verifierHash: blob('verifier_hash', { mode: 'buffer' }).notNull(),
+
   // Recovery kit — SEC-001 Decision 7 (nullable until user creates one)
   recoveryKitEncrypted: blob('recovery_kit_encrypted', { mode: 'buffer' }),
   recoveryKitIv: blob('recovery_kit_iv', { mode: 'buffer' }),

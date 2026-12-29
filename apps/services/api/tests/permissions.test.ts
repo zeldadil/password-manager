@@ -58,6 +58,10 @@ describe('BE-003f: permission resolution service', () => {
       vaultKeyEncrypted: Buffer.alloc(16),
       vaultKeyIv: Buffer.alloc(12),
       vaultKeyTag: Buffer.alloc(16),
+      // ADR-008 A §4.2 columns (BE-OPB-2) — synthetic fixed-pattern fixtures.
+      verifierSecret: Buffer.alloc(32, 0x11),
+      serverSalt: Buffer.alloc(32, 0x22),
+      verifierHash: Buffer.alloc(32, 0x33),
       createdAt: now,
       updatedAt: now,
     });

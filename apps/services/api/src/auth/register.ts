@@ -22,7 +22,7 @@ import {
   registerMasterPassword,
   type KdfRegistrationRecord,
 } from '@password-manager/crypto';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 export interface RegisterBody {
   masterPassword: string;
@@ -145,6 +145,16 @@ export function registerPlugin(server: FastifyInstance): void {
         vaultKeyEncrypted: record.vaultKeyEncrypted,
         vaultKeyIv: record.vaultKeyIv,
         vaultKeyTag: record.vaultKeyTag,
+        // TRANSITIONAL (BE-OPB-2, t_0e20920b) — removed by BE-OPB-3 (t_d3d7ac3d).
+        // ADR-008 A §4.2 made these three columns NOT NULL, but this legacy
+        // master-password route has no client authProof/verifierSecret to
+        // store. Fail-closed filler: independent CSPRNG bytes, so no pm-v1
+        // proof can ever match (HMAC preimage). This is NOT the A §2.2
+        // construction and must not be read as one; BE-OPB-3 replaces this
+        // whole route with the pm-v1 request body.
+        verifierSecret: randomBytes(32),
+        serverSalt: randomBytes(32),
+        verifierHash: randomBytes(32),
         failedAttempts: 0,
         lockedUntil: null,
         settings: '{}',
