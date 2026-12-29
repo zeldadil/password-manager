@@ -1,0 +1,13 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/profiles/qa/cache/scratch/rv-ee73-r1/apps/services/api
+
+
+ Test Files  33 passed (33)
+      Tests  813 passed (813)
+   Start at  19:56:36
+   Duration  40.99s (tests 55%, import 41%, transform 3%, setup 1%)
+
+     Import  77 modules were evaluated 133 times  15.04s total, 41% of tracked time
+             ~6.33s faster with isolate: false  shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

@@ -1,0 +1,22 @@
+== real code (head 2e8f9ec merged on master dd8121a)
+victim-first register victim -> ok
+victim-first register attacker -> ok
+victim-first unlock(identifier=victim email, victim proof) -> 200
+victim-first unlock(identifier=victim email, attacker proof) -> 401
+attacker-first register attacker -> ok
+attacker-first register victim -> ok
+attacker-first unlock(identifier=victim email, victim proof) -> 200
+attacker-first unlock(identifier=victim email, attacker proof) -> 401
+vitest rc=0
+1
+== Q5 mutant (pickIdentifiedUser returns rows[0])
+victim-first register victim -> ok
+victim-first register attacker -> ok
+victim-first unlock(identifier=victim email, victim proof) -> 200
+victim-first unlock(identifier=victim email, attacker proof) -> 401
+attacker-first register attacker -> ok
+attacker-first register victim -> ok
+attacker-first unlock(identifier=victim email, victim proof) -> 200
+attacker-first unlock(identifier=victim email, attacker proof) -> 401
+vitest rc=0
+== git status after cleanup:
