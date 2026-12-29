@@ -31,5 +31,6 @@ PR: [#175](https://github.com/zeldadil/password-manager/pull/175), branch
 - The negative-control branch is not merged and will be deleted after review.
 - `--include-evidence` is new. Without it, `--all-md` keeps skipping `tests/evidence/**`, so the links check
   behaves as before.
-- Matching rules (reserved TLDs, allowlist, secret shapes) are unchanged from master. `example.com` stays refused,
-  as lessons-learned §8 already requires. See the PR body for the open question to architect.
+- Matching rules (reserved TLDs, allowlist, secret shapes) are unchanged from master.
+  `example.com` is still not allowed, as lessons-learned §8 already requires.
+  See the PR body for the open question to architect.
