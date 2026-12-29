@@ -32,8 +32,8 @@ Branch `docs/t_b99a4111-mermaid-render`, based on `origin/master` `dd8121a`.
 | `01-render-all-md-pass.txt` | Run on the whole repository | 35 `.md` scanned, 2 blocks (`README.md:75`, `architecture/kanban/backlog.md:901`) rendered, exit 0 |
 | `02-selftest.txt` | Self-test | 18 passed, 0 failed, exit 0 |
 | `03-negative-local.txt` | Negative controls, local | Broken fixture → `FAIL …mermaid-broken.md:7` + parse error, exit 1; `README.md` diagram broken in the working tree → `FAIL README.md:75`, exit 1, then restored |
-| `04-ci-green.txt` | CI run of the PR | added after the run |
-| `05-ci-red-negative-control.txt` | CI run with a broken diagram on a throwaway branch | added after the run |
+| `04-ci-green.txt` | CI run 52602353409 of PR #183 (head `de5cd70`) | All 10 jobs succeed; in `docs-lint`, both Mermaid steps succeed (2 blocks rendered, self-test 18/18) |
+| `05-ci-red-negative-control.txt` | CI run 52602451511, `workflow_dispatch` on throwaway branch `neg/t_b99a4111-mermaid-red` (`README.md` diagram broken, never merged) | `docs-lint` fails at the render step only, on `FAIL README.md:75` with the parse error; the other 9 jobs succeed |
 
 Neither existing diagram needed a fix (criterion 2): both rendered at the first run.
 
@@ -42,6 +42,7 @@ Neither existing diagram needed a fix (criterion 2): both rendered at the first 
 - GitHub renders diagrams with its own Mermaid version. A diagram that passes
   with Mermaid 12.4.1 can still look different, or fail, on github.com.
 - The first run downloads about 700 MB of npm and Chromium caches. The CI job has
-  no cache for them.
+  no cache for them. On CI the render step took about 25 s (run 52602353409), so
+  a separate job was not needed.
 - The local runs used a private `npm_config_cache` and `PUPPETEER_CACHE_DIR`.
   CI uses the defaults.
