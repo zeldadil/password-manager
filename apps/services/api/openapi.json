@@ -1099,7 +1099,7 @@
         ],
         "operationId": "createResource",
         "summary": "Create a new resource",
-        "description": "Create resource in authenticated user's vault. secretCiphertext must be encrypted\nclient-side with vault key before submission. Server never sees plaintext secret\n(ADR-002 section 4.3; SEC-001).\nPASSBOLT-INSPIRED (ADR-001 section 1): resource/secret split — client encrypts\nsecret payload, sends only ciphertext.\nORIGINAL: AEAD construction (not OpenPGP); metadata encryption opt-in per-resource from V1.\nIf folderId provided, folder permissionMask applied where possible (ADR-001 section 2;\n  ADR-003 section 6.3).\n",
+        "description": "Create resource in authenticated user's vault. secretCiphertext must be encrypted\nclient-side with vault key before submission. Server never sees plaintext secret\n(ADR-002 section 4.3; SEC-001).\nPASSBOLT-INSPIRED (ADR-001 section 1): resource/secret split — client encrypts\nsecret payload, sends only ciphertext.\nORIGINAL: AEAD construction (not OpenPGP); metadata encryption opt-in per-resource from V1.\nIf folderId provided, folder permissionMask applied where possible (ADR-001 section 2;\n  ADR-003 section 6.3).\nADR-010 section 5 (BE-RES-2): the CLIENT chooses the resource id (crypto.randomUUID(),\ncanonical lowercase UUID v4) because it is bound into the AAD of the secret before the\nrequest is sent. The server stores it as sent and never replaces it.\nADR-010 section 9: secretIv, secretTag and secretCiphertext are decoded strictly (standard\nalphabet, padding required, canonical) and size-checked; anything else is a 400 naming the field.\nADR-010 section 10: a secretIv already stored in the caller's vault (soft-deleted resources\nincluded) is rejected with 409 and logged server-side as a security event (no secret material).\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -1107,6 +1107,7 @@
               "schema": {
                 "type": "object",
                 "required": [
+                  "id",
                   "vaultId",
                   "name",
                   "type",
@@ -1115,6 +1116,12 @@
                   "secretTag"
                 ],
                 "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "description": "Required (ADR-010 section 5). Client-generated UUID v4, canonical lowercase\n36-character form, as returned by crypto.randomUUID(). Missing or malformed\n(uppercase, other UUID version, wrong variant, non-string) -> 400 with\nfield \"/id\". Already used by any resource, in any vault, deleted or not -> 409\nwith field \"/id\" and the generic conflict message; the response is identical\nwhoever owns the existing resource.\n"
+                  },
                   "vaultId": {
                     "type": "string",
                     "format": "uuid",
@@ -1146,15 +1153,15 @@
                   },
                   "secretCiphertext": {
                     "type": "string",
-                    "description": "Base64-encoded AEAD-encrypted secret payload."
+                    "description": "Base64-encoded AEAD-encrypted secret payload (ADR-010: AES-256-GCM output minus\nthe last 16 bytes). Standard padded base64, decodes to at least 1 byte; the\nglobal body-size limit bounds the maximum. Otherwise 400, field \"/secretCiphertext\".\n"
                   },
                   "secretIv": {
                     "type": "string",
-                    "description": "Base64-encoded IV for secret encryption."
+                    "description": "Base64-encoded IV for secret encryption. Standard padded base64, decodes to\nexactly 12 bytes, otherwise 400, field \"/secretIv\". Must not already be stored\nin the same vault, otherwise 409, field \"/secretIv\" (ADR-010 section 10).\n"
                   },
                   "secretTag": {
                     "type": "string",
-                    "description": "Base64-encoded GCM tag."
+                    "description": "Base64-encoded GCM tag. Standard padded base64, decodes to exactly 16 bytes,\notherwise 400, field \"/secretTag\".\n"
                   },
                   "metadataEncrypted": {
                     "type": "boolean",
@@ -1197,7 +1204,7 @@
         },
         "responses": {
           "201": {
-            "description": "Resource created.",
+            "description": "Resource created. The returned id is the client-supplied id.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1207,7 +1214,17 @@
             }
           },
           "400": {
-            "description": "Validation error.",
+            "description": "Validation error. errors[0].field names the offending field, e.g. \"/id\",\n\"/secretIv\", \"/secretTag\", \"/secretCiphertext\".\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. errors[0].field is \"/id\" when the id is already used (any vault, the\nresponse reveals nothing about the existing resource), or \"/secretIv\" when the IV is\nalready stored in the caller's vault (ADR-010 section 10; logged as a security event).\n",
             "content": {
               "application/json": {
                 "schema": {
@@ -1280,7 +1297,7 @@
         ],
         "operationId": "updateResource",
         "summary": "Update a resource",
-        "description": "Partially update resource. Only provided fields updated. Client re-encrypts\nsecretCiphertext (and metadataCiphertext if metadataEncrypted changing) before submission.\nAuthorization-checked — requires Update permission or ownership (ADR-003 section 6.2).\nIf folderId changed, folder permissionMask applied at move time (ADR-001 section 2).\n",
+        "description": "Partially update resource. Only provided fields updated. Client re-encrypts\nsecretCiphertext (and metadataCiphertext if metadataEncrypted changing) before submission.\nAuthorization-checked — requires Update permission or ownership (ADR-003 section 6.2).\nIf folderId changed, folder permissionMask applied at move time (ADR-001 section 2).\nADR-010 sections 9-10: secret fields that are present get the same strict decoding and\nsize checks as on POST (400 naming the field). A new secretIv must be fresh: one already\nstored in the resource's vault, this resource's own current IV included, is rejected with\n409 (field \"/secretIv\") and logged as a security event. The id is never changed by PATCH.\n",
         "parameters": [
           {
             "name": "id",
@@ -1320,13 +1337,16 @@
                     ]
                   },
                   "secretCiphertext": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Optional. Standard padded base64, at least 1 byte (ADR-010 section 9)."
                   },
                   "secretIv": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Optional. Standard padded base64, exactly 12 bytes, and fresh in this vault\n(ADR-010 sections 9-10).\n"
                   },
                   "secretTag": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Optional. Standard padded base64, exactly 16 bytes (ADR-010 section 9)."
                   },
                   "metadataEncrypted": {
                     "type": "boolean"
@@ -1370,6 +1390,16 @@
               }
             }
           },
+          "400": {
+            "description": "Validation error. errors[0].field names the offending field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeError"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Not authorized.",
             "content": {
@@ -1382,6 +1412,16 @@
           },
           "404": {
             "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "secretIv already stored in the resource's vault (ADR-010 section 10), field\n\"/secretIv\"; logged as a security event. Nothing is updated.\n",
             "content": {
               "application/json": {
                 "schema": {

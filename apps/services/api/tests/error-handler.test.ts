@@ -15,6 +15,7 @@ import { createServer } from '../src/server';
 import {
   createErrorHandler,
   buildErrorEnvelope,
+  httpError,
   redactSecrets,
 } from '../src/middleware/error-handler';
 import { isEnvelope } from '../src/middleware/envelope';
@@ -63,6 +64,23 @@ describe('redactSecrets', () => {
 
 // ── Unit: buildErrorEnvelope (pure mapping) ──────────────────────────────
 describe('buildErrorEnvelope', () => {
+  it('httpError(status, message, field) names the field but keeps the generic message (BE-RES-2)', () => {
+    const env = buildErrorEnvelope(
+      httpError(409, 'resource id already exists in vault-zzq', '/id'),
+      stubRequest('/api/v1/resources', 'POST'),
+    );
+    expect(env.header.code).toBe(409);
+    expect(env.body.errors).toEqual([
+      { code: 'CONFLICT', field: '/id', message: 'The request conflicts with the current state of the resource.' },
+    ]);
+    expect(JSON.stringify(env)).not.toContain('vault-zzq');
+  });
+
+  it('httpError without a field still reports :global', () => {
+    const env = buildErrorEnvelope(httpError(409, 'conflict'), stubRequest('/api/v1/resources', 'POST'));
+    expect(env.body.errors[0].field).toBe(':global');
+  });
+
   it('maps a 404 to a friendly, non-revealing envelope', () => {
     const error = Object.assign(new Error('No path /api/v1/_hidden'), {
       statusCode: 404,

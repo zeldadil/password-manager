@@ -799,14 +799,32 @@ paths:
         ORIGINAL: AEAD construction (not OpenPGP); metadata encryption opt-in per-resource from V1.
         If folderId provided, folder permissionMask applied where possible (ADR-001 section 2;
           ADR-003 section 6.3).
+        ADR-010 section 5 (BE-RES-2): the CLIENT chooses the resource id (crypto.randomUUID(),
+        canonical lowercase UUID v4) because it is bound into the AAD of the secret before the
+        request is sent. The server stores it as sent and never replaces it.
+        ADR-010 section 9: secretIv, secretTag and secretCiphertext are decoded strictly (standard
+        alphabet, padding required, canonical) and size-checked; anything else is a 400 naming the field.
+        ADR-010 section 10: a secretIv already stored in the caller's vault (soft-deleted resources
+        included) is rejected with 409 and logged server-side as a security event (no secret material).
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [vaultId, name, type, secretCiphertext, secretIv, secretTag]
+              required: [id, vaultId, name, type, secretCiphertext, secretIv, secretTag]
               properties:
+                id:
+                  type: string
+                  format: uuid
+                  pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+                  description: |
+                    Required (ADR-010 section 5). Client-generated UUID v4, canonical lowercase
+                    36-character form, as returned by crypto.randomUUID(). Missing or malformed
+                    (uppercase, other UUID version, wrong variant, non-string) -> 400 with
+                    field "/id". Already used by any resource, in any vault, deleted or not -> 409
+                    with field "/id" and the generic conflict message; the response is identical
+                    whoever owns the existing resource.
                 vaultId:
                   type: string
                   format: uuid
@@ -829,13 +847,21 @@ paths:
                   description: Resource type. Fixed set in V1.
                 secretCiphertext:
                   type: string
-                  description: Base64-encoded AEAD-encrypted secret payload.
+                  description: |
+                    Base64-encoded AEAD-encrypted secret payload (ADR-010: AES-256-GCM output minus
+                    the last 16 bytes). Standard padded base64, decodes to at least 1 byte; the
+                    global body-size limit bounds the maximum. Otherwise 400, field "/secretCiphertext".
                 secretIv:
                   type: string
-                  description: Base64-encoded IV for secret encryption.
+                  description: |
+                    Base64-encoded IV for secret encryption. Standard padded base64, decodes to
+                    exactly 12 bytes, otherwise 400, field "/secretIv". Must not already be stored
+                    in the same vault, otherwise 409, field "/secretIv" (ADR-010 section 10).
                 secretTag:
                   type: string
-                  description: Base64-encoded GCM tag.
+                  description: |
+                    Base64-encoded GCM tag. Standard padded base64, decodes to exactly 16 bytes,
+                    otherwise 400, field "/secretTag".
                 metadataEncrypted:
                   type: boolean
                   default: false
@@ -864,13 +890,24 @@ paths:
                   description: Optional. Tag IDs to attach.
       responses:
         '201':
-          description: Resource created.
+          description: Resource created. The returned id is the client-supplied id.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/EnvelopeSuccess'
         '400':
-          description: Validation error.
+          description: |
+            Validation error. errors[0].field names the offending field, e.g. "/id",
+            "/secretIv", "/secretTag", "/secretCiphertext".
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeError'
+        '409':
+          description: |
+            Conflict. errors[0].field is "/id" when the id is already used (any vault, the
+            response reveals nothing about the existing resource), or "/secretIv" when the IV is
+            already stored in the caller's vault (ADR-010 section 10; logged as a security event).
           content:
             application/json:
               schema:
@@ -922,6 +959,10 @@ paths:
         secretCiphertext (and metadataCiphertext if metadataEncrypted changing) before submission.
         Authorization-checked — requires Update permission or ownership (ADR-003 section 6.2).
         If folderId changed, folder permissionMask applied at move time (ADR-001 section 2).
+        ADR-010 sections 9-10: secret fields that are present get the same strict decoding and
+        size checks as on POST (400 naming the field). A new secretIv must be fresh: one already
+        stored in the resource's vault, this resource's own current IV included, is rejected with
+        409 (field "/secretIv") and logged as a security event. The id is never changed by PATCH.
       parameters:
         - name: id
           in: path
@@ -950,10 +991,15 @@ paths:
                   enum: [password-and-description, username-password-uri]
                 secretCiphertext:
                   type: string
+                  description: Optional. Standard padded base64, at least 1 byte (ADR-010 section 9).
                 secretIv:
                   type: string
+                  description: |
+                    Optional. Standard padded base64, exactly 12 bytes, and fresh in this vault
+                    (ADR-010 sections 9-10).
                 secretTag:
                   type: string
+                  description: Optional. Standard padded base64, exactly 16 bytes (ADR-010 section 9).
                 metadataEncrypted:
                   type: boolean
                 metadataCiphertext:
@@ -979,6 +1025,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EnvelopeSuccess'
+        '400':
+          description: Validation error. errors[0].field names the offending field.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeError'
         '403':
           description: Not authorized.
           content:
@@ -987,6 +1039,14 @@ paths:
                 $ref: '#/components/schemas/EnvelopeError'
         '404':
           description: Resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeError'
+        '409':
+          description: |
+            secretIv already stored in the resource's vault (ADR-010 section 10), field
+            "/secretIv"; logged as a security event. Nothing is updated.
           content:
             application/json:
               schema:

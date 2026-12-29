@@ -19,7 +19,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -132,7 +132,7 @@ describe('BE-003f: permission resolution service', () => {
       name: 'Test Resource',
       type: 'password-and-description',
       secretCiphertext: Buffer.alloc(16),
-      secretIv: Buffer.alloc(12),
+      secretIv: randomBytes(12), // unique per vault (ADR-010 §10)
       secretTag: Buffer.alloc(16),
       createdAt: now,
       updatedAt: now,
@@ -460,7 +460,7 @@ describe('BE-003f: permission resolution service', () => {
         name: 'Mask Test Resource',
         type: 'password-and-description',
         secretCiphertext: Buffer.alloc(16),
-        secretIv: Buffer.alloc(12),
+        secretIv: randomBytes(12), // unique per vault (ADR-010 §10)
         secretTag: Buffer.alloc(16),
         createdAt: now,
         updatedAt: now,
