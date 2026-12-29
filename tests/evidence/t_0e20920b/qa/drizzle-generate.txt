@@ -1,0 +1,17 @@
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/sap/.hermes/kanban/workspaces/t_0e20920b/repo/apps/services/api/drizzle.config.ts'
+12 tables
+folders 14 columns 3 indexes 3 fks
+group_members 7 columns 2 indexes 2 fks
+groups 7 columns 1 indexes 1 fks
+permissions 10 columns 3 indexes 1 fks
+refresh_tokens 11 columns 2 indexes 1 fks
+resource_tags 2 columns 2 indexes 2 fks
+resources 21 columns 3 indexes 3 fks
+secrets 8 columns 2 indexes 2 fks
+sessions 13 columns 1 indexes 1 fks
+tags 7 columns 1 indexes 1 fks
+users 21 columns 2 indexes 0 fks
+vaults 8 columns 1 indexes 1 fks
+
+No schema changes, nothing to migrate 😴

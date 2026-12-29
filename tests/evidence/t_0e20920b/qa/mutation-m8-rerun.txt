@@ -1,0 +1,7 @@
+M8 rerun: register.ts verifierHash filler zeroed
+ apps/services/api/src/auth/register.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  vitest rc=0 ::  Tests 635 passed (635)
+clean rerun (no mutation)
+  vitest rc=0 ::  Tests 635 passed (635)
+porcelain:

@@ -1,0 +1,63 @@
+M0 control (no mutation)
+  vitest rc=0 ::  Tests 61 passed (61)
+M1 drop the verifier_hash ALTER from 0003
+  vitest rc=1 ::  Tests 6 failed | 55 passed (61)
+    × adds the three columns as BLOB NOT NULL with no default 2ms
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > is exactly three additive ALTER TABLE users ADD statements, BLOB NOT NULL, no default
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > preserves every pre-existing users column verbatim (no drop, no retype)
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > adds the three columns as BLOB NOT NULL with no default
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > rejects a user row missing any of the three columns (NOT NULL enforced)
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > stores and returns 32-byte buffers byte-exact through the Drizzle types
+    FAIL  tests/migration.test.ts > BE-001a: DB Migration System > users table — KDF + vault key (crypto boundary) > has all columns from ADR-003 Section 3.1
+    × has all columns from ADR-003 Section 3.1 11ms
+M2 add DEFAULT x'00' (backfill default) to server_salt
+  vitest rc=1 ::  Tests 5 failed | 56 passed (61)
+    × adds the three columns as BLOB NOT NULL with no default 1ms
+    × contains no DROP, RENAME, table rebuild, DEFAULT or UPDATE (no column dropped/retyped, no backfill) 3ms
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > contains no DROP, RENAME, table rebuild, DEFAULT or UPDATE (no column dropped/retyped, no backfill)
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > is exactly three additive ALTER TABLE users ADD statements, BLOB NOT NULL, no default
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > adds the three columns as BLOB NOT NULL with no default
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > adds the three columns as BLOB NOT NULL with no default
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > rejects a user row missing any of the three columns (NOT NULL enforced)
+    × is exactly three additive ALTER TABLE users ADD statements, BLOB NOT NULL, no default 11ms
+M3 make verifier_secret nullable in SQL and schema.ts
+81:  verifierSecret: blob('verifier_secret', { mode: 'buffer' }),
+  vitest rc=1 ::  Tests 6 failed | 55 passed (61)
+    × aborts and rolls back atomically — no backfill; test accounts must be recreated (A §4.2) 8ms
+    × adds the three columns as BLOB NOT NULL with no default 1ms
+    × declares the three columns as NOT NULL blobs without default 2ms
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > is exactly three additive ALTER TABLE users ADD statements, BLOB NOT NULL, no default
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > adds the three columns as BLOB NOT NULL with no default
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > adds the three columns as BLOB NOT NULL with no default
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > rejects a user row missing any of the three columns (NOT NULL enforced)
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a previous-schema database that still holds user rows (integration) > aborts and rolls back atomically — no backfill; test accounts must be recreated (A §4.2)
+M4 schema.ts only: verifierHash nullable (schema/SQL drift)
+83:  verifierHash: blob('verifier_hash', { mode: 'buffer' }),
+  vitest rc=1 ::  Tests 1 failed | 60 passed (61)
+    × declares the three columns as NOT NULL blobs without default 10ms
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > schema.ts declaration (unit) > declares the three columns as NOT NULL blobs without default
+M5 append a destructive statement (DROP COLUMN username) to 0003
+  vitest rc=1 ::  Tests 6 failed | 55 passed (61)
+    × contains no DROP, RENAME, table rebuild, DEFAULT or UPDATE (no column dropped/retyped, no backfill) 3ms
+    × every entity table has a nullable deleted_at column 1ms
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > contains no DROP, RENAME, table rebuild, DEFAULT or UPDATE (no column dropped/retyped, no backfill)
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > is exactly three additive ALTER TABLE users ADD statements, BLOB NOT NULL, no default
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > preserves every pre-existing users column verbatim (no drop, no retype)
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > stores and returns 32-byte buffers byte-exact through the Drizzle types
+    FAIL  tests/migration.test.ts > BE-001a: DB Migration System > Soft delete (ADR-003 Section 2.5, ADR-001 Section 8) > every entity table has a nullable deleted_at column
+    FAIL  tests/migration.test.ts > BE-001a: DB Migration System > users table — KDF + vault key (crypto boundary) > has all columns from ADR-003 Section 3.1
+M6 retype: server_salt as text instead of blob
+  vitest rc=1 ::  Tests 3 failed | 58 passed (61)
+    × adds the three columns as BLOB NOT NULL with no default 1ms
+    × adds the three columns as BLOB NOT NULL with no default 2ms
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > migration SQL (unit) > is exactly three additive ALTER TABLE users ADD statements, BLOB NOT NULL, no default
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on a database at the previous schema (integration) > adds the three columns as BLOB NOT NULL with no default
+    FAIL  tests/migration-be-opb2.test.ts > BE-OPB-2: users verifier columns migration (ADR-008 A §4.2) > on an empty database (integration) > adds the three columns as BLOB NOT NULL with no default
+    × is exactly three additive ALTER TABLE users ADD statements, BLOB NOT NULL, no default 11ms
+M7 types aligned: remove the 3 filler fields from register.ts -> typecheck must fail
+1
+  typecheck rc=1
+    src/auth/register.ts(140,9): error TS2769: No overload matches this call.
+M8 register.ts filler zeroed (Buffer.alloc(32)) -> full API suite (expected to stay green: no spec pins filler randomness)
+  vitest rc=1 ::  Tests 3 failed | 632 passed (635)
+final porcelain:

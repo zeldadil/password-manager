@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_0e20920b/repo/apps/services/api
+
+
+ Test Files  2 passed (2)
+      Tests  61 passed (61)
+   Start at  12:49:50
+   Duration  1.03s (import 70%, transform 22%, tests 7%, worker 1%)
+
