@@ -15,24 +15,20 @@
 import argon2 from 'argon2';
 import { randomBytes } from 'node:crypto';
 import { encrypt, decrypt } from './aead';
+import { KDF_PARAMS, type StoredKdfParams } from './kdf-params';
 
 // ─── KDF parameters (SEC-001 Decision 1) ──────────────────────────────────
 
-/** Argon2id KDF parameters per SEC-001 Decision 1.
-
- * These values are tuned for a self-hosted server that can afford ~1s derive
- * time. They are the canonical parameters — any change must be documented as
- * a crypto decision update and gated by AR-6.
+/** Argon2id KDF parameters per SEC-001 Decision 1 — defined once, in
+ * `./kdf-params.ts` (import-free, so browser code and the Playwright
+ * conformance check load the same object). Re-exported here unchanged.
  */
-export const KDF_PARAMS = {
-  algorithm: 'argon2id',
-  memory: 65536,    // 64 MiB in KiB
-  iterations: 3,
-  parallelism: 4,
-  hashLength: 32,   // 256-bit output for AES-256
-};
-
-export type StoredKdfParams = typeof KDF_PARAMS;
+export {
+  KDF_PARAMS,
+  type StoredKdfParams,
+  ARGON2_VERSION,
+  ARGON2_BROWSER_VERSION,
+} from './kdf-params';
 
 /** Shape of the full user KDF record stored in the DB.
 

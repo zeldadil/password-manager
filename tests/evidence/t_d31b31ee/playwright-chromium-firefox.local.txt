@@ -1,0 +1,23 @@
+
+Running 18 tests using 2 workers
+
+  ✓   1 [chromium] › tests/e2e/argon2id-conformance.spec.ts:128:7 › argon2-browser conformance (ADR-009) › the pinned library version is the one under test (10ms)
+  ✓   2 [chromium] › tests/e2e/argon2id-conformance.spec.ts:136:11 › argon2-browser conformance (ADR-009) › lib build › RFC 9106 §5.3 Argon2id vector (secret + associated data) (487ms)
+  ✓   3 [chromium] › tests/e2e/argon2id-conformance.spec.ts:155:13 › argon2-browser conformance (ADR-009) › lib build › SEC-001 KDF_PARAMS vector "ascii" equals the server binding (933ms)
+  ✓   4 [chromium] › tests/e2e/argon2id-conformance.spec.ts:155:13 › argon2-browser conformance (ADR-009) › lib build › SEC-001 KDF_PARAMS vector "utf8-nfc" equals the server binding (837ms)
+  ✓   6 [chromium] › tests/e2e/argon2id-conformance.spec.ts:136:11 › argon2-browser conformance (ADR-009) › bundled build › RFC 9106 §5.3 Argon2id vector (secret + associated data) (259ms)
+  ✓   5 [chromium] › tests/e2e/argon2id-conformance.spec.ts:167:11 › argon2-browser conformance (ADR-009) › lib build › negative control: Argon2d with SEC-001 inputs does not match (871ms)
+  ✓   7 [chromium] › tests/e2e/argon2id-conformance.spec.ts:155:13 › argon2-browser conformance (ADR-009) › bundled build › SEC-001 KDF_PARAMS vector "ascii" equals the server binding (847ms)
+  ✓   8 [chromium] › tests/e2e/argon2id-conformance.spec.ts:155:13 › argon2-browser conformance (ADR-009) › bundled build › SEC-001 KDF_PARAMS vector "utf8-nfc" equals the server binding (781ms)
+  ✓  10 [firefox] › tests/e2e/argon2id-conformance.spec.ts:128:7 › argon2-browser conformance (ADR-009) › the pinned library version is the one under test (9ms)
+  ✓   9 [chromium] › tests/e2e/argon2id-conformance.spec.ts:167:11 › argon2-browser conformance (ADR-009) › bundled build › negative control: Argon2d with SEC-001 inputs does not match (851ms)
+  ✓  11 [firefox] › tests/e2e/argon2id-conformance.spec.ts:136:11 › argon2-browser conformance (ADR-009) › lib build › RFC 9106 §5.3 Argon2id vector (secret + associated data) (2.2s)
+  ✓  12 [firefox] › tests/e2e/argon2id-conformance.spec.ts:155:13 › argon2-browser conformance (ADR-009) › lib build › SEC-001 KDF_PARAMS vector "ascii" equals the server binding (2.4s)
+  ✓  13 [firefox] › tests/e2e/argon2id-conformance.spec.ts:155:13 › argon2-browser conformance (ADR-009) › lib build › SEC-001 KDF_PARAMS vector "utf8-nfc" equals the server binding (1.2s)
+  ✓  15 [firefox] › tests/e2e/argon2id-conformance.spec.ts:136:11 › argon2-browser conformance (ADR-009) › bundled build › RFC 9106 §5.3 Argon2id vector (secret + associated data) (708ms)
+  ✓  14 [firefox] › tests/e2e/argon2id-conformance.spec.ts:167:11 › argon2-browser conformance (ADR-009) › lib build › negative control: Argon2d with SEC-001 inputs does not match (1.1s)
+  ✓  16 [firefox] › tests/e2e/argon2id-conformance.spec.ts:155:13 › argon2-browser conformance (ADR-009) › bundled build › SEC-001 KDF_PARAMS vector "ascii" equals the server binding (1.1s)
+  ✓  17 [firefox] › tests/e2e/argon2id-conformance.spec.ts:155:13 › argon2-browser conformance (ADR-009) › bundled build › SEC-001 KDF_PARAMS vector "utf8-nfc" equals the server binding (1.1s)
+  ✓  18 [firefox] › tests/e2e/argon2id-conformance.spec.ts:167:11 › argon2-browser conformance (ADR-009) › bundled build › negative control: Argon2d with SEC-001 inputs does not match (934ms)
+
+  18 passed (11.2s)
