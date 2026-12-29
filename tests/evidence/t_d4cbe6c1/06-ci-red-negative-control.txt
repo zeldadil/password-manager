@@ -1,0 +1,171 @@
+# run https://github.com/zeldadil/password-manager/actions/runs/52523859255
+# event=workflow_dispatch branch=docs/t_d4cbe6c1-negative-control-2 head=a3f7cf55b83ddbdd853a34689ad4324a72e78b89
+# run conclusion=failure
+# jobs:
+#   sast: success
+#   docs-lint: failure
+#   secret-scan: failure
+#   install-lockfile: success
+#   build: success
+#   dependency-audit: success
+#   lint-typecheck: success
+#   e2e: success
+#   unit: success
+#   integration: success
+# --- docs-lint job id 162499833648, log ---
+﻿2026-12-29T12:47:56.0866579Z Current runner version: '2.338.2'
+2026-12-29T12:47:56.0887542Z ##[group]Runner Image Provisioner
+2026-12-29T12:47:56.0888145Z Hosted Compute Agent
+2026-12-29T12:47:56.0888537Z Version: 20261207.648
+2026-12-29T12:47:56.0888973Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-29T12:47:56.0889422Z Build Date: 2026-12-07T12:11:09Z
+2026-12-29T12:47:56.0889866Z Worker ID: {f251d1e0-668f-4b8c-9686-d2d739c6567a}
+2026-12-29T12:47:56.0890366Z Region: centralus
+2026-12-29T12:47:56.0890699Z Cloud: Azure
+2026-12-29T12:47:56.0891083Z ##[endgroup]
+2026-12-29T12:47:56.0891899Z ##[group]Operating System
+2026-12-29T12:47:56.0892307Z Ubuntu
+2026-12-29T12:47:56.0892638Z 26.04.1
+2026-12-29T12:47:56.0892986Z LTS
+2026-12-29T12:47:56.0893345Z ##[endgroup]
+2026-12-29T12:47:56.0893684Z ##[group]Runner Image
+2026-12-29T12:47:56.0894105Z Image: ubuntu-26.04
+2026-12-29T12:47:56.0894747Z Version: 20261214.36.1
+2026-12-29T12:47:56.0895369Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-29T12:47:56.0896432Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-29T12:47:56.0897048Z ##[endgroup]
+2026-12-29T12:47:56.0897760Z ##[group]GITHUB_TOKEN Permissions
+2026-12-29T12:47:56.0899110Z Contents: read
+2026-12-29T12:47:56.0899483Z Metadata: read
+2026-12-29T12:47:56.0899829Z ##[endgroup]
+2026-12-29T12:47:56.0901317Z Secret source: Actions
+2026-12-29T12:47:56.0901926Z Cache mode: write
+2026-12-29T12:47:56.0902403Z Prepare workflow directory
+2026-12-29T12:47:56.1173120Z Prepare all required actions
+2026-12-29T12:47:56.1221496Z Getting action download info
+2026-12-29T12:47:56.4283823Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-29T12:47:56.5345695Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-29T12:47:56.6860210Z Complete job name: docs-lint
+﻿2026-12-29T12:47:56.7420294Z ##[group]Run actions/checkout@v4
+2026-12-29T12:47:56.7420837Z with:
+2026-12-29T12:47:56.7421116Z   repository: zeldadil/password-manager
+2026-12-29T12:47:56.7423461Z   token: ***
+2026-12-29T12:47:56.7423730Z   ssh-strict: true
+2026-12-29T12:47:56.7423990Z   ssh-user: git
+2026-12-29T12:47:56.7424392Z   persist-credentials: true
+2026-12-29T12:47:56.7424685Z   clean: true
+2026-12-29T12:47:56.7424953Z   sparse-checkout-cone-mode: true
+2026-12-29T12:47:56.7425264Z   fetch-depth: 1
+2026-12-29T12:47:56.7425519Z   fetch-tags: false
+2026-12-29T12:47:56.7425787Z   show-progress: true
+2026-12-29T12:47:56.7426058Z   lfs: false
+2026-12-29T12:47:56.7426303Z   submodules: false
+2026-12-29T12:47:56.7426572Z   set-safe-directory: true
+2026-12-29T12:47:56.7426874Z   allow-unsafe-pr-checkout: false
+2026-12-29T12:47:56.7427259Z env:
+2026-12-29T12:47:56.7427498Z   NODE_VERSION: 22
+2026-12-29T12:47:56.7427759Z   PNPM_VERSION: 9.12.0
+2026-12-29T12:47:56.7428025Z ##[endgroup]
+2026-12-29T12:47:56.8139365Z Syncing repository: zeldadil/password-manager
+2026-12-29T12:47:56.8141161Z ##[group]Getting Git version info
+2026-12-29T12:47:56.8141881Z Working directory is '/home/runner/work/password-manager/password-manager'
+2026-12-29T12:47:56.8142931Z [command]/usr/bin/git version
+2026-12-29T12:47:56.8143384Z git version 2.56.1
+2026-12-29T12:47:56.8153409Z ##[endgroup]
+2026-12-29T12:47:56.8159112Z Temporarily overriding HOME='/home/runner/work/_temp/ac0e4e2c-ce4d-4f5d-b8de-fc3cc254c0b5' before making global git config changes
+2026-12-29T12:47:56.8160823Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-29T12:47:56.8162250Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/password-manager/password-manager
+2026-12-29T12:47:56.8226142Z Deleting the contents of '/home/runner/work/password-manager/password-manager'
+2026-12-29T12:47:56.8230573Z ##[group]Initializing the repository
+2026-12-29T12:47:56.8233898Z [command]/usr/bin/git init /home/runner/work/password-manager/password-manager
+2026-12-29T12:47:56.8379127Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-29T12:47:56.8379893Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-29T12:47:56.8380453Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-29T12:47:56.8380879Z hint: call:
+2026-12-29T12:47:56.8381111Z hint:
+2026-12-29T12:47:56.8381730Z hint: 	git config --global init.defaultBranch <name>
+2026-12-29T12:47:56.8382080Z hint:
+2026-12-29T12:47:56.8382404Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-29T12:47:56.8383091Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-29T12:47:56.8383505Z hint:
+2026-12-29T12:47:56.8383744Z hint: 	git branch -m <name>
+2026-12-29T12:47:56.8384015Z hint:
+2026-12-29T12:47:56.8384587Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-29T12:47:56.8393696Z Initialized empty Git repository in /home/runner/work/password-manager/password-manager/.git/
+2026-12-29T12:47:56.8398897Z [command]/usr/bin/git remote add origin https://github.com/zeldadil/password-manager
+2026-12-29T12:47:56.8460108Z ##[endgroup]
+2026-12-29T12:47:56.8460978Z ##[group]Disabling automatic garbage collection
+2026-12-29T12:47:56.8464178Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-29T12:47:56.8501573Z ##[endgroup]
+2026-12-29T12:47:56.8502255Z ##[group]Setting up auth
+2026-12-29T12:47:56.8507675Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-29T12:47:56.8546907Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-29T12:47:56.8939418Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-29T12:47:56.8969344Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-29T12:47:56.9195273Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-29T12:47:56.9224644Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-29T12:47:56.9448741Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-29T12:47:56.9484598Z ##[endgroup]
+2026-12-29T12:47:56.9485196Z ##[group]Fetching the repository
+2026-12-29T12:47:56.9491002Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a3f7cf55b83ddbdd853a34689ad4324a72e78b89:refs/remotes/origin/docs/t_d4cbe6c1-negative-control-2
+2026-12-29T12:47:57.6645380Z From https://github.com/zeldadil/password-manager
+2026-12-29T12:47:57.6646899Z  * [new ref]         a3f7cf55b83ddbdd853a34689ad4324a72e78b89 -> origin/docs/t_d4cbe6c1-negative-control-2
+2026-12-29T12:47:57.6649710Z ##[endgroup]
+2026-12-29T12:47:57.6650545Z ##[group]Determining the checkout info
+2026-12-29T12:47:57.6651463Z ##[endgroup]
+2026-12-29T12:47:57.6655968Z [command]/usr/bin/git sparse-checkout disable
+2026-12-29T12:47:57.6709200Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-29T12:47:57.6740175Z ##[group]Checking out the ref
+2026-12-29T12:47:57.6743287Z [command]/usr/bin/git checkout --progress --force -B docs/t_d4cbe6c1-negative-control-2 refs/remotes/origin/docs/t_d4cbe6c1-negative-control-2
+2026-12-29T12:47:57.7286658Z Switched to a new branch 'docs/t_d4cbe6c1-negative-control-2'
+2026-12-29T12:47:57.7289004Z branch 'docs/t_d4cbe6c1-negative-control-2' set up to track 'origin/docs/t_d4cbe6c1-negative-control-2'.
+2026-12-29T12:47:57.7297973Z ##[endgroup]
+2026-12-29T12:47:57.7344745Z [command]/usr/bin/git log -1 --format=%H
+2026-12-29T12:47:57.7368535Z a3f7cf55b83ddbdd853a34689ad4324a72e78b89
+﻿2026-12-29T12:47:57.7636302Z ##[group]Run actions/setup-node@v4
+2026-12-29T12:47:57.7637129Z with:
+2026-12-29T12:47:57.7637733Z   node-version: 22
+2026-12-29T12:47:57.7638357Z   always-auth: false
+2026-12-29T12:47:57.7638997Z   check-latest: false
+2026-12-29T12:47:57.7645114Z   token: ***
+2026-12-29T12:47:57.7645986Z env:
+2026-12-29T12:47:57.7646793Z   NODE_VERSION: 22
+2026-12-29T12:47:57.7647697Z   PNPM_VERSION: 9.12.0
+2026-12-29T12:47:57.7648571Z ##[endgroup]
+2026-12-29T12:47:57.8665297Z Found in cache @ /opt/hostedtoolcache/node/22.24.0/x64
+2026-12-29T12:47:57.8668374Z (node:2098) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-29T12:47:57.8670709Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-29T12:47:57.8672811Z ##[group]Environment details
+2026-12-29T12:47:58.2040404Z node: v22.24.0
+2026-12-29T12:47:58.2040921Z npm: 10.9.9
+2026-12-29T12:47:58.2041204Z yarn: 1.22.22
+2026-12-29T12:47:58.2042277Z ##[endgroup]
+﻿2026-12-29T12:47:58.2194959Z ##[group]Run npx --yes markdownlint-cli2@0.14.0
+2026-12-29T12:47:58.2195316Z [36;1mnpx --yes markdownlint-cli2@0.14.0[0m
+2026-12-29T12:47:58.2251738Z shell: /usr/bin/bash -e {0}
+2026-12-29T12:47:58.2251964Z env:
+2026-12-29T12:47:58.2252122Z   NODE_VERSION: 22
+2026-12-29T12:47:58.2252286Z   PNPM_VERSION: 9.12.0
+2026-12-29T12:47:58.2252464Z ##[endgroup]
+2026-12-29T12:47:59.9577953Z markdownlint-cli2 v0.14.0 (markdownlint v0.35.0)
+2026-12-29T12:47:59.9578705Z Finding: **/*.md !**/node_modules/** !.worktrees/** !**/tests/evidence/** !scripts/qa/fixtures/**
+2026-12-29T12:47:59.9899157Z Linting: 32 file(s)
+2026-12-29T12:48:00.7326662Z docs/development/setup.md:489:1 MD018/no-missing-space-atx No space after hash on atx style heading [Context: "#Negative control heading with..."]
+2026-12-29T12:48:00.7327566Z Summary: 1 error(s)
+2026-12-29T12:48:00.7952929Z ##[error]Process completed with exit code 1.
+﻿2026-12-29T12:48:00.8061853Z Post job cleanup.
+2026-12-29T12:48:00.8691214Z [command]/usr/bin/git version
+2026-12-29T12:48:00.8735785Z git version 2.56.1
+2026-12-29T12:48:00.8762959Z Temporarily overriding HOME='/home/runner/work/_temp/7ae11a56-56ac-4140-9592-60f4a78b8975' before making global git config changes
+2026-12-29T12:48:00.8764405Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-29T12:48:00.8766262Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/password-manager/password-manager
+2026-12-29T12:48:00.8806915Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-29T12:48:00.8840993Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-29T12:48:00.9135474Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-29T12:48:00.9176175Z http.https://github.com/.extraheader
+2026-12-29T12:48:00.9188611Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-29T12:48:00.9227868Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-29T12:48:00.9521190Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-29T12:48:00.9553817Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+﻿2026-12-29T12:48:00.9915905Z Cleaning up orphan processes
+2026-12-29T12:48:01.0194930Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

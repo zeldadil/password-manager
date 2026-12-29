@@ -7,14 +7,14 @@ Date: 2026-12-29. Base: `origin/master` at `d0e53ff`. Branch: `docs/t_d4cbe6c1-m
 | # | Criterion | Evidence | Result |
 |---|---|---|---|
 | 1 | `.markdownlint-cli2.jsonc` at the root: ignores `node_modules`, `.worktrees`, `tests/evidence`; MD013 = 120 with tables and code blocks excluded; any other disabled rule justified in a comment | `.markdownlint-cli2.jsonc` | Done. **No rule is disabled.** Two rules get a narrower option, each justified in a comment: MD024 `siblings_only` and MD033 `allowed_elements: details, summary`. One extra ignore, also commented: `scripts/qa/fixtures/**` (the `validate-docs.mjs` self-test fixture, invalid on purpose). |
-| 2 | `npx markdownlint-cli2@0.14.0` exits 0 on the whole repository; form only | `03-after-branch.log` (local), `05-ci-green-pr166.log` (CI), `04-render-diff.log` | `Linting: 32 file(s)`, `Summary: 0 error(s)`, `exit=0`. |
-| 3 | `docs-lint` job in `ci.yml` on push and PR; a test commit with a violation makes it fail | `05-ci-green-pr166.log`, `06-ci-red-negative-control.log` | Green on the PR (`pull_request`). Red on the negative control (`workflow_dispatch`). |
+| 2 | `npx markdownlint-cli2@0.14.0` exits 0 on the whole repository; form only | `03-after-branch.txt` (local), `05-ci-green-pr166.txt` (CI), `04-render-diff.txt` | `Linting: 32 file(s)`, `Summary: 0 error(s)`, `exit=0`. |
+| 3 | `docs-lint` job in `ci.yml` on push and PR; a test commit with a violation makes it fail | `05-ci-green-pr166.txt`, `06-ci-red-negative-control.txt` | Green on the PR (`pull_request`). Red on the negative control (`workflow_dispatch`). |
 
 ## Baseline (before the fixes)
 
-- `01-baseline-master-default80.log`: default config (MD013 at 80), on `origin/master` → **2,778 findings**, including 2,275 for MD013.
+- `01-baseline-master-default80.txt`: default config (MD013 at 80), on `origin/master` → **2,778 findings**, including 2,275 for MD013.
   The card quotes about 2,900 findings and 2,392 for MD013. That count was not made with the same file set; this log is the measured figure.
-- `02-baseline-master-projectconfig.log`: the new project config, on `origin/master` → **1,002 findings**.
+- `02-baseline-master-projectconfig.txt`: the new project config, on `origin/master` → **1,002 findings**.
 
 ## How the files were fixed (all form only)
 
@@ -50,7 +50,7 @@ The scripts are in `scripts/`. Each one was run once, in this order:
 So from `setup.md` line 325 onwards, every heading rule was off, and the first negative control (MD018 in `setup.md`) stayed green. That run, `52523603635`, was cancelled.
 The comments now contain only the rule name. The local lint is still at 0, and the negative control went red.
 
-## Rendering check (`04-render-diff.log`, `scripts/render-diff-blocks.mjs`)
+## Rendering check (`04-render-diff.txt`, `scripts/render-diff-blocks.mjs`)
 
 Each changed file is rendered with markdown-it 14 (CommonMark, GFM tables, linkify) at `origin/master` and on the branch. The HTML is compared after whitespace normalisation, one block per line, and every differing block is listed.
 `markdownlint` comments and `class="language-text"` are removed before the comparison.
@@ -69,8 +69,8 @@ Each changed file is rendered with markdown-it 14 (CommonMark, GFM tables, linki
 
 ## CI runs
 
-- **Green: `05-ci-green-pr166.log`.** Run [52523835508](https://github.com/zeldadil/password-manager/actions/runs/52523835508), `pull_request`, head `a9f0021`. All 10 jobs passed, `docs-lint` included: `Summary: 0 error(s)`.
-- **Red, negative control: `06-ci-red-negative-control.log`.** Run [52523859255](https://github.com/zeldadil/password-manager/actions/runs/52523859255), started with `workflow_dispatch` on the throwaway branch `docs/t_d4cbe6c1-negative-control-2`, head `a3f7cf5`.
+- **Green: `05-ci-green-pr166.txt`.** Run [52523835508](https://github.com/zeldadil/password-manager/actions/runs/52523835508), `pull_request`, head `a9f0021`. All 10 jobs passed, `docs-lint` included: `Summary: 0 error(s)`.
+- **Red, negative control: `06-ci-red-negative-control.txt`.** Run [52523859255](https://github.com/zeldadil/password-manager/actions/runs/52523859255), started with `workflow_dispatch` on the throwaway branch `docs/t_d4cbe6c1-negative-control-2`, head `a3f7cf5`.
   - That head is `a9f0021` plus one test commit, which appends `#Negative control heading …` (MD018) to `docs/development/setup.md`.
   - `docs-lint` failed: `docs/development/setup.md:489:1 MD018/no-missing-space-atx`, `Summary: 1 error(s)`, `exit code 1`.
   - The test commit is not part of PR #166.
