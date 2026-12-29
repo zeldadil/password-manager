@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useSession } from '../auth/SessionProvider'
 import { useThemeStore } from '../stores/themeStore'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
-import { ApiClient } from '../api'
+import { useSessionRequest } from '../auth/useSessionRequest'
 import './VaultPage.css'
 
 /** Debounce delay (ms) for the search bar (FE-003c) — long enough to
@@ -38,7 +38,9 @@ export function vaultColumns() {
 }
 
 export default function VaultPage() {
-  const { accessToken, expire } = useSession()
+  const { accessToken } = useSession()
+  // 401 → session refresh → retry once; a refused refresh ends at /login.
+  const sessionRequest = useSessionRequest()
   const theme = useThemeStore((s) => s.theme)
 
   const [searchInput, setSearchInput] = useState('')
@@ -56,17 +58,6 @@ export default function VaultPage() {
     // only re-runs once typing settles, not on every keystroke.
     queryKey: ['resources', trimmedSearch],
     queryFn: async () => {
-      const client = new ApiClient({
-        baseUrl: '/api/v1',
-        tokenStore: {
-          getAccessToken: () => accessToken,
-          getRefreshToken: () => null,
-          setTokens: () => {},
-          clear: () => {},
-        },
-        // App-level subscriber: an unrecoverable session ends at /login.
-        onUnauthorized: expire,
-      })
       // `search` is a virtual filter field the API resolves as a
       // case-insensitive substring match across name/username/uri
       // (BE-003h) — matches this task's own acceptance criterion.
@@ -75,7 +66,7 @@ export default function VaultPage() {
         : '/resources'
       // GET /resources returns the envelope body `{ data, pagination }`
       // (ADR-004 list-endpoint shape), not a bare array.
-      const body = await client.get<{ data: ResourceRow[] }>(path)
+      const body = await sessionRequest((client) => client.get<{ data: ResourceRow[] }>(path))
       return body.data
     },
     enabled: accessToken !== null,
