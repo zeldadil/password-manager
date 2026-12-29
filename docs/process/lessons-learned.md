@@ -149,6 +149,7 @@ handed off before claiming it's applied.
 ---
 
 ## 2026-09-29 to 2026-09-30 — ADR-007 decision process (vault-key client
+
 availability)
 
 ### 12. Two sibling designs for the same protocol, produced independently

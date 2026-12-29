@@ -427,7 +427,7 @@ written to disk, never logged (log redaction applies to tests too), and never co
 
 Aligned with ADR-002 §2.1 (`tests/` at the monorepo root; `docs/` stays user/developer documentation):
 
-```
+```text
 tests/
 ├── unit/                  # cross-cutting unit suites (app-local __tests__ live next to source)
 ├── integration/           # cross-app integration (API+DB+crypto, contracts, migrations)
@@ -479,7 +479,7 @@ credentials. A committed `.env*` file is a secret-scan failure by definition.
 
 The pipeline **order is fixed by backlog QA-001b**; each job blocks merge on failure:
 
-```
+```text
 install-lockfile → lint-typecheck → unit → integration → e2e → dependency-audit → secret-scan → build
 ```
 
@@ -591,7 +591,7 @@ not to the implementer.
 
 This card's test type is `doc-validation`, so the document itself is verified mechanically:
 
-```
+```text
 node scripts/qa/validate-docs.mjs TEST_STRATEGY.md
 ```
 

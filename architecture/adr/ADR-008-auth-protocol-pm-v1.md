@@ -59,7 +59,7 @@ key derivation of any kind in this protocol.
 
 #### 1.1 Step 1 — Argon2id
 
-```
+```text
 argon2Output = Argon2id(
     password   = masterPassword (UTF-8 bytes, not normalized — see §1.4),
     salt       = user.salt (16 bytes, from prelogin),
@@ -82,7 +82,7 @@ material (IKM) for step 2 only.
 Two independent keys are expanded from the same IKM with distinct info strings
 (RFC 5869; same construction pattern as TLS 1.3 §7.1 traffic-secret derivation):
 
-```
+```text
 vaultKey        = HKDF-SHA256(ikm = argon2Output,
                               salt = user.salt,
                               info = "pm-v1/vault-encryption-key",
@@ -107,7 +107,7 @@ the outputs comes from the distinct `info` strings, not from distinct salts.
 
 #### 1.3 Step 3 — authProof
 
-```
+```text
 authProof = HMAC-SHA256(key = authVerifierKey, message = verifierSecret)
 ```
 
@@ -157,6 +157,7 @@ One request. The master password never appears in it.
 ```
 
 **Server-side validation (all reject with 400):**
+
 - `kdfParams` must deep-equal the server's `KDF_PARAMS`. A client proposing weaker
   parameters is rejected — the client does not get to choose its own work factor.
 - `salt` exactly 16 bytes; `verifierSecret`, `authProof` exactly 32; `vaultKeyIv`
@@ -168,7 +169,7 @@ One request. The master password never appears in it.
 The server generates `serverSalt` itself (32 bytes, CSPRNG — not supplied by the
 client) and computes:
 
-```
+```text
 verifierHash = HMAC-SHA256(key = serverSalt, message = authProof)
 ```
 
@@ -231,7 +232,7 @@ does not exist because the salt changed.
 
 They are therefore derived deterministically from a server-side key:
 
-```
+```text
 fakeSalt           = HMAC-SHA256(preloginFakeKey, "pm-v1/fake-salt/"   || identifier)[0..15]
 fakeVerifierSecret = HMAC-SHA256(preloginFakeKey, "pm-v1/fake-secret/" || identifier)[0..31]
 fakeKdfParams      = KDF_PARAMS                       // byte-identical to the real ones
@@ -391,6 +392,7 @@ variant and its Q1 analysis (t_42ecc3e6 #328) are **superseded** and do not appl
 #### 6.1 Carried over unchanged
 
 From `unlock.ts` on `origin/master`:
+
 - `MAX_FAILED_ATTEMPTS = 5` consecutive failures.
 - `LOCKOUT_DURATION_MS = 15 * 60 * 1000` (15 minutes).
 - `failed_attempts` resets to 0 on success or when the lockout expires.
@@ -463,7 +465,7 @@ Each item is verifiable against this document and against `origin/master`:
 
 Same construction as unlock (§3.2 of unified spec), performed entirely in the client:
 
-```
+```text
 oldVaultKey = HKDF-SHA256(ikm=Argon2id(oldMasterPassword, user.salt, KDF_PARAMS),
                         info="pm-v1/vault-encryption-key", L=32)
 oldAuthVerifierKey = HKDF-SHA256(ikm=Argon2id(oldMasterPassword, user.salt, KDF_PARAMS),
@@ -472,7 +474,9 @@ oldAuthProof = HMAC-SHA256(key=oldAuthVerifierKey,
                          message=user.verifierSecret)
 ```
 
-The **client sends only `oldAuthProof`**; the old master password and both derived keys stay local. The server verifies with the stored `verifierHash` exactly as unlock does (`HMAC-SHA256(serverSalt, authProof)` vs `timingSafeEqual`), then proceeds only on match.
+The **client sends only `oldAuthProof`**; the old master password and both derived keys stay local. The server verifies
+with the stored `verifierHash` exactly as unlock does (`HMAC-SHA256(serverSalt, authProof)` vs `timingSafeEqual`), then
+proceeds only on match.
 
 Request shape:
 
@@ -494,8 +498,10 @@ Response on proof failure: generic `401 { "error":"Invalid credentials" }`; same
 
 After the old proof passes:
 
-1. Client derives **new** `vaultKey` from the **new** master password (same `salt`, same `KDF_PARAMS`, same info strings `"pm-v1/vault-encryption-key"`). `salt` and `kdfParams` stay the same (no rotation).
-2. Client unwraps the vault (AES-256-GCM) using the old `vaultKey`, then re-wraps the same plaintext with the new `vaultKey` (new random `vaultKeyIv` 12 B, new `vaultKeyTag` 16 B).
+1. Client derives **new** `vaultKey` from the **new** master password (same `salt`, same `KDF_PARAMS`, same info strings
+   `"pm-v1/vault-encryption-key"`). `salt` and `kdfParams` stay the same (no rotation).
+2. Client unwraps the vault (AES-256-GCM) using the old `vaultKey`, then re-wraps the same plaintext with the new
+   `vaultKey` (new random `vaultKeyIv` 12 B, new `vaultKeyTag` 16 B).
 3. Client sends the new wrapped record to the server; the server stores it, never unwrapping it.
 
 Request continuation (same endpoint, after proof succeeds):
@@ -518,10 +524,12 @@ Per Ze C3-4: `verifierSecret` is **rotated** on every password change, not kept 
 
 Who generates what:
 
-- **Client**: new random `verifierSecret` (32 B CSPRNG) and new `newAuthProof = HMAC-SHA256(authVerifierKey, newVerifierSecret)` derived from the **new** master password.
+- **Client**: new random `verifierSecret` (32 B CSPRNG) and new
+  `newAuthProof = HMAC-SHA256(authVerifierKey, newVerifierSecret)` derived from the **new** master password.
 - **Server**: new random `newServerSalt` (32 B CSPRNG) and computes `newVerifierHash = HMAC-SHA256(key=newServerSalt, message=newAuthProof)`.
 
-The server stores `newServerSalt` and `newVerifierHash`, discards `newAuthProof` (same as registration; never written, never logged, AR-2).
+The server stores `newServerSalt` and `newVerifierHash`, discards `newAuthProof` (same as registration; never written,
+never logged, AR-2).
 
 ---
 
@@ -529,7 +537,7 @@ The server stores `newServerSalt` and `newVerifierHash`, discards `newAuthProof`
 
 All updates happen in a single atomic DB transaction on the server:
 
-```
+```text
 UPDATE users SET
   verifier_secret = <new>,
   server_salt     = <new>,
@@ -542,21 +550,25 @@ UPDATE users SET
 WHERE id = <user>
 ```
 
-The old `verifierSecret` + `verifierHash` are overwritten in the same commit; there is no interval where both records or neither is present. Because `verifierSecret` rotated, any replay of an `oldAuthProof` fails (hash no longer matches).
+The old `verifierSecret` + `verifierHash` are overwritten in the same commit; there is no interval where both records or
+neither is present. Because `verifierSecret` rotated, any replay of an `oldAuthProof` fails (hash no longer matches).
 
 ---
 
 ### 5. Immediate revocation of all sessions and refresh tokens
 
-Choice kept from previous spec: **revoke everything immediately** (not a phased revocation). Implementation: per-user token-generation counter (`token_gen INTEGER NOT NULL default 0`).
+Choice kept from previous spec: **revoke everything immediately** (not a phased revocation). Implementation: per-user
+token-generation counter (`token_gen INTEGER NOT NULL default 0`).
 
-On successful password change, atomically with the update above: `token_gen = token_gen + 1`. Every JWT and refresh token carries `jti` + the user's `token_gen` at issuance; validation rejects any token whose `token_gen < current`. No separate revocation list table required; the counter makes all pre-change tokens invalid instantly.
+On successful password change, atomically with the update above: `token_gen = token_gen + 1`. Every JWT and refresh
+token carries `jti` + the user's `token_gen` at issuance; validation rejects any token whose `token_gen < current`. No
+separate revocation list table required; the counter makes all pre-change tokens invalid instantly.
 
 ---
 
 ### 6. Full flow summary (request / response)
 
-```
+```text
 POST /auth/change-password
   -> oldAuthProof verified (server: HMAC compare, timingSafeEqual)
   -> new vaultKeyEncrypted/iv/tag stored
@@ -573,10 +585,14 @@ Response:
 }
 ```
 
-No `masterPassword`, `argon2Output`, `vaultKey`, or `authVerifierKey` appears in any request or response; the server never derives or receives any of them (Option B preserved).
+No `masterPassword`, `argon2Output`, `vaultKey`, or `authVerifierKey` appears in any request or response; the server
+never derives or receives any of them (Option B preserved).
 
 ---
 
 ### 7. What a database leak allows (post-change record)
 
-Same threat statement as §5 of unified spec, applied to the new record: attacker has `salt`, `kdfParams`, `vault_key_encrypted`, `vault_key_iv`, `vault_key_tag`, `verifier_secret` (new), `server_salt` (new), `verifier_hash` (new). Cannot impersonate (invert HMAC-SHA256), cannot decrypt vault (no `vaultKey`), can mount offline brute-force at one Argon2id per guess against the new master password.
+Same threat statement as §5 of unified spec, applied to the new record: attacker has `salt`, `kdfParams`,
+`vault_key_encrypted`, `vault_key_iv`, `vault_key_tag`, `verifier_secret` (new), `server_salt` (new), `verifier_hash`
+(new). Cannot impersonate (invert HMAC-SHA256), cannot decrypt vault (no `vaultKey`), can mount offline brute-force at
+one Argon2id per guess against the new master password.

@@ -13,7 +13,7 @@ sans jamais sauter les étapes de vérification ci-dessous.**
 
 ## PR restantes, dans l'ordre à traiter
 
-```
+```text
 #40 (BE-001a: DB Migration System)
 #41 (BE-001b: Core Tables Schema)
 #42 (BE-001c: API Skeleton + OpenAPI + Health Endpoint)
@@ -89,11 +89,13 @@ sa branche supprimée, GitHub **ferme automatiquement A** sans pouvoir la rouvri
 (`gh pr reopen`/`gh api ... state=open` échouent avec "branch has been deleted").
 
 **Remède** : recréer une nouvelle PR sur `master` :
+
 ```bash
 gh pr create --base master --head <branche-de-A> \
   --title "<titre original>" \
   --body "Recreated — original PR #<N> was auto-closed by GitHub when its base branch was deleted. Supersedes #<N>."
 ```
+
 Puis reprendre la procédure standard sur le nouveau numéro de PR.
 
 ## Piège n°2 — Les checks CI affichés peuvent être périmés
@@ -110,6 +112,7 @@ Bug découvert et corrigé plusieurs fois aujourd'hui : d'anciennes branches ont
 `plugins: [react()]` (import `@vitejs/plugin-react`) dans ces configs, ce qui casse
 le typecheck avec un conflit de type `Plugin<any>` entre deux versions de `vite`
 installées en parallèle. Le fix, déjà sur `master`, est :
+
 ```ts
 export default defineConfig({
   esbuild: { jsx: 'automatic' },
@@ -117,6 +120,7 @@ export default defineConfig({
     React Testing Library ne se nettoient plus entre eux et échouent en cascade */ },
 })
 ```
+
 Si un conflit apparaît sur un de ces 3 fichiers, vérifier s'il contient encore
 `plugins: [react()]` et appliquer ce pattern **avant** de lancer les tests.
 
@@ -150,6 +154,7 @@ Un changement de `rootDir` (ex: `"."` → `"../../.."`) peut passer le `tsc --no
 (typecheck) sans erreur, alors qu'il casse le chemin d'émission réel au `build`
 (`tsc` sans `--noEmit`) — le typecheck ne suffit donc pas à détecter ce genre de
 régression. Si un conflit touche `rootDir`, vérifier :
+
 1. Est-ce que le code actuel a besoin de cet élargissement (import cross-package type
    `@shared/*`) ? Si non, garder la version de `master`.
 2. Lancer un vrai `pnpm build` (pas juste `typecheck`) pour confirmer que le chemin
@@ -181,11 +186,12 @@ fréquent sur la chaîne QA aussi, ce sera le signe qu'il faut une tâche dédi�
 durcir la regex du scanner (mot-limite/exclusion des accès de propriété) — mais ça
 reste une tâche séparée, jamais mêlée à une PR de fonctionnalité.
 
-## Piège n°8 - 
-Avant de supprimer une branche liée à un incident de sécurité, vérifier si son nom ou 
-un hash de commit précis est cité dans les commentaires de clôture d'autres cartes déjà 
-fermées (grep sur les commentaires Kanban). Une branche "morte pour sa propre tâche" 
-peut rester la preuve vérifiable d'une autre tâche déjà close. 
+## Piège n°8 -
+
+Avant de supprimer une branche liée à un incident de sécurité, vérifier si son nom ou
+un hash de commit précis est cité dans les commentaires de clôture d'autres cartes déjà
+fermées (grep sur les commentaires Kanban). Une branche "morte pour sa propre tâche"
+peut rester la preuve vérifiable d'une autre tâche déjà close.
 
 ## Piège n°9 — deux runs d'agents peuvent livrer le même scope sous deux task IDs différents
 
@@ -202,6 +208,7 @@ qu'elles ne se recouvrent pas en substance — pas seulement après coup quand u
 kanban ne colle plus à la PR réelle.
 
 ## Piège n°10 — un écart de nombre de fichiers (pattern Piège n°5) doit être expliqué
+
 ## fichier par fichier AVANT le merge, pas après
 
 Constaté sur PR #53 → #54 (BE-002a/BE-002b) : la PR d'origine (#53, branche stale
@@ -221,6 +228,7 @@ squash-merge) touche sensiblement moins de fichiers que la PR/branche d'origine 
 remplace, faire un diff fichier par fichier de CHAQUE fichier de la branche d'origine
 contre `master` actuel — au même niveau de priorité que typecheck/test/build — **avant**
 de push et merger, pas après. Classer chaque fichier explicitement :
+
 - identique à master → correctement exclu ;
 - master plus récent/complet (fix déjà mergé, meilleure version) → correctement exclu,
   mais noter POURQUOI (quel PR/commit a apporté le fix) ;
@@ -243,7 +251,7 @@ continue de fonctionner normalement pendant ce temps.
 fonction `block_task`, ligne ~3208) : la transition SQL est explicitement
 `WHERE status IN ('running', 'ready')` — bloquer une tâche `todo`/`triage` n'est tout
 simplement pas un chemin de code supporté, ce n'est pas un bug/une régression d'environnement.
-Effet de bord à connaître : même quand la transition échoue, le commentaire "BLOCKED: <raison>"
+Effet de bord à connaître : même quand la transition échoue, le commentaire "BLOCKED: \<raison>"
 est quand même posté (auteur `default`) avant l'échec — donc un `cannot block` peut laisser un
 commentaire trompeur sur la tâche ; le corriger avec un commentaire de suivi si ça arrive.
 
@@ -252,9 +260,11 @@ commentaire trompeur sur la tâche ; le corriger avec un commentaire de suivi si
 `recompute_ready`/`claim_task`/`_parents_satisfied` du même fichier — une tâche `todo` ne peut
 JAMAIS passer à `ready` tant que tous ses parents ne sont pas `done`/`archived`, et `claim_task`
 revérifie ça de façon atomique même si `ready` était atteint par un autre chemin) :
+
 ```bash
 hermes kanban link <id-de-la-tâche-bloquante> <id-de-la-tâche-à-bloquer>
 ```
+
 `block` reste correct pour une tâche déjà `ready`/`running` (ex. un crash actif qu'on veut
 figer côté humain) — c'est seulement le cas `todo`/`triage` qui n'est pas supporté.
 
@@ -273,6 +283,7 @@ que par l'humain.
 
 **Une carte "humain seulement" doit être créée `blocked` (pas juste sans
 assignee) :**
+
 ```bash
 # 1. Créer normalement
 hermes kanban create "..." --json
@@ -281,6 +292,7 @@ hermes kanban block <id> "raison" --kind needs_input
 # 3. Puis désassigner (au cas où default_assignee ait déjà agi entre 1 et 2) :
 hermes kanban assign <id> none
 ```
+
 `block_task` transitionne `ready`/`running` → `blocked` (voir Piège n°11) — un
 blocage `needs_input` est sticky (`recompute_ready` ne le relève jamais tout
 seul, seul un `kanban unblock` explicite le fait) et n'est pas concerné par
@@ -291,9 +303,11 @@ jamais repasser par `ready` (donc sans risque que `default_assignee` la
 rattrape entre-temps) : `complete_task` accepte directement une tâche
 `blocked` (`WHERE status IN ('running', 'ready', 'blocked', 'review')`) — pas
 besoin d'`unblock` avant :
+
 ```bash
 hermes kanban complete <id> --summary "<ce qui a été approuvé et pourquoi>"
 ```
+
 Testé sur une carte jetable le 30/09 : `blocked` → `done` directement, aucun
 passage intermédiaire par `ready`. Ne PAS faire `hermes kanban unblock` avant
 `complete` sur ce genre de carte — ça réintroduit exactement la fenêtre de
@@ -329,6 +343,7 @@ done < /tmp/codes.txt
 
 Et pour les tâches `done` sans code produit dans le titre (incidents, fixes de gate),
 vérifier séparément qu'elles ne cachent pas du travail non mergé :
+
 ```bash
 sqlite3 ~/.hermes/kanban.db "SELECT id, title FROM tasks WHERE status='done';" | \
   grep -vE '\|[A-Z]+-[0-9]+[a-z]?[: ]'

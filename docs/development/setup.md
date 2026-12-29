@@ -164,7 +164,7 @@ The V1 development database is a single **SQLite file**. There is no database
 server to start, so you do not need `docker compose up`. The migration command in
 §5 creates the file. With the default `DATABASE_URL`, the file is:
 
-```
+```text
 apps/services/api/dev.db
 ```
 
@@ -194,7 +194,7 @@ pnpm --filter @password-manager/api migrate
 
 Expected output (last line):
 
-```
+```text
 [migrate] All migrations applied successfully.
 ```
 
@@ -244,7 +244,7 @@ pnpm dev
 This runs the `dev` script of every workspace package in parallel. In watch mode,
 both apps reload on file changes. Expected output (abridged):
 
-```
+```text
 Scope: 5 of 6 workspace projects
 apps/web dev$ vite
 apps/services/api dev$ tsx watch src/index.ts
@@ -321,6 +321,8 @@ documentation is not part of this guide.
 
 With `pnpm dev` running (§7.1), open a **second terminal**. All values are
 synthetic.
+
+<!-- markdownlint-disable MD036 -- bold lead-ins of the checklist steps, not headings -->
 
 **1. API health**
 
@@ -418,6 +420,8 @@ reports a failing global setup, and the test files are fine. Fix: check `node --
 `PATH=/usr/bin:$PATH pnpm test` when `/usr/bin/node` is Node 22.
 
 **7. E2E smoke test (Playwright)**
+
+<!-- markdownlint-enable MD036 -->
 
 Install the browsers once. `--with-deps` also installs the operating-system
 libraries the browsers need. On Linux it uses `sudo apt-get`:

@@ -10,11 +10,16 @@
 
 ## 1. Purpose and Scope
 
-This document establishes the **overall architecture** of the Secure Password Manager: monorepo layout, service/app boundaries, data flow, cryptographic boundaries, and the extension bridge contract. It is the architectural foundation that all downstream implementation tasks (BE-001, FE-001, BR-001, etc.) build on.
+This document establishes the **overall architecture** of the Secure Password Manager: monorepo layout, service/app
+boundaries, data flow, cryptographic boundaries, and the extension bridge contract. It is the architectural foundation
+that all downstream implementation tasks (BE-001, FE-001, BR-001, etc.) build on.
 
-It does **not** define the detailed data model (ADR-003), the full API contract (ADR-004), or the extension bridge message protocol (ADR-005) — those are separate ADRs that refine this document. This ADR establishes the boundaries and contracts those ADRs must stay within.
+It does **not** define the detailed data model (ADR-003), the full API contract (ADR-004), or the extension bridge
+message protocol (ADR-005) — those are separate ADRs that refine this document. This ADR establishes the boundaries and
+contracts those ADRs must stay within.
 
-**Scope:** Sections 2–6 below cover the monorepo layout, service boundaries, data flow, crypto boundaries, and extension bridge contract — the five items in the task acceptance criteria.
+**Scope:** Sections 2–6 below cover the monorepo layout, service boundaries, data flow, crypto boundaries, and extension
+bridge contract — the five items in the task acceptance criteria.
 
 ---
 
@@ -22,9 +27,11 @@ It does **not** define the detailed data model (ADR-003), the full API contract 
 
 ### 2.1 Directory Structure
 
-The repository is a single TypeScript monorepo using `pnpm` workspaces (per PROJECT_BRIEF.md Section 5). The layout groups by **application** (`apps/`) and **shared packages** (`packages/`), with a clear boundary between what is shared and what is app-specific.
+The repository is a single TypeScript monorepo using `pnpm` workspaces (per PROJECT_BRIEF.md Section 5). The layout
+groups by **application** (`apps/`) and **shared packages** (`packages/`), with a clear boundary between what is shared
+and what is app-specific.
 
-```
+```text
 password-manager/
 ├── apps/
 │   ├── web/                    # React 18 + TypeScript + Vite — Web UI
@@ -65,10 +72,18 @@ password-manager/
 
 ### 2.3 Why This Layout
 
-- **Shared contract in one place.** `packages/shared` is the single source of truth for message types, entity shapes, and validation rules. Both the Web UI and the Firefox extension import from it, which keeps the extension bridge contract consistent (ADR-005).
-- **Separation of concerns.** Each `apps/` subdirectory is a self-contained deployable/runtime unit. The API, web, and extension can be built, tested, and deployed independently — important for a self-hosted product where the operator may want to update the extension without touching the API.
-- **Crypto isolation.** The planned `packages/crypto/` sits at the monorepo root (not inside any app) so that it can be reviewed as a single security boundary. No app may bypass it. This is an **original decision** for our project — Passbolt does not have an equivalent isolated crypto package in its PHP stack (see Section 8).
-- **Explicit non-sharing.** Nothing in `apps/web/` may be imported by the extension, and vice versa. The only shared layer is `packages/shared` (types + contracts) and, later, `packages/crypto` (audited primitives). This prevents accidental coupling between the web bundle and the extension bundle.
+- **Shared contract in one place.** `packages/shared` is the single source of truth for message types, entity shapes,
+  and validation rules. Both the Web UI and the Firefox extension import from it, which keeps the extension bridge
+  contract consistent (ADR-005).
+- **Separation of concerns.** Each `apps/` subdirectory is a self-contained deployable/runtime unit. The API, web, and
+  extension can be built, tested, and deployed independently — important for a self-hosted product where the operator
+  may want to update the extension without touching the API.
+- **Crypto isolation.** The planned `packages/crypto/` sits at the monorepo root (not inside any app) so that it can be
+  reviewed as a single security boundary. No app may bypass it. This is an **original decision** for our project —
+  Passbolt does not have an equivalent isolated crypto package in its PHP stack (see Section 8).
+- **Explicit non-sharing.** Nothing in `apps/web/` may be imported by the extension, and vice versa. The only shared
+  layer is `packages/shared` (types + contracts) and, later, `packages/crypto` (audited primitives). This prevents
+  accidental coupling between the web bundle and the extension bundle.
 
 ---
 
@@ -78,7 +93,7 @@ password-manager/
 
 The product has three runtime units, each with a distinct responsibility:
 
-```
+```text
 ┌─────────────────────┐     ┌─────────────────────┐     ┌─────────────────────┐
 │  apps/web/          │     │  apps/services/api/ │     │  apps/browser-      │
 │  React 18 + Vite    │     │  Node + Fastify     │     │  firefox/           │
@@ -95,25 +110,39 @@ The product has three runtime units, each with a distinct responsibility:
 ```
 
 **1. Web UI (`apps/web/`)**
+
 - Serves the user-facing React application.
 - Handles authentication UI (login, unlock), vault UI, resource/folder/tag management, password generator.
 - Holds the master password transiently in memory during login/unlock only (never persisted, never sent to analytics).
-- After unlock, stores the **vault key** in browser memory (React state / JS heap) for client-side decryption of vault data received from the API. The vault key is never written to `localStorage`, `sessionStorage`, or `IndexedDB`.
+- After unlock, stores the **vault key** in browser memory (React state / JS heap) for client-side decryption of vault
+  data received from the API. The vault key is never written to `localStorage`, `sessionStorage`, or `IndexedDB`.
 - Communicates with the API over HTTPS REST using the typed fetch wrapper (FE-001f).
 - Communicates with the extension via `postMessage` (Section 6) for lock-state sync and autofill orchestration.
 
 **2. Backend API (`apps/services/api/`)**
+
 - Serves the REST API (OpenAPI 3.1, ADR-004).
 - Owns the database and all schema migrations.
-- Handles registration, unlock (KDF + vault key derivation), lock, session management (JWT + refresh token), resource/folder/tag CRUD, search, permissions.
-- **Zero-knowledge boundary:** The API never stores or sees plaintext secrets. It stores encrypted vault data (AEAD ciphertext + nonce + tag) and the encrypted vault key (`{ kdfParams, salt, vaultKeyEncrypted, iv, tag }` per SEC-001 Decision 3).
-- Holds the decrypted vault key **in process memory only** during an active session (SEC-001 Decision 6). On lock or process restart, the vault key is lost.
-- Does **not** perform KDF or AEAD on behalf of the client for normal vault operations — that is the client's responsibility. The API's crypto role is limited to: (a) KDF at unlock to recover the vault key (so it can serve decrypted data to API clients that hold the key, if any), and (b) AEAD for backup export (if server-side backup is chosen). For the MVP web flow, the API stores ciphertext and the web client decrypts.
+- Handles registration, unlock (KDF + vault key derivation), lock, session management (JWT + refresh token),
+  resource/folder/tag CRUD, search, permissions.
+- **Zero-knowledge boundary:** The API never stores or sees plaintext secrets. It stores encrypted vault data (AEAD
+  ciphertext + nonce + tag) and the encrypted vault key (`{ kdfParams, salt, vaultKeyEncrypted, iv, tag }` per SEC-001
+  Decision 3).
+- Holds the decrypted vault key **in process memory only** during an active session (SEC-001 Decision 6). On lock or
+  process restart, the vault key is lost.
+- Does **not** perform KDF or AEAD on behalf of the client for normal vault operations — that is the client's
+  responsibility. The API's crypto role is limited to: (a) KDF at unlock to recover the vault key (so it can serve
+  decrypted data to API clients that hold the key, if any), and (b) AEAD for backup export (if server-side backup is
+  chosen). For the MVP web flow, the API stores ciphertext and the web client decrypts.
 
 **3. Firefox WebExtension (`apps/browser-firefox/`)**
+
 - Manifest V3, background service worker, content scripts, popup.
-- Minimal permissions: `activeTab`, `scripting`, `storage` (for extension settings only — never the vault key), plus host permission for the API domain only.
-- **No cryptographic operations.** Does not run KDF, AEAD, or any crypto. The vault key, if held in the extension for offline autofill, lives in the background worker's memory only — never in `browser.storage.local` or any persistent store (SEC-001 Decision 9, BR-002e).
+- Minimal permissions: `activeTab`, `scripting`, `storage` (for extension settings only — never the vault key), plus
+  host permission for the API domain only.
+- **No cryptographic operations.** Does not run KDF, AEAD, or any crypto. The vault key, if held in the extension for
+  offline autofill, lives in the background worker's memory only — never in `browser.storage.local` or any persistent
+  store (SEC-001 Decision 9, BR-002e).
 - Content scripts detect login forms and relay messages to the background worker. They do not hold secrets.
 - Communicates with the web app via `postMessage` with strict origin validation (Section 6).
 
@@ -132,9 +161,14 @@ The product has three runtime units, each with a distinct responsibility:
 
 ### 3.3 Communication Between Units
 
-- **Web UI ↔ API:** HTTPS REST with envelope format (ADR-004). JWT access token in `Authorization` header; refresh token in HttpOnly cookie. No plaintext secrets in URLs or query params (AR-2).
-- **Web UI ↔ Extension:** `postMessage` with origin validation (Section 6). Used for lock-state sync and autofill orchestration only. No secrets pass through this channel — the extension either fetches encrypted data from the API itself, or the web app sends only `{username, password}` after decryption (BR-002c).
-- **Extension ↔ API:** HTTPS REST directly from the background worker (using the API domain host permission). The extension authenticates with the same JWT flow as the web UI (BR-002b unlock flow handles the case where the vault is locked).
+- **Web UI ↔ API:** HTTPS REST with envelope format (ADR-004). JWT access token in `Authorization` header; refresh token
+  in HttpOnly cookie. No plaintext secrets in URLs or query params (AR-2).
+- **Web UI ↔ Extension:** `postMessage` with origin validation (Section 6). Used for lock-state sync and autofill
+  orchestration only. No secrets pass through this channel — the extension either fetches encrypted data from the API
+  itself, or the web app sends only `{username, password}` after decryption (BR-002c).
+- **Extension ↔ API:** HTTPS REST directly from the background worker (using the API domain host permission). The
+  extension authenticates with the same JWT flow as the web UI (BR-002b unlock flow handles the case where the vault is
+  locked).
 
 ---
 
@@ -142,7 +176,7 @@ The product has three runtime units, each with a distinct responsibility:
 
 ### 4.1 Registration Flow
 
-```
+```text
 User (Web UI)
   │
   │ 1. Enter master password (type=password, autocomplete=off)
@@ -172,11 +206,13 @@ Web UI
   │10. Show "registration complete" — user must now log in to unlock
 ```
 
-**Key property:** The server never stores the master password. The vault key is derived once and stored only in encrypted form. (Inspired by Passbolt's master-password+KDF auth flow, ADR-001 Section 7 — but using symmetric KDF instead of OpenPGP; explicit flag below.)
+**Key property:** The server never stores the master password. The vault key is derived once and stored only in
+encrypted form. (Inspired by Passbolt's master-password+KDF auth flow, ADR-001 Section 7 — but using symmetric KDF
+instead of OpenPGP; explicit flag below.)
 
 ### 4.2 Unlock / Login Flow
 
-```
+```text
 User (Web UI)
   │
   │ 1. Enter master password
@@ -226,7 +262,7 @@ Web UI
 
 ### 4.3 Vault Data Flow (per-session)
 
-```
+```text
 Backend API (holds encrypted vault in DB)
   │
   │  GET /resources?include=tags,folder,permissions
@@ -254,7 +290,7 @@ User
 
 ### 4.4 Lock Flow
 
-```
+```text
 User clicks Lock (or auto-lock timeout)
   │
   ▼
@@ -274,7 +310,7 @@ Extension (if active) → receives lock-state change via postMessage (Section 6)
 
 ### 4.5 Extension Autofill Data Flow (high-level)
 
-```
+```text
 Web page with login form
   │
   │  content script detects form → injects icon
@@ -315,9 +351,11 @@ Full details in ADR-005 (Extension Bridge Protocol) and BR-002.
 
 ### 5.1 The Crypto Boundary Definition
 
-The **cryptographic boundary** is the set of code paths that touch KDF, AEAD, key material, nonce/IV, or authentication tags. Everything outside this boundary deals only with ciphertext (opaque blobs) or plaintext that has already been decrypted in memory.
+The **cryptographic boundary** is the set of code paths that touch KDF, AEAD, key material, nonce/IV, or authentication
+tags. Everything outside this boundary deals only with ciphertext (opaque blobs) or plaintext that has already been
+decrypted in memory.
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    CRYPTO BOUNDARY                           │
 │  (code paths that must pass AR-1 through AR-6 + code review)│
@@ -334,20 +372,25 @@ The **cryptographic boundary** is the set of code paths that touch KDF, AEAD, ke
 └─────────────────────────────────────────────────────────────┘
 ```
 
-**Everything outside this boundary** (API routes, UI components, content scripts, message handlers) treats ciphertext as an opaque base64 string. It never inspects, modifies, or re-computes cryptographic material.
+**Everything outside this boundary** (API routes, UI components, content scripts, message handlers) treats ciphertext as
+an opaque base64 string. It never inspects, modifies, or re-computes cryptographic material.
 
 ### 5.2 Location in the Monorepo
 
-When `packages/crypto/` is created (gated by SEC-001 sign-off + code review), it will contain the only code in the entire monorepo that calls the underlying crypto library. Apps import from `packages/crypto` — they do not import `node:crypto` or `crypto.subtle` directly. This is an **original decision** for our project: it centralizes the crypto surface for review (AR-6) and prevents accidental direct crypto calls in app code.
+When `packages/crypto/` is created (gated by SEC-001 sign-off + code review), it will contain the only code in the
+entire monorepo that calls the underlying crypto library. Apps import from `packages/crypto` — they do not import
+`node:crypto` or `crypto.subtle` directly. This is an **original decision** for our project: it centralizes the crypto
+surface for review (AR-6) and prevents accidental direct crypto calls in app code.
 
-```
+```text
 apps/web/           → imports from packages/crypto (client-side: Web Crypto via wrapper)
 apps/browser-firefox/ → imports from packages/crypto (extension: Web Crypto via wrapper)
 apps/services/api/  → imports from packages/crypto (server-side: Node crypto via wrapper)
 packages/crypto/    → the only place that touches crypto.subtle / node:crypto / argon2 bindings
 ```
 
-Each app's bundle includes only the crypto wrapper it needs (client-side uses Web Crypto; server-side uses Node crypto). The extension never includes Node-crypto code.
+Each app's bundle includes only the crypto wrapper it needs (client-side uses Web Crypto; server-side uses Node crypto).
+The extension never includes Node-crypto code.
 
 ### 5.3 What the Crypto Boundary Must Guarantee (from SEC-001)
 
@@ -367,22 +410,33 @@ Each app's bundle includes only the crypto wrapper it needs (client-side uses We
 
 ### 5.4 Library Choices (from SEC-001)
 
-- **KDF:** `argon2` binding (Node) / Argon2id via Web Crypto-compatible binding (client). Must use a well-maintained audited binding, not a JS re-implementation. (SEC-001 Decision 1)
-- **AEAD:** Node.js `crypto` (server) / Web Crypto `crypto.subtle` (browser + extension). AES-256-GCM. (SEC-001 Decision 2)
+- **KDF:** `argon2` binding (Node) / Argon2id via Web Crypto-compatible binding (client). Must use a well-maintained
+  audited binding, not a JS re-implementation. (SEC-001 Decision 1)
+- **AEAD:** Node.js `crypto` (server) / Web Crypto `crypto.subtle` (browser + extension). AES-256-GCM. (SEC-001
+  Decision 2)
 - **RNG:** `crypto.randomBytes` (Node) / `crypto.getRandomValues` (Web). Never `Math.random`. (SEC-001 Decision 4)
 
-**No new library choices are made in this ADR.** ADR-002 records the boundary and the requirement that all crypto flows through `packages/crypto` using the audited primitives listed above. Specific library versions and parameter tuning are deferred to BE-002a (KDF) and BE-003a (AEAD), each of which will have its own implementation ADR or PR description that references SEC-001.
+**No new library choices are made in this ADR.** ADR-002 records the boundary and the requirement that all crypto flows
+through `packages/crypto` using the audited primitives listed above. Specific library versions and parameter tuning are
+deferred to BE-002a (KDF) and BE-003a (AEAD), each of which will have its own implementation ADR or PR description that
+references SEC-001.
 
 ### 5.5 Extension Crypto Boundary (Special Case)
 
-The Firefox extension is a **separate crypto boundary** because it runs in a different runtime (browser extension context, not Node) and has a different threat model (malicious web pages, malicious extensions, content script abuse).
+The Firefox extension is a **separate crypto boundary** because it runs in a different runtime (browser extension
+context, not Node) and has a different threat model (malicious web pages, malicious extensions, content script abuse).
 
 Per SEC-001 Decision 9:
+
 - The extension does **not** perform KDF or AEAD. Period.
 - The vault key, if held in the extension, is in the background worker's memory only.
-- The extension's only crypto-adjacent responsibility is: receiving a decrypted `{username, password}` pair from the background worker and passing it to the content script — and even that is orchestration, not crypto.
+- The extension's only crypto-adjacent responsibility is: receiving a decrypted `{username, password}` pair from the
+  background worker and passing it to the content script — and even that is orchestration, not crypto.
 
-This means `packages/crypto` **is not imported by the extension** in the MVP. The extension's message contract (ADR-005) is a separate boundary from the crypto boundary. The two meet only at the point where the web app (or API) has already decrypted the secret and the extension receives the plaintext `{username, password}` pair — and even then, the extension never stores it.
+This means `packages/crypto` **is not imported by the extension** in the MVP. The extension's message contract (ADR-005)
+is a separate boundary from the crypto boundary. The two meet only at the point where the web app (or API) has already
+decrypted the secret and the extension receives the plaintext `{username, password}` pair — and even then, the extension
+never stores it.
 
 ---
 
@@ -390,21 +444,27 @@ This means `packages/crypto` **is not imported by the extension** in the MVP. Th
 
 ### 6.1 What the Bridge Is
 
-The **extension bridge** is the communication channel between the Web UI (`apps/web/`) and the Firefox WebExtension (`apps/browser-firefox/`). It is **not** a REST API — it is a `postMessage` channel (with a SameSite=Strict cookie fallback for lock-state sync, per SEC-001 Decision 9).
+The **extension bridge** is the communication channel between the Web UI (`apps/web/`) and the Firefox WebExtension
+(`apps/browser-firefox/`). It is **not** a REST API — it is a `postMessage` channel (with a SameSite=Strict cookie
+fallback for lock-state sync, per SEC-001 Decision 9).
 
 The bridge has two responsibilities:
-1. **Lock-state sync:** The extension needs to know whether the vault is locked so it can decide whether to allow autofill/search.
-2. **Autofill orchestration:** The extension notifies the web app when it has detected a login form and needs the user to select a credential; the web app may surface a UI to help.
 
-**The bridge does not carry secrets.** The extension fetches encrypted data from the API directly (authenticated with its own JWT session). The bridge carries only lock state and orchestration signals.
+1. **Lock-state sync:** The extension needs to know whether the vault is locked so it can decide whether to allow autofill/search.
+2. **Autofill orchestration:** The extension notifies the web app when it has detected a login form and needs the user
+   to select a credential; the web app may surface a UI to help.
+
+**The bridge does not carry secrets.** The extension fetches encrypted data from the API directly (authenticated with
+its own JWT session). The bridge carries only lock state and orchestration signals.
 
 ### 6.2 Message Types
 
-The message types are defined in `packages/shared/` so that both the web app and the extension import the same types. This is the **only** shared layer between the web app and the extension (per Section 2.3).
+The message types are defined in `packages/shared/` so that both the web app and the extension import the same types.
+This is the **only** shared layer between the web app and the extension (per Section 2.3).
 
 | Message type | Direction | Purpose | Payload (synthetic example) |
 |---|---|---|---|
-| `LOCK_STATE_CHANGED` | Web → Extension | Notify extension that vault locked/unlocked | `{ state: "locked" | "unlocked", ts: number }` |
+| `LOCK_STATE_CHANGED` | Web → Extension | Notify extension that vault locked/unlocked | `{ state: "locked" \| "unlocked", ts: number }` |
 | `AUTOFILL_REQUEST` | Extension → Web | Extension detected a login form, asks web to surface credential selection (optional — extension may handle alone) | `{ url: "https://example.test/login", fieldSelector: "string" }` |
 | `AUTOFILL_RESPONSE` | Web → Extension | Web returns selected credential (already decrypted by web, sent as `{username, password}` only) — OR extension handles alone and this is not used | `{ username: "testuser", password: "generated-password-test" }` |
 | `VAULT_SEARCH` | Extension → Web (optional) | Extension asks web to search vault (web queries API, returns filtered list) | `{ query: "example" }` |
@@ -417,44 +477,62 @@ The message types are defined in `packages/shared/` so that both the web app and
 Per SEC-001 Decision 9 and BR-002d:
 
 **Extension side (background worker):**
+
 - Only accepts `postMessage` from the web app's exact origin (e.g., `https://vault.example.test`).
 - Rejects any message from an unexpected origin silently (no error, no log of the origin that might leak info).
 - Additionally validates that the message type is one of the known types from `packages/shared` — unknown types are dropped.
 
 **Web app side:**
-- Only sends `postMessage` to the extension's `moz-extension://` URL (obtained via `browser.runtime` API or a known extension ID).
+
+- Only sends `postMessage` to the extension's `moz-extension://` URL (obtained via `browser.runtime` API or a known
+  extension ID).
 - Does not trust any response from the extension without verifying the response's `source` is the extension.
 
-**Fallback (lock-state only):** If `postMessage` is unavailable (e.g., extension not installed, messaging blocked), the web app sets a `SameSite=Strict; Secure; HttpOnly` cookie with the lock state, and the extension reads it via `browser.cookies`. This is **less secure** (any extension with cookie permission could read it) and is a fallback only — `postMessage` with origin check is the primary mechanism. (SEC-001 Decision 9)
+**Fallback (lock-state only):** If `postMessage` is unavailable (e.g., extension not installed, messaging blocked), the
+web app sets a `SameSite=Strict; Secure; HttpOnly` cookie with the lock state, and the extension reads it via
+`browser.cookies`. This is **less secure** (any extension with cookie permission could read it) and is a fallback only —
+`postMessage` with origin check is the primary mechanism. (SEC-001 Decision 9)
 
 ### 6.4 Permission Model for the Bridge
 
 The bridge does not introduce new permissions — it operates within the existing permission model:
 
-- The extension has host permission for the API domain only (not `<all_urls>`). It can fetch encrypted vault data from the API, but it cannot fetch from arbitrary sites.
-- The content script runs on pages the user visits. It detects forms but does not have access to the vault key (which is in the background worker). It cannot decrypt anything.
-- The web app does not grant the extension any API access beyond what the extension's own JWT session provides. The bridge is not an auth channel.
+- The extension has host permission for the API domain only (not `<all_urls>`). It can fetch encrypted vault data from
+  the API, but it cannot fetch from arbitrary sites.
+- The content script runs on pages the user visits. It detects forms but does not have access to the vault key (which is
+  in the background worker). It cannot decrypt anything.
+- The web app does not grant the extension any API access beyond what the extension's own JWT session provides. The
+  bridge is not an auth channel.
 
 ### 6.5 Autofill Flow (Bridge-Ordered)
 
-This is the controlled autofill flow that the bridge enables. Full implementation in BR-003; this section records the architectural contract.
+This is the controlled autofill flow that the bridge enables. Full implementation in BR-003; this section records the
+architectural contract.
 
-1. **Form detected:** Content script detects a login form (username + password fields) on a page. Injects an icon next to the form.
+1. **Form detected:** Content script detects a login form (username + password fields) on a page. Injects an icon next
+   to the form.
 2. **User invokes:** User clicks the icon (explicit user action — no auto-detect auto-fill). Popup opens.
-3. **Popup shows candidates:** Popup queries the API (authenticated) for resources matching the page's URL. Shows list (or single resource).
+3. **Popup shows candidates:** Popup queries the API (authenticated) for resources matching the page's URL. Shows list
+   (or single resource).
 4. **User selects:** User clicks a resource in the popup.
-5. **Background worker decrypts:** Background worker fetches the encrypted secret from the API, decrypts it with the vault key (in memory), extracts `{username, password}`.
-6. **Fill on click:** Background worker sends `{username, password}` to the content script. Content script fills the form fields. **No automatic fill** — the user must click to fill.
+5. **Background worker decrypts:** Background worker fetches the encrypted secret from the API, decrypts it with the
+   vault key (in memory), extracts `{username, password}`.
+6. **Fill on click:** Background worker sends `{username, password}` to the content script. Content script fills the
+   form fields. **No automatic fill** — the user must click to fill.
 7. **Clear after fill:** The `{username, password}` pair is cleared from the content script's memory after fill (not persisted).
 
-The bridge message `AUTOFILL_REQUEST`/`AUTOFILL_RESPONSE` is used only if the web app surfaces a credential-selection UI; the extension may handle the entire flow itself without web app involvement. The architectural contract is that **both paths are supported** and the message types exist in `packages/shared` regardless.
+The bridge message `AUTOFILL_REQUEST`/`AUTOFILL_RESPONSE` is used only if the web app surfaces a credential-selection
+UI; the extension may handle the entire flow itself without web app involvement. The architectural contract is that
+**both paths are supported** and the message types exist in `packages/shared` regardless.
 
 ### 6.6 What the Bridge Must NOT Do
 
 - Carry the master password, vault key, or any ciphertext between web app and extension.
 - Allow the extension to trigger autofill without explicit user action.
-- Allow the content script to access the vault key or any decrypted secret (it only receives `{username, password}` after the background worker has decrypted).
-- Allow any origin other than the web app's origin (extension side) or the extension's `moz-extension://` URL (web side) to send or receive bridge messages.
+- Allow the content script to access the vault key or any decrypted secret (it only receives `{username, password}`
+  after the background worker has decrypted).
+- Allow any origin other than the web app's origin (extension side) or the extension's `moz-extension://` URL (web side)
+  to send or receive bridge messages.
 
 ### 6.7 Bridge vs. API: Clear Separation
 
@@ -470,7 +548,7 @@ The bridge message `AUTOFILL_REQUEST`/`AUTOFILL_RESPONSE` is used only if the we
 
 ## 7. Data Flow Summary Diagram (text)
 
-```
+```text
                        ┌─────────────┐
                        │   User      │
                        └──────┬──────┘
@@ -511,7 +589,9 @@ Extension bridge (separate channel):
 
 ## 8. Passbolt-Inspired vs. Original Decisions
 
-Per the IP boundary rule (PROJECT_BRIEF.md Section 4, ADR-001 Section 1), this ADR explicitly flags each architectural decision as **inspired by Passbolt** (studied from Passbolt's public docs/repo, adapted to our architecture) or **original** (our own design, not derived from Passbolt).
+Per the IP boundary rule (PROJECT_BRIEF.md Section 4, ADR-001 Section 1), this ADR explicitly flags each architectural
+decision as **inspired by Passbolt** (studied from Passbolt's public docs/repo, adapted to our architecture) or
+**original** (our own design, not derived from Passbolt).
 
 ### 8.1 Decisions Inspired by Passbolt (with adaptation noted)
 
@@ -540,7 +620,8 @@ Per the IP boundary rule (PROJECT_BRIEF.md Section 4, ADR-001 Section 1), this A
 
 ### 8.3 Decisions Explicitly Rejected from Passbolt (cross-reference ADR-001)
 
-See ADR-001 Section "Patterns NOT Adopted" for the full list. The most architecturally significant rejections for this ADR are:
+See ADR-001 Section "Patterns NOT Adopted" for the full list. The most architecturally significant rejections for this
+ADR are:
 
 - **OpenPGP/GPGAuth** → we use symmetric AEAD (SEC-001).
 - **Server-side keyring recovery** → we use a user-managed recovery kit (SEC-001 Decision 7).
@@ -555,24 +636,38 @@ See ADR-001 Section "Patterns NOT Adopted" for the full list. The most architect
 
 - Clear separation between web, API, and extension — each can be developed, tested, and deployed independently.
 - Single source of truth for shared types (`packages/shared/`) — reduces drift between web and extension message contracts.
-- Isolated crypto package (`packages/crypto/`) — concentrates the security surface for review (AR-6) and prevents accidental direct crypto calls in app code.
-- Bridge contract defined upfront (message types in `packages/shared/`) — web and extension teams can work in parallel against the contract.
+- Isolated crypto package (`packages/crypto/`) — concentrates the security surface for review (AR-6) and prevents
+  accidental direct crypto calls in app code.
+- Bridge contract defined upfront (message types in `packages/shared/`) — web and extension teams can work in parallel
+  against the contract.
 - Every Passbolt-inspired decision is flagged, reducing AGPLv3 contamination risk (QA can scan for Passbolt code/schemas/config).
 
 ### 9.2 Negative / Risks
 
-- The `packages/crypto/` isolation relies on discipline — nothing prevents an implementor from importing `node:crypto` directly in app code. AR-6 (code review gate) + lint rules in CI must enforce this. DOC-001e (doc policy + validation CI) should include a lint rule that bans direct crypto imports outside `packages/crypto/`.
-- The web client-side vs. server-side decryption decision (Section 4.2, option A/B) is unresolved. If option A (server decrypts for web) is chosen, the zero-knowledge property for the web flow is weakened — the server sees plaintext briefly. This must be decided explicitly in BE-002a with QA sign-off.
-- The extension bridge fallback (SameSite=Strict cookie for lock-state) is less secure than `postMessage`. If the primary `postMessage` path is reliable (it should be for a self-hosted app where the user has installed the extension), the fallback may never be used — but it must still be implemented per SEC-001 Decision 9.
-- `packages/crypto/` is not created in this ADR's scope — it is gated by SEC-001 sign-off. Until it exists, apps must not perform any crypto. This means the earliest crypto work (BE-002a) must create `packages/crypto/` as part of its deliverable, or reference a plan to create it.
+- The `packages/crypto/` isolation relies on discipline — nothing prevents an implementor from importing `node:crypto`
+  directly in app code. AR-6 (code review gate) + lint rules in CI must enforce this. DOC-001e (doc policy + validation
+  CI) should include a lint rule that bans direct crypto imports outside `packages/crypto/`.
+- The web client-side vs. server-side decryption decision (Section 4.2, option A/B) is unresolved. If option A (server
+  decrypts for web) is chosen, the zero-knowledge property for the web flow is weakened — the server sees plaintext
+  briefly. This must be decided explicitly in BE-002a with QA sign-off.
+- The extension bridge fallback (SameSite=Strict cookie for lock-state) is less secure than `postMessage`. If the
+  primary `postMessage` path is reliable (it should be for a self-hosted app where the user has installed the
+  extension), the fallback may never be used — but it must still be implemented per SEC-001 Decision 9.
+- `packages/crypto/` is not created in this ADR's scope — it is gated by SEC-001 sign-off. Until it exists, apps must
+  not perform any crypto. This means the earliest crypto work (BE-002a) must create `packages/crypto/` as part of its
+  deliverable, or reference a plan to create it.
 
 ### 9.3 Downstream Impact
 
-- **ADR-003 (Data Model):** Must define schemas that fit the service boundaries in Section 3 — user, vault, resource, folder, tag, permission, group — and reference ADR-001 for resource/secret split and permission-mask patterns.
-- **ADR-004 (API Contract):** Must use the envelope format from Section 3.2 (Passbolt-inspired), reference ADR-001, and define OpenAPI 3.1 spec skeleton.
-- **ADR-005 (Extension Bridge Protocol):** Must define the message types from Section 6.2 in full detail, origin validation rules from Section 6.3, and reference ADR-001.
+- **ADR-003 (Data Model):** Must define schemas that fit the service boundaries in Section 3 — user, vault, resource,
+  folder, tag, permission, group — and reference ADR-001 for resource/secret split and permission-mask patterns.
+- **ADR-004 (API Contract):** Must use the envelope format from Section 3.2 (Passbolt-inspired), reference ADR-001, and
+  define OpenAPI 3.1 spec skeleton.
+- **ADR-005 (Extension Bridge Protocol):** Must define the message types from Section 6.2 in full detail, origin
+  validation rules from Section 6.3, and reference ADR-001.
 - **BE-001a (Migration System):** Must create the DB schema that stores encrypted vault data per Section 4.1/4.3.
-- **BE-002a (Registration + KDF):** Must implement the registration flow from Section 4.1, create `packages/crypto/` if it doesn't exist, and resolve the client-side vs. server-side decryption decision (Section 4.2).
+- **BE-002a (Registration + KDF):** Must implement the registration flow from Section 4.1, create `packages/crypto/` if
+  it doesn't exist, and resolve the client-side vs. server-side decryption decision (Section 4.2).
 - **BR-001e (Message Protocol):** Must implement the message types from Section 6.2 in `packages/shared/`.
 - **BR-002a (Vault Session Sync):** Must implement the lock-state sync from Section 6.3.
 
@@ -582,11 +677,19 @@ See ADR-001 Section "Patterns NOT Adopted" for the full list. The most architect
 
 These are not resolved in this ADR — they are flagged for the downstream ADRs / implementation tasks that own them.
 
-1. **Web client-side vs. server-side decryption (Section 4.2, option A/B):** Who decrypts vault data for the web UI? If client-side (option B), the web client needs an Argon2id binding (WASM/JS) to derive the vault key locally. If server-side (option A), the server sees plaintext briefly. **Owner: BE-002a + BE-003a, with QA sign-off.**
-2. **Vault key encryption at rest (Section 4.1, step 6):** Exactly how is the vault key encrypted for storage? Wrapped with itself (encrypt vault key with vault key)? Or wrapped with a sub-key derived from the master password via a different KDF info string? **Owner: BE-002a, referencing SEC-001 Decision 3.**
-3. **`packages/crypto/` creation:** Who creates it, and as part of which task? **Owner: BE-002a (first crypto task) — it must exist before any crypto code is written.**
-4. **Backup key (Section 4.3, Decision 8):** For MVP, the backup is encrypted with the vault key (simpler). A separate backup key is a future enhancement. **Owner: BE-003a + backup task (post-MVP), referencing SEC-001 Decision 8.**
-5. **Extension vault key in memory:** Does the extension hold the vault key for offline autofill, or does it always fetch encrypted data and rely on the web app for decryption? **Owner: BR-002c + BR-002e, referencing SEC-001 Decision 9.**
+1. **Web client-side vs. server-side decryption (Section 4.2, option A/B):** Who decrypts vault data for the web UI? If
+   client-side (option B), the web client needs an Argon2id binding (WASM/JS) to derive the vault key locally. If
+   server-side (option A), the server sees plaintext briefly. **Owner: BE-002a + BE-003a, with QA sign-off.**
+2. **Vault key encryption at rest (Section 4.1, step 6):** Exactly how is the vault key encrypted for storage? Wrapped
+   with itself (encrypt vault key with vault key)? Or wrapped with a sub-key derived from the master password via a
+   different KDF info string? **Owner: BE-002a, referencing SEC-001 Decision 3.**
+3. **`packages/crypto/` creation:** Who creates it, and as part of which task? **Owner: BE-002a (first crypto task) — it
+   must exist before any crypto code is written.**
+4. **Backup key (Section 4.3, Decision 8):** For MVP, the backup is encrypted with the vault key (simpler). A separate
+   backup key is a future enhancement. **Owner: BE-003a + backup task (post-MVP), referencing SEC-001 Decision 8.**
+5. **Extension vault key in memory:** Does the extension hold the vault key for offline autofill, or does it always
+   fetch encrypted data and rely on the web app for decryption? **Owner: BR-002c + BR-002e, referencing SEC-001 Decision
+   9.**
 
 ---
 
@@ -597,9 +700,15 @@ These are not resolved in this ADR — they are flagged for the downstream ADRs 
 | Architect | Architect (Solar Pro4, Upstage) | 2026-09-16 | Signed — reviewed in full |
 | QA | (pending) | | |
 
-**Architect sign-off rationale (summary):** This ADR documents the monorepo layout, service boundaries, data flow, crypto boundaries, and extension bridge contract as required by the acceptance criteria. It references ADR-001 for all Passbolt-inspired patterns and explicitly flags each decision as inspired-by vs. original (Sections 8.1, 8.2, 8.3). It references SEC-001 for all crypto boundary requirements (Section 5.3). It does not introduce any new crypto decisions — all crypto decisions come from SEC-001, and this ADR records only the boundary and the requirement that crypto flows through an isolated `packages/crypto/` package. Open questions are flagged for downstream owners.
+**Architect sign-off rationale (summary):** This ADR documents the monorepo layout, service boundaries, data flow,
+crypto boundaries, and extension bridge contract as required by the acceptance criteria. It references ADR-001 for all
+Passbolt-inspired patterns and explicitly flags each decision as inspired-by vs. original (Sections 8.1, 8.2, 8.3). It
+references SEC-001 for all crypto boundary requirements (Section 5.3). It does not introduce any new crypto decisions —
+all crypto decisions come from SEC-001, and this ADR records only the boundary and the requirement that crypto flows
+through an isolated `packages/crypto/` package. Open questions are flagged for downstream owners.
 
-**QA sign-off is still required.** This ADR is `Proposed` until QA reviews and signs. Downstream tasks (ADR-003, ADR-004, ADR-005, BE-001a, etc.) are blocked on ADR-002 + ADR-001 + SEC-001 per the backlog dependency graph.
+**QA sign-off is still required.** This ADR is `Proposed` until QA reviews and signs. Downstream tasks (ADR-003,
+ADR-004, ADR-005, BE-001a, etc.) are blocked on ADR-002 + ADR-001 + SEC-001 per the backlog dependency graph.
 
 ---
 
@@ -611,4 +720,5 @@ These are not resolved in this ADR — they are flagged for the downstream ADRs 
 
 ---
 
+<!-- markdownlint-disable-next-line MD036 -- signature line of the ADR, not a heading -->
 *Date: 2026-09-16 · Author: Architect · Status: Proposed · References: ADR-001, SEC-001, PROJECT_BRIEF.md*
