@@ -1,3 +1,4 @@
+# docs/t_530614fe-synthetic-examples-policy @ e537a18, node v22.23.4
 $ node scripts/qa/validate-docs.hygiene.selftest.mjs --verbose
 PASS  A e-mail on .test
 PASS  A URL on .test
@@ -26,6 +27,7 @@ PASS  C kind must match (an email entry does not waive a domain)
 PASS  C value must match exactly (a parent domain does not waive a subdomain)
 PASS  C email entry waives that address
 PASS  C secret entry waives it and the value is never printed
+PASS  C a waived secret does not hide a second value of the same shape on the same line
 PASS  C stale entry (waives nothing) is a warning, not a failure
 PASS  C entry for a missing file is reported
 PASS  C bad exceptions file (missing reason) exits 2
@@ -40,5 +42,5 @@ PASS  D --include-evidence without --all-md exits 2
 PASS  D untracked Markdown is not checked
 PASS  D every tracked .md is checked, at any depth
 PASS  D no exceptions file is fine
-validate-docs hygiene selftest: 41/41 passed
+validate-docs hygiene selftest: 42/42 passed
 exit=0

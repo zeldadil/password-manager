@@ -1,0 +1,833 @@
+﻿2026-12-29T17:06:34.4749781Z Current runner version: '2.338.2'
+2026-12-29T17:06:34.4780028Z ##[group]Runner Image Provisioner
+2026-12-29T17:06:34.4781243Z Hosted Compute Agent
+2026-12-29T17:06:34.4781963Z Version: 20261207.648
+2026-12-29T17:06:34.4782813Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-29T17:06:34.4783720Z Build Date: 2026-12-07T12:11:09Z
+2026-12-29T17:06:34.4784577Z Worker ID: {df32cfb6-03c5-4528-b4ed-5d629270c3db}
+2026-12-29T17:06:34.4785757Z Region: eastus2
+2026-12-29T17:06:34.4786525Z Cloud: Azure
+2026-12-29T17:06:34.4787244Z ##[endgroup]
+2026-12-29T17:06:34.4788827Z ##[group]Operating System
+2026-12-29T17:06:34.4789618Z Ubuntu
+2026-12-29T17:06:34.4790432Z 26.04.1
+2026-12-29T17:06:34.4791149Z LTS
+2026-12-29T17:06:34.4791747Z ##[endgroup]
+2026-12-29T17:06:34.4792523Z ##[group]Runner Image
+2026-12-29T17:06:34.4793256Z Image: ubuntu-26.04
+2026-12-29T17:06:34.4794028Z Version: 20261214.36.1
+2026-12-29T17:06:34.4795881Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-29T17:06:34.4798127Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-29T17:06:34.4799370Z ##[endgroup]
+2026-12-29T17:06:34.4800925Z ##[group]GITHUB_TOKEN Permissions
+2026-12-29T17:06:34.4803812Z Contents: read
+2026-12-29T17:06:34.4804529Z Metadata: read
+2026-12-29T17:06:34.4805184Z ##[endgroup]
+2026-12-29T17:06:34.4808215Z Secret source: Actions
+2026-12-29T17:06:34.4809310Z Cache mode: write
+2026-12-29T17:06:34.4810428Z Prepare workflow directory
+2026-12-29T17:06:34.5300198Z Prepare all required actions
+2026-12-29T17:06:34.5386419Z Getting action download info
+2026-12-29T17:06:34.7860864Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-29T17:06:34.8960420Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-29T17:06:35.1560886Z Complete job name: docs-lint
+2026-12-29T17:06:35.2314342Z ##[group]Run actions/checkout@v4
+2026-12-29T17:06:35.2315085Z with:
+2026-12-29T17:06:35.2315624Z   repository: zeldadil/password-manager
+2026-12-29T17:06:35.2318954Z   token: ***
+2026-12-29T17:06:35.2319313Z   ssh-strict: true
+2026-12-29T17:06:35.2319677Z   ssh-user: git
+2026-12-29T17:06:35.2320043Z   persist-credentials: true
+2026-12-29T17:06:35.2320439Z   clean: true
+2026-12-29T17:06:35.2320799Z   sparse-checkout-cone-mode: true
+2026-12-29T17:06:35.2321233Z   fetch-depth: 1
+2026-12-29T17:06:35.2321586Z   fetch-tags: false
+2026-12-29T17:06:35.2321954Z   show-progress: true
+2026-12-29T17:06:35.2322319Z   lfs: false
+2026-12-29T17:06:35.2322655Z   submodules: false
+2026-12-29T17:06:35.2323018Z   set-safe-directory: true
+2026-12-29T17:06:35.2323431Z   allow-unsafe-pr-checkout: false
+2026-12-29T17:06:35.2324006Z env:
+2026-12-29T17:06:35.2324334Z   NODE_VERSION: 22
+2026-12-29T17:06:35.2324694Z   PNPM_VERSION: 9.12.0
+2026-12-29T17:06:35.2325059Z ##[endgroup]
+2026-12-29T17:06:35.3175825Z Syncing repository: zeldadil/password-manager
+2026-12-29T17:06:35.3178304Z ##[group]Getting Git version info
+2026-12-29T17:06:35.3179364Z Working directory is '/home/runner/work/password-manager/password-manager'
+2026-12-29T17:06:35.3180778Z [command]/usr/bin/git version
+2026-12-29T17:06:35.3181395Z git version 2.56.1
+2026-12-29T17:06:35.3185047Z ##[endgroup]
+2026-12-29T17:06:35.3199712Z Temporarily overriding HOME='/home/runner/work/_temp/b4822b0e-d5a3-47aa-87f6-64275b8111c4' before making global git config changes
+2026-12-29T17:06:35.3201397Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-29T17:06:35.3204635Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/password-manager/password-manager
+2026-12-29T17:06:35.3268653Z Deleting the contents of '/home/runner/work/password-manager/password-manager'
+2026-12-29T17:06:35.3277155Z ##[group]Initializing the repository
+2026-12-29T17:06:35.3278079Z [command]/usr/bin/git init /home/runner/work/password-manager/password-manager
+2026-12-29T17:06:35.3489985Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-29T17:06:35.3491799Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-29T17:06:35.3493021Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-29T17:06:35.3493939Z hint: call:
+2026-12-29T17:06:35.3494418Z hint:
+2026-12-29T17:06:35.3495069Z hint: 	git config --global init.defaultBranch <name>
+2026-12-29T17:06:35.3495963Z hint:
+2026-12-29T17:06:35.3496659Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-29T17:06:35.3497841Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-29T17:06:35.3498747Z hint:
+2026-12-29T17:06:35.3499239Z hint: 	git branch -m <name>
+2026-12-29T17:06:35.3499840Z hint:
+2026-12-29T17:06:35.3500596Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-29T17:06:35.3502035Z Initialized empty Git repository in /home/runner/work/password-manager/password-manager/.git/
+2026-12-29T17:06:35.3516357Z [command]/usr/bin/git remote add origin https://github.com/zeldadil/password-manager
+2026-12-29T17:06:35.3569526Z ##[endgroup]
+2026-12-29T17:06:35.3570588Z ##[group]Disabling automatic garbage collection
+2026-12-29T17:06:35.3574163Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-29T17:06:35.3611849Z ##[endgroup]
+2026-12-29T17:06:35.3612456Z ##[group]Setting up auth
+2026-12-29T17:06:35.3627746Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-29T17:06:35.3668279Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-29T17:06:35.4235755Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-29T17:06:35.4268868Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-29T17:06:35.4524438Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-29T17:06:35.4557244Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-29T17:06:35.4815911Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-29T17:06:35.4856434Z ##[endgroup]
+2026-12-29T17:06:35.4857512Z ##[group]Fetching the repository
+2026-12-29T17:06:35.4865857Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1571aa281d9641ebc8406623699b6096fb823ee0:refs/remotes/origin/docs/t_530614fe-negative-control
+2026-12-29T17:06:35.9735219Z From https://github.com/zeldadil/password-manager
+2026-12-29T17:06:35.9737183Z  * [new ref]         1571aa281d9641ebc8406623699b6096fb823ee0 -> origin/docs/t_530614fe-negative-control
+2026-12-29T17:06:35.9747087Z ##[endgroup]
+2026-12-29T17:06:35.9748434Z ##[group]Determining the checkout info
+2026-12-29T17:06:35.9749530Z ##[endgroup]
+2026-12-29T17:06:35.9750179Z [command]/usr/bin/git sparse-checkout disable
+2026-12-29T17:06:35.9808688Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-29T17:06:35.9840629Z ##[group]Checking out the ref
+2026-12-29T17:06:35.9852738Z [command]/usr/bin/git checkout --progress --force -B docs/t_530614fe-negative-control refs/remotes/origin/docs/t_530614fe-negative-control
+2026-12-29T17:06:36.0454690Z Switched to a new branch 'docs/t_530614fe-negative-control'
+2026-12-29T17:06:36.0458806Z branch 'docs/t_530614fe-negative-control' set up to track 'origin/docs/t_530614fe-negative-control'.
+2026-12-29T17:06:36.0465394Z ##[endgroup]
+2026-12-29T17:06:36.0507979Z [command]/usr/bin/git log -1 --format=%H
+2026-12-29T17:06:36.0532939Z 1571aa281d9641ebc8406623699b6096fb823ee0
+2026-12-29T17:06:36.0845383Z ##[group]Run actions/setup-node@v4
+2026-12-29T17:06:36.0846541Z with:
+2026-12-29T17:06:36.0847317Z   node-version: 22
+2026-12-29T17:06:36.0848130Z   always-auth: false
+2026-12-29T17:06:36.0848972Z   check-latest: false
+2026-12-29T17:06:36.0856405Z   token: ***
+2026-12-29T17:06:36.0857181Z env:
+2026-12-29T17:06:36.0857911Z   NODE_VERSION: 22
+2026-12-29T17:06:36.0858715Z   PNPM_VERSION: 9.12.0
+2026-12-29T17:06:36.0859491Z ##[endgroup]
+2026-12-29T17:06:36.2302877Z Found in cache @ /opt/hostedtoolcache/node/22.24.0/x64
+2026-12-29T17:06:36.2306708Z (node:2118) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-29T17:06:36.2308895Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-29T17:06:36.2310692Z ##[group]Environment details
+2026-12-29T17:06:36.7006679Z node: v22.24.0
+2026-12-29T17:06:36.7007208Z npm: 10.9.9
+2026-12-29T17:06:36.7007534Z yarn: 1.22.22
+2026-12-29T17:06:36.7008501Z ##[endgroup]
+2026-12-29T17:06:36.7208319Z ##[group]Run npx --yes markdownlint-cli2@0.14.0
+2026-12-29T17:06:36.7208762Z [36;1mnpx --yes markdownlint-cli2@0.14.0[0m
+2026-12-29T17:06:36.7250924Z shell: /usr/bin/bash -e {0}
+2026-12-29T17:06:36.7251309Z env:
+2026-12-29T17:06:36.7251519Z   NODE_VERSION: 22
+2026-12-29T17:06:36.7251745Z   PNPM_VERSION: 9.12.0
+2026-12-29T17:06:36.7251971Z ##[endgroup]
+2026-12-29T17:06:38.6736279Z markdownlint-cli2 v0.14.0 (markdownlint v0.35.0)
+2026-12-29T17:06:38.6737430Z Finding: **/*.md !**/node_modules/** !.worktrees/** !**/tests/evidence/** !scripts/qa/fixtures/**
+2026-12-29T17:06:38.7167221Z Linting: 35 file(s)
+2026-12-29T17:06:39.7218231Z tests/negative-control/hygiene-negative.md:6:10 MD034/no-bare-urls Bare URL used [Context: "jane.roe@acme-negative-control..."]
+2026-12-29T17:06:39.7219210Z Summary: 1 error(s)
+2026-12-29T17:06:39.7790074Z ##[error]Process completed with exit code 1.
+2026-12-29T17:06:39.7902384Z ##[group]Run node scripts/qa/validate-docs.mjs --checks=links --all-md
+2026-12-29T17:06:39.7902878Z [36;1mnode scripts/qa/validate-docs.mjs --checks=links --all-md[0m
+2026-12-29T17:06:39.7939378Z shell: /usr/bin/bash -e {0}
+2026-12-29T17:06:39.7939609Z env:
+2026-12-29T17:06:39.7939781Z   NODE_VERSION: 22
+2026-12-29T17:06:39.7939961Z   PNPM_VERSION: 9.12.0
+2026-12-29T17:06:39.7940147Z ##[endgroup]
+2026-12-29T17:06:39.8327343Z doc-validation — Secure Password Manager
+2026-12-29T17:06:39.8328336Z repo root: /home/runner/work/password-manager/password-manager
+2026-12-29T17:06:39.8328852Z checks:    links
+2026-12-29T17:06:39.8336406Z targets:   36 file(s)
+2026-12-29T17:06:39.8344051Z 
+2026-12-29T17:06:39.8344672Z --- ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+2026-12-29T17:06:39.8346262Z 
+2026-12-29T17:06:39.8348713Z --- CLAUDE.md (20436 bytes, 362 lines) ---
+2026-12-29T17:06:39.8353749Z 
+2026-12-29T17:06:39.8357135Z --- PROJECT_BRIEF.md (20462 bytes, 295 lines) ---
+2026-12-29T17:06:39.8366446Z 
+2026-12-29T17:06:39.8371255Z --- QA_SIGN_OFF_GATE.md (104002 bytes, 949 lines) ---
+2026-12-29T17:06:39.8387022Z 
+2026-12-29T17:06:39.8389265Z --- README.md (14932 bytes, 285 lines) ---
+2026-12-29T17:06:39.8448191Z 
+2026-12-29T17:06:39.8449281Z --- SECURITY.md (10575 bytes, 200 lines) ---
+2026-12-29T17:06:39.8451804Z 
+2026-12-29T17:06:39.8453777Z --- TEST_STRATEGY.md (42358 bytes, 684 lines) ---
+2026-12-29T17:06:39.8465908Z 
+2026-12-29T17:06:39.8467766Z --- WORKTREE_STRATEGY.md (5790 bytes, 160 lines) ---
+2026-12-29T17:06:39.8469407Z 
+2026-12-29T17:06:39.8470541Z --- apps/web/README.md (3101 bytes, 77 lines) ---
+2026-12-29T17:06:39.8471293Z 
+2026-12-29T17:06:39.8472387Z --- apps/web/THIRD_PARTY_NOTICES.md (831 bytes, 17 lines) ---
+2026-12-29T17:06:39.8472741Z 
+2026-12-29T17:06:39.8473684Z --- architecture/adr/ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+2026-12-29T17:06:39.8477609Z 
+2026-12-29T17:06:39.8480784Z --- architecture/adr/ADR-002-overall-architecture.md (42837 bytes, 725 lines) ---
+2026-12-29T17:06:39.8490934Z 
+2026-12-29T17:06:39.8493069Z --- architecture/adr/ADR-003-data-model.md (41678 bytes, 671 lines) ---
+2026-12-29T17:06:39.8504189Z 
+2026-12-29T17:06:39.8506482Z --- architecture/adr/ADR-005-extension-bridge-protocol.md (30027 bytes, 450 lines) ---
+2026-12-29T17:06:39.8514732Z 
+2026-12-29T17:06:39.8516184Z --- architecture/adr/ADR-006-workspace-manifest-crypto-path.md (3174 bytes, 70 lines) ---
+2026-12-29T17:06:39.8517416Z 
+2026-12-29T17:06:39.8519708Z --- architecture/adr/ADR-007-vault-key-client-availability.md (23224 bytes, 377 lines) ---
+2026-12-29T17:06:39.8527245Z 
+2026-12-29T17:06:39.8530973Z --- architecture/adr/ADR-008-auth-protocol-pm-v1.md (25389 bytes, 599 lines) ---
+2026-12-29T17:06:39.8556069Z 
+2026-12-29T17:06:39.8566528Z --- architecture/adr/ADR-009-browser-argon2id-library.md (8529 bytes, 121 lines) ---
+2026-12-29T17:06:39.8566855Z 
+2026-12-29T17:06:39.8567102Z --- architecture/adr/PROJECT_BRIEF.md (4222 bytes, 81 lines) ---
+2026-12-29T17:06:39.8567316Z 
+2026-12-29T17:06:39.8567575Z --- architecture/adr/SEC-001-threat-model.md (36405 bytes, 666 lines) ---
+2026-12-29T17:06:39.8567834Z 
+2026-12-29T17:06:39.8568024Z --- architecture/kanban/backlog.md (35363 bytes, 1025 lines) ---
+2026-12-29T17:06:39.8568454Z 
+2026-12-29T17:06:39.8569548Z --- docs/decisions/ARCH-DECISION-t_18230e85.md (4027 bytes, 56 lines) ---
+2026-12-29T17:06:39.8570466Z 
+2026-12-29T17:06:39.8571309Z --- docs/decisions/SEC-001-gate-policy-2026-09-18.md (2074 bytes, 40 lines) ---
+2026-12-29T17:06:39.8571748Z 
+2026-12-29T17:06:39.8572724Z --- docs/decisions/pre-epoch-grandfathering-t_4f872624.md (4062 bytes, 59 lines) ---
+2026-12-29T17:06:39.8573613Z 
+2026-12-29T17:06:39.8586585Z --- docs/decisions/qa-signoff-gate-followups-t_527d4720.md (5490 bytes, 70 lines) ---
+2026-12-29T17:06:39.8600810Z 
+2026-12-29T17:06:39.8626467Z --- docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md (33654 bytes, 446 lines) ---
+2026-12-29T17:06:39.8645346Z 
+2026-12-29T17:06:39.8646565Z --- docs/development/setup.md (23617 bytes, 517 lines) ---
+2026-12-29T17:06:39.8646917Z 
+2026-12-29T17:06:39.8647286Z --- docs/process/lessons-learned.md (11826 bytes, 240 lines) ---
+2026-12-29T17:06:39.8647852Z 
+2026-12-29T17:06:39.8648420Z --- docs/process/synthetic-examples-policy.md (4856 bytes, 91 lines) ---
+2026-12-29T17:06:39.8649055Z 
+2026-12-29T17:06:39.8649412Z --- docs/security/gitleaks-baseline.md (41020 bytes, 520 lines) ---
+2026-12-29T17:06:39.8650134Z 
+2026-12-29T17:06:39.8650659Z --- scripts/qa/fixtures/t_75180b28-comment-551.md (3512 bytes, 52 lines) ---
+2026-12-29T17:06:39.8651089Z 
+2026-12-29T17:06:39.8651452Z --- tests/coverage-gates/README.md (3911 bytes, 100 lines) ---
+2026-12-29T17:06:39.8651799Z 
+2026-12-29T17:06:39.8652056Z --- tests/e2e/README.md (4003 bytes, 84 lines) ---
+2026-12-29T17:06:39.8652349Z 
+2026-12-29T17:06:39.8652626Z --- tests/fixtures/README.md (3347 bytes, 70 lines) ---
+2026-12-29T17:06:39.8652939Z 
+2026-12-29T17:06:39.8653328Z --- tests/negative-control/hygiene-negative.md (253 bytes, 7 lines) ---
+2026-12-29T17:06:39.8653727Z 
+2026-12-29T17:06:39.8654124Z --- tests/security/NEGATIVE_TEST_CHECKLIST.md (30839 bytes, 326 lines) ---
+2026-12-29T17:06:39.8654525Z 
+2026-12-29T17:06:39.8655265Z OK    [ADR-001-functional-patterns-from-passbolt.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8656454Z OK    [CLAUDE.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8657327Z OK    [PROJECT_BRIEF.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8658241Z OK    [QA_SIGN_OFF_GATE.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8659115Z OK    [README.md] links: 27 relative link(s) resolved, 1 external link(s) skipped (offline)
+2026-12-29T17:06:39.8659960Z OK    [SECURITY.md] links: 4 relative link(s) resolved, 2 external link(s) skipped (offline)
+2026-12-29T17:06:39.8660854Z OK    [TEST_STRATEGY.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8662016Z OK    [WORKTREE_STRATEGY.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8662970Z OK    [apps/web/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8663957Z OK    [apps/web/THIRD_PARTY_NOTICES.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8665234Z OK    [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8666743Z OK    [architecture/adr/ADR-002-overall-architecture.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8667994Z OK    [architecture/adr/ADR-003-data-model.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8669315Z OK    [architecture/adr/ADR-005-extension-bridge-protocol.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8670761Z OK    [architecture/adr/ADR-006-workspace-manifest-crypto-path.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8672253Z OK    [architecture/adr/ADR-007-vault-key-client-availability.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8673757Z OK    [architecture/adr/ADR-008-auth-protocol-pm-v1.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8675075Z OK    [architecture/adr/ADR-009-browser-argon2id-library.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8676414Z OK    [architecture/adr/PROJECT_BRIEF.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8677776Z OK    [architecture/adr/SEC-001-threat-model.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8678914Z OK    [architecture/kanban/backlog.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8680070Z OK    [docs/decisions/ARCH-DECISION-t_18230e85.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8681314Z OK    [docs/decisions/SEC-001-gate-policy-2026-09-18.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8682629Z OK    [docs/decisions/pre-epoch-grandfathering-t_4f872624.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8683994Z OK    [docs/decisions/qa-signoff-gate-followups-t_527d4720.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8685390Z OK    [docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8686761Z OK    [docs/development/setup.md] links: 6 relative link(s) resolved, 1 external link(s) skipped (offline)
+2026-12-29T17:06:39.8687889Z OK    [docs/process/lessons-learned.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8689115Z OK    [docs/process/synthetic-examples-policy.md] links: 6 relative link(s) resolved, 2 external link(s) skipped (offline)
+2026-12-29T17:06:39.8690327Z OK    [docs/security/gitleaks-baseline.md] links: 0 relative link(s) resolved, 4 external link(s) skipped (offline)
+2026-12-29T17:06:39.8691549Z OK    [scripts/qa/fixtures/t_75180b28-comment-551.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8692700Z OK    [tests/coverage-gates/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8693686Z OK    [tests/e2e/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8694646Z OK    [tests/fixtures/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8695949Z OK    [tests/negative-control/hygiene-negative.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8697353Z OK    [tests/security/NEGATIVE_TEST_CHECKLIST.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+2026-12-29T17:06:39.8697925Z 
+2026-12-29T17:06:39.8698133Z summary: 36 ok, 0 warning(s), 0 error(s)
+2026-12-29T17:06:39.8698485Z RESULT: PASS
+2026-12-29T17:06:39.9834038Z ##[group]Run node scripts/qa/validate-docs.links.selftest.mjs
+2026-12-29T17:06:39.9834671Z [36;1mnode scripts/qa/validate-docs.links.selftest.mjs[0m
+2026-12-29T17:06:39.9883601Z shell: /usr/bin/bash -e {0}
+2026-12-29T17:06:39.9883954Z env:
+2026-12-29T17:06:39.9884219Z   NODE_VERSION: 22
+2026-12-29T17:06:39.9884503Z   PNPM_VERSION: 9.12.0
+2026-12-29T17:06:39.9884788Z ##[endgroup]
+2026-12-29T17:06:42.5546888Z validate-docs links selftest: 39/39 passed
+2026-12-29T17:06:42.5612909Z ##[group]Run node scripts/qa/validate-docs.mjs --checks=policy-hygiene --all-md --include-evidence
+2026-12-29T17:06:42.5613505Z [36;1mnode scripts/qa/validate-docs.mjs --checks=policy-hygiene --all-md --include-evidence[0m
+2026-12-29T17:06:42.5647379Z shell: /usr/bin/bash -e {0}
+2026-12-29T17:06:42.5647605Z env:
+2026-12-29T17:06:42.5647763Z   NODE_VERSION: 22
+2026-12-29T17:06:42.5647942Z   PNPM_VERSION: 9.12.0
+2026-12-29T17:06:42.5648129Z ##[endgroup]
+2026-12-29T17:06:42.6017199Z doc-validation — Secure Password Manager
+2026-12-29T17:06:42.6017869Z repo root: /home/runner/work/password-manager/password-manager
+2026-12-29T17:06:42.6018354Z checks:    policy-hygiene
+2026-12-29T17:06:42.6018709Z targets:   170 file(s)
+2026-12-29T17:06:42.6018826Z 
+2026-12-29T17:06:42.6026163Z --- ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+2026-12-29T17:06:42.6047981Z 
+2026-12-29T17:06:42.6050498Z --- CLAUDE.md (20436 bytes, 362 lines) ---
+2026-12-29T17:06:42.6067105Z 
+2026-12-29T17:06:42.6070814Z --- PROJECT_BRIEF.md (20462 bytes, 295 lines) ---
+2026-12-29T17:06:42.6082163Z 
+2026-12-29T17:06:42.6088267Z --- QA_SIGN_OFF_GATE.md (104002 bytes, 949 lines) ---
+2026-12-29T17:06:42.6130139Z 
+2026-12-29T17:06:42.6131593Z --- README.md (14932 bytes, 285 lines) ---
+2026-12-29T17:06:42.6144443Z 
+2026-12-29T17:06:42.6145654Z --- SECURITY.md (10575 bytes, 200 lines) ---
+2026-12-29T17:06:42.6149602Z 
+2026-12-29T17:06:42.6151512Z --- TEST_STRATEGY.md (42358 bytes, 684 lines) ---
+2026-12-29T17:06:42.6169883Z 
+2026-12-29T17:06:42.6171174Z --- WORKTREE_STRATEGY.md (5790 bytes, 160 lines) ---
+2026-12-29T17:06:42.6176640Z 
+2026-12-29T17:06:42.6178392Z --- apps/web/README.md (3101 bytes, 77 lines) ---
+2026-12-29T17:06:42.6181128Z 
+2026-12-29T17:06:42.6182326Z --- apps/web/THIRD_PARTY_NOTICES.md (831 bytes, 17 lines) ---
+2026-12-29T17:06:42.6183181Z 
+2026-12-29T17:06:42.6184937Z --- apps/web/tests/evidence/t_2cc2d094/README.md (2814 bytes, 80 lines) ---
+2026-12-29T17:06:42.6188899Z 
+2026-12-29T17:06:42.6191266Z --- architecture/adr/ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+2026-12-29T17:06:42.6199101Z 
+2026-12-29T17:06:42.6201568Z --- architecture/adr/ADR-002-overall-architecture.md (42837 bytes, 725 lines) ---
+2026-12-29T17:06:42.6227592Z 
+2026-12-29T17:06:42.6230387Z --- architecture/adr/ADR-003-data-model.md (41678 bytes, 671 lines) ---
+2026-12-29T17:06:42.6252523Z 
+2026-12-29T17:06:42.6254500Z --- architecture/adr/ADR-005-extension-bridge-protocol.md (30027 bytes, 450 lines) ---
+2026-12-29T17:06:42.6266513Z 
+2026-12-29T17:06:42.6267568Z --- architecture/adr/ADR-006-workspace-manifest-crypto-path.md (3174 bytes, 70 lines) ---
+2026-12-29T17:06:42.6268444Z 
+2026-12-29T17:06:42.6270030Z --- architecture/adr/ADR-007-vault-key-client-availability.md (23224 bytes, 377 lines) ---
+2026-12-29T17:06:42.6277547Z 
+2026-12-29T17:06:42.6279768Z --- architecture/adr/ADR-008-auth-protocol-pm-v1.md (25389 bytes, 599 lines) ---
+2026-12-29T17:06:42.6290932Z 
+2026-12-29T17:06:42.6292116Z --- architecture/adr/ADR-009-browser-argon2id-library.md (8529 bytes, 121 lines) ---
+2026-12-29T17:06:42.6294685Z 
+2026-12-29T17:06:42.6295539Z --- architecture/adr/PROJECT_BRIEF.md (4222 bytes, 81 lines) ---
+2026-12-29T17:06:42.6297262Z 
+2026-12-29T17:06:42.6298933Z --- architecture/adr/SEC-001-threat-model.md (36405 bytes, 666 lines) ---
+2026-12-29T17:06:42.6311383Z 
+2026-12-29T17:06:42.6313101Z --- architecture/kanban/backlog.md (35363 bytes, 1025 lines) ---
+2026-12-29T17:06:42.6326421Z 
+2026-12-29T17:06:42.6327087Z --- docs/decisions/ARCH-DECISION-t_18230e85.md (4027 bytes, 56 lines) ---
+2026-12-29T17:06:42.6328452Z 
+2026-12-29T17:06:42.6329176Z --- docs/decisions/SEC-001-gate-policy-2026-09-18.md (2074 bytes, 40 lines) ---
+2026-12-29T17:06:42.6329816Z 
+2026-12-29T17:06:42.6330896Z --- docs/decisions/pre-epoch-grandfathering-t_4f872624.md (4062 bytes, 59 lines) ---
+2026-12-29T17:06:42.6331849Z 
+2026-12-29T17:06:42.6333107Z --- docs/decisions/qa-signoff-gate-followups-t_527d4720.md (5490 bytes, 70 lines) ---
+2026-12-29T17:06:42.6334348Z 
+2026-12-29T17:06:42.6336241Z --- docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md (33654 bytes, 446 lines) ---
+2026-12-29T17:06:42.6346287Z 
+2026-12-29T17:06:42.6347610Z --- docs/development/setup.md (23617 bytes, 517 lines) ---
+2026-12-29T17:06:42.6356581Z 
+2026-12-29T17:06:42.6357594Z --- docs/process/lessons-learned.md (11826 bytes, 240 lines) ---
+2026-12-29T17:06:42.6361951Z 
+2026-12-29T17:06:42.6362799Z --- docs/process/synthetic-examples-policy.md (4856 bytes, 91 lines) ---
+2026-12-29T17:06:42.6364499Z 
+2026-12-29T17:06:42.6367745Z --- docs/security/gitleaks-baseline.md (41020 bytes, 520 lines) ---
+2026-12-29T17:06:42.6378354Z 
+2026-12-29T17:06:42.6379330Z --- scripts/qa/fixtures/t_75180b28-comment-551.md (3512 bytes, 52 lines) ---
+2026-12-29T17:06:42.6380304Z 
+2026-12-29T17:06:42.6381290Z --- tests/coverage-gates/README.md (3911 bytes, 100 lines) ---
+2026-12-29T17:06:42.6382852Z 
+2026-12-29T17:06:42.6383624Z --- tests/e2e/README.md (4003 bytes, 84 lines) ---
+2026-12-29T17:06:42.6385146Z 
+2026-12-29T17:06:42.6386339Z --- tests/evidence/t_03612cd7/README.md (6020 bytes, 114 lines) ---
+2026-12-29T17:06:42.6388469Z 
+2026-12-29T17:06:42.6389258Z --- tests/evidence/t_0e20920b/README.md (3357 bytes, 48 lines) ---
+2026-12-29T17:06:42.6390272Z 
+2026-12-29T17:06:42.6391022Z --- tests/evidence/t_11c01f92/README.md (1090 bytes, 23 lines) ---
+2026-12-29T17:06:42.6391381Z 
+2026-12-29T17:06:42.6392123Z --- tests/evidence/t_11c01f92/negative-control.md (735 bytes, 18 lines) ---
+2026-12-29T17:06:42.6392502Z 
+2026-12-29T17:06:42.6393085Z --- tests/evidence/t_12f540bf/README.md (4726 bytes, 87 lines) ---
+2026-12-29T17:06:42.6394573Z 
+2026-12-29T17:06:42.6395249Z --- tests/evidence/t_143990ec/README.md (896 bytes, 32 lines) ---
+2026-12-29T17:06:42.6395884Z 
+2026-12-29T17:06:42.6396706Z --- tests/evidence/t_16f8ad84/README.md (3310 bytes, 59 lines) ---
+2026-12-29T17:06:42.6397738Z 
+2026-12-29T17:06:42.6398514Z --- tests/evidence/t_1708dc86/README.md (2908 bytes, 36 lines) ---
+2026-12-29T17:06:42.6399404Z 
+2026-12-29T17:06:42.6400159Z --- tests/evidence/t_18ae13ea/README.md (5827 bytes, 106 lines) ---
+2026-12-29T17:06:42.6402205Z 
+2026-12-29T17:06:42.6405040Z --- tests/evidence/t_19128fb2/README.md (3883 bytes, 50 lines) ---
+2026-12-29T17:06:42.6406482Z 
+2026-12-29T17:06:42.6407398Z --- tests/evidence/t_1c17cfc8/README.md (3602 bytes, 63 lines) ---
+2026-12-29T17:06:42.6408700Z 
+2026-12-29T17:06:42.6409395Z --- tests/evidence/t_204ae591/README.md (3880 bytes, 82 lines) ---
+2026-12-29T17:06:42.6410876Z 
+2026-12-29T17:06:42.6411631Z --- tests/evidence/t_28951254/README.md (4972 bytes, 128 lines) ---
+2026-12-29T17:06:42.6413524Z 
+2026-12-29T17:06:42.6414484Z --- tests/evidence/t_30e17642/README.md (8822 bytes, 99 lines) ---
+2026-12-29T17:06:42.6417342Z 
+2026-12-29T17:06:42.6418340Z --- tests/evidence/t_338f47fd/README.md (12695 bytes, 153 lines) ---
+2026-12-29T17:06:42.6422147Z 
+2026-12-29T17:06:42.6423013Z --- tests/evidence/t_338f47fd/verdict-comment-onboard.md (4865 bytes, 18 lines) ---
+2026-12-29T17:06:42.6424008Z 
+2026-12-29T17:06:42.6424786Z --- tests/evidence/t_339a0d02/README.md (3900 bytes, 59 lines) ---
+2026-12-29T17:06:42.6426204Z 
+2026-12-29T17:06:42.6427099Z --- tests/evidence/t_33b8bbd3/README.md (7928 bytes, 145 lines) ---
+2026-12-29T17:06:42.6429751Z 
+2026-12-29T17:06:42.6430557Z --- tests/evidence/t_372385ea/README.md (7714 bytes, 110 lines) ---
+2026-12-29T17:06:42.6433030Z 
+2026-12-29T17:06:42.6433768Z --- tests/evidence/t_39a7e9eb/README.md (3882 bytes, 57 lines) ---
+2026-12-29T17:06:42.6435043Z 
+2026-12-29T17:06:42.6435936Z --- tests/evidence/t_4278a1dc/README.md (6274 bytes, 100 lines) ---
+2026-12-29T17:06:42.6437973Z 
+2026-12-29T17:06:42.6438709Z --- tests/evidence/t_430aa9a3/README.md (4494 bytes, 56 lines) ---
+2026-12-29T17:06:42.6440121Z 
+2026-12-29T17:06:42.6440852Z --- tests/evidence/t_478d4b9e/README.md (2820 bytes, 55 lines) ---
+2026-12-29T17:06:42.6441740Z 
+2026-12-29T17:06:42.6442522Z --- tests/evidence/t_4ccd2652/README.md (4203 bytes, 76 lines) ---
+2026-12-29T17:06:42.6444378Z 
+2026-12-29T17:06:42.6444688Z --- tests/evidence/t_4d0c8439/README.md (4671 bytes, 90 lines) ---
+2026-12-29T17:06:42.6446534Z 
+2026-12-29T17:06:42.6447493Z --- tests/evidence/t_4e1b6937/README.md (11504 bytes, 151 lines) ---
+2026-12-29T17:06:42.6451094Z 
+2026-12-29T17:06:42.6451807Z --- tests/evidence/t_4f872624/README.md (163 bytes, 3 lines) ---
+2026-12-29T17:06:42.6452128Z 
+2026-12-29T17:06:42.6452505Z --- tests/evidence/t_5303ac51/README.md (4798 bytes, 68 lines) ---
+2026-12-29T17:06:42.6454108Z 
+2026-12-29T17:06:42.6454989Z --- tests/evidence/t_5455942d/README.md (10275 bytes, 129 lines) ---
+2026-12-29T17:06:42.6458392Z 
+2026-12-29T17:06:42.6459122Z --- tests/evidence/t_55c28180/README.md (3849 bytes, 81 lines) ---
+2026-12-29T17:06:42.6460547Z 
+2026-12-29T17:06:42.6461333Z --- tests/evidence/t_58280940/README.md (7463 bytes, 75 lines) ---
+2026-12-29T17:06:42.6463533Z 
+2026-12-29T17:06:42.6464372Z --- tests/evidence/t_5b5b61e2/README.md (8710 bytes, 123 lines) ---
+2026-12-29T17:06:42.6467473Z 
+2026-12-29T17:06:42.6470497Z --- tests/evidence/t_5b5b61e2/workflow/F-pr-job.step_summary.md (10741 bytes, 105 lines) ---
+2026-12-29T17:06:42.6472985Z 
+2026-12-29T17:06:42.6473817Z --- tests/evidence/t_5c4529f3/README.md (5615 bytes, 101 lines) ---
+2026-12-29T17:06:42.6475645Z 
+2026-12-29T17:06:42.6476478Z --- tests/evidence/t_5fe41426/README.md (2566 bytes, 55 lines) ---
+2026-12-29T17:06:42.6477290Z 
+2026-12-29T17:06:42.6478218Z --- tests/evidence/t_63323ce5/README.md (9759 bytes, 179 lines) ---
+2026-12-29T17:06:42.6481569Z 
+2026-12-29T17:06:42.6482298Z --- tests/evidence/t_694c9e37/README.md (3748 bytes, 69 lines) ---
+2026-12-29T17:06:42.6483629Z 
+2026-12-29T17:06:42.6484640Z --- tests/evidence/t_6fd0c4e6/README.d577aa4.md (13272 bytes, 251 lines) ---
+2026-12-29T17:06:42.6489732Z 
+2026-12-29T17:06:42.6490737Z --- tests/evidence/t_6fd0c4e6/README.master.md (13779 bytes, 265 lines) ---
+2026-12-29T17:06:42.6495757Z 
+2026-12-29T17:06:42.6496623Z --- tests/evidence/t_6fd0c4e6/README.md (7969 bytes, 109 lines) ---
+2026-12-29T17:06:42.6499205Z 
+2026-12-29T17:06:42.6500367Z --- tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md (15077 bytes, 309 lines) ---
+2026-12-29T17:06:42.6505725Z 
+2026-12-29T17:06:42.6506479Z --- tests/evidence/t_76461419/README.md (3862 bytes, 58 lines) ---
+2026-12-29T17:06:42.6507825Z 
+2026-12-29T17:06:42.6508602Z --- tests/evidence/t_76755bb3/README.md (4762 bytes, 107 lines) ---
+2026-12-29T17:06:42.6510331Z 
+2026-12-29T17:06:42.6511298Z --- tests/evidence/t_782802ac/README.md (12244 bytes, 163 lines) ---
+2026-12-29T17:06:42.6515014Z 
+2026-12-29T17:06:42.6515839Z --- tests/evidence/t_78b46688/README.md (5632 bytes, 89 lines) ---
+2026-12-29T17:06:42.6517770Z 
+2026-12-29T17:06:42.6518861Z --- tests/evidence/t_7dd3b960-retrofit/README.md (16125 bytes, 222 lines) ---
+2026-12-29T17:06:42.6523916Z 
+2026-12-29T17:06:42.6524765Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_08b02da9.md (3218 bytes, 15 lines) ---
+2026-12-29T17:06:42.6525280Z 
+2026-12-29T17:06:42.6526440Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_3ca45da2.md (2898 bytes, 15 lines) ---
+2026-12-29T17:06:42.6526896Z 
+2026-12-29T17:06:42.6527890Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_5fe41426.md (3153 bytes, 26 lines) ---
+2026-12-29T17:06:42.6528539Z 
+2026-12-29T17:06:42.6529486Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_9840ccdd.md (5440 bytes, 24 lines) ---
+2026-12-29T17:06:42.6530500Z 
+2026-12-29T17:06:42.6531391Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_a2cf1744.md (3587 bytes, 31 lines) ---
+2026-12-29T17:06:42.6532167Z 
+2026-12-29T17:06:42.6533049Z --- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_ac6a1f3f.md (2455 bytes, 23 lines) ---
+2026-12-29T17:06:42.6533545Z 
+2026-12-29T17:06:42.6534356Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_08b02da9.md (3218 bytes, 15 lines) ---
+2026-12-29T17:06:42.6534916Z 
+2026-12-29T17:06:42.6535901Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_3ca45da2.md (2898 bytes, 15 lines) ---
+2026-12-29T17:06:42.6536532Z 
+2026-12-29T17:06:42.6537601Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_5fe41426.md (3124 bytes, 26 lines) ---
+2026-12-29T17:06:42.6538072Z 
+2026-12-29T17:06:42.6538985Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_9840ccdd.md (5435 bytes, 24 lines) ---
+2026-12-29T17:06:42.6540042Z 
+2026-12-29T17:06:42.6540921Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_a2cf1744.md (3565 bytes, 31 lines) ---
+2026-12-29T17:06:42.6541696Z 
+2026-12-29T17:06:42.6542564Z --- tests/evidence/t_7dd3b960-retrofit/comments/t_ac6a1f3f.md (2452 bytes, 23 lines) ---
+2026-12-29T17:06:42.6542992Z 
+2026-12-29T17:06:42.6543800Z --- tests/evidence/t_7dd3b960/README.md (4798 bytes, 55 lines) ---
+2026-12-29T17:06:42.6545383Z 
+2026-12-29T17:06:42.6546351Z --- tests/evidence/t_7f8643d9/README.md (6297 bytes, 88 lines) ---
+2026-12-29T17:06:42.6548411Z 
+2026-12-29T17:06:42.6549184Z --- tests/evidence/t_875f36cf/README.md (5822 bytes, 100 lines) ---
+2026-12-29T17:06:42.6551272Z 
+2026-12-29T17:06:42.6552146Z --- tests/evidence/t_8a64c3dd/README.md (8817 bytes, 98 lines) ---
+2026-12-29T17:06:42.6554826Z 
+2026-12-29T17:06:42.6555634Z --- tests/evidence/t_8a64c3dd/realrun/cron-output.md (411 bytes, 10 lines) ---
+2026-12-29T17:06:42.6556034Z 
+2026-12-29T17:06:42.6556427Z --- tests/evidence/t_8a64c3dd/rehearsal-1/cron-output.md (412 bytes, 11 lines) ---
+2026-12-29T17:06:42.6556816Z 
+2026-12-29T17:06:42.6557254Z --- tests/evidence/t_8a64c3dd/rehearsal-2/cron-output.md (414 bytes, 11 lines) ---
+2026-12-29T17:06:42.6557650Z 
+2026-12-29T17:06:42.6557941Z --- tests/evidence/t_8aad13f5/README.md (1149 bytes, 17 lines) ---
+2026-12-29T17:06:42.6558294Z 
+2026-12-29T17:06:42.6559061Z --- tests/evidence/t_8d52bcc9/README.md (3596 bytes, 96 lines) ---
+2026-12-29T17:06:42.6560541Z 
+2026-12-29T17:06:42.6561407Z --- tests/evidence/t_90a4bd73/README.md (9839 bytes, 134 lines) ---
+2026-12-29T17:06:42.6564501Z 
+2026-12-29T17:06:42.6565531Z --- tests/evidence/t_90a4bd73/before-after-no-epoch.md (9628 bytes, 97 lines) ---
+2026-12-29T17:06:42.6567938Z 
+2026-12-29T17:06:42.6568799Z --- tests/evidence/t_90a4bd73/before-after.md (9657 bytes, 97 lines) ---
+2026-12-29T17:06:42.6573199Z 
+2026-12-29T17:06:42.6574037Z --- tests/evidence/t_91964616/README.md (4477 bytes, 98 lines) ---
+2026-12-29T17:06:42.6575969Z 
+2026-12-29T17:06:42.6576778Z --- tests/evidence/t_99248680/README.md (7235 bytes, 116 lines) ---
+2026-12-29T17:06:42.6579179Z 
+2026-12-29T17:06:42.6580115Z --- tests/evidence/t_99e408c5/README.md (10948 bytes, 132 lines) ---
+2026-12-29T17:06:42.6583347Z 
+2026-12-29T17:06:42.6584148Z --- tests/evidence/t_9ae2bc23/README.md (7891 bytes, 95 lines) ---
+2026-12-29T17:06:42.6586803Z 
+2026-12-29T17:06:42.6587561Z --- tests/evidence/t_a2cf1744/README.md (5476 bytes, 102 lines) ---
+2026-12-29T17:06:42.6589426Z 
+2026-12-29T17:06:42.6590127Z --- tests/evidence/t_a352d5a3/README.md (1804 bytes, 29 lines) ---
+2026-12-29T17:06:42.6590633Z 
+2026-12-29T17:06:42.6591368Z --- tests/evidence/t_a526419e/README.md (2428 bytes, 57 lines) ---
+2026-12-29T17:06:42.6592234Z 
+2026-12-29T17:06:42.6593043Z --- tests/evidence/t_a7b64b39/README.md (5122 bytes, 99 lines) ---
+2026-12-29T17:06:42.6594802Z 
+2026-12-29T17:06:42.6595647Z --- tests/evidence/t_a9d5cb1b/README.md (5530 bytes, 112 lines) ---
+2026-12-29T17:06:42.6597624Z 
+2026-12-29T17:06:42.6598329Z --- tests/evidence/t_aa91ee35/README.md (2302 bytes, 50 lines) ---
+2026-12-29T17:06:42.6599108Z 
+2026-12-29T17:06:42.6599906Z --- tests/evidence/t_ac6a1f3f/README.md (4429 bytes, 74 lines) ---
+2026-12-29T17:06:42.6601403Z 
+2026-12-29T17:06:42.6602141Z --- tests/evidence/t_aca6ed13/README.md (4017 bytes, 88 lines) ---
+2026-12-29T17:06:42.6603601Z 
+2026-12-29T17:06:42.6604366Z --- tests/evidence/t_aeb2617e/README.md (4625 bytes, 103 lines) ---
+2026-12-29T17:06:42.6606312Z 
+2026-12-29T17:06:42.6607022Z --- tests/evidence/t_b037ed46/README.md (3556 bytes, 60 lines) ---
+2026-12-29T17:06:42.6608202Z 
+2026-12-29T17:06:42.6609021Z --- tests/evidence/t_b102b100/README.md (6549 bytes, 111 lines) ---
+2026-12-29T17:06:42.6611230Z 
+2026-12-29T17:06:42.6612315Z --- tests/evidence/t_b102b100/workflow/A-fixture-a11-only.step_summary.md (2644 bytes, 39 lines) ---
+2026-12-29T17:06:42.6612816Z 
+2026-12-29T17:06:42.6613583Z --- tests/evidence/t_b102b100/workflow/B-fixture-no-a11.step_summary.md (1204 bytes, 30 lines) ---
+2026-12-29T17:06:42.6614063Z 
+2026-12-29T17:06:42.6616089Z --- tests/evidence/t_b102b100/workflow/C-live-board-github-live.step_summary.md (52153 bytes, 358 lines) ---
+2026-12-29T17:06:42.6626590Z 
+2026-12-29T17:06:42.6628825Z --- tests/evidence/t_b102b100/workflow/D-live-board-github-off.step_summary.md (56875 bytes, 375 lines) ---
+2026-12-29T17:06:42.6639917Z 
+2026-12-29T17:06:42.6640687Z --- tests/evidence/t_b2588ee7/README.md (4015 bytes, 56 lines) ---
+2026-12-29T17:06:42.6641989Z 
+2026-12-29T17:06:42.6642734Z --- tests/evidence/t_b51bf4b9/README.md (3841 bytes, 83 lines) ---
+2026-12-29T17:06:42.6644154Z 
+2026-12-29T17:06:42.6644856Z --- tests/evidence/t_b6f633c3/README.md (3508 bytes, 75 lines) ---
+2026-12-29T17:06:42.6646345Z 
+2026-12-29T17:06:42.6647182Z --- tests/evidence/t_b8001b55/README.md (6150 bytes, 81 lines) ---
+2026-12-29T17:06:42.6649122Z 
+2026-12-29T17:06:42.6649934Z --- tests/evidence/t_bc53fc06/README.md (7280 bytes, 113 lines) ---
+2026-12-29T17:06:42.6652240Z 
+2026-12-29T17:06:42.6652904Z --- tests/evidence/t_c015bda7/README.md (1883 bytes, 39 lines) ---
+2026-12-29T17:06:42.6653437Z 
+2026-12-29T17:06:42.6654342Z --- tests/evidence/t_c2e34c24/README.md (9753 bytes, 127 lines) ---
+2026-12-29T17:06:42.6657704Z 
+2026-12-29T17:06:42.6658428Z --- tests/evidence/t_cb30e3ef/README.md (3197 bytes, 49 lines) ---
+2026-12-29T17:06:42.6659427Z 
+2026-12-29T17:06:42.6660225Z --- tests/evidence/t_cc570a8b/README.md (3019 bytes, 70 lines) ---
+2026-12-29T17:06:42.6661263Z 
+2026-12-29T17:06:42.6662147Z --- tests/evidence/t_cdd23d35/README.md (8931 bytes, 139 lines) ---
+2026-12-29T17:06:42.6665050Z 
+2026-12-29T17:06:42.6667801Z --- tests/evidence/t_d136be82/README.md (5016 bytes, 101 lines) ---
+2026-12-29T17:06:42.6669533Z 
+2026-12-29T17:06:42.6670472Z --- tests/evidence/t_d20787de/README.md (8090 bytes, 107 lines) ---
+2026-12-29T17:06:42.6673022Z 
+2026-12-29T17:06:42.6673797Z --- tests/evidence/t_d20787de/drafts/t_2162d273.md (2272 bytes, 23 lines) ---
+2026-12-29T17:06:42.6674306Z 
+2026-12-29T17:06:42.6675105Z --- tests/evidence/t_d20787de/drafts/t_28951254.md (3329 bytes, 20 lines) ---
+2026-12-29T17:06:42.6676044Z 
+2026-12-29T17:06:42.6676847Z --- tests/evidence/t_d20787de/drafts/t_527d4720.md (3413 bytes, 19 lines) ---
+2026-12-29T17:06:42.6677611Z 
+2026-12-29T17:06:42.6678406Z --- tests/evidence/t_d20787de/drafts/t_80fc0326.md (2079 bytes, 15 lines) ---
+2026-12-29T17:06:42.6678775Z 
+2026-12-29T17:06:42.6679550Z --- tests/evidence/t_d20787de/drafts/t_c3cb6842.md (3739 bytes, 21 lines) ---
+2026-12-29T17:06:42.6680333Z 
+2026-12-29T17:06:42.6681128Z --- tests/evidence/t_d20787de/drafts/t_d20787de.md (3180 bytes, 32 lines) ---
+2026-12-29T17:06:42.6685975Z 
+2026-12-29T17:06:42.6686345Z --- tests/evidence/t_d20787de/drafts/t_e348e0b7.md (3052 bytes, 20 lines) ---
+2026-12-29T17:06:42.6686711Z 
+2026-12-29T17:06:42.6687161Z --- tests/evidence/t_d20787de/readback/t_2162d273.md (2275 bytes, 23 lines) ---
+2026-12-29T17:06:42.6687788Z 
+2026-12-29T17:06:42.6688236Z --- tests/evidence/t_d20787de/readback/t_28951254.md (3329 bytes, 20 lines) ---
+2026-12-29T17:06:42.6688595Z 
+2026-12-29T17:06:42.6689059Z --- tests/evidence/t_d20787de/readback/t_527d4720.md (3395 bytes, 19 lines) ---
+2026-12-29T17:06:42.6689458Z 
+2026-12-29T17:06:42.6692819Z --- tests/evidence/t_d20787de/readback/t_80fc0326.md (2079 bytes, 15 lines) ---
+2026-12-29T17:06:42.6693387Z 
+2026-12-29T17:06:42.6693791Z --- tests/evidence/t_d20787de/readback/t_c3cb6842.md (3739 bytes, 21 lines) ---
+2026-12-29T17:06:42.6694165Z 
+2026-12-29T17:06:42.6694619Z --- tests/evidence/t_d20787de/readback/t_d20787de-followup-note.md (727 bytes, 6 lines) ---
+2026-12-29T17:06:42.6695057Z 
+2026-12-29T17:06:42.6695397Z --- tests/evidence/t_d20787de/readback/t_d20787de.md (3180 bytes, 32 lines) ---
+2026-12-29T17:06:42.6695912Z 
+2026-12-29T17:06:42.6696489Z --- tests/evidence/t_d20787de/readback/t_e348e0b7.md (3052 bytes, 20 lines) ---
+2026-12-29T17:06:42.6696864Z 
+2026-12-29T17:06:42.6697176Z --- tests/evidence/t_d31b31ee/README.md (2602 bytes, 46 lines) ---
+2026-12-29T17:06:42.6697514Z 
+2026-12-29T17:06:42.6698037Z --- tests/evidence/t_d4cbe6c1/README.md (7229 bytes, 85 lines) ---
+2026-12-29T17:06:42.6700456Z 
+2026-12-29T17:06:42.6701175Z --- tests/evidence/t_d696f175/README.md (6441 bytes, 123 lines) ---
+2026-12-29T17:06:42.6703377Z 
+2026-12-29T17:06:42.6704060Z --- tests/evidence/t_d8a84fe2/README.md (2213 bytes, 36 lines) ---
+2026-12-29T17:06:42.6704715Z 
+2026-12-29T17:06:42.6705619Z --- tests/evidence/t_dbecf24d/README.md (4290 bytes, 57 lines) ---
+2026-12-29T17:06:42.6707056Z 
+2026-12-29T17:06:42.6707828Z --- tests/evidence/t_ddd8fb1e/README.md (4127 bytes, 87 lines) ---
+2026-12-29T17:06:42.6709358Z 
+2026-12-29T17:06:42.6710203Z --- tests/evidence/t_e348e0b7/README.md (8240 bytes, 171 lines) ---
+2026-12-29T17:06:42.6713212Z 
+2026-12-29T17:06:42.6714030Z --- tests/evidence/t_e4341d18/README.md (6963 bytes, 142 lines) ---
+2026-12-29T17:06:42.6716730Z 
+2026-12-29T17:06:42.6717530Z --- tests/evidence/t_e4a349d2/README.md (7576 bytes, 131 lines) ---
+2026-12-29T17:06:42.6720146Z 
+2026-12-29T17:06:42.6721161Z --- tests/evidence/t_ea0783c5/README.md (12306 bytes, 179 lines) ---
+2026-12-29T17:06:42.6725230Z 
+2026-12-29T17:06:42.6726095Z --- tests/evidence/t_f443682a/README.md (3447 bytes, 52 lines) ---
+2026-12-29T17:06:42.6727106Z 
+2026-12-29T17:06:42.6727839Z --- tests/evidence/t_f4daddb9/README.md (2771 bytes, 27 lines) ---
+2026-12-29T17:06:42.6728640Z 
+2026-12-29T17:06:42.6729448Z --- tests/evidence/t_f4f3ec16/README.md (5356 bytes, 93 lines) ---
+2026-12-29T17:06:42.6731272Z 
+2026-12-29T17:06:42.6731979Z --- tests/evidence/t_f666adb9/README.md (3985 bytes, 90 lines) ---
+2026-12-29T17:06:42.6733453Z 
+2026-12-29T17:06:42.6734180Z --- tests/evidence/t_f93d4d46/README.md (4165 bytes, 45 lines) ---
+2026-12-29T17:06:42.6735405Z 
+2026-12-29T17:06:42.6736306Z --- tests/evidence/t_fdd2548e/README.md (4542 bytes, 92 lines) ---
+2026-12-29T17:06:42.6737986Z 
+2026-12-29T17:06:42.6738723Z --- tests/evidence/t_fe3b76ea/README.md (3620 bytes, 64 lines) ---
+2026-12-29T17:06:42.6739957Z 
+2026-12-29T17:06:42.6740579Z --- tests/fixtures/README.md (3347 bytes, 70 lines) ---
+2026-12-29T17:06:42.6741896Z 
+2026-12-29T17:06:42.6742557Z --- tests/negative-control/hygiene-negative.md (253 bytes, 7 lines) ---
+2026-12-29T17:06:42.6743284Z 
+2026-12-29T17:06:42.6744895Z --- tests/security/NEGATIVE_TEST_CHECKLIST.md (30839 bytes, 326 lines) ---
+2026-12-29T17:06:42.6758512Z 
+2026-12-29T17:06:42.6768970Z OK    [ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6770460Z OK    [ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: 6 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "www.passbolt.com", domain "passbolt.com"
+2026-12-29T17:06:42.6771352Z OK    [CLAUDE.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6772015Z OK    [CLAUDE.md] policy-hygiene: 2 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "example.com"
+2026-12-29T17:06:42.6772889Z OK    [PROJECT_BRIEF.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6773504Z OK    [QA_SIGN_OFF_GATE.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6774057Z OK    [README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6774780Z OK    [README.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "learn.microsoft.com"
+2026-12-29T17:06:42.6775620Z OK    [SECURITY.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6776768Z OK    [SECURITY.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "disclose.io"
+2026-12-29T17:06:42.6777954Z OK    [TEST_STRATEGY.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6778617Z OK    [WORKTREE_STRATEGY.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6779206Z OK    [apps/web/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6779830Z OK    [apps/web/THIRD_PARTY_NOTICES.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6780704Z OK    [apps/web/THIRD_PARTY_NOTICES.md] policy-hygiene: 3 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "www.eff.org", domain "creativecommons.org"
+2026-12-29T17:06:42.6781570Z OK    [apps/web/tests/evidence/t_2cc2d094/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6782404Z OK    [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6783482Z OK    [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: 6 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "www.passbolt.com", domain "passbolt.com"
+2026-12-29T17:06:42.6784603Z OK    [architecture/adr/ADR-002-overall-architecture.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6785837Z OK    [architecture/adr/ADR-002-overall-architecture.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: secret (inline credential assignment)
+2026-12-29T17:06:42.6787332Z OK    [architecture/adr/ADR-003-data-model.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6788161Z OK    [architecture/adr/ADR-005-extension-bridge-protocol.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6788986Z OK    [architecture/adr/ADR-006-workspace-manifest-crypto-path.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6789821Z OK    [architecture/adr/ADR-007-vault-key-client-availability.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6790618Z OK    [architecture/adr/ADR-008-auth-protocol-pm-v1.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6791404Z OK    [architecture/adr/ADR-009-browser-argon2id-library.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6792127Z OK    [architecture/adr/PROJECT_BRIEF.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6792814Z OK    [architecture/adr/SEC-001-threat-model.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6793491Z OK    [architecture/kanban/backlog.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6794369Z OK    [docs/decisions/ARCH-DECISION-t_18230e85.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6795538Z OK    [docs/decisions/SEC-001-gate-policy-2026-09-18.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6796892Z OK    [docs/decisions/pre-epoch-grandfathering-t_4f872624.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6798243Z OK    [docs/decisions/qa-signoff-gate-followups-t_527d4720.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6799632Z OK    [docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6800988Z OK    [docs/development/setup.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6802082Z OK    [docs/process/lessons-learned.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6803371Z OK    [docs/process/lessons-learned.md] policy-hygiene: 2 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "example.com"
+2026-12-29T17:06:42.6804684Z OK    [docs/process/synthetic-examples-policy.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6806009Z OK    [docs/security/gitleaks-baseline.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6807185Z OK    [scripts/qa/fixtures/t_75180b28-comment-551.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6808338Z OK    [tests/coverage-gates/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6809359Z OK    [tests/e2e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6810425Z OK    [tests/evidence/t_03612cd7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6811569Z OK    [tests/evidence/t_0e20920b/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6812662Z OK    [tests/evidence/t_11c01f92/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6813832Z OK    [tests/evidence/t_11c01f92/negative-control.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6838195Z OK    [tests/evidence/t_12f540bf/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6839421Z OK    [tests/evidence/t_143990ec/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6840418Z OK    [tests/evidence/t_16f8ad84/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6841168Z OK    [tests/evidence/t_1708dc86/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6841864Z OK    [tests/evidence/t_18ae13ea/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6842544Z OK    [tests/evidence/t_19128fb2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6843204Z OK    [tests/evidence/t_1c17cfc8/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6843863Z OK    [tests/evidence/t_204ae591/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6844531Z OK    [tests/evidence/t_28951254/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6845184Z OK    [tests/evidence/t_30e17642/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6846268Z OK    [tests/evidence/t_338f47fd/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6847018Z OK    [tests/evidence/t_338f47fd/verdict-comment-onboard.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6847750Z OK    [tests/evidence/t_339a0d02/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6848423Z OK    [tests/evidence/t_33b8bbd3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6849085Z OK    [tests/evidence/t_372385ea/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6849950Z OK    [tests/evidence/t_39a7e9eb/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6850625Z OK    [tests/evidence/t_4278a1dc/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6851290Z OK    [tests/evidence/t_430aa9a3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6851945Z OK    [tests/evidence/t_478d4b9e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6852595Z OK    [tests/evidence/t_4ccd2652/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6853258Z OK    [tests/evidence/t_4d0c8439/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6853905Z OK    [tests/evidence/t_4e1b6937/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6854567Z OK    [tests/evidence/t_4f872624/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6855238Z OK    [tests/evidence/t_5303ac51/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6856261Z OK    [tests/evidence/t_5455942d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6856923Z OK    [tests/evidence/t_55c28180/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6857600Z OK    [tests/evidence/t_58280940/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6858255Z OK    [tests/evidence/t_5b5b61e2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6859012Z OK    [tests/evidence/t_5b5b61e2/workflow/F-pr-job.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6859745Z OK    [tests/evidence/t_5c4529f3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6860413Z OK    [tests/evidence/t_5fe41426/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6861062Z OK    [tests/evidence/t_63323ce5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6861706Z OK    [tests/evidence/t_694c9e37/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6862399Z OK    [tests/evidence/t_6fd0c4e6/README.d577aa4.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6863265Z OK    [tests/evidence/t_6fd0c4e6/README.d577aa4.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "learn.microsoft.com"
+2026-12-29T17:06:42.6864092Z OK    [tests/evidence/t_6fd0c4e6/README.master.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6865118Z OK    [tests/evidence/t_6fd0c4e6/README.master.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "learn.microsoft.com"
+2026-12-29T17:06:42.6866119Z OK    [tests/evidence/t_6fd0c4e6/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6867105Z OK    [tests/evidence/t_6fd0c4e6/README.md] policy-hygiene: 3 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "githubstatus.com", domain "microsoft.com", domain "cdn.jsdelivr.net"
+2026-12-29T17:06:42.6868069Z OK    [tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6869475Z OK    [tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md] policy-hygiene: 7 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "githubstatus.com", domain "microsoft.com", domain "cdn.jsdelivr.net", domain "learn.microsoft.com", domain "viewscreen.githubusercontent.com"
+2026-12-29T17:06:42.6870638Z OK    [tests/evidence/t_76461419/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6871312Z OK    [tests/evidence/t_76755bb3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6871983Z OK    [tests/evidence/t_782802ac/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6872636Z OK    [tests/evidence/t_78b46688/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6873338Z OK    [tests/evidence/t_7dd3b960-retrofit/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6874135Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_08b02da9.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6874963Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_3ca45da2.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6876059Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_5fe41426.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6876891Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_9840ccdd.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6877702Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_a2cf1744.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6878518Z OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_ac6a1f3f.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6879329Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_08b02da9.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6880127Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_3ca45da2.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6880903Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_5fe41426.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6881677Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_9840ccdd.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6882448Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_a2cf1744.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6883227Z OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_ac6a1f3f.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6883947Z OK    [tests/evidence/t_7dd3b960/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6884609Z OK    [tests/evidence/t_7f8643d9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6885593Z OK    [tests/evidence/t_875f36cf/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6886261Z OK    [tests/evidence/t_8a64c3dd/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6886979Z OK    [tests/evidence/t_8a64c3dd/realrun/cron-output.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6887740Z OK    [tests/evidence/t_8a64c3dd/rehearsal-1/cron-output.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6888604Z OK    [tests/evidence/t_8a64c3dd/rehearsal-2/cron-output.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6889310Z OK    [tests/evidence/t_8aad13f5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6889982Z OK    [tests/evidence/t_8d52bcc9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6890637Z OK    [tests/evidence/t_90a4bd73/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6891350Z OK    [tests/evidence/t_90a4bd73/before-after-no-epoch.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6892076Z OK    [tests/evidence/t_90a4bd73/before-after.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6892742Z OK    [tests/evidence/t_91964616/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6893398Z OK    [tests/evidence/t_99248680/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6894051Z OK    [tests/evidence/t_99e408c5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6894707Z OK    [tests/evidence/t_9ae2bc23/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6895364Z OK    [tests/evidence/t_a2cf1744/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6896240Z OK    [tests/evidence/t_a352d5a3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6896904Z OK    [tests/evidence/t_a526419e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6897552Z OK    [tests/evidence/t_a7b64b39/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6898248Z OK    [tests/evidence/t_a9d5cb1b/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6898925Z OK    [tests/evidence/t_aa91ee35/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6899582Z OK    [tests/evidence/t_ac6a1f3f/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6900234Z OK    [tests/evidence/t_aca6ed13/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6900884Z OK    [tests/evidence/t_aeb2617e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6901537Z OK    [tests/evidence/t_b037ed46/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6902204Z OK    [tests/evidence/t_b102b100/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6902992Z OK    [tests/evidence/t_b102b100/workflow/A-fixture-a11-only.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6904055Z OK    [tests/evidence/t_b102b100/workflow/B-fixture-no-a11.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6904973Z OK    [tests/evidence/t_b102b100/workflow/C-live-board-github-live.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6906107Z OK    [tests/evidence/t_b102b100/workflow/D-live-board-github-off.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6906888Z OK    [tests/evidence/t_b2588ee7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6907546Z OK    [tests/evidence/t_b51bf4b9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6908328Z OK    [tests/evidence/t_b6f633c3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6909005Z OK    [tests/evidence/t_b8001b55/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6909657Z OK    [tests/evidence/t_bc53fc06/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6910308Z OK    [tests/evidence/t_c015bda7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6910962Z OK    [tests/evidence/t_c2e34c24/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6911617Z OK    [tests/evidence/t_cb30e3ef/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6912291Z OK    [tests/evidence/t_cc570a8b/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6912966Z OK    [tests/evidence/t_cdd23d35/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6913627Z OK    [tests/evidence/t_d136be82/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6914372Z OK    [tests/evidence/t_d20787de/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6915085Z OK    [tests/evidence/t_d20787de/drafts/t_2162d273.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6916011Z OK    [tests/evidence/t_d20787de/drafts/t_28951254.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6916722Z OK    [tests/evidence/t_d20787de/drafts/t_527d4720.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6917435Z OK    [tests/evidence/t_d20787de/drafts/t_80fc0326.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6918142Z OK    [tests/evidence/t_d20787de/drafts/t_c3cb6842.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6918852Z OK    [tests/evidence/t_d20787de/drafts/t_d20787de.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6919553Z OK    [tests/evidence/t_d20787de/drafts/t_e348e0b7.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6920273Z OK    [tests/evidence/t_d20787de/readback/t_2162d273.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6921003Z OK    [tests/evidence/t_d20787de/readback/t_28951254.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6921742Z OK    [tests/evidence/t_d20787de/readback/t_527d4720.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6922473Z OK    [tests/evidence/t_d20787de/readback/t_80fc0326.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6923341Z OK    [tests/evidence/t_d20787de/readback/t_c3cb6842.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6924128Z OK    [tests/evidence/t_d20787de/readback/t_d20787de-followup-note.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6924906Z OK    [tests/evidence/t_d20787de/readback/t_d20787de.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6925777Z OK    [tests/evidence/t_d20787de/readback/t_e348e0b7.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6926479Z OK    [tests/evidence/t_d31b31ee/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6927256Z OK    [tests/evidence/t_d4cbe6c1/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6927926Z OK    [tests/evidence/t_d696f175/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6928582Z OK    [tests/evidence/t_d8a84fe2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6929237Z OK    [tests/evidence/t_dbecf24d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6929897Z OK    [tests/evidence/t_ddd8fb1e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6930550Z OK    [tests/evidence/t_e348e0b7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6931201Z OK    [tests/evidence/t_e4341d18/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6931850Z OK    [tests/evidence/t_e4a349d2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6932502Z OK    [tests/evidence/t_ea0783c5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6933149Z OK    [tests/evidence/t_f443682a/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6933813Z OK    [tests/evidence/t_f4daddb9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6934462Z OK    [tests/evidence/t_f4f3ec16/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6935114Z OK    [tests/evidence/t_f666adb9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6935930Z OK    [tests/evidence/t_f93d4d46/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6936588Z OK    [tests/evidence/t_fdd2548e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6937245Z OK    [tests/evidence/t_fe3b76ea/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6937879Z OK    [tests/fixtures/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6938552Z OK    [tests/security/NEGATIVE_TEST_CHECKLIST.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+2026-12-29T17:06:42.6939360Z ERROR [tests/negative-control/hygiene-negative.md] policy-hygiene: line 6: non-reserved email domain "jane.roe@acme-negative-control.zz"
+2026-12-29T17:06:42.6939764Z 
+2026-12-29T17:06:42.6939902Z summary: 181 ok, 0 warning(s), 1 error(s)
+2026-12-29T17:06:42.6940130Z RESULT: FAIL
+2026-12-29T17:06:42.6942223Z ##[error]Process completed with exit code 1.
+2026-12-29T17:06:42.6971831Z ##[group]Run node scripts/qa/validate-docs.hygiene.selftest.mjs
+2026-12-29T17:06:42.6972425Z [36;1mnode scripts/qa/validate-docs.hygiene.selftest.mjs[0m
+2026-12-29T17:06:42.7006008Z shell: /usr/bin/bash -e {0}
+2026-12-29T17:06:42.7006215Z env:
+2026-12-29T17:06:42.7006375Z   NODE_VERSION: 22
+2026-12-29T17:06:42.7006555Z   PNPM_VERSION: 9.12.0
+2026-12-29T17:06:42.7006744Z ##[endgroup]
+2026-12-29T17:06:45.2388424Z validate-docs hygiene selftest: 41/41 passed
+2026-12-29T17:06:45.2529856Z Post job cleanup.
+2026-12-29T17:06:45.3271990Z [command]/usr/bin/git version
+2026-12-29T17:06:45.3313545Z git version 2.56.1
+2026-12-29T17:06:45.3348751Z Temporarily overriding HOME='/home/runner/work/_temp/efb6b454-47aa-452a-858c-8a2df23400ae' before making global git config changes
+2026-12-29T17:06:45.3349591Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-29T17:06:45.3353817Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/password-manager/password-manager
+2026-12-29T17:06:45.3396301Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-29T17:06:45.3433562Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-29T17:06:45.3732068Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-29T17:06:45.3763828Z http.https://github.com/.extraheader
+2026-12-29T17:06:45.3774422Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-29T17:06:45.3833508Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-29T17:06:45.4131598Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-29T17:06:45.4166411Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-29T17:06:45.4551067Z Cleaning up orphan processes
+2026-12-29T17:06:45.4901528Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

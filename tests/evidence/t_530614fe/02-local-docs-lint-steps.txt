@@ -1,5 +1,6 @@
-# branch docs/t_530614fe-synthetic-examples-policy @ 70a8598, node v22.23.4
+# branch docs/t_530614fe-synthetic-examples-policy @ e537a18 (merged with origin/master bbe2a40), node v22.23.4
 $ npx --yes markdownlint-cli2@0.14.0
+markdownlint-cli2 v0.14.0 (markdownlint v0.35.0)
 Finding: **/*.md !**/node_modules/** !.worktrees/** !**/tests/evidence/** !scripts/qa/fixtures/**
 Linting: 34 file(s)
 Summary: 0 error(s)
@@ -15,12 +16,14 @@ $ node scripts/qa/validate-docs.mjs TEST_STRATEGY.md   (default mode)
 summary: 6 ok, 0 warning(s), 0 error(s)
 RESULT: PASS
 exit=0
-
+$ node scripts/qa/validate-docs.hygiene.selftest.mjs
+validate-docs hygiene selftest: 42/42 passed
+exit=0
 $ node scripts/qa/validate-docs.mjs --checks=policy-hygiene --all-md --include-evidence   (full output)
 doc-validation — Secure Password Manager
 repo root: <repo>
 checks:    policy-hygiene
-targets:   169 file(s)
+targets:   173 file(s)
 
 --- ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
 
@@ -56,7 +59,7 @@ targets:   169 file(s)
 
 --- architecture/adr/ADR-007-vault-key-client-availability.md (23224 bytes, 377 lines) ---
 
---- architecture/adr/ADR-008-auth-protocol-pm-v1.md (25389 bytes, 599 lines) ---
+--- architecture/adr/ADR-008-auth-protocol-pm-v1.md (25447 bytes, 600 lines) ---
 
 --- architecture/adr/ADR-009-browser-argon2id-library.md (8529 bytes, 121 lines) ---
 
@@ -126,6 +129,8 @@ targets:   169 file(s)
 
 --- tests/evidence/t_33b8bbd3/README.md (7928 bytes, 145 lines) ---
 
+--- tests/evidence/t_347b66a1/README.md (3820 bytes, 70 lines) ---
+
 --- tests/evidence/t_372385ea/README.md (7714 bytes, 110 lines) ---
 
 --- tests/evidence/t_39a7e9eb/README.md (3882 bytes, 57 lines) ---
@@ -145,6 +150,8 @@ targets:   169 file(s)
 --- tests/evidence/t_4f872624/README.md (163 bytes, 3 lines) ---
 
 --- tests/evidence/t_5303ac51/README.md (4798 bytes, 68 lines) ---
+
+--- tests/evidence/t_530614fe/README.md (3276 bytes, 37 lines) ---
 
 --- tests/evidence/t_5455942d/README.md (10275 bytes, 129 lines) ---
 
@@ -179,6 +186,8 @@ targets:   169 file(s)
 --- tests/evidence/t_782802ac/README.md (12244 bytes, 163 lines) ---
 
 --- tests/evidence/t_78b46688/README.md (5632 bytes, 89 lines) ---
+
+--- tests/evidence/t_7a8b2791/README.md (7146 bytes, 87 lines) ---
 
 --- tests/evidence/t_7dd3b960-retrofit/README.md (16125 bytes, 222 lines) ---
 
@@ -324,6 +333,8 @@ targets:   169 file(s)
 
 --- tests/evidence/t_d31b31ee/README.md (2602 bytes, 46 lines) ---
 
+--- tests/evidence/t_d3d7ac3d/README.md (6490 bytes, 98 lines) ---
+
 --- tests/evidence/t_d4cbe6c1/README.md (7229 bytes, 85 lines) ---
 
 --- tests/evidence/t_d696f175/README.md (6441 bytes, 123 lines) ---
@@ -420,6 +431,7 @@ OK    [tests/evidence/t_338f47fd/README.md] policy-hygiene: no secret-shaped mat
 OK    [tests/evidence/t_338f47fd/verdict-comment-onboard.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_339a0d02/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_33b8bbd3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_347b66a1/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_372385ea/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_39a7e9eb/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_4278a1dc/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
@@ -430,6 +442,7 @@ OK    [tests/evidence/t_4d0c8439/README.md] policy-hygiene: no secret-shaped mat
 OK    [tests/evidence/t_4e1b6937/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_4f872624/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_5303ac51/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_530614fe/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_5455942d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_55c28180/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_58280940/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
@@ -451,6 +464,7 @@ OK    [tests/evidence/t_76461419/README.md] policy-hygiene: no secret-shaped mat
 OK    [tests/evidence/t_76755bb3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_782802ac/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_78b46688/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7a8b2791/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_7dd3b960-retrofit/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_08b02da9.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_3ca45da2.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
@@ -523,6 +537,7 @@ OK    [tests/evidence/t_d20787de/readback/t_d20787de-followup-note.md] policy-hy
 OK    [tests/evidence/t_d20787de/readback/t_d20787de.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_d20787de/readback/t_e348e0b7.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_d31b31ee/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d3d7ac3d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_d4cbe6c1/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_d696f175/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/evidence/t_d8a84fe2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
@@ -542,6 +557,6 @@ OK    [tests/evidence/t_fe3b76ea/README.md] policy-hygiene: no secret-shaped mat
 OK    [tests/fixtures/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 OK    [tests/security/NEGATIVE_TEST_CHECKLIST.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
 
-summary: 181 ok, 0 warning(s), 0 error(s)
+summary: 185 ok, 0 warning(s), 0 error(s)
 RESULT: PASS
 exit=0
