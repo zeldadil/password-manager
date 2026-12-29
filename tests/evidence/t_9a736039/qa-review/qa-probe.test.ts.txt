@@ -1,0 +1,113 @@
+/** QA probe (t_9a736039) — reviewer-only, not part of the PR. Copied into
+ * apps/services/api/tests/auth/ for one run, then removed. Results are
+ * appended to $QA_PROBE_OUT (vitest drops console output of passing tests). */
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import './test-env';
+import Database from 'better-sqlite3';
+import { drizzle } from 'drizzle-orm/better-sqlite3';
+import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
+import * as schema from '../../src/schema';
+import { createServer } from '../../src/server';
+import { setTestDbOverride } from '../../src/db';
+import { randomBytes } from 'node:crypto';
+import { appendFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { syntheticRegisterBody } from '../helpers/pm-v1-register';
+
+const out = (s: string) => appendFileSync(process.env.QA_PROBE_OUT ?? '/dev/null', s + '\n');
+const tmpDir = mkdtempSync(join(tmpdir(), 'qa-probe-'));
+let server: ReturnType<typeof createServer>;
+let raw: Database.Database;
+
+beforeAll(async () => {
+  const dbPath = join(tmpDir, 't.db');
+  const s = new Database(dbPath);
+  migrate(drizzle(s, { schema }), { migrationsFolder: `${import.meta.dirname}/../../migrations` });
+  s.close();
+  raw = new Database(dbPath);
+  setTestDbOverride(drizzle(raw, { schema }));
+  process.env.PRELOGIN_FAKE_KEY = randomBytes(32).toString('base64');
+  server = createServer({ logger: false });
+  await server.ready();
+});
+afterAll(async () => {
+  await server.close();
+  rmSync(tmpDir, { recursive: true, force: true });
+});
+
+const pre = (identifier: unknown, ip: string, headers: Record<string, string> = {}) =>
+  server.inject({ method: 'POST', url: '/auth/prelogin', payload: { identifier } as object, remoteAddress: ip, headers });
+
+describe('QA probes', () => {
+  it('P1 X-Forwarded-For is ignored: rotating XFF does not reset the per-socket limit', async () => {
+    const codes: number[] = [];
+    for (let i = 0; i < 25; i++) {
+      codes.push((await pre('xff@example.test', '198.51.100.7', { 'x-forwarded-for': `203.0.113.${i}` })).statusCode);
+    }
+    out(`P1 codes=${codes.join(',')}`);
+    expect(codes.filter((c) => c === 200)).toHaveLength(20);
+    expect(codes.slice(20).every((c) => c === 429)).toBe(true);
+  });
+
+  it('P2 behind one reverse proxy every client shares the socket IP (global bucket)', async () => {
+    // Simulates a reverse proxy: distinct clients in XFF, one socket address.
+    const proxy = '198.51.100.8';
+    for (let i = 0; i < 20; i++) await pre(`attacker${i}@example.test`, proxy, { 'x-forwarded-for': '203.0.113.66' });
+    const victim = await pre('victim@example.test', proxy, { 'x-forwarded-for': '203.0.113.99' });
+    out(`P2 victim-behind-same-proxy status=${victim.statusCode}`);
+    expect(victim.statusCode).toBe(429);
+  });
+
+  it('P3 username equal to another account email: the email owner gets their own params', async () => {
+    const victim = syntheticRegisterBody({ email: 'vic@ex.test', username: 'victimuser' });
+    const attacker = syntheticRegisterBody({ email: 'att@example.test', username: 'vic@ex.test' });
+    // attacker registers FIRST so its row comes first in rowid order
+    const ra = await server.inject({ method: 'POST', url: '/auth/register', payload: attacker });
+    const rv = await server.inject({ method: 'POST', url: '/auth/register', payload: victim });
+    out(`P3 register attacker=${ra.statusCode} victim=${rv.statusCode}`);
+    expect(ra.statusCode).toBe(201);
+    expect(rv.statusCode).toBe(201);
+    const res = (await pre('vic@ex.test', '198.51.100.9')).json();
+    const who = res.salt === victim.salt ? 'victim' : res.salt === attacker.salt ? 'attacker' : 'other';
+    out(`P3 prelogin(vic@ex.test) returned=${who}`);
+    expect(who).toBe('victim');
+  });
+
+  it('P4 429 body/headers identical for known and unknown identifiers', async () => {
+    const reg = syntheticRegisterBody({ email: 'known429@example.test', username: 'known429' });
+    await server.inject({ method: 'POST', url: '/auth/register', payload: reg });
+    const ip = '198.51.100.10';
+    for (let i = 0; i < 20; i++) await pre('x@example.test', ip);
+    const a = await pre('known429@example.test', ip);
+    const b = await pre('nope429@example.test', ip);
+    const strip = (s: string) => s.replace(/"servertime":"[^"]*"/, '').replace(/"id":"[^"]*"/, '');
+    out(`P4 known=${a.statusCode} unknown=${b.statusCode} sameBody=${strip(a.body) === strip(b.body)} sameHeaderKeys=${JSON.stringify(Object.keys(a.headers).sort()) === JSON.stringify(Object.keys(b.headers).sort())}`);
+    expect(strip(a.body)).toBe(strip(b.body));
+  });
+
+  it('P5 timing: known vs unknown median latency (informational)', async () => {
+    const reg = syntheticRegisterBody({ email: 'timing@example.test', username: 'timinguser' });
+    await server.inject({ method: 'POST', url: '/auth/register', payload: reg });
+    const k: number[] = [];
+    const u: number[] = [];
+    for (let i = 0; i < 400; i++) {
+      const ip = `10.${Math.floor(i / 250)}.${i % 250}.1`;
+      const t0 = process.hrtime.bigint();
+      await pre(i % 2 ? 'timing@example.test' : `timinx${i}@example.test`, ip);
+      const dt = Number(process.hrtime.bigint() - t0) / 1e3;
+      (i % 2 ? k : u).push(dt);
+    }
+    const med = (a: number[]) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)]!;
+    out(`P5 median_us known=${med(k).toFixed(1)} unknown=${med(u).toFixed(1)} n=${k.length}/${u.length}`);
+    expect(true).toBe(true);
+  });
+
+  it('P6 non-ASCII identifier: case variants of a Unicode email map to the same fake params', async () => {
+    const ip = '198.51.100.11';
+    const a = await pre('ÉLODIE@example.test', ip);
+    const b = await pre('élodie@example.test', ip);
+    out(`P6 status=${a.statusCode},${b.statusCode} same=${a.body === b.body}`);
+    expect(a.body).toBe(b.body);
+  });
+});

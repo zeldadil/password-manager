@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 merged/apps/services/api
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  18:39:01
+   Duration  1.83s (tests 46%, import 33%, transform 21%)
+

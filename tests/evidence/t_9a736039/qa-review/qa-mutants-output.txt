@@ -1,0 +1,17 @@
+KILLED       Q1 limit 19/min (< instead of <=)  (fail-lines=16 timeouts=0)
+KILLED       Q2 HMAC-SHA512 truncated (nearest alternative hash)  (fail-lines=10 timeouts=0)
+KILLED       Q3 salt prefix without trailing slash  (fail-lines=12 timeouts=0)
+KILLED       Q4 secret prefix without trailing slash  (fail-lines=10 timeouts=0)
+KILLED       Q5 no Retry-After header  (fail-lines=2 timeouts=0)
+KILLED       Q6 limiter keyed by identifier-less constant per route+ip prefix /24  (fail-lines=14 timeouts=0)
+KILLED       Q7 fake kdfParams differ (memory+1)  (fail-lines=4 timeouts=0)
+KILLED       Q8 canonical-base64 re-encode check removed  (fail-lines=2 timeouts=0)
+SURVIVED     Q9 email-over-username priority removed
+SURVIVED     Q10 identifier normalised with NFKC added
+KILLED       Q11 sweep deletes live windows  (fail-lines=2 timeouts=0)
+SURVIVED     Q12 trustProxy-like: key on x-forwarded-for when present
+KILLED       Q13 ephemeral key in production instead of throw  (fail-lines=4 timeouts=0)
+SURVIVED     Q14 max identifier length 254
+restored     src/auth/prelogin.ts
+restored     src/auth/prelogin-key.ts
+restored     src/auth/ip-rate-limit.ts

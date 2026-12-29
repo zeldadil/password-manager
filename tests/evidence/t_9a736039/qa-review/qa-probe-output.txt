@@ -1,0 +1,7 @@
+P1 codes=200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,429,429,429,429,429
+P2 victim-behind-same-proxy status=429
+P3 register attacker=201 victim=201
+P3 prelogin(vic@ex.test) returned=victim
+P4 known=429 unknown=429 sameBody=true sameHeaderKeys=true
+P5 median_us known=783.8 unknown=748.7 n=200/200
+P6 status=200,200 same=true
