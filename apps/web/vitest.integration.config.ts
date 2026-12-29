@@ -8,6 +8,8 @@ import { defineConfig } from 'vitest/config'
 // "No test files found, exiting with code 0", i.e. a green check that ran nothing.
 // An `include` glob cannot silently miss files this way.
 export default defineConfig({
+  // Same resolution as vite build; see vitest.config.ts (react-router v7 dual build, t_875f36cf).
+  resolve: { conditions: ['module', 'browser', 'development|production'] },
   esbuild: {
     jsx: 'automatic',
   },

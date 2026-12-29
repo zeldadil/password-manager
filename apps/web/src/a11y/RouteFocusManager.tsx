@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 import { titleFor } from './routeTitles'
 
 /** Shared id: the skip link targets it and every <main> landmark carries it. */

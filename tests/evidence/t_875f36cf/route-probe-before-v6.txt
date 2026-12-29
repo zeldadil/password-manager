@@ -1,0 +1,22 @@
+chromium / -> path=/login h1=Login title="Sign in · Password Manager" history=2 routerErrors=0
+chromium /login -> path=/login h1=Login title="Sign in · Password Manager" history=2 routerErrors=0
+chromium /unlock -> path=/unlock h1=Unlock title="Unlock vault · Password Manager" history=2 routerErrors=0
+chromium /vault -> path=/vault h1=Vault title="Vault · Password Manager" history=2 routerErrors=0
+chromium /folders -> path=/folders h1=Folders title="Folders · Password Manager" history=2 routerErrors=0
+chromium /tags -> path=/tags h1=Tags title="Tags · Password Manager" history=2 routerErrors=0
+chromium /settings -> path=/settings h1=Settings title="Settings · Password Manager" history=2 routerErrors=0
+chromium /generator -> path=/generator h1=Generator title="Password generator · Password Manager" history=2 routerErrors=0
+chromium /resources/abc -> path=/resources/abc h1=Resource title="Resource · Password Manager" history=2 routerErrors=0
+chromium /does-not-exist -> path=/login h1=Login title="Sign in · Password Manager" history=2 routerErrors=0
+chromium /vault/nope -> path=/login h1=Login title="Sign in · Password Manager" history=2 routerErrors=0
+firefox / -> path=/login h1=Login title="Sign in · Password Manager" history=1 routerErrors=0
+firefox /login -> path=/login h1=Login title="Sign in · Password Manager" history=1 routerErrors=0
+firefox /unlock -> path=/unlock h1=Unlock title="Unlock vault · Password Manager" history=1 routerErrors=0
+firefox /vault -> path=/vault h1=Vault title="Vault · Password Manager" history=1 routerErrors=0
+firefox /folders -> path=/folders h1=Folders title="Folders · Password Manager" history=1 routerErrors=0
+firefox /tags -> path=/tags h1=Tags title="Tags · Password Manager" history=1 routerErrors=0
+firefox /settings -> path=/settings h1=Settings title="Settings · Password Manager" history=1 routerErrors=0
+firefox /generator -> path=/generator h1=Generator title="Password generator · Password Manager" history=1 routerErrors=0
+firefox /resources/abc -> path=/resources/abc h1=Resource title="Resource · Password Manager" history=1 routerErrors=0
+firefox /does-not-exist -> path=/login h1=Login title="Sign in · Password Manager" history=1 routerErrors=0
+firefox /vault/nope -> path=/login h1=Login title="Sign in · Password Manager" history=1 routerErrors=0

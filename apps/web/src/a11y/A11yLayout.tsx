@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet } from 'react-router'
 import RouteFocusManager from './RouteFocusManager'
 import SkipLink from './SkipLink'
 import { SessionProvider } from '../auth/SessionProvider'

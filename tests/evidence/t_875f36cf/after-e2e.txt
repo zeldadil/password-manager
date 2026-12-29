@@ -1,0 +1,53 @@
+
+> password-manager@0.1.0 test:e2e /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo
+> playwright test
+
+
+Running 3 tests using 2 workers
+
+  ✓  1 [chromium] › tests/e2e/smoke.spec.ts:19:5 › matrix engine launches and renders a DOM (699ms)
+  ✘  3 [webkit] › tests/e2e/smoke.spec.ts:19:5 › matrix engine launches and renders a DOM (4ms)
+  ✓  2 [firefox] › tests/e2e/smoke.spec.ts:19:5 › matrix engine launches and renders a DOM (2.2s)
+
+
+  1) [webkit] › tests/e2e/smoke.spec.ts:19:5 › matrix engine launches and renders a DOM ────────────
+
+    Error: browserType.launch: 
+    ╔══════════════════════════════════════════════════════╗
+    ║ Host system is missing dependencies to run browsers. ║
+    ║ Missing libraries:                                   ║
+    ║     libgtk-4.so.1                                    ║
+    ║     libgraphene-1.0.so.0                             ║
+    ║     libevent-2.1.so.7                                ║
+    ║     libgstallocators-1.0.so.0                        ║
+    ║     libgstapp-1.0.so.0                               ║
+    ║     libgstpbutils-1.0.so.0                           ║
+    ║     libgstaudio-1.0.so.0                             ║
+    ║     libgsttag-1.0.so.0                               ║
+    ║     libgstvideo-1.0.so.0                             ║
+    ║     libgstgl-1.0.so.0                                ║
+    ║     libgstcodecparsers-1.0.so.0                      ║
+    ║     libgstfft-1.0.so.0                               ║
+    ║     libavif.so.16                                    ║
+    ║     libharfbuzz-icu.so.0                             ║
+    ║     libwayland-server.so.0                           ║
+    ║     libmanette-0.2.so.0                              ║
+    ║     libenchant-2.so.2                                ║
+    ║     libhyphen.so.0                                   ║
+    ║     libsecret-1.so.0                                 ║
+    ╚══════════════════════════════════════════════════════╝
+
+    Error Context: test-results/smoke-matrix-engine-launches-and-renders-a-DOM-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/smoke-matrix-engine-launches-and-renders-a-DOM-webkit/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/smoke-matrix-engine-launches-and-renders-a-DOM-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [webkit] › tests/e2e/smoke.spec.ts:19:5 › matrix engine launches and renders a DOM ─────────────
+  2 passed (4.7s)
+ ELIFECYCLE  Command failed with exit code 1.
