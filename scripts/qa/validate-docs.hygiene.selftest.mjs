@@ -31,6 +31,7 @@ const CI_ARGS = ['--checks=policy-hygiene', '--all-md', '--include-evidence'];
 
 // Secret-shaped strings, built at run time (no literal token in this file).
 const FAKE_GH_TOKEN = ['gh', 'p_', 'Zz9'.repeat(12)].join('');
+const FAKE_GH_TOKEN_2 = ['gh', 'o_', 'Yy8'.repeat(12)].join('');
 const FAKE_KEY_BLOCK = ['-----BEGIN', 'PRIVATE', 'KEY-----'].join(' ');
 const NON_RESERVED_EMAIL = ['jane.roe', '@', 'acme-selftest.zz'].join('');
 
@@ -151,6 +152,12 @@ withRepo({ 'README.md': `Token: ${FAKE_GH_TOKEN}\n`, [EXC]: exc({ file: 'README.
   const r = run(repo);
   check('C secret entry waives it and the value is never printed',
     r.status === 0 && /secret \(GitHub token\)/.test(r.out) && !r.out.includes(FAKE_GH_TOKEN), r.out);
+});
+withRepo({ 'README.md': `Tokens: ${FAKE_GH_TOKEN} ${FAKE_GH_TOKEN_2}\n`, [EXC]: exc({ file: 'README.md', kind: 'secret', value: FAKE_GH_TOKEN, reason: REASON }) }, {}, (repo) => {
+  const r = run(repo);
+  check('C a waived secret does not hide a second value of the same shape on the same line',
+    r.status === 1 && /line 1: secret-shaped material \(GitHub token\)/.test(r.out)
+      && !r.out.includes(FAKE_GH_TOKEN) && !r.out.includes(FAKE_GH_TOKEN_2), r.out);
 });
 withRepo({ 'README.md': 'ok\n', [EXC]: exc({ file: 'README.md', kind: 'domain', value: 'docs.acme-selftest.zz', reason: REASON }) }, {}, (repo) => {
   const r = run(repo);

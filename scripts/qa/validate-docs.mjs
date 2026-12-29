@@ -277,8 +277,11 @@ function checkHygiene(name, text, root) {
   lines.forEach((line, i) => {
     const n = i + 1;
     for (const [re, label] of SECRET_SHAPES) {
-      const m = line.match(re);
-      if (m) report('secret', m[0], `line ${n}: secret-shaped material (${label})`, label);
+      // Every match on the line, not only the first: a waived value must not hide a second value of
+      // the same shape on the same line.
+      for (const m of line.matchAll(new RegExp(re.source, `${re.flags}g`))) {
+        report('secret', m[0], `line ${n}: secret-shaped material (${label})`, label);
+      }
     }
     if (FORBIDDEN_HINTS.test(line)) return; // documentation about an anti-pattern
     for (const m of line.matchAll(DOMAIN_RE)) {
