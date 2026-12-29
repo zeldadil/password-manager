@@ -14,7 +14,7 @@
 
 import { render, screen, waitFor, act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes'
@@ -99,7 +99,9 @@ describe('LoginPage', () => {
     expect(bodyStr).toContain('login-test-master-password-001')
     expect(bodyStr).toContain('user@example.test')
 
-    expect(screen.getByRole('heading', { name: 'Vault', level: 1 })).not.toBeNull()
+    // react-router v7 wraps navigation state updates in React.startTransition, so the
+    // /vault redirect may commit after the fetch resolves: await it (t_875f36cf).
+    expect(await screen.findByRole('heading', { name: 'Vault', level: 1 })).not.toBeNull()
   })
 
   it('shows a generic error message on 401 (never echoes the server payload)', async () => {

@@ -1,0 +1,251 @@
+
+> password-manager@0.1.0 test:unit /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo
+> pnpm -r --parallel --filter '**' run test:unit
+
+Scope: 5 of 6 workspace projects
+apps/services/api test:unit$ vitest run
+apps/web test:unit$ vitest run --exclude '**/node_modules/**' --exclude '**/dist/**' --exclude 'src/**/*.integration.test.{ts,tsx}'
+apps/services/api test:unit:  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/apps/services/api
+apps/web test:unit:  RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/apps/web
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > renders the heading and create form
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit: stderr | src/a11y/routes.a11y.test.tsx > axe-core — zero violations on every route > '/login' ('Login (pre-auth)')
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit: stderr | src/a11y/a11y.test.tsx > accessibility baseline > skip link (WCAG 2.4.1 Bypass Blocks) > renders a skip link before the header so keyboard users can bypass it
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > renders the heading and create form
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > renders the tag list section with count
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > renders each tag as a card with name and delete button
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > creates a tag and clears the form on success
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > shows a form error when creating with an empty name
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > shows a form error on API failure
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit:  ✓ src/a11y/routes.a11y.test.tsx (21 tests) 3644ms
+apps/web test:unit:    ✓ axe-core — zero violations on every route > '/login' ('Login (pre-auth)')  670ms
+apps/web test:unit:    ✓ axe-core — zero violations on every route > '/tags' ('Tags')  393ms
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > deletes a tag on confirm
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > shows a loading state while tags are fetching
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit:  ✓ src/a11y/a11y.test.tsx (29 tests) 4723ms
+apps/web test:unit:    ✓ accessibility baseline > login form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > links the password input to its error via aria-describedby  410ms
+apps/web test:unit:    ✓ accessibility baseline > login form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > moves focus to the master password field on a plain auth error  315ms
+apps/web test:unit:    ✓ accessibility baseline > login form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > submits the form on Enter from either input (keyboard-only operable)  442ms
+apps/web test:unit:    ✓ accessibility baseline > login form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > keeps the submit button keyboard-reachable and disabled only while loading  515ms
+apps/web test:unit:    ✓ accessibility baseline > unlock form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > announces auth errors through an assertive live region  419ms
+apps/web test:unit:    ✓ accessibility baseline > unlock form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > submits the form on Enter from either input (keyboard-only operable)  382ms
+apps/web test:unit:    ✓ accessibility baseline > unlock form accessibility (WCAG 1.3.1, 3.3.1, 3.3.2, 2.1.1) > keeps the submit button keyboard-reachable and disabled only while loading  476ms
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage > shows an error state when the tags API fails
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > renders resource items with current tags
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > expands a resource to show tag assignment controls
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > assigns tags to a resource by name
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > removes a tag from a resource
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit:  ✓ src/components/layout/FolderTree.test.tsx (39 tests) 1366ms
+apps/web test:unit: stderr | src/pages/VaultPage.test.tsx > VaultPage — authenticated > renders the heading and the six column headers
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit: stderr | src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > clears the assign input after a successful assign
+apps/web test:unit: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:unit: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:unit: act(() => {
+apps/web test:unit:   /* fire events that update state */
+apps/web test:unit: });
+apps/web test:unit: /* assert on the output */
+apps/web test:unit: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:unit:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:unit:  ✓ src/pages/TagsPage.test.tsx (14 tests) 8095ms
+apps/web test:unit:    ✓ TagsPage > renders the heading and create form  1383ms
+apps/web test:unit:    ✓ TagsPage > renders the tag list section with count  437ms
+apps/web test:unit:    ✓ TagsPage > renders each tag as a card with name and delete button  412ms
+apps/web test:unit:    ✓ TagsPage > creates a tag and clears the form on success  497ms
+apps/web test:unit:    ✓ TagsPage > shows a form error when creating with an empty name  412ms
+apps/web test:unit:    ✓ TagsPage > shows a form error on API failure  613ms
+apps/web test:unit:    ✓ TagsPage > deletes a tag on confirm  457ms
+apps/web test:unit:    ✓ TagsPage > shows an error state when the tags API fails  433ms
+apps/web test:unit:    ✓ TagsPage — resource tag assignment > renders resource items with current tags  518ms
+apps/web test:unit:    ✓ TagsPage — resource tag assignment > expands a resource to show tag assignment controls  675ms
+apps/web test:unit:    ✓ TagsPage — resource tag assignment > assigns tags to a resource by name  690ms
+apps/web test:unit:    ✓ TagsPage — resource tag assignment > removes a tag from a resource  733ms
+apps/web test:unit:    ✓ TagsPage — resource tag assignment > clears the assign input after a successful assign  598ms
+apps/web test:unit: stderr | src/pages/UnlockPage.test.tsx > UnlockPage > renders the heading, subtitle, and both required inputs
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit: stderr | src/pages/LoginPage.test.tsx > LoginPage > renders the heading and both required inputs
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit:  ✓ src/pages/UnlockPage.test.tsx (9 tests) 3155ms
+apps/web test:unit:    ✓ UnlockPage > renders the heading, subtitle, and both required inputs  405ms
+apps/web test:unit:    ✓ UnlockPage > POSTs email + masterPassword to /auth/unlock and redirects to /vault on success  753ms
+apps/web test:unit:    ✓ UnlockPage > shows a generic error message on 401 (never echoes the server payload)  359ms
+apps/web test:unit:    ✓ UnlockPage > clears the master password from state after a 401 response  375ms
+apps/web test:unit:    ✓ UnlockPage > shows a retry button on network error  370ms
+apps/web test:unit:    ✓ UnlockPage > disables the submit button while loading  413ms
+apps/web test:unit:  ✓ src/pages/LoginPage.test.tsx (9 tests) 3237ms
+apps/web test:unit:    ✓ LoginPage > renders the heading and both required inputs  451ms
+apps/web test:unit:    ✓ LoginPage > POSTs masterPassword + email to /auth/unlock and redirects to /vault on success  663ms
+apps/web test:unit:    ✓ LoginPage > shows a generic error message on 401 (never echoes the server payload)  428ms
+apps/web test:unit:    ✓ LoginPage > clears the master password from state after a 401 response  324ms
+apps/web test:unit:    ✓ LoginPage > keeps the master password in state after a network error so the retry path can resubmit  307ms
+apps/web test:unit:    ✓ LoginPage > disables the submit button while loading  485ms
+apps/web test:unit:  ✓ src/pages/VaultPage.test.tsx (14 tests) 6555ms
+apps/web test:unit:    ✓ VaultPage — authenticated > renders the heading and the six column headers  807ms
+apps/web test:unit:    ✓ VaultPage — authenticated > shows a loading state while the vault query is in flight  329ms
+apps/web test:unit:    ✓ VaultPage — authenticated > renders an empty row list when the API returns no resources  350ms
+apps/web test:unit:    ✓ VaultPage — authenticated > renders a row per resource with the six columns  663ms
+apps/web test:unit:    ✓ VaultPage — authenticated > links each name to /resources/:id and each Edit action to /resources/:id  511ms
+apps/web test:unit:    ✓ VaultPage — authenticated > shows a retry affordance on API error  361ms
+apps/web test:unit:    ✓ VaultPage — authenticated > shows the resource count in the toolbar  327ms
+apps/web test:unit:    ✓ VaultPage — authenticated > renders a Refresh button that re-triggers the query  410ms
+apps/web test:unit:    ✓ VaultPage — search bar (FE-003c) > debounces: does not refetch on every keystroke, only once typing settles  662ms
+apps/web test:unit:    ✓ VaultPage — search bar (FE-003c) > shows the matching resources returned by a search  680ms
+apps/web test:unit:    ✓ VaultPage — search bar (FE-003c) > shows a Clear button once a search term is entered, which resets the filter  333ms
+apps/web test:unit:    ✓ VaultPage — search bar (FE-003c) > shows a search-specific empty message when no resources match  819ms
+apps/web test:unit:  ✓ src/api/client.test.ts (20 tests) 149ms
+apps/web test:unit:  ✓ src/api/envelope.test.ts (11 tests) 89ms
+apps/web test:unit: stderr | src/components/layout/layout.contract.test.tsx > Header — navigation and disclosure wiring > links the brand back to the vault
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit:  ✓ src/components/layout/layout.contract.test.tsx (15 tests) 675ms
+apps/web test:unit: stderr | src/components/AutoLockBanner.test.tsx > AutoLockBanner > does not render when no session is active
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit:  ✓ src/api/folders.test.ts (11 tests) 24ms
+apps/web test:unit:  ✓ src/components/AutoLockBanner.test.tsx (9 tests) 974ms
+apps/web test:unit:  ✓ src/components/layout/FolderNameDialog.test.tsx (20 tests) 689ms
+apps/web test:unit:  ✓ src/components/layout/FolderContextMenu.test.tsx (17 tests) 765ms
+apps/web test:unit: stderr | src/routes.guards.test.tsx > router guards — fail closed > redirects an unknown path to the sign-in screen
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit:  ✓ src/routes.guards.test.tsx (17 tests) 870ms
+apps/web test:unit:  ✓ src/api/tags.test.ts (9 tests) 72ms
+apps/web test:unit: stderr | src/components/layout/Header.test.tsx > Header > shows the app name
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit:  ✓ src/components/layout/TagsList.test.tsx (11 tests) 829ms
+apps/web test:unit:  ✓ src/components/layout/Header.test.tsx (8 tests) 590ms
+apps/web test:unit:  ✓ src/stores/themeToggle.test.ts (8 tests) 32ms
+apps/web test:unit:  ✓ src/api/errors.test.ts (9 tests) 12ms
+apps/web test:unit: stderr | src/routes.test.tsx > route rendering > renders the Login screen at /login
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit:  ✓ src/routes.test.tsx (13 tests) 755ms
+apps/web test:unit:  ✓ src/theme.test.ts (3 tests) 15ms
+apps/web test:unit:  ✓ src/components/layout/Sidebar.test.tsx (9 tests) 771ms
+apps/web test:unit:    ✓ Sidebar > renders the folder tree section with root folders  346ms
+apps/web test:unit:  ✓ src/api/tokenStore.test.ts (6 tests) 20ms
+apps/web test:unit: stderr | src/components/layout/AppShell.test.tsx > AppShell — shell contract > renders a persistent header
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit:  ✓ src/components/layout/AppShell.test.tsx (5 tests) 503ms
+apps/web test:unit:  ✓ src/hooks/useDebouncedValue.test.ts (5 tests) 130ms
+apps/web test:unit:  ✓ src/queryClient.test.ts (4 tests) 18ms
+apps/web test:unit:  ✓ src/stores/uiStore.test.ts (3 tests) 5ms
+apps/web test:unit:  ✓ src/stores/themeStore.test.ts (4 tests) 7ms
+apps/web test:unit:  ✓ vitest.node-guard.test.ts (7 tests) 15ms
+apps/web test:unit: stderr | src/App.test.tsx > App > mounts the app router and fails closed to the sign-in screen
+apps/web test:unit: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:unit:  ✓ src/App.test.tsx (1 test) 317ms
+apps/web test:unit:    ✓ App > mounts the app router and fails closed to the sign-in screen  314ms
+apps/web test:unit:  ✓ dev-proxy.test.ts (8 tests) 666ms
+apps/web test:unit:  Test Files  32 passed (32)
+apps/web test:unit:       Tests  368 passed (368)
+apps/web test:unit:    Start at  10:51:52
+apps/web test:unit:    Duration  37.65s (transform 1.66s, setup 8.47s, collect 8.64s, tests 39.77s, environment 33.58s, prepare 7.45s)
+apps/web test:unit: Done
+apps/services/api test:unit:  Test Files  27 passed (27)
+apps/services/api test:unit:       Tests  617 passed (617)
+apps/services/api test:unit:    Start at  10:51:52
+apps/services/api test:unit:    Duration  51.98s (tests 85%, import 13%, transform 2%)
+apps/services/api test:unit: Done

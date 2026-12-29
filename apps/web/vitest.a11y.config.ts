@@ -14,6 +14,8 @@ import { defineConfig } from 'vitest/config'
 // architect-owned). This config is the focused entry point for local/QA runs:
 // `pnpm test:a11y`.
 export default defineConfig({
+  // Same resolution as vite build; see vitest.config.ts (react-router v7 dual build, t_875f36cf).
+  resolve: { conditions: ['module', 'browser', 'development|production'] },
   esbuild: {
     jsx: 'automatic',
   },

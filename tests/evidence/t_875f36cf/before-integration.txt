@@ -1,0 +1,62 @@
+
+> password-manager@0.1.0 test:integration /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo
+> pnpm -r --parallel --filter '**' run test:integration && pnpm run test:integration:web
+
+Scope: 5 of 6 workspace projects
+apps/services/api test:integration$ vitest run
+apps/web test:integration$ vitest run --passWithNoTests --config vitest.integration.config.ts
+apps/services/api test:integration:  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/apps/services/api
+apps/web test:integration:  RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/apps/web
+apps/web test:integration:  ✓ src/components/layout/FolderTree.integration.test.tsx (16 tests) 598ms
+apps/web test:integration: stderr | src/App.integration.test.tsx > App — route transitions (integration) > renders the login screen at the app entry point (fail-closed from /)
+apps/web test:integration: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+apps/web test:integration: stderr | src/App.integration.test.tsx > App — route transitions (integration) > back from a guarded path lands on the previous real screen
+apps/web test:integration: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:integration: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:integration: act(() => {
+apps/web test:integration:   /* fire events that update state */
+apps/web test:integration: });
+apps/web test:integration: /* assert on the output */
+apps/web test:integration: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:integration:     at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/react-router-dom@6.30.6_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:448:7)
+apps/web test:integration:     at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_875f36cf/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+apps/web test:integration:  ✓ src/App.integration.test.tsx (27 tests) 1212ms
+apps/web test:integration:  Test Files  2 passed (2)
+apps/web test:integration:       Tests  43 passed (43)
+apps/web test:integration:    Start at  10:52:45
+apps/web test:integration:    Duration  3.52s (transform 529ms, setup 491ms, collect 1.01s, tests 1.81s, environment 1.55s, prepare 275ms)
+apps/web test:integration: Done
+apps/services/api test:integration:  Test Files  27 passed (27)
+apps/services/api test:integration:       Tests  617 passed (617)
+apps/services/api test:integration:    Start at  10:52:45
+apps/services/api test:integration:    Duration  38.88s (tests 83%, import 15%, transform 2%)
+apps/services/api test:integration: Done
+
+> password-manager@0.1.0 test:integration:web /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo
+> vitest run --config tests/integration/web/vitest.config.ts
+
+
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_875f36cf/repo
+
+stderr | tests/integration/web/auth-flow.integration.test.tsx > AC-a: full login → vault → lock → unlock lifecycle > login POSTs masterPassword + email to /auth/unlock and redirects to /vault
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+
+stderr | tests/integration/web/rate-limit.integration.test.tsx > AC-3: rate-limit UI (backend + frontend) > UI shows rate-limit countdown after 5 consecutive failed attempts
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+
+ ✓ tests/integration/web/rate-limit.integration.test.tsx (4 tests) 1611ms
+   ✓ AC-3: rate-limit UI (backend + frontend) > backend locks out after 5 consecutive failed attempts  768ms
+ ✓ tests/integration/web/token-refresh.integration.test.ts (4 tests) 2001ms
+   ✓ AC-f: refresh token rotation chain (multi-hop) > three consecutive refreshes each rotate; all prior tokens rejected  333ms
+   ✓ AC-f: refresh token rotation chain (multi-hop) > rotation chain works under concurrent sessions — refreshing A does not break B  655ms
+   ✓ lock → refresh fails; re-unlock → refresh works > refresh works after re-unlock following a lock  365ms
+ ✓ tests/integration/web/auth-flow.integration.test.tsx (10 tests) 3622ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > login POSTs masterPassword + email to /auth/unlock and redirects to /vault  827ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > lock navigates to /unlock after clicking the lock button on the vault page  515ms
+   ✓ AC-a: full login → vault → lock → unlock lifecycle > re-unlock after lock returns to /vault  697ms
+
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Start at  10:53:24
+   Duration  5.95s (transform 631ms, setup 432ms, collect 3.53s, tests 7.23s, environment 1.60s, prepare 366ms)
+

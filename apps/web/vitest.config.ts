@@ -1,6 +1,12 @@
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  // Resolve packages with Vite's client conditions, the same ones the production
+  // `vite build` uses. react-router v7 ships dual CJS/ESM builds; without this,
+  // vitest resolves `react-router` to its CJS build but `react-router/dom` to its
+  // ESM build, so the app gets two router contexts and every `useNavigate()` throws
+  // "may be used only in the context of a <Router>" (t_875f36cf).
+  resolve: { conditions: ['module', 'browser', 'development|production'] },
   esbuild: {
     jsx: 'automatic',
   },
