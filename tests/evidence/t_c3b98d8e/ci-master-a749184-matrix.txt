@@ -1,0 +1,9 @@
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-chromium: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky
+PASS web-firefox: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky
+PASS web-webkit: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky
+engine matrix: PASS (6 projects)
+exit=0
+e916951b58116d7b7893a4bbf2597c589f87aa42ad8e9312fbaaf6b4fcbf5794  ci-a749/test-results/report.json
