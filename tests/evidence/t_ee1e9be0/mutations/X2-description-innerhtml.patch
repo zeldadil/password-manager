@@ -1,8 +1,8 @@
 diff --git a/apps/web/src/components/ResourceDetailModal.tsx b/apps/web/src/components/ResourceDetailModal.tsx
-index 2cd78fd..62fbf1f 100644
+index 05409e4..0a514ec 100644
 --- a/apps/web/src/components/ResourceDetailModal.tsx
 +++ b/apps/web/src/components/ResourceDetailModal.tsx
-@@ -399,7 +399,7 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
+@@ -402,7 +402,7 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
                <div className="resource-detail__row">
                  <dt className="resource-detail__label">Description</dt>
                  <dd className="resource-detail__value resource-detail__description">

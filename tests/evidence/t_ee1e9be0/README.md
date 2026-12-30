@@ -36,9 +36,12 @@ Each payload combines `<img onerror>`, `<script>`, an attribute break-out into `
 `<a href="javascript:">` and a literal `&lt;b&gt;`. Every injected tag carries `data-xss`. The URI field also
 starts with `javascript:`. Payloads go into name, username, URI, description (notes) and password, both
 through the form and through the API (stored injection), plus a tag name, a folder name and the search box.
+Since master `af4e63c` (FE-003i, merged into this branch) the vault also shows a notice when an optimistic
+edit is rolled back, and that notice names the resource. The form test forces that case with a `PATCH`
+answered `400`.
 
-Two checks run on the vault list, the detail modal, Reveal, the search echo, the edit form and the Tags
-screen:
+Two checks run on the vault list, the detail modal, Reveal, the search echo, the edit form, the
+rolled-back edit notice and the Tags screen:
 
 - **rendering**: `toHaveText` / `toHaveValue` equal the payload character for character;
 - **no execution**: no `__xssHit` call (binding), no `on*` attribute, no `data-xss` element, no inline or
@@ -73,10 +76,11 @@ stays on "Deriving key…" indefinitely, with every field disabled and no error 
 
 The tooling is `make-mutations.py` (it writes `mutations/*.patch` and `mutations/INDEX.tsv`) and
 `run-mutations.sh` (it applies one patch, runs the test that must catch it on `web-chromium`, then reverts
-it). Results: `mutation-baseline.txt` (no mutation: **17/17 green**) and `mutation-results.txt`
-(**17/17 killed**, 0 survived), at HEAD `e5e7c71`. Head `881d4a9` changed only CSP test 4: its outcome is
-bounded and recorded, and C3 still applies. The CI section below is at `881d4a9`. Each kill was checked
-against the assertion that failed:
+it). Results: `mutation-baseline.txt` (no mutation: **18/18 green**) and `mutation-results.txt`
+(**18/18 killed**, 0 survived). Both were run at HEAD `24cc4b6`, which is the branch with origin/master
+`af4e63c` merged in, and the patches were regenerated against that tree. The first run, at `e5e7c71` before
+the merge, gave 17/17 for the same mutations minus X7. Each kill was checked against the assertion that
+failed:
 
 | Mutation | Weakens | Killed by |
 |---|---|---|
@@ -90,6 +94,7 @@ against the assertion that failed:
 | X1 / X2 / X4 / X5 | name / description / password / search echo rendered as HTML | literal rendering |
 | X3 | the URI rendered as a link (`javascript:` kept) | DOM scan: `javascript:` URL |
 | X6 | hidden HTML sink while the visible cell stays literal | DOM scan: marker + `on*` (execution check alone) |
+| X7 | the rolled-back edit notice renders its message (resource name) as HTML | literal rendering of the notice |
 | C1 | inline script in `index.html` | no violation on the nominal journey |
 | C2 | a CSP meta is shipped (the defect is fixed) | the 2 `test.fail` pins turn red |
 | C3 | SEC-001 amended with `'wasm-unsafe-eval'` | the compatibility pin turns red |
@@ -105,8 +110,11 @@ The detectors also carry their own positive-control tests, which run in every su
 ## Engines
 
 The security specs ran locally on Chromium and Firefox (Playwright 1.63, Node 22): 20 tests per engine.
-WebKit cannot launch on this host because system libraries are missing (known, `t_c3b98d8e`), so the
-WebKit evidence comes from CI:
+`full-run-chromium-firefox.txt` is the whole local suite at `24cc4b6` (after the master merge): 84 passed and
+2 skipped, exit 0. WebKit cannot launch on this host because system libraries are missing (known,
+`t_c3b98d8e`), so the WebKit evidence comes from CI. The runs below were taken before the master merge.
+The CI run of the final head is recorded on the card and the PR, because a file committed here cannot
+cite the run its own commit triggers.
 
 - **PR #209 green run**: run 52755934774, `e2e` job 163284471209 at head `881d4a9`. 126 passed and
   3 skipped across the engine projects and the 3 web projects. The security specs ran on `web-webkit`.
@@ -144,7 +152,7 @@ positive control is green there.
 pnpm install --frozen-lockfile
 pnpm exec playwright test --project=web-chromium --project=web-firefox tests/e2e/web/security-*.spec.ts
 python3 tests/evidence/t_ee1e9be0/make-mutations.py        # regenerates mutations/ from the sources
-bash tests/evidence/t_ee1e9be0/run-all-mutations.sh         # baseline then mutations (~6 min)
+bash tests/evidence/t_ee1e9be0/run-all-mutations.sh         # baseline then mutations (~10 min)
 ```
 
 Logs of failing runs contain only synthetic per-run values (ephemeral E2E database). The two result files

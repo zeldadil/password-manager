@@ -32,6 +32,7 @@ SELECTIONS=(
   "X4-password-innerhtml|tests/e2e/web/security-xss.spec.ts|typed into the form"
   "X5-search-echo-innerhtml|tests/e2e/web/security-xss.spec.ts|typed into the form"
   "X6-hidden-html-sink|tests/e2e/web/security-xss.spec.ts|typed into the form"
+  "X7-save-notice-innerhtml|tests/e2e/web/security-xss.spec.ts|typed into the form"
   "C1-inline-script-in-bundle|tests/e2e/web/security-csp.spec.ts|candidate policy"
   "C2-meta-csp-shipped|tests/e2e/web/security-csp.spec.ts|served app"
   "C3-sec001-policy-amended|tests/e2e/web/security-csp.spec.ts|compatible with the SEC-001"

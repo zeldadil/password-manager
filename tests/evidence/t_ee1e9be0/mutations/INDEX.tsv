@@ -11,6 +11,7 @@ X3-uri-as-link	apps/web/src/components/ResourceDetailModal.tsx	detail modal rend
 X4-password-innerhtml	apps/web/src/components/ResourceDetailModal.tsx	Reveal renders the decrypted password as HTML
 X5-search-echo-innerhtml	apps/web/src/pages/VaultPage.tsx	vault renders the echoed search term as HTML
 X6-hidden-html-sink	apps/web/src/pages/VaultPage.tsx	a hidden cell parses the name as HTML while the visible cell still renders it literally
+X7-save-notice-innerhtml	apps/web/src/components/SaveNotices.tsx	the rolled-back-edit notice (FE-003i) renders its message, which names the resource, as HTML
 C1-inline-script-in-bundle	apps/web/index.html	the served page carries an inline script (violates script-src 'self')
 C2-meta-csp-shipped	apps/web/index.html	the defect is fixed (a CSP is shipped): the test.fail() pins must turn red
 C3-sec001-policy-amended	tests/e2e/web/security-csp.spec.ts	SEC-001 amended with 'wasm-unsafe-eval': the compatibility pin must turn red

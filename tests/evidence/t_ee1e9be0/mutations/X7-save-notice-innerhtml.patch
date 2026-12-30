@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/components/SaveNotices.tsx b/apps/web/src/components/SaveNotices.tsx
+index fd13775..7dc31d4 100644
+--- a/apps/web/src/components/SaveNotices.tsx
++++ b/apps/web/src/components/SaveNotices.tsx
+@@ -15,7 +15,7 @@ export default function SaveNotices() {
+     <div className="vault-save-notices">
+       {notices.map((notice) => (
+         <div key={notice.id} className="vault-save-notice" role="alert">
+-          <p>{notice.message}</p>
++          <p dangerouslySetInnerHTML={{ __html: notice.message }} />
+           <div className="vault-save-notice__actions">
+             {notice.canEditAgain ? (
+               <Link

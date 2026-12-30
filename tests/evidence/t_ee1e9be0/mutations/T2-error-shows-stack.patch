@@ -1,8 +1,8 @@
 diff --git a/apps/web/src/components/ResourceDetailModal.tsx b/apps/web/src/components/ResourceDetailModal.tsx
-index 2cd78fd..719e943 100644
+index 05409e4..2945df8 100644
 --- a/apps/web/src/components/ResourceDetailModal.tsx
 +++ b/apps/web/src/components/ResourceDetailModal.tsx
-@@ -194,7 +194,7 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
+@@ -195,7 +195,7 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
        const password = await decryptNow(key)
        if (stillValid(key)) setRevealed(password)
      } catch (e) {

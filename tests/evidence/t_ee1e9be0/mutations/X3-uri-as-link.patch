@@ -1,8 +1,8 @@
 diff --git a/apps/web/src/components/ResourceDetailModal.tsx b/apps/web/src/components/ResourceDetailModal.tsx
-index 2cd78fd..39cd2bb 100644
+index 05409e4..e5c0341 100644
 --- a/apps/web/src/components/ResourceDetailModal.tsx
 +++ b/apps/web/src/components/ResourceDetailModal.tsx
-@@ -456,7 +456,13 @@ function Field({ label, value, copyLabel, copiedNotice, onCopy }: FieldProps) {
+@@ -459,7 +459,13 @@ function Field({ label, value, copyLabel, copiedNotice, onCopy }: FieldProps) {
        <dd className="resource-detail__value">
          {value ? (
            <>

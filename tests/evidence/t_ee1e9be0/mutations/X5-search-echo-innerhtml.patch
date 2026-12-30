@@ -1,8 +1,8 @@
 diff --git a/apps/web/src/pages/VaultPage.tsx b/apps/web/src/pages/VaultPage.tsx
-index f9392c5..416a0b2 100644
+index 69d9128..ddbeae1 100644
 --- a/apps/web/src/pages/VaultPage.tsx
 +++ b/apps/web/src/pages/VaultPage.tsx
-@@ -192,9 +192,10 @@ export default function VaultPage() {
+@@ -203,9 +203,10 @@ export default function VaultPage() {
        </div>
  
        {rows.length === 0 ? (

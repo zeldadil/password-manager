@@ -19,6 +19,7 @@ OUT = ROOT / "tests/evidence/t_ee1e9be0/mutations"
 
 MODAL = "apps/web/src/components/ResourceDetailModal.tsx"
 VAULT = "apps/web/src/pages/VaultPage.tsx"
+NOTICES = "apps/web/src/components/SaveNotices.tsx"
 INDEX = "apps/web/index.html"
 TAMPER = "tests/e2e/web/security-tamper.spec.ts"
 CSP = "tests/e2e/web/security-csp.spec.ts"
@@ -161,14 +162,16 @@ MUTATIONS = {
     ),
     "X6-hidden-html-sink": (
         VAULT,
-        """                    </Link>
-                  </td>
-                  <td className="vault-td" data-th="Username">""",
-        """                    </Link>
-                  </td>
-                  <td hidden dangerouslySetInnerHTML={{ __html: row.name }} />
+        """                  <td className="vault-td" data-th="Username">""",
+        """                  <td hidden dangerouslySetInnerHTML={{ __html: row.name }} />
                   <td className="vault-td" data-th="Username">""",
         "a hidden cell parses the name as HTML while the visible cell still renders it literally",
+    ),
+    "X7-save-notice-innerhtml": (
+        NOTICES,
+        """          <p>{notice.message}</p>""",
+        """          <p dangerouslySetInnerHTML={{ __html: notice.message }} />""",
+        "the rolled-back-edit notice (FE-003i) renders its message, which names the resource, as HTML",
     ),
     # ── criterion 3: CSP ──────────────────────────────────────────────────
     "C1-inline-script-in-bundle": (

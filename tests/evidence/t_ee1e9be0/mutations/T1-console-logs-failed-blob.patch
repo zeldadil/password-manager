@@ -1,8 +1,8 @@
 diff --git a/apps/web/src/components/ResourceDetailModal.tsx b/apps/web/src/components/ResourceDetailModal.tsx
-index 2cd78fd..a5942aa 100644
+index 05409e4..2ba5ba0 100644
 --- a/apps/web/src/components/ResourceDetailModal.tsx
 +++ b/apps/web/src/components/ResourceDetailModal.tsx
-@@ -173,7 +173,8 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
+@@ -174,7 +174,8 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
            tag: dto.secretTag,
          })
          return payload.password

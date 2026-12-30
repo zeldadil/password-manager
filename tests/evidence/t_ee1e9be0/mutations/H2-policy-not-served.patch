@@ -1,8 +1,8 @@
 diff --git a/tests/e2e/web/security-csp.spec.ts b/tests/e2e/web/security-csp.spec.ts
-index 576c690..f387c88 100644
+index 838e765..f31dc18 100644
 --- a/tests/e2e/web/security-csp.spec.ts
 +++ b/tests/e2e/web/security-csp.spec.ts
-@@ -55,7 +55,7 @@ async function servePolicy(page: Page, policy: string): Promise<void> {
+@@ -59,7 +59,7 @@ async function servePolicy(page: Page, policy: string): Promise<void> {
    await page.route('**/*', async (route) => {
      if (route.request().resourceType() !== 'document') return route.fallback();
      const response = await route.fetch();

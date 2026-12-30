@@ -1,10 +1,10 @@
 diff --git a/apps/web/src/pages/VaultPage.tsx b/apps/web/src/pages/VaultPage.tsx
-index f9392c5..ffb75c6 100644
+index 69d9128..7a63902 100644
 --- a/apps/web/src/pages/VaultPage.tsx
 +++ b/apps/web/src/pages/VaultPage.tsx
-@@ -219,6 +219,7 @@ export default function VaultPage() {
-                       {row.name}
+@@ -235,6 +235,7 @@ export default function VaultPage() {
                      </Link>
+                     {row.pendingSave ? <span className="vault-saving">Saving…</span> : null}
                    </td>
 +                  <td hidden dangerouslySetInnerHTML={{ __html: row.name }} />
                    <td className="vault-td" data-th="Username">
