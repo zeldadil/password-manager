@@ -18,8 +18,9 @@
  *   M4 ENGINE_SKIP         a test is skipped on some engines of a family but runs on the
  *                          others, without an `engine-limitation` annotation that carries
  *                          a justification (no silent per-engine `test.skip`)
- *   M5 SKIP_UNTRACKED      a test is skipped on every engine without a card id
- *                          (t_xxxxxxxx) in its title or in a skip/fixme annotation
+ *   M5 SKIP_UNTRACKED      a test is skipped on every engine where it exists without a
+ *                          card id (t_xxxxxxxx) in its title or in a skip/fixme annotation
+ *                          (an engine where the test is absent is M1/M2, never M4/M5)
  *   M6 ENGINE_NOT_EXERCISED a required project ran no test at all (every test skipped)
  *   M7 EXPECTED_FAIL_DIVERGES a test is pinned with `test.fail()` on some engines of a
  *                          family only, without an `engine-limitation` annotation
@@ -164,9 +165,13 @@ export function evaluate(report, requiredProjects = DEFAULT_PROJECTS) {
       }
       const skippedEngines = present.filter((e) => perEngine[e].status === 'skipped');
       if (skippedEngines.length === 0) continue;
-      if (skippedEngines.length === present.length && present.length === required.size) {
+      // Skipped on every engine where the test EXISTS → M5 (card-id rule), even when a
+      // required engine is absent: that engine is already named by M2 (and M1 when it
+      // ran nothing). Comparing against required.size here made the healthy engines
+      // fall into the M4 loop with an empty "runs on" list (t_4e9bf9e5).
+      if (skippedEngines.length === present.length) {
         if (!skipIsTracked(spec, tests)) {
-          for (const e of skippedEngines) flag('M5_SKIP_UNTRACKED', `${family}${e}`, `${label} — skipped on every engine with no card id (t_xxxxxxxx) in the title or skip/fixme annotation`);
+          for (const e of skippedEngines) flag('M5_SKIP_UNTRACKED', `${family}${e}`, `${label} — skipped on every engine where it exists (${present.map((x) => family + x).join(', ')}) with no card id (t_xxxxxxxx) in the title or skip/fixme annotation`);
         }
         continue;
       }
