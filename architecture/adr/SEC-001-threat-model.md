@@ -127,6 +127,25 @@ payload (username + password sent to content script).
 - Session cookie: `SameSite=Strict`, `Secure`, `HttpOnly` where applicable
 - Web app: input sanitization, CSP headers, no `document.write`, framework-chosen XSS defenses (React)
 
+> **Web app CSP fixed (2026-12-30, decision t_c1c9b52e).** QA-002b measured that the web app served no policy, and that
+> `script-src 'self'` alone blocks the Argon2id WebAssembly module (ADR-009), so the first key derivation fails. The
+> web app policy is:
+>
+> `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self';`
+> `connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`
+>
+> - `'wasm-unsafe-eval'` allows compiling WebAssembly only. JavaScript `eval`, `new Function`, inline scripts and
+>   inline event handlers stay blocked. It is the narrowest source that lets ADR-009 work; `'unsafe-eval'` is refused.
+> - The policy is sent as an HTTP response header on every document: by the production reverse proxy, and by
+>   `vite preview` (the built bundle, which the E2E suite runs), so that the E2E suite tests the served policy. The
+>   Vite **dev** server does not send it: it injects an inline React Refresh preamble and inline `<style>` elements
+>   that this policy forbids, so `pnpm dev` would render nothing. No `<meta>` copy: it cannot carry
+>   `frame-ancestors`, and two copies would drift.
+> - Reporting in V1 is browser-side only (the `securitypolicyviolation` event and the console). No `report-uri` or
+>   `report-to` endpoint: it would be a new unauthenticated API surface that no ADR defines.
+> - The extension keeps its own manifest CSP (line above, BR-001a). It will need `'wasm-unsafe-eval'` too when it
+>   derives keys; that is decided with the extension cards, not here.
+
 **Residual risk:**
 
 - A malicious extension with broad host permissions (`<all_urls>`) could theoretically scrape the DOM after autofill.
@@ -692,6 +711,7 @@ decisions, and absolute rules, and confirms that no secret-storage code may proc
 
 | Date | Change | Author |
 |---|---|---|
+| 2026-12-30 | Vector 3: web app CSP fixed, with `'wasm-unsafe-eval'` for Argon2id, served as a header (reverse proxy and `vite preview`, not the dev server), browser-side reporting only (t_c1c9b52e) | Architect |
 | 2026-12-30 | D1, D2, D3, D6, D7, D8 and D9 carry dated notes (superseded in part, or clarified) pointing to ADR-005, ADR-007, ADR-008, ADR-009 and ADR-010; D4, D5 and the absolute rules unchanged (t_48a60ab5) | Architect |
 | 2026-09-18 | Policy change: gate closes on Architect sig (docs/decisions/SEC-001-gate-policy-2026-09-18.md); QA row updated — no fabricated QA review | Architect |
 | 2026-09-16 | Initial draft, Architect sign-off added | Architect |
