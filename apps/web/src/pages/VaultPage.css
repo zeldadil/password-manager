@@ -216,6 +216,14 @@
   color: var(--muted-foreground);
 }
 
+/* A folder or tag id with no name yet (loading) or no name at all (lookup
+   failed): muted and italic, so it never reads like a real name. */
+.vault-unresolved-cell,
+.vault-tag.vault-tag--unresolved {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
 .vault-tags {
   margin: 0;
   padding: 0;

@@ -31,8 +31,6 @@ its follow-up card in the annotation.
 
 | Test | Defect on master | Card |
 |---|---|---|
-| folders: the vault list shows the folder of a moved resource | `VaultPage` reads `folderName`; `GET /api/v1/resources` returns `folderId` only | `t_af3091c3` |
-| tags: the vault list shows the tags of a resource | `VaultPage` reads tag names (`tags`); the API returns `tagIds` only | `t_af3091c3` |
 | tags: the Tags screen shows a tag right after it is assigned | `TagsPage` reads resources from the vault's query cache; the inactive query is never refetched after the PATCH | `t_f14e9e6c` |
 | session-expiry: the auto-lock warning banner appears in the last minute | `AutoLockBanner` re-evaluates visibility only when `expiresAt` changes (no timer) | `t_e74cfcda` |
 
