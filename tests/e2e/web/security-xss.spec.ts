@@ -83,6 +83,17 @@ function xssResource(label: string): XssResource {
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
+/** Serve every document WITHOUT its Content-Security-Policy header (positive control only). */
+async function serveWithoutCsp(page: Page): Promise<void> {
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() !== 'document') return route.fallback();
+    const response = await route.fetch();
+    const headers = { ...response.headers() };
+    delete headers['content-security-policy'];
+    await route.fulfill({ response, headers });
+  });
+}
+
 /** No request may target the payloads' `src=x` image: it would mean an <img> was built. */
 function expectNoPayloadRequest(obs: PageObservations): void {
   const hits = obs.requestUrls.filter((u) => /\/x(\?|$)/.test(new URL(u).pathname + new URL(u).search));
@@ -142,6 +153,11 @@ async function checkEditForm(page: Page, obs: PageObservations, r: XssResource, 
 test.describe('XSS in resource fields', () => {
   test('positive control: a payload parsed as HTML is detected (marker, handler, execution)', async ({ page }) => {
     // Without this, a clean scan below could just mean the detector is blind.
+    // The served CSP (SEC-001 V3, t_8e08359a) blocks the payload's inline handlers,
+    // so this control of the DETECTOR runs on a document served without it; the
+    // tests below keep the served policy (their marker / on* scans do not depend
+    // on execution).
+    await serveWithoutCsp(page);
     const obs = await observePage(page);
     await page.goto('/login');
     await expect(page.locator('#masterPassword')).toBeVisible();

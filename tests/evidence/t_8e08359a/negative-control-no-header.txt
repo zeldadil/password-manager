@@ -1,0 +1,324 @@
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3210 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4210/
+
+Running 10 tests using 1 worker
+
+  ✘   1 [web-chromium] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy (455ms)
+  ✘   2 [web-chromium] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation (478ms)
+  ✓   3 [web-chromium] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported (792ms)
+QA-OBSERVED web-chromium {"registered":true,"violations":[],"cspConsoleLines":0}
+  ✘   4 [web-chromium] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') (1.4s)
+  ✘   5 [web-chromium] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation (3.9s)
+  ✘   6 [web-firefox] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy (1.7s)
+  ✘   7 [web-firefox] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation (2.0s)
+  ✓   8 [web-firefox] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported (2.1s)
+QA-OBSERVED web-firefox {"registered":true,"violations":[],"cspConsoleLines":0}
+  ✘   9 [web-firefox] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') (1.7s)
+  ✘  10 [web-firefox] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation (5.5s)
+
+
+  1) [web-chromium] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy 
+
+    Error: /: Content-Security-Policy header
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Received: ""
+
+      124 |       const response = await page.goto(path);
+      125 |       const header = (await response?.allHeaders())?.['content-security-policy'] ?? '';
+    > 126 |       expect(header, `${path}: Content-Security-Policy header`).toBe(WEB_CONTENT_SECURITY_POLICY);
+          |                                                                 ^
+      127 |       const meta = await page.evaluate(
+      128 |         () => document.querySelector('meta[http-equiv="Content-Security-Policy" i]')?.getAttribute('content') ?? '',
+      129 |       );
+        at <repo>/tests/e2e/web/security-csp.spec.ts:126:65
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [web-chromium] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation 
+
+    Error: /login is served with the SEC-001 web policy
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Received: null
+
+      67 |   expect(seen.length, 'at least one document was loaded').toBeGreaterThan(0);
+      68 |   for (const doc of seen) {
+    > 69 |     expect(doc.policy, `${doc.url} is served with the SEC-001 web policy`).toBe(WEB_CONTENT_SECURITY_POLICY);
+         |                                                                            ^
+      70 |   }
+      71 | }
+      72 |
+        at expectServedPolicy (<repo>/tests/e2e/web/security-csp.spec.ts:69:76)
+        at <repo>/tests/e2e/web/security-csp.spec.ts:144:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [web-chromium] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') 
+
+    Error: /register is served with the SEC-001 web policy
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Received: null
+
+      67 |   expect(seen.length, 'at least one document was loaded').toBeGreaterThan(0);
+      68 |   for (const doc of seen) {
+    > 69 |     expect(doc.policy, `${doc.url} is served with the SEC-001 web policy`).toBe(WEB_CONTENT_SECURITY_POLICY);
+         |                                                                            ^
+      70 |   }
+      71 | }
+      72 |
+        at expectServedPolicy (<repo>/tests/e2e/web/security-csp.spec.ts:69:76)
+        at <repo>/tests/e2e/web/security-csp.spec.ts:185:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [web-chromium] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation 
+
+    Error: /register is served with the SEC-001 web policy
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Received: null
+
+      67 |   expect(seen.length, 'at least one document was loaded').toBeGreaterThan(0);
+      68 |   for (const doc of seen) {
+    > 69 |     expect(doc.policy, `${doc.url} is served with the SEC-001 web policy`).toBe(WEB_CONTENT_SECURITY_POLICY);
+         |                                                                            ^
+      70 |   }
+      71 | }
+      72 |
+        at expectServedPolicy (<repo>/tests/e2e/web/security-csp.spec.ts:69:76)
+        at <repo>/tests/e2e/web/security-csp.spec.ts:230:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [web-firefox] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy 
+
+    Error: /: Content-Security-Policy header
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Received: ""
+
+      124 |       const response = await page.goto(path);
+      125 |       const header = (await response?.allHeaders())?.['content-security-policy'] ?? '';
+    > 126 |       expect(header, `${path}: Content-Security-Policy header`).toBe(WEB_CONTENT_SECURITY_POLICY);
+          |                                                                 ^
+      127 |       const meta = await page.evaluate(
+      128 |         () => document.querySelector('meta[http-equiv="Content-Security-Policy" i]')?.getAttribute('content') ?? '',
+      129 |       );
+        at <repo>/tests/e2e/web/security-csp.spec.ts:126:65
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-firefox/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-firefox/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-firefox/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [web-firefox] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation 
+
+    Error: /login is served with the SEC-001 web policy
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Received: null
+
+      67 |   expect(seen.length, 'at least one document was loaded').toBeGreaterThan(0);
+      68 |   for (const doc of seen) {
+    > 69 |     expect(doc.policy, `${doc.url} is served with the SEC-001 web policy`).toBe(WEB_CONTENT_SECURITY_POLICY);
+         |                                                                            ^
+      70 |   }
+      71 | }
+      72 |
+        at expectServedPolicy (<repo>/tests/e2e/web/security-csp.spec.ts:69:76)
+        at <repo>/tests/e2e/web/security-csp.spec.ts:144:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-firefox/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-firefox/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-firefox/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [web-firefox] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') 
+
+    Error: /register is served with the SEC-001 web policy
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Received: null
+
+      67 |   expect(seen.length, 'at least one document was loaded').toBeGreaterThan(0);
+      68 |   for (const doc of seen) {
+    > 69 |     expect(doc.policy, `${doc.url} is served with the SEC-001 web policy`).toBe(WEB_CONTENT_SECURITY_POLICY);
+         |                                                                            ^
+      70 |   }
+      71 | }
+      72 |
+        at expectServedPolicy (<repo>/tests/e2e/web/security-csp.spec.ts:69:76)
+        at <repo>/tests/e2e/web/security-csp.spec.ts:185:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-firefox/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-firefox/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-firefox/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [web-firefox] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation 
+
+    Error: /register is served with the SEC-001 web policy
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Received: null
+
+      67 |   expect(seen.length, 'at least one document was loaded').toBeGreaterThan(0);
+      68 |   for (const doc of seen) {
+    > 69 |     expect(doc.policy, `${doc.url} is served with the SEC-001 web policy`).toBe(WEB_CONTENT_SECURITY_POLICY);
+         |                                                                            ^
+      70 |   }
+      71 | }
+      72 |
+        at expectServedPolicy (<repo>/tests/e2e/web/security-csp.spec.ts:69:76)
+        at <repo>/tests/e2e/web/security-csp.spec.ts:230:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-firefox/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-firefox/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-firefox/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8 failed
+    [web-chromium] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy 
+    [web-chromium] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation 
+    [web-chromium] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') 
+    [web-chromium] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation 
+    [web-firefox] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy 
+    [web-firefox] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation 
+    [web-firefox] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') 
+    [web-firefox] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation 
+  2 passed (34.2s)
