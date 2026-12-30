@@ -59,6 +59,15 @@ false positive on the word "secret" followed by a separator.
     `/auth/change-password` is lost or malformed after the request was sent, the client reports an unknown outcome
     (not a failure) and locks the session: unlocking with the new password, or else the old one, settles it. No
     "deliberate failure" request is defined, because that would need a body no ADR specifies.
+11. **Client IP behind a reverse proxy (clarifies A §6.3, decision t_801ef085).** The per-IP prelogin bucket
+    keys on the real client address, not on the socket peer. The API reads an optional setting `TRUST_PROXY`:
+    a comma-separated list of the IP addresses or CIDR ranges of the reverse proxies in front of it. Unset or empty
+    means no proxy is trusted and `X-Forwarded-For` is ignored (direct exposure, development). Otherwise the list
+    is passed to Fastify `trustProxy`, so `request.ip` is the first address not owned by a listed proxy. The value
+    `true` and hop counts are not accepted: they would let any client that reaches the API directly pick its own
+    address with a forged header. IPv6 clients are keyed by their /64 prefix, so rotating addresses inside one
+    allocation does not reset the bucket. In production with `TRUST_PROXY` unset, the API logs one warning at
+    startup, because every client behind an untrusted proxy would share one bucket.
 
 ## Part A — Unified protocol: registration, two-step unlock, storage, leak statement, rate limiting
 
