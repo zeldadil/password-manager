@@ -200,6 +200,42 @@ export async function seedAccount(): Promise<SeedSession> {
   return unlockAccount(await registerAccount());
 }
 
+/**
+ * Register + unlock, and also return a copy of the plaintext vault key bytes
+ * (QA-002b, t_ee1e9be0). The leak checks of the security specs need the raw
+ * key to prove it never reaches the console, the DOM or a URL; the browser and
+ * `SeedSession` only ever hold it as a non-extractable CryptoKey. Synthetic,
+ * per-test material, valid only against the ephemeral E2E database.
+ */
+export async function seedAccountWithVaultKeyBytes(): Promise<{ session: SeedSession; vaultKeyBytes: Uint8Array }> {
+  const account = syntheticAccount();
+  const salt = randomBytes(PM_V1_SIZES.salt);
+  const verifierSecret = randomBytes(PM_V1_SIZES.verifierSecret);
+  const { vaultKey, authProof } = await deriveClientKeys(account.masterPassword, salt, verifierSecret);
+  const vaultKeyBytes = randomBytes(PM_V1_SIZES.vaultKey);
+  try {
+    const wrapped = await wrapVaultKey(vaultKey, vaultKeyBytes);
+    const { json } = await call<{ id: string }>('POST', '/auth/register', {
+      body: {
+        email: account.email,
+        username: account.username,
+        salt: b64(salt),
+        kdfParams: { ...KDF_PARAMS },
+        verifierSecret: b64(verifierSecret),
+        authProof: b64(authProof),
+        vaultKeyEncrypted: b64(wrapped.vaultKeyEncrypted),
+        vaultKeyIv: b64(wrapped.vaultKeyIv),
+        vaultKeyTag: b64(wrapped.vaultKeyTag),
+      },
+      expect: [201],
+    });
+    const session = await unlockAccount({ ...account, id: json.id, salt, verifierSecret });
+    return { session, vaultKeyBytes };
+  } finally {
+    authProof.fill(0);
+  }
+}
+
 // ─── Vault content ──────────────────────────────────────────────────────────
 
 export interface ResourceDTO {
@@ -218,8 +254,15 @@ export interface SeedResourceInput {
   uri?: string | null;
   folderId?: string | null;
   tagIds?: string[];
+  /** Plaintext description (the resource's notes field). */
+  description?: string | null;
   /** Plaintext secret; defaults to a fresh synthetic one. */
   password?: string;
+  /**
+   * Extra keys of the ADR-010 §6 payload, carried through encryption unchanged
+   * (the format's slot for later fields such as custom fields).
+   */
+  payloadExtras?: Record<string, unknown>;
 }
 
 export interface SeededResource extends ResourceDTO {
@@ -234,7 +277,7 @@ export interface SeededResource extends ResourceDTO {
 export async function createResource(session: SeedSession, input: SeedResourceInput): Promise<SeededResource> {
   const id = randomUUID();
   const password = input.password ?? syntheticSecretPassword();
-  const blob = await encryptResourceSecret(session.vaultKey, id, { v: 1, password });
+  const blob = await encryptResourceSecret(session.vaultKey, id, { ...input.payloadExtras, v: 1, password });
   const { json } = await call<Envelope<ResourceDTO>>('POST', '/api/v1/resources', {
     auth: session.accessToken,
     body: {
@@ -243,6 +286,7 @@ export async function createResource(session: SeedSession, input: SeedResourceIn
       type: 'username-password-uri',
       username: input.username ?? null,
       uri: input.uri ?? null,
+      description: input.description ?? null,
       folderId: input.folderId ?? null,
       tagIds: input.tagIds ?? [],
       secretCiphertext: blob.ciphertext,
@@ -327,6 +371,24 @@ export async function readResourceSecret(
   });
   const plaintext = payload.password;
   return { resource, plaintext };
+}
+
+/**
+ * Overwrite stored secret fields of a resource through `PATCH /api/v1/resources/:id`
+ * (QA-002b, t_ee1e9be0). The server checks only the ADR-010 §9 decoded sizes, not
+ * the cryptography, so a same-size altered blob is stored as-is: this is how the
+ * tampered-ciphertext spec models an altered record at rest.
+ */
+export async function overwriteResourceSecretFields(
+  session: SeedSession,
+  id: string,
+  fields: { secretCiphertext?: string; secretIv?: string; secretTag?: string },
+): Promise<void> {
+  await call<unknown>('PATCH', `/api/v1/resources/${id}`, {
+    auth: session.accessToken,
+    body: fields,
+    expect: [200],
+  });
 }
 
 export interface FolderDTO {
