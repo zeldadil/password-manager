@@ -1,0 +1,39 @@
+PASS C0 clean matrix: every project PASS
+PASS C0 clean matrix: counts per project
+PASS C1 webkit absent → M1 on webkit + web-webkit only
+PASS C2 test missing on web-webkit → M2 on web-webkit only
+PASS C3 unexpected on web-firefox → M3 on web-firefox only
+PASS C4 flaky on chromium → M3 on chromium only
+PASS C5 silent skip on web-webkit → M4 on web-webkit only
+PASS C6 annotated per-engine skip → PASS (control)
+PASS C6 annotated per-engine skip → listed as limitation
+PASS C6 limitation rendered in the Markdown summary
+PASS C7 limitation without justification → M4
+PASS C8 skipped everywhere, no card id → M5 on the 3 web projects
+PASS C9 skipped everywhere with card id → PASS (control)
+PASS C9 skipped everywhere with card id in the annotation → PASS (control)
+PASS C10 every web-webkit test skipped → M6 on web-webkit (a skipped engine is not a pass)
+PASS C11 test.fail() on web-webkit only → M7 on web-webkit only
+PASS C11 annotated per-engine test.fail() → PASS (control)
+PASS C11 launch failure on web-webkit + shared test.fail() → M3 on web-webkit only
+PASS C12 test.fail() on every engine → PASS (control)
+PASS C13 single-spec shape, clean → all PASS
+PASS C13 single-spec shape, silent skip → M4 on web-webkit only
+PASS C13 single-spec shape, test missing on webkit → M2 on webkit only
+PASS C15 web-webkit absent + skipped with card id on the present engines → web-webkit FAIL, web-chromium/web-firefox PASS
+PASS C15 web-webkit absent → web-webkit named only by M1/M2
+PASS C15 single-spec shape, same scenario → same verdicts
+PASS C15 test missing on web-webkit + skipped with card id elsewhere → M2 on web-webkit only
+PASS C15 web-webkit absent + skipped on the present engines WITHOUT card id → M5 (not M4) on web-chromium/web-firefox
+PASS C15 web-webkit absent + skipped on web-chromium only → M4 on web-chromium, web-firefox PASS
+PASS C14 missing report → exit 2
+PASS C14 unknown option → exit 2
+PASS C14 failing report → exit 1
+PASS C14 ::error annotation for the failing engine
+PASS C14 ::notice annotation for each passing engine
+PASS C14 step summary: one row per project (6)
+PASS C14 step summary: web-webkit row is FAIL
+PASS C14 JSON summary written with per-project verdicts
+PASS C14 clean report → exit 0
+
+37 passed, 0 failed

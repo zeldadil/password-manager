@@ -67,7 +67,7 @@ run" or "WebKit skipped half the suite". `scripts/qa/e2e-engine-matrix.mjs` read
 | `M2_TEST_SET_DIVERGES` | a test runs on some engines of a family and not on the others (per-engine `testIgnore`/`grep`) |
 | `M3_UNEXPECTED` | a test failed unexpectedly or is `flaky` |
 | `M4_ENGINE_SKIP` | a test is skipped on this engine but runs on the others, with no `engine-limitation` annotation |
-| `M5_SKIP_UNTRACKED` | a test is skipped on every engine with no card id (`t_xxxxxxxx`) in its title or skip/fixme annotation |
+| `M5_SKIP_UNTRACKED` | a test is skipped on every engine where it exists with no card id (`t_xxxxxxxx`) in its title or skip/fixme annotation (an engine where the test is absent is named by `M1`/`M2` only) |
 | `M6_ENGINE_NOT_EXERCISED` | every test of the project was skipped |
 | `M7_EXPECTED_FAIL_DIVERGES` | a `test.fail()` holds on this engine only, with no `engine-limitation` annotation |
 
