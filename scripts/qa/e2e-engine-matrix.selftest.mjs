@@ -21,6 +21,10 @@
  *   C11 test.fail() on web-webkit only                         → M7 on web-webkit only
  *   C12 test.fail() on every engine (pinned defect)            → PASS (control)
  *   C13 single-spec shape (one spec, test per project)         → same verdicts as C0/C5
+ *   C15 web-webkit absent + skipped (card id) on every present engine
+ *                                                              → M1/M2 on web-webkit only,
+ *       web-chromium/web-firefox PASS (t_4e9bf9e5); no card id → M5 (not M4) there;
+ *       skipped on one present engine only → still M4
  *   C14 CLI: missing report → exit 2; failing report → exit 1 with ::error per failing
  *       engine and a Markdown table of 6 rows in $GITHUB_STEP_SUMMARY; clean → exit 0
  *
@@ -184,6 +188,35 @@ const LIMIT = { type: 'engine-limitation', description: 'WebKit raises no securi
   check('C13 single-spec shape, silent skip → M4 on web-webkit only', eq(failing(r2), ['web-webkit']) && eq(rules(r2), ['M4_ENGINE_SKIP']), JSON.stringify(r2.violations));
   const r3 = evaluate(buildReport({ shape: 'single-spec', tweak: (p, d) => (p === 'webkit' && d.line === 19 ? null : {}) }));
   check('C13 single-spec shape, test missing on webkit → M2 on webkit only', eq(failing(r3), ['webkit']) && eq(rules(r3), ['M2_TEST_SET_DIVERGES']), JSON.stringify(r3.violations));
+}
+{
+  // t_4e9bf9e5: one engine of the family is absent; a test is skipped on every engine
+  // that IS present. It is judged by M5 (card-id rule) on the present engines, never by
+  // M4 — the absent engine is reported through M1/M2 on that engine only.
+  // Reproduced on the real report.json of CI run 52770570205 with web-webkit removed.
+  const saved = WEB_TESTS[2].title;
+  const noWebkit = DEFAULT_PROJECTS.filter((p) => p !== 'web-webkit');
+  const skipLine60 = (p, d) => (p.startsWith('web-') && d.line === 60 ? { status: 'skipped', expectedStatus: 'skipped', annotations: [{ type: 'fixme' }] } : {});
+  const rulesOn = (res, project) => [...new Set(res.violations.filter((v) => v.project === project).map((v) => v.rule))].sort();
+  WEB_TESTS[2].title = 'filter the vault by tag (t_f584f2cc)';
+  try {
+    const r = evaluate(buildReport({ projects: noWebkit, tweak: skipLine60 }), DEFAULT_PROJECTS);
+    check('C15 web-webkit absent + skipped with card id on the present engines → web-webkit FAIL, web-chromium/web-firefox PASS', eq(failing(r), ['web-webkit']) && r.projects['web-chromium'].verdict === 'PASS' && r.projects['web-firefox'].verdict === 'PASS', JSON.stringify(r.violations.filter((v) => v.rule !== 'M2_TEST_SET_DIVERGES')));
+    check('C15 web-webkit absent → web-webkit named only by M1/M2', eq(rulesOn(r, 'web-webkit'), ['M1_PROJECT_MISSING', 'M2_TEST_SET_DIVERGES']) && r.violations.every((v) => v.project === 'web-webkit'), JSON.stringify(r.violations.filter((v) => v.rule !== 'M2_TEST_SET_DIVERGES')));
+    const r2 = evaluate(buildReport({ shape: 'single-spec', projects: noWebkit, tweak: skipLine60 }), DEFAULT_PROJECTS);
+    check('C15 single-spec shape, same scenario → same verdicts', eq(failing(r2), ['web-webkit']) && eq(rulesOn(r2, 'web-webkit'), ['M1_PROJECT_MISSING', 'M2_TEST_SET_DIVERGES']), JSON.stringify(r2.violations.filter((v) => v.rule !== 'M2_TEST_SET_DIVERGES')));
+    // Same shape one level down: the engine is present but this one test is missing on it (testIgnore).
+    const r3 = evaluate(buildReport({ tweak: (p, d) => (p === 'web-webkit' && d.line === 60 ? null : skipLine60(p, d)) }));
+    check('C15 test missing on web-webkit + skipped with card id elsewhere → M2 on web-webkit only', eq(failing(r3), ['web-webkit']) && eq(rules(r3), ['M2_TEST_SET_DIVERGES']), JSON.stringify(r3.violations));
+  } finally {
+    WEB_TESTS[2].title = saved;
+  }
+  // Anti-degradation: the M5 path still demands a card id when an engine is absent …
+  const r4 = evaluate(buildReport({ projects: noWebkit, tweak: skipLine60 }), DEFAULT_PROJECTS);
+  check('C15 web-webkit absent + skipped on the present engines WITHOUT card id → M5 (not M4) on web-chromium/web-firefox', eq(failing(r4), ['web-chromium', 'web-firefox', 'web-webkit']) && eq(rulesOn(r4, 'web-chromium'), ['M5_SKIP_UNTRACKED']) && eq(rulesOn(r4, 'web-firefox'), ['M5_SKIP_UNTRACKED']) && eq(rulesOn(r4, 'web-webkit'), ['M1_PROJECT_MISSING', 'M2_TEST_SET_DIVERGES']), JSON.stringify(r4.violations.filter((v) => v.rule !== 'M2_TEST_SET_DIVERGES')));
+  // … and a skip on SOME of the present engines is still a per-engine skip (M4).
+  const r5 = evaluate(buildReport({ projects: noWebkit, tweak: (p, d) => (p === 'web-chromium' && d.line === 60 ? { status: 'skipped', expectedStatus: 'skipped', annotations: [{ type: 'skip', description: 'see t_f584f2cc' }] } : {}) }), DEFAULT_PROJECTS);
+  check('C15 web-webkit absent + skipped on web-chromium only → M4 on web-chromium, web-firefox PASS', eq(failing(r5), ['web-chromium', 'web-webkit']) && eq(rulesOn(r5, 'web-chromium'), ['M4_ENGINE_SKIP']) && r5.projects['web-firefox'].verdict === 'PASS', JSON.stringify(r5.violations.filter((v) => v.rule !== 'M2_TEST_SET_DIVERGES')));
 }
 
 // ------------------------------------------------------------------ CLI
