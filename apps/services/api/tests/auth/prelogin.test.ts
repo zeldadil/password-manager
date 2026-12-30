@@ -445,12 +445,15 @@ describe('BE-OPB-4: prelogin rate limit — 20/min per client IP (A §6.3)', () 
 // ─── t_b14f6627 — pins found by the QA review of PR #179 ─────────────────────
 
 describe('t_b14f6627: an email match wins over a username match (A §3.2 step 1)', () => {
-  // register-body.ts accepts any 3–32 character username, including one shaped
-  // like somebody else's email. Whatever the registration order, prelogin on
-  // that email must return the email owner's record, never the squatter's:
-  // otherwise the victim derives with the attacker's salt/verifierSecret and
-  // can no longer unlock. Both orders are tested so neither "first row" nor
-  // "last row" can pass for "email match".
+  // Since ADR-008 C §12 (t_f1a078ba) registration refuses a username that
+  // contains '@', so a username shaped like somebody else's email can only
+  // exist as a legacy row (C §12: existing development accounts are not
+  // migrated). The squatter's username is therefore set directly in the DB
+  // after a normal registration. Whatever the order, prelogin on that email
+  // must return the email owner's record, never the squatter's: otherwise the
+  // victim derives with the attacker's salt/verifierSecret and can no longer
+  // unlock. Both orders are tested so neither "first row" nor "last row" can
+  // pass for "email match".
   let seq = 0;
   /** The prelogin pair of a register body (destructured: no field copy). */
   const params = ({ salt, verifierSecret }: PmV1RegisterBody) => ({ salt, verifierSecret });
@@ -458,12 +461,22 @@ describe('t_b14f6627: an email match wins over a username match (A §3.2 step 1)
     seq += 1;
     const victimEmail = `vic${seq}@example.test`;
     const victim = syntheticRegisterBody({ email: victimEmail, username: `squatvictim${seq}` });
-    const attacker = syntheticRegisterBody({ email: `atk${seq}@example.test`, username: victimEmail });
+    const attacker = syntheticRegisterBody({ email: `atk${seq}@example.test`, username: `squatter${seq}` });
+    // C §12: the email-shaped username is refused at registration.
+    const refused = await server.inject({
+      method: 'POST',
+      url: '/auth/register',
+      payload: { ...attacker, username: victimEmail },
+    });
+    expect(refused.statusCode).toBe(400);
     const bodies = order === 'attacker first' ? [attacker, victim] : [victim, attacker];
     for (const body of bodies) {
       const res = await server.inject({ method: 'POST', url: '/auth/register', payload: body });
       expect(res.statusCode).toBe(201);
     }
+    // Legacy row: the squatter's username is the victim's email.
+    raw.prepare('UPDATE users SET username = ? WHERE email = ?').run(victimEmail, attacker.email);
+    attacker.username = victimEmail;
     return { victim, attacker, victimEmail };
   }
 

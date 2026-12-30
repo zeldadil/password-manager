@@ -1,7 +1,9 @@
 /** @fileoverview pm-v1 registration body validation (BE-OPB-3, t_d3d7ac3d).
  *
  * Pure, I/O-free validation of the `POST /auth/register` body defined by
- * ADR-008 Part A §2.1 (Part C overrides A/B; nothing in C changes §2.1).
+ * ADR-008 Part A §2.1, as clarified by Part C §12 (identifier hygiene, t_f1a078ba):
+ * email and username are trimmed and lowercased before validation and storage,
+ * a username must not contain '@', an email is at most 254 characters.
  *
  * Why the checks live here and not only in the Fastify JSON schema:
  *   - Fastify's default Ajv runs with `coerceTypes` and `removeAdditional`. A
@@ -94,6 +96,16 @@ const STRICT_BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]
 // is no longer used for body validation (see the file header).
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** ADR-008 C §12: longest accepted email (RFC 5321 path limit). */
+export const MAX_EMAIL_LENGTH = 254;
+
+/** ADR-008 C §12: email and username are trimmed, then stored in lowercase —
+ * the same transformation A §3.1.1 applies to the lookup `identifier`
+ * (`normalizeIdentifier` in prelogin.ts), so a lookup finds what was stored. */
+export function normalizeRegisterIdentity(value: string): string {
+  return value.trim().toLowerCase();
+}
+
 /** Strict base64 → Buffer, or null if the input is not canonical base64. */
 export function decodeStrictBase64(value: unknown): Buffer | null {
   if (typeof value !== 'string' || value.length === 0) return null;
@@ -158,13 +170,26 @@ export function validateRegisterBody(raw: unknown): RegisterValidationResult {
   const disallowed = disallowedFieldError(raw);
   if (disallowed) return { ok: false, error: disallowed };
 
-  const { email, username } = raw;
-  if (typeof email !== 'string' || !EMAIL_SHAPE.test(email)) {
-    return fail('/email', 'must be an email address');
+  // C §12: trimmed before validation and storage, and stored in lowercase. The
+  // rules run on the exact string that will be stored, so a length check can
+  // never pass on one form and store another.
+  if (typeof raw.email !== 'string') return fail('/email', 'must be an email address');
+  const email = normalizeRegisterIdentity(raw.email);
+  if (email.length > MAX_EMAIL_LENGTH) {
+    return fail('/email', `must be at most ${MAX_EMAIL_LENGTH} characters`);
   }
-  if (typeof username !== 'string' || username.length < 3 || username.length > 32) {
+  if (!EMAIL_SHAPE.test(email)) return fail('/email', 'must be an email address');
+
+  if (typeof raw.username !== 'string') {
     return fail('/username', 'must be a string of 3 to 32 characters');
   }
+  const username = normalizeRegisterIdentity(raw.username);
+  if (username.length < 3 || username.length > 32) {
+    return fail('/username', 'must be a string of 3 to 32 characters');
+  }
+  // C §12: A §3.2 resolves one `identifier` against both columns, so the two
+  // namespaces must not overlap — a username never contains '@'.
+  if (username.includes('@')) return fail('/username', "must not contain '@'");
 
   const kdfError = kdfParamsError(raw.kdfParams);
   if (kdfError) return { ok: false, error: kdfError };

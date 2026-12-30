@@ -269,6 +269,9 @@ describe('t_b14f6627: unlock resolves an email to its owner, never to a username
   // like the victim's email must neither lock the victim out nor let the
   // squatter unlock under the victim's email with the squatter's own proof.
   // Both registration orders, so neither "first row" nor "last row" passes.
+  // Since ADR-008 C §12 (t_f1a078ba) registration refuses a username with '@':
+  // the squatter is a legacy row (C §12: dev accounts are not migrated), so its
+  // username is set directly in the DB after a normal registration.
   let t: TestServer;
   let seq = 0;
 
@@ -287,10 +290,18 @@ describe('t_b14f6627: unlock resolves an email to its owner, never to a username
     seq += 1;
     const victimEmail = `uvic${seq}@example.test`;
     const victim = syntheticAccount({ email: victimEmail, username: `usquatvictim${seq}` });
-    const attacker = syntheticAccount({ email: `uatk${seq}@example.test`, username: victimEmail });
+    const attacker = syntheticAccount({ email: `uatk${seq}@example.test`, username: `usquatter${seq}` });
+    const refused = await t.server.inject({
+      method: 'POST',
+      url: '/auth/register',
+      payload: { ...attacker.registerBody, username: victimEmail },
+    });
+    expect(refused.statusCode).toBe(400);
     for (const acc of order === 'attacker first' ? [attacker, victim] : [victim, attacker]) {
       await registerAccount(t.server, acc);
     }
+    // Legacy row: the squatter's username is the victim's email.
+    t.db.update(users).set({ username: victimEmail }).where(eq(users.email, attacker.email)).run();
     return { victim, attacker, victimEmail };
   }
 
