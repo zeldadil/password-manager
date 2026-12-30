@@ -1,0 +1,166 @@
+# Negative control PR #222 @ 64c4336 — CI run 52785643723, e2e job 163385729062
+source log sha256: 202518e3fecd12ed4a4092ef1b135b4834960191b9d4bdbf811f963f3bda0b26  bytes: 641429
+
+## failing tests
+  1) [web-chromium]  tests/e2e/web/a11y-axe.spec.ts:95:7  axe-core in the browser  full default rule set + target-size  authenticated routes, open modal and open disclosure (dark theme) 
+  2) [web-chromium]  tests/e2e/web/a11y-axe.spec.ts:143:7  axe-core in the browser  full default rule set + target-size  light theme: authenticated routes, modal, then the pre-auth screens after Lock 
+  3) [web-chromium]  tests/e2e/web/visual.spec.ts:142:7  visual regression  committed baselines  vault, detail modal and the authenticated forms 
+  4) [web-firefox]  tests/e2e/web/a11y-axe.spec.ts:95:7  axe-core in the browser  full default rule set + target-size  authenticated routes, open modal and open disclosure (dark theme) 
+  5) [web-firefox]  tests/e2e/web/a11y-axe.spec.ts:143:7  axe-core in the browser  full default rule set + target-size  light theme: authenticated routes, modal, then the pre-auth screens after Lock 
+  6) [web-firefox]  tests/e2e/web/visual.spec.ts:142:7  visual regression  committed baselines  vault, detail modal and the authenticated forms 
+  7) [web-webkit]  tests/e2e/web/a11y-axe.spec.ts:95:7  axe-core in the browser  full default rule set + target-size  authenticated routes, open modal and open disclosure (dark theme) 
+  8) [web-webkit]  tests/e2e/web/a11y-axe.spec.ts:143:7  axe-core in the browser  full default rule set + target-size  light theme: authenticated routes, modal, then the pre-auth screens after Lock 
+  9) [web-webkit]  tests/e2e/web/visual.spec.ts:142:7  visual regression  committed baselines  vault, detail modal and the authenticated forms 
+
+## per-engine verdict (scripts/qa/e2e-engine-matrix.mjs)
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+FAIL web-chromium: 40 tests, 32 passed, 4 expected-fail, 1 skipped, 3 unexpected, 0 flaky  M3_UNEXPECTED
+FAIL web-firefox: 40 tests, 32 passed, 4 expected-fail, 1 skipped, 3 unexpected, 0 flaky  M3_UNEXPECTED
+FAIL web-webkit: 40 tests, 32 passed, 4 expected-fail, 1 skipped, 3 unexpected, 0 flaky  M3_UNEXPECTED
+engine matrix: FAIL (3 project(s))
+
+## a11y findings (rule: target, count over all engines/states)
+     57 [serious] target-size: .app-header__user-toggle
+     57 [serious] target-size: .app-header__lock
+     30 [serious] color-contrast: #app-sidebar__tags-heading
+     30 [serious] color-contrast: #app-sidebar__folders-heading
+      9 [serious] color-contrast: .vault-count
+      9 [serious] color-contrast: th:nth-child(6)
+      9 [serious] color-contrast: th:nth-child(5)
+      9 [serious] color-contrast: th:nth-child(4)
+      9 [serious] color-contrast: th:nth-child(3)
+      9 [serious] color-contrast: th:nth-child(2)
+      9 [serious] color-contrast: th:nth-child(1)
+      9 [serious] color-contrast: label
+      3 [serious] color-contrast: .tags-card__id
+      3 [serious] color-contrast: strong
+      3 [serious] color-contrast: #resource-form-r1-password-hint
+      3 [serious] color-contrast: .resource-detail__row:nth-child(7) > dt
+      3 [serious] color-contrast: .resource-detail__row:nth-child(6) > dt
+      3 [serious] color-contrast: .resource-detail__row:nth-child(5) > dt
+      3 [serious] color-contrast: .resource-detail__row:nth-child(4) > dt
+      3 [serious] color-contrast: .resource-detail__row:nth-child(3) > dt
+      3 [serious] color-contrast: .resource-detail__row:nth-child(2) > dt
+      3 [serious] color-contrast: .resource-detail__row:nth-child(1) > dt
+      3 [serious] color-contrast: p
+      3 [serious] color-contrast: label[for=\"tag-name\"]
+      3 [serious] color-contrast: label[for=\"tag-color-text\"]
+      3 [serious] color-contrast: label[for=\"tag-color\"]
+
+## a11y states failing, per engine
+     19 web-chromium
+     19 web-firefox
+     19 web-webkit
+
+## pinned-violation and mutation assertions
+
+## visual: snapshots that differ (name, differing pixels)
+      1 1442 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: vault-light.png
+      1 2249 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: vault-light.png
+      1 2276 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: vault-light.png
+      1 2553 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-change-password.png
+      1 2553 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-generator.png
+      1 2553 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-resource-new.png
+      1 2666 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-change-password.png
+      1 2666 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-generator.png
+      1 2666 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-resource-new.png
+      1 2811 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-tags.png
+      1 2857 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-change-password.png
+      1 2857 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-generator.png
+      1 2857 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-resource-new.png
+      1 3030 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-tags.png
+      1 3064 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-resource-edit.png
+      1 3083 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: modal-resource-detail.png
+      1 3115 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-tags.png
+      1 3363 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-resource-edit.png
+      1 3419 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: form-resource-edit.png
+      1 3698 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: vault-dark.png
+      1 3974 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: vault-dark.png
+      1 4288 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: vault-dark.png
+      1 4597 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: modal-resource-detail.png
+      1 4873 pixels (ratio 0.01 of all image pixels) are different.	Snapshot: modal-resource-detail.png
+
+## A11Y lines
+A11Y web-chromium dark /login -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-chromium dark /register -> /register (page) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-chromium dark /unlock -> /unlock (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=6 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-chromium dark / -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-chromium dark /no/such/route -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-chromium dark /vault -> /vault (page) violations=2 incomplete=0 passes=45 color-contrast.nodes=19 target-size.nodes=12 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-chromium dark /resources/new -> /resources/new (page) violations=2 incomplete=0 passes=43 color-contrast.nodes=25 target-size.nodes=15 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-chromium dark /resources/:id -> /resources/b990c633-94d2-4e50-ab97-ba8a342df9ec (page) violations=2 incomplete=0 passes=43 color-contrast.nodes=25 target-size.nodes=15 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-chromium dark /folders -> /folders (page) violations=2 incomplete=0 passes=35 color-contrast.nodes=5 target-size.nodes=3 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-chromium dark /tags -> /tags (page) violations=2 incomplete=0 passes=42 color-contrast.nodes=15 target-size.nodes=10 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-chromium dark /settings -> /settings (page) violations=2 incomplete=0 passes=37 color-contrast.nodes=6 target-size.nodes=4 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-chromium dark /settings/change-password -> /settings/change-password (page) violations=2 incomplete=0 passes=39 color-contrast.nodes=12 target-size.nodes=3 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-chromium dark /generator -> /generator (page) violations=2 incomplete=0 passes=38 color-contrast.nodes=19 target-size.nodes=13 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-chromium dark /vault -> /vault (detail modal, password revealed) violations=2 incomplete=0 passes=48 color-contrast.nodes=32 target-size.nodes=17 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-chromium dark /vault -> /vault (account disclosure open) violations=2 incomplete=0 passes=45 color-contrast.nodes=21 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-chromium light /vault -> /vault (page) violations=1 incomplete=0 passes=43 color-contrast.nodes=23 target-size.nodes=9 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-chromium light /resources/new -> /resources/new (page) violations=1 incomplete=0 passes=41 color-contrast.nodes=27 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-chromium light /resources/:id -> /resources/873c3aba-14d0-4fa7-966a-90ae90730937 (page) violations=1 incomplete=0 passes=41 color-contrast.nodes=28 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-chromium light /folders -> /folders (page) violations=1 incomplete=0 passes=35 color-contrast.nodes=7 target-size.nodes=3 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-chromium light /tags -> /tags (page) violations=1 incomplete=0 passes=42 color-contrast.nodes=18 target-size.nodes=8 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-chromium light /settings -> /settings (page) violations=1 incomplete=0 passes=37 color-contrast.nodes=8 target-size.nodes=4 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-chromium light /settings/change-password -> /settings/change-password (page) violations=1 incomplete=0 passes=39 color-contrast.nodes=14 target-size.nodes=3 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-chromium light /generator -> /generator (page) violations=1 incomplete=0 passes=38 color-contrast.nodes=23 target-size.nodes=13 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-chromium light /vault -> /vault (detail modal) violations=1 incomplete=0 passes=47 color-contrast.nodes=41 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-chromium light /unlock -> /unlock (after Lock) violations=0 incomplete=0 passes=36 color-contrast.nodes=6 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-chromium light /login -> /login (after Lock) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-chromium light /register -> /register (after Lock) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-firefox dark /login -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-firefox dark /register -> /register (page) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-firefox dark /unlock -> /unlock (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=6 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-firefox dark / -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-firefox dark /no/such/route -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-firefox dark /vault -> /vault (page) violations=2 incomplete=0 passes=45 color-contrast.nodes=19 target-size.nodes=12 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-firefox dark /resources/new -> /resources/new (page) violations=2 incomplete=0 passes=43 color-contrast.nodes=25 target-size.nodes=15 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-firefox dark /resources/:id -> /resources/83399405-3708-4ae5-a448-abc9dfe0ce02 (page) violations=2 incomplete=0 passes=43 color-contrast.nodes=25 target-size.nodes=15 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-firefox dark /folders -> /folders (page) violations=2 incomplete=0 passes=35 color-contrast.nodes=5 target-size.nodes=3 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-firefox dark /tags -> /tags (page) violations=2 incomplete=0 passes=42 color-contrast.nodes=15 target-size.nodes=10 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-firefox dark /settings -> /settings (page) violations=2 incomplete=0 passes=37 color-contrast.nodes=6 target-size.nodes=4 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-firefox dark /settings/change-password -> /settings/change-password (page) violations=2 incomplete=0 passes=39 color-contrast.nodes=12 target-size.nodes=3 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-firefox dark /generator -> /generator (page) violations=2 incomplete=0 passes=38 color-contrast.nodes=19 target-size.nodes=13 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-firefox dark /vault -> /vault (detail modal, password revealed) violations=2 incomplete=0 passes=48 color-contrast.nodes=32 target-size.nodes=17 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-firefox dark /vault -> /vault (account disclosure open) violations=2 incomplete=0 passes=45 color-contrast.nodes=21 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-firefox light /vault -> /vault (page) violations=1 incomplete=0 passes=43 color-contrast.nodes=23 target-size.nodes=9 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-firefox light /resources/new -> /resources/new (page) violations=1 incomplete=0 passes=41 color-contrast.nodes=27 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-firefox light /resources/:id -> /resources/9e236af6-01c3-487b-8b4e-405080409c7c (page) violations=1 incomplete=0 passes=41 color-contrast.nodes=28 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-firefox light /folders -> /folders (page) violations=1 incomplete=0 passes=35 color-contrast.nodes=7 target-size.nodes=3 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-firefox light /tags -> /tags (page) violations=1 incomplete=0 passes=42 color-contrast.nodes=18 target-size.nodes=8 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-firefox light /settings -> /settings (page) violations=1 incomplete=0 passes=37 color-contrast.nodes=8 target-size.nodes=4 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-firefox light /settings/change-password -> /settings/change-password (page) violations=1 incomplete=0 passes=39 color-contrast.nodes=14 target-size.nodes=3 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-firefox light /generator -> /generator (page) violations=1 incomplete=0 passes=38 color-contrast.nodes=23 target-size.nodes=13 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-firefox light /vault -> /vault (detail modal) violations=1 incomplete=0 passes=47 color-contrast.nodes=41 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-firefox light /unlock -> /unlock (after Lock) violations=0 incomplete=0 passes=36 color-contrast.nodes=6 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-firefox light /login -> /login (after Lock) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-firefox light /register -> /register (after Lock) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-webkit dark /login -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-webkit dark /register -> /register (page) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-webkit dark /unlock -> /unlock (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=6 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-webkit dark / -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-webkit dark /no/such/route -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-webkit dark /vault -> /vault (page) violations=2 incomplete=0 passes=45 color-contrast.nodes=18 target-size.nodes=12 known=color-contrast@.app-header__theme-toggle (t_2a31a1f1) mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-webkit dark /resources/new -> /resources/new (page) violations=2 incomplete=0 passes=43 color-contrast.nodes=24 target-size.nodes=15 known=color-contrast@.app-header__theme-toggle (t_2a31a1f1) mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-webkit dark /resources/:id -> /resources/e69bb265-c53b-49c9-8dd7-4c3a15c49652 (page) violations=2 incomplete=0 passes=43 color-contrast.nodes=24 target-size.nodes=15 known=color-contrast@.app-header__theme-toggle (t_2a31a1f1) mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-webkit dark /folders -> /folders (page) violations=2 incomplete=0 passes=35 color-contrast.nodes=4 target-size.nodes=3 known=color-contrast@.app-header__theme-toggle (t_2a31a1f1) mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-webkit dark /tags -> /tags (page) violations=2 incomplete=0 passes=42 color-contrast.nodes=14 target-size.nodes=10 known=color-contrast@.app-header__theme-toggle (t_2a31a1f1) mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-webkit dark /settings -> /settings (page) violations=2 incomplete=0 passes=37 color-contrast.nodes=5 target-size.nodes=4 known=color-contrast@.app-header__theme-toggle (t_2a31a1f1) mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-webkit dark /settings/change-password -> /settings/change-password (page) violations=2 incomplete=0 passes=39 color-contrast.nodes=11 target-size.nodes=3 known=color-contrast@.app-header__theme-toggle (t_2a31a1f1) mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-webkit dark /generator -> /generator (page) violations=2 incomplete=0 passes=38 color-contrast.nodes=17 target-size.nodes=13 known=color-contrast@.app-header__theme-toggle (t_2a31a1f1),color-contrast@.generator-actions > button:nth-child(1) (t_2a31a1f1) mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-webkit dark /vault -> /vault (detail modal, password revealed) violations=2 incomplete=0 passes=48 color-contrast.nodes=31 target-size.nodes=17 known=color-contrast@.app-header__theme-toggle (t_2a31a1f1) mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-webkit dark /vault -> /vault (account disclosure open) violations=2 incomplete=0 passes=45 color-contrast.nodes=20 target-size.nodes=14 known=color-contrast@.app-header__theme-toggle (t_2a31a1f1) mutation[color-contrast]=color-contrast+target-size mutation[target-size]=color-contrast+target-size
+A11Y web-webkit light /vault -> /vault (page) violations=1 incomplete=0 passes=43 color-contrast.nodes=23 target-size.nodes=9 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-webkit light /resources/new -> /resources/new (page) violations=1 incomplete=0 passes=41 color-contrast.nodes=27 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-webkit light /resources/:id -> /resources/570ea96d-ee8d-44c4-986d-b71414741ce7 (page) violations=1 incomplete=0 passes=41 color-contrast.nodes=28 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-webkit light /folders -> /folders (page) violations=1 incomplete=0 passes=35 color-contrast.nodes=7 target-size.nodes=3 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-webkit light /tags -> /tags (page) violations=1 incomplete=0 passes=42 color-contrast.nodes=18 target-size.nodes=8 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-webkit light /settings -> /settings (page) violations=1 incomplete=0 passes=37 color-contrast.nodes=8 target-size.nodes=4 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-webkit light /settings/change-password -> /settings/change-password (page) violations=1 incomplete=0 passes=39 color-contrast.nodes=14 target-size.nodes=3 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-webkit light /generator -> /generator (page) violations=1 incomplete=0 passes=38 color-contrast.nodes=23 target-size.nodes=13 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-webkit light /vault -> /vault (detail modal) violations=1 incomplete=0 passes=47 color-contrast.nodes=41 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast+target-size mutation[target-size]=target-size
+A11Y web-webkit light /unlock -> /unlock (after Lock) violations=0 incomplete=0 passes=36 color-contrast.nodes=6 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-webkit light /login -> /login (after Lock) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-webkit light /register -> /register (after Lock) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size

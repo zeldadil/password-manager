@@ -1,0 +1,3 @@
+== EXPLAIN QUERY PLAN (list resources of one vault, not deleted) ==
+QUERY PLAN
+`--SEARCH resources USING INDEX uq_resources_vault_secret_iv (vault_id=?)

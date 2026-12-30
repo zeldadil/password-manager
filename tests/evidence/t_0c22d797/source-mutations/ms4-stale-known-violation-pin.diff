@@ -1,0 +1,22 @@
+diff --git a/tests/e2e/web/support/axe.ts b/tests/e2e/web/support/axe.ts
+index 74721b6..2584e90 100644
+--- a/tests/e2e/web/support/axe.ts
++++ b/tests/e2e/web/support/axe.ts
+@@ -131,7 +131,7 @@ export interface KnownViolation {
+ export const KNOWN_VIOLATIONS: readonly KnownViolation[] = [
+   {
+     card: 't_2a31a1f1',
+-    engine: 'web-webkit',
++    engine: 'web-chromium',
+     theme: 'dark',
+     rule: 'color-contrast',
+     target: '.app-header__theme-toggle',
+@@ -139,7 +139,7 @@ export const KNOWN_VIOLATIONS: readonly KnownViolation[] = [
+   },
+   {
+     card: 't_2a31a1f1',
+-    engine: 'web-webkit',
++    engine: 'web-chromium',
+     theme: 'dark',
+     rule: 'color-contrast',
+     target: '.generator-actions > button:nth-child(1)',
