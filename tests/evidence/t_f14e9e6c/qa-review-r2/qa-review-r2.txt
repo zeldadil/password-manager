@@ -1,0 +1,52 @@
+QA review r2 - t_f14e9e6c / PR #216 (head 46f4e465d5a38f87616dd4d9fe01c21bd9ce0f9c)
+Reviewer: qa, run 2531. Lens: execution (round 2). Verdict: pass-with-conditions (follow-up t_343ace83).
+
+Tree under test: origin/master b58b858163e613fc19d089aca4edfa40a7be9208 + merge of PR head
+= 1c0744a982d0aeb4e391ee4091c7d261d03c8b7d (local merge, clean). node v22.23.4, pnpm 9.12.0.
+
+1. r1 finding (comment 1460): FIXED
+The r1 probe (P1) holds every GET /api/v1/resources after the first PATCH:
+  PR 46f4e46: during the window input.disabled=true, button 'Assigning...' disabled=true;
+              patches=[["t1"],["t1","t2"]], server final ["t1","t2"]
+  b61b7f1:    input.disabled=false; patches=[["t1"],["t2"]], server final ["t2"] (defect reproduced as control)
+
+2. Handoff claims re-run (all reproduced)
+- TagsPage unit on PR code: 21 passed (21)
+- RED: TagsPage.tsx from b61b7f1 with the final test file = mutant Q3: 4 failed / 17 passed (the 4 r2 specs)
+- apps/web vitest full: 53 files / 729 passed
+- pnpm typecheck exit 0; pnpm lint exit 0
+- playwright web-chromium + web-firefox tags.spec.ts: 8 passed, 2 skipped (test.fixme of t_f584f2cc);
+  test.fail() is gone; "adding a second tag keeps the first one" checks the screen and the server
+- CI run 52769595651: event pull_request, headSha 46f4e46, conclusion success, 10 jobs success.
+  e2e job 163331061693 log sha256 a147a4b8d6348035ca87661ab34606e222f27b4cec977994576435ed73db4785:
+  129 passed, 3 skipped; tags.spec :18 :55 :73 :106 pass on web-chromium, web-firefox, web-webkit.
+  unit job 163331061705 log sha256 c884575ae37691af5e42c084f3876ed0c2999c5c8ae7fb17e2e7be2aa2aa42ac:
+  src/pages/TagsPage.test.tsx (21 tests) passed, including the 4 r2 specs by name.
+- PR state OPEN, mergeStateStatus CLEAN, not merged.
+
+3. Mutation check (one mutant at a time on TagsPage.tsx, restored, git status clean; 0 timeouts)
+  Q1 no cache write on success ............ KILLED (refetch-fails spec)
+  Q2 refetch not awaited .................. KILLED (lock spec)
+  Q3 Q1+Q2 (= b61b7f1) .................... KILLED (4 specs)
+  Q4 cache write hits the other rows ...... KILLED (refetch-fails spec)
+  Q5 no refetch after an error ............ SURVIVED (21/21) -> condition, follow-up t_343ace83
+  Q6 remove (x) not locked ................ KILLED (lock spec)
+  Q7 input not locked ..................... KILLED (2 specs)
+  Q8 Assign button not locked ............. SURVIVED - equivalent: the input stays disabled with the
+       already-sent text, so a click re-sends the same set (deduped against the written cache)
+  Q9 Q7+Q8 ................................ KILLED (2 specs)
+  Q10/Q11 `resources` dropped from the assign/remove callback deps ... SURVIVED - masked: the
+       callbacks also depend on the mutation result / input text, which change after the refetch
+       lands, so they are rebuilt with fresh rows before any control is enabled again
+  Q12 cache write keeps old tagIds ........ KILLED (refetch-fails spec)
+
+4. Condition (non-blocking, the shipped code is correct)
+Probe P2: the server commits PATCH ["t1"] but answers 500.
+  PR code: 3 GET /resources, list shows 'Work', next add sends ["t1","t2"]
+  Q5:      2 GET /resources, list empty, next add sends ["t2"]  (Work dropped)
+  b61b7f1: same as Q5
+The "on error too" refetch that the handoff claims is correct but no spec pins it. Follow-up
+t_343ace83 (frontend, triage) asks for a spec that fails under Q5.
+
+Not blocking, noted: `patchingResourceId` is never set to a non-null value (dead state, pre-existing);
+the Remove (x) action also shows "Assigning..." on the Assign button (cosmetic).

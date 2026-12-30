@@ -1,0 +1,22 @@
+CONTROL (PR code): exit 0 — Tests  21 passed (21)
+PROBE on PR 46f4e46: exit 0 — Tests  23 passed (23)
+    QA-PROBE P1 refetch held 300ms after 1st PATCH: input.disabled=true value='Work' button='Assigning…' disabled=true
+    QA-PROBE P1 second add impossible during the window (controls disabled)
+    QA-PROBE P1 patches=[{"id":"r1","tagIds":["t1"]},{"id":"r1","tagIds":["t1","t2"]}]
+    QA-PROBE P1 server final tagIds=["t1","t2"]
+    QA-PROBE P2 after 500: server tagIds=["t1"] list='Work×' GET /resources count=3
+    QA-PROBE P2 second PATCH={"id":"r1","tagIds":["t1","t2"]}
+PROBE on b61b7f1: exit 1 — Tests  4 failed | 19 passed (23)
+    QA-PROBE P1 refetch held 300ms after 1st PATCH: input.disabled=false value='' button='Assign' disabled=true
+    QA-PROBE P1 second add sent during the window
+    QA-PROBE P1 patches=[{"id":"r1","tagIds":["t1"]},{"id":"r1","tagIds":["t2"]}]
+    QA-PROBE P1 server final tagIds=["t2"]
+    QA-PROBE P2 after 500: server tagIds=["t1"] list='' GET /resources count=2
+    QA-PROBE P2 second PATCH={"id":"r1","tagIds":["t2"]}
+PROBE on Q5 no refetch after an error: exit 0 — Tests  23 passed (23)
+    QA-PROBE P1 refetch held 300ms after 1st PATCH: input.disabled=true value='Work' button='Assigning…' disabled=true
+    QA-PROBE P1 second add impossible during the window (controls disabled)
+    QA-PROBE P1 patches=[{"id":"r1","tagIds":["t1"]},{"id":"r1","tagIds":["t1","t2"]}]
+    QA-PROBE P1 server final tagIds=["t1","t2"]
+    QA-PROBE P2 after 500: server tagIds=["t1"] list='' GET /resources count=2
+    QA-PROBE P2 second PATCH={"id":"r1","tagIds":["t2"]}

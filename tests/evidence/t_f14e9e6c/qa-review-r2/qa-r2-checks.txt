@@ -1,0 +1,6 @@
+HEAD=1c0744a982d0aeb4e391ee4091c7d261d03c8b7d node=v22.23.4
+web unit exit 0
+typecheck exit 0
+lint exit 0
+e2e tags chromium+firefox exit 0
+done

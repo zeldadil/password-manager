@@ -1,0 +1,36 @@
+CONTROL (PR code): exit 0 — Tests  21 passed (21)
+Q1 no cache write: KILLED — Tests  1 failed | 20 passed (21) (timeouts: 0)
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps the assigned tag and the next add correct when the refetch fails 1258ms
+Q2 refetch not awaited: KILLED — Tests  1 failed | 20 passed (21) (timeouts: 0)
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps assign and remove locked until the refetched list has landed 313ms
+Q3 Q1+Q2 (b61b7f1 behaviour): KILLED — Tests  4 failed | 17 passed (21) (timeouts: 0)
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > a second add while the post-PATCH refetch is in flight keeps the first tag 362ms
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > a remove while the post-PATCH refetch is in flight keeps the just-added tag 325ms
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps assign and remove locked until the refetched list has landed 300ms
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps the assigned tag and the next add correct when the refetch fails 1248ms
+Q4 cache write hits the other rows: KILLED — Tests  1 failed | 20 passed (21) (timeouts: 0)
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps the assigned tag and the next add correct when the refetch fails 1252ms
+Q5 no refetch after an error: SURVIVED — Tests  21 passed (21) (timeouts: 0)
+Q6 remove (x) not locked: KILLED — Tests  1 failed | 20 passed (21) (timeouts: 0)
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps assign and remove locked until the refetched list has landed 316ms
+Q7 input not locked: KILLED — Tests  2 failed | 19 passed (21) (timeouts: 0)
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > a second add while the post-PATCH refetch is in flight keeps the first tag 435ms
+    ×
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps assign and remove locked until the refetched list has landed 308ms
+    ×
+Q8 Assign button not locked: SURVIVED — Tests  21 passed (21) (timeouts: 0)
+Q9 Q7+Q8 input and Assign not locked: KILLED — Tests  2 failed | 19 passed (21) (timeouts: 0)
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > a second add while the post-PATCH refetch is in flight keeps the first tag 428ms
+    ×
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps assign and remove locked until the refetched list has landed 298ms
+    ×
+Q10 assign callback without resources dep: SURVIVED — Tests  21 passed (21) (timeouts: 0)
+Q11 remove callback without resources dep: SURVIVED — Tests  21 passed (21) (timeouts: 0)
+Q12 cache write keeps old tagIds: KILLED — Tests  1 failed | 20 passed (21) (timeouts: 0)
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps the assigned tag and the next add correct when the refetch fails 1254ms
+PROBE on PR 46f4e46: exit 1 — Tests  2 failed | 21 passed (23)
+    
+PROBE on b61b7f1: exit 1 — Tests  6 failed | 17 passed (23)
+    
+PROBE on Q5 no refetch after an error: exit 1 — Tests  2 failed | 21 passed (23)
+    
