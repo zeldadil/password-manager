@@ -1,0 +1,20 @@
+== unset (exit 124; 124 = still running at timeout, i.e. started)
+[api] warning: TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP prelogin rate-limit bucket
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:<port> (production)
+
+[api] SIGTERM received — closing server
+-- lines containing TRUST_PROXY: 1
+== empty (exit 124; 124 = still running at timeout, i.e. started)
+[api] warning: TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP prelogin rate-limit bucket
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:<port> (production)
+
+[api] SIGTERM received — closing server
+-- lines containing TRUST_PROXY: 1
+== listed (exit 124; 124 = still running at timeout, i.e. started)
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:<port> (production)
+
+[api] SIGTERM received — closing server
+-- lines containing TRUST_PROXY: 0
+== refused-true (exit 1; 124 = still running at timeout, i.e. started)
+[api] startup refused: TRUST_PROXY must not be 'true': that would trust X-Forwarded-For from any client. List the IP addresses or CIDR ranges of the reverse proxies instead
+-- lines containing TRUST_PROXY: 1

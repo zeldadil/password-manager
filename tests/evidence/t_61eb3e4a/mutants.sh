@@ -48,6 +48,13 @@ run M12 "invalid entries accepted (no IP/CIDR check)" client-ip.ts 's/isIP(entry
 run M13 "production warning removed" server.ts "s/trustProxy === false \&\& process.env.NODE_ENV === 'production'/false/"
 run M14 "warning logged in every environment" server.ts "s/trustProxy === false \&\& process.env.NODE_ENV === 'production'/trustProxy === false/"
 run M15 "warning also logged on every prelogin request" auth/prelogin.ts 's/        const decision = limiter.hit(/        request.log.warn("TRUST_PROXY is not set in production"); const decision = limiter.hit(/'
+# Round 2 (qa r1): D1 — the default production path (no logger option, as
+# src/index.ts) must still print the warning; Q1 — each zero-group conjunct of
+# the IPv4-mapped check is pinned.
+run M16 "default path: no stderr fallback (warning only via the disabled logger)" server.ts 's/^    else console.warn(`\[api\] warning: ${warning}`);$//'
+run M17 "logger set but the warning goes to stderr instead of the logger" server.ts 's/^    if (logger) server.log.warn(warning);$/    if (false) server.log.warn(warning);/'
+run M18 "IPv4-mapped check without the h[4] === 0 conjunct" client-ip.ts 's/ \&\& h\[4\] === 0//'
+run M19 "IPv4-mapped check without the h[3] === 0 conjunct" client-ip.ts 's/ \&\& h\[3\] === 0//'
 
 cp -r "$BACKUP/." "$API/src/"
 if diff -r "$BACKUP" "$API/src" > /dev/null; then echo "src restored: identical to backup" | tee -a "$OUT"; else echo "src NOT restored" | tee -a "$OUT"; fi

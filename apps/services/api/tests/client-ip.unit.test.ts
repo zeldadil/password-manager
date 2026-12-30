@@ -90,6 +90,10 @@ describe('t_61eb3e4a AC2: rateLimitKey (C §11)', () => {
     ['fe80::1%eth0', 'fe80:0:0:0::/64'],
     ['::1', '0:0:0:0::/64'],
     ['2001:db8::', '2001:db8:0:0::/64'],
+    // Only ::ffff:0:0/96 is IPv4-mapped: a non-zero 5th or 4th group before
+    // ffff makes it native IPv6 (pins each zero-group conjunct, qa r1 Q1).
+    ['::1:ffff:c633:6407', '0:0:0:0::/64'],
+    ['0:0:0:1:0:ffff:c633:6407', '0:0:0:1::/64'],
   ])('native IPv6 %s → its /64 prefix %s', (ip, key) => {
     expect(rateLimitKey(ip)).toBe(key);
   });

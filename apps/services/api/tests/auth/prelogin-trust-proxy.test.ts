@@ -22,15 +22,20 @@
  * 198.51.100.0/24 and 192.0.2.0/24 (RFC 5737), IPv6 in 2001:db8::/32 (RFC 3849).
  */
 
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import './test-env';
 import { randomBytes } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createServer } from '../../src/server';
 import { createTestServer, type TestServer } from '../helpers/test-server';
 
 const LIMIT = 20;
 const PROXY_A = '203.0.113.10';
 const PROXY_B = '203.0.113.11';
+const API_DIR = join(import.meta.dirname, '..', '..');
 
 const saved = {
   trust: process.env.TRUST_PROXY,
@@ -162,6 +167,83 @@ describe('t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY'
     const expected = env === 'production' && !trust ? 1 : 0;
     expect(lines.filter((l) => l.includes(WARNING))).toHaveLength(expected);
   });
+
+  // qa r1 D1: src/index.ts calls createServer() with NO logger option, and the
+  // Fastify logger is off outside development, so the warning must not depend
+  // on server.log. These tests use that default path (no `logger` key at all).
+  it.each([
+    ['production, TRUST_PROXY unset', 1, 'production', undefined],
+    ['production, TRUST_PROXY empty', 1, 'production', ''],
+    ['production, TRUST_PROXY set', 0, 'production', PROXY_A],
+    ['test, TRUST_PROXY unset', 0, 'test', undefined],
+  ])('default logger (as src/index.ts): %s → %i warning(s) on stderr, not repeated per request', async (_l, n, env, trust) => {
+    process.env.NODE_ENV = env;
+    process.env.PRELOGIN_FAKE_KEY = randomBytes(32).toString('base64');
+    restore('TRUST_PROXY', trust);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      current = await createTestServer('pm-t61eb3e4a-', {});
+      const hits = () => warn.mock.calls.filter((c) => String(c[0]).includes(WARNING)).length;
+      expect(hits()).toBe(n);
+      for (let i = 0; i < 3; i += 1) expect((await prelogin(current, '192.0.2.61')).statusCode).toBe(200);
+      expect(hits()).toBe(n);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  /** Boots the real entry point (`tsx src/index.ts`) and returns its whole
+   * stdout+stderr once it is listening (then SIGTERM). */
+  async function bootEntryPoint(trust: string | undefined): Promise<string> {
+    const dir = mkdtempSync(join(tmpdir(), 'pm-t61eb3e4a-main-'));
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      NODE_ENV: 'production',
+      PORT: '0',
+      HOST: '127.0.0.1',
+      DATABASE_URL: join(dir, 'main.db'),
+      PRELOGIN_FAKE_KEY: randomBytes(32).toString('base64'),
+    };
+    if (trust === undefined) delete env.TRUST_PROXY;
+    else env.TRUST_PROXY = trust;
+    const child = spawn(process.execPath, ['--import', 'tsx', 'src/index.ts'], { cwd: API_DIR, env });
+    let output = '';
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(`entry point did not start:\n${output}`)), 15_000);
+        const onData = (d: Buffer) => {
+          output += d.toString();
+          if (output.includes(' listening at ')) {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        child.stdout.on('data', onData);
+        child.stderr.on('data', onData);
+        child.on('exit', (code) => {
+          clearTimeout(timer);
+          reject(new Error(`entry point exited (${code}):\n${output}`));
+        });
+      });
+    } finally {
+      const exited = new Promise((r) => child.once('close', r));
+      child.kill('SIGTERM');
+      await exited;
+      rmSync(dir, { recursive: true, force: true });
+    }
+    return output;
+  }
+
+  it('real entry point, production, TRUST_PROXY unset: the warning is printed exactly once', async () => {
+    const out = await bootEntryPoint(undefined);
+    expect(out.split('\n').filter((l) => l.includes(WARNING))).toHaveLength(1);
+  }, 20_000);
+
+  it('real entry point, production, TRUST_PROXY set: no warning', async () => {
+    const out = await bootEntryPoint(PROXY_A);
+    expect(out).toContain(' listening at ');
+    expect(out).not.toContain(WARNING);
+  }, 20_000);
 });
 
 // ─── AC3 — buckets ───────────────────────────────────────────────────────────
