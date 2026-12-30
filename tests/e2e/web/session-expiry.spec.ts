@@ -70,15 +70,9 @@ test('idle past the auto-lock timeout → next request ends the session → unlo
 });
 
 test('the auto-lock warning banner appears in the last minute of the session', async ({ page, ui, seed }) => {
-  // KNOWN DEFECT: AutoLockBanner decides its visibility in
-  // an effect that only re-runs when `expiresAt` changes — there is no timer — so
-  // in a real session the banner never appears as the expiry approaches (it can
-  // only show if the session was already within 60 s when the shell mounted).
-  // The same page.clock mechanism drives the lockout countdown in
-  // rate-limit.spec.ts, which passes, so the clock is not the cause.
-  // test.fail() flips red once the defect is fixed.
-  test.fail(true, 't_e74cfcda: AutoLockBanner never re-evaluates visibility as time passes');
-
+  // Regression for t_e74cfcda: AutoLockBanner used to evaluate its visibility
+  // only when `expiresAt` changed (no timer), so a session unlocked with 15 min
+  // left never showed the banner. It now re-reads the clock every second.
   const session = await seed.seedAccount();
 
   await page.clock.install();

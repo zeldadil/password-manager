@@ -12,7 +12,7 @@
  * wrapped in a Router context (createMemoryRouter + RouterProvider).
  */
 
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -247,6 +247,91 @@ describe('AutoLockBanner', () => {
     // environment has already been torn down, throwing "window is not
     // defined" as an unhandled rejection that fails the whole run.
     await waitFor(() => expect(screen.getByText('Session extended')).toBeTruthy())
+  })
+
+  describe('as time passes, without any user action (t_e74cfcda)', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('appears once the session enters the last 60 s', () => {
+      vi.useFakeTimers()
+      const onShow = vi.fn()
+      mountBanner({ expirySecondsFromNow: 15 * 60, onShow })
+      expect(screen.queryByRole('alert')).toBeNull()
+
+      // 1 s before the warning window: still hidden.
+      act(() => {
+        vi.advanceTimersByTime((15 * 60 - 61) * 1000)
+      })
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(onShow).not.toHaveBeenCalled()
+
+      // 45 s before expiry: inside the window.
+      act(() => {
+        vi.advanceTimersByTime(16 * 1000)
+      })
+      expect(screen.getByRole('alert')).not.toBeNull()
+      expect(screen.getByText(/your session will lock in/i).textContent).toContain('0:45')
+      expect(onShow).toHaveBeenCalledTimes(1)
+    })
+
+    it('counts down each second while visible and fires onShow only once', () => {
+      vi.useFakeTimers()
+      const onShow = vi.fn()
+      mountBanner({ expirySecondsFromNow: 45, onShow })
+      expect(screen.getByText(/your session will lock in/i).textContent).toContain('0:45')
+
+      act(() => {
+        vi.advanceTimersByTime(10 * 1000)
+      })
+      expect(screen.getByText(/your session will lock in/i).textContent).toContain('0:35')
+      expect(onShow).toHaveBeenCalledTimes(1)
+    })
+
+    it('hides when the session reaches its expiry', () => {
+      vi.useFakeTimers()
+      mountBanner({ expirySecondsFromNow: 5 })
+      expect(screen.getByRole('alert')).not.toBeNull()
+
+      act(() => {
+        vi.advanceTimersByTime(6 * 1000)
+      })
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('re-appears with a fresh "Extend session" button in the last minute of an extended session', async () => {
+      vi.useFakeTimers()
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValueOnce({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              accessToken: 'tok-new',
+              refreshToken: 'refresh-new',
+              expiresIn: 900,
+              tokenType: 'Bearer',
+            }),
+        } as unknown as Response),
+      )
+      const onShow = vi.fn()
+      mountBanner({ expirySecondsFromNow: 45, onShow })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Extend session' }))
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0)
+      })
+      expect(screen.queryByRole('alert')).toBeNull()
+
+      // The extended session (900 s) enters its own last minute.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync((900 - 30) * 1000)
+      })
+      expect(screen.getByRole('alert')).not.toBeNull()
+      expect(screen.getByRole('button', { name: 'Extend session' })).toBeEnabled()
+      expect(onShow).toHaveBeenCalledTimes(2)
+    })
   })
 
   it('has the correct aria attributes for an auto-locking session', () => {
