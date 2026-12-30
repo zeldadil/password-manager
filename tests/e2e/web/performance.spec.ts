@@ -59,7 +59,7 @@ const VAULT_LOAD_BUDGET_MS = 2_000;
 /** AC2: once the debounce fires, the matching rows are shown in under this. */
 const SEARCH_BUDGET_MS = 100;
 const VAULT_SIZE = 100;
-const SAMPLES = 5;
+const SAMPLES = 15; // DISPERSION RUN ONLY (DO NOT MERGE)
 /** Keystroke interval for the search bursts: well under the app's debounce, so a burst is one search. */
 const TYPING_DELAY_MS = 40;
 /** How long a sample may wait for its end condition before it is reported as never reached. */

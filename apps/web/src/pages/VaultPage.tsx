@@ -119,6 +119,8 @@ export default function VaultPage() {
         : '/resources'
       // GET /resources returns the envelope body `{ data, pagination }`
       // (ADR-004 list-endpoint shape), not a bare array.
+      // QA SPIKE (t_c02b7770, not committed): every page of the unfiltered list.
+      if (!trimmedSearch) return sessionRequest((client) => listAll<ResourceRow>(client, '/resources'))
       const body = await sessionRequest((client) => client.get<{ data: ResourceRow[] }>(path))
       return body.data
     },
