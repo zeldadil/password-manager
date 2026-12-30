@@ -52,12 +52,14 @@ run_case control
 sed -i 's/--muted-foreground: #7d8590;/--muted-foreground: #4d545c;/' "$theme"
 run_case ms1-contrast-muted-token
 
-# MS2 — target size: header Lock / Account buttons shrunk (no padding, 9px text)
-# and packed 2px apart, so they are < 24px with no spacing exception. The font
-# size goes in a rule appended at the end: the original block's `font: inherit`
-# would reset a font-size written above it.
-sed -i '/^\.app-header__actions {/,/^}/ s/^  gap: 8px;$/  gap: 2px;/; s/^  padding: 6px 12px;$/  padding: 0 2px;/' "$layout"
-printf '\n.app-header__lock,\n.app-header__user-toggle {\n  font-size: 9px;\n  line-height: 9px;\n}\n' >> "$layout"
+# MS2 — target size: header Lock / Account buttons shrunk to 14 px wide, 9 px text,
+# no padding, packed with no gap: < 24 px and the neighbour is closer than 12 px from
+# the centre, so the WCAG 2.5.8 spacing exception cannot apply. (A first version
+# kept the buttons ~25 px wide with a 2 px gap: axe rightly passed it via the
+# spacing exception — CI run 52781919320.) The size goes in a rule appended at the
+# end: the original block's `font: inherit` would reset a font-size written above it.
+sed -i '/^\.app-header__actions {/,/^}/ s/^  gap: 8px;$/  gap: 0;/; s/^  padding: 6px 12px;$/  padding: 0;/' "$layout"
+printf '\n.app-header__lock,\n.app-header__user-toggle {\n  font-size: 9px;\n  line-height: 9px;\n  width: 14px;\n  min-width: 0;\n  overflow: hidden;\n}\n' >> "$layout"
 run_case ms2-target-size-header
 
 # MS3 — layout only: vault page spacing changed, no colour or target-size impact.
