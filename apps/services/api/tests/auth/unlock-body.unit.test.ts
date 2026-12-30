@@ -57,6 +57,14 @@ describe('validateUnlockBody (A §3.2)', () => {
     expect(validateUnlockBody({ identifier: 'a'.repeat(MAX_IDENTIFIER_LENGTH), authProof: proof() }).ok).toBe(true);
   });
 
+  it('t_b14f6627: literal boundary — 320 characters accepted, 321 refused on /identifier', () => {
+    const ofLength = (n: number) => `${'a'.repeat(n - '@example.test'.length)}@example.test`;
+    expect(validateUnlockBody({ identifier: ofLength(320), authProof: proof() }).ok).toBe(true);
+    const r = validateUnlockBody({ identifier: ofLength(321), authProof: proof() });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.field).toBe('/identifier');
+  });
+
   it('error messages never echo the received values', () => {
     const p = proof(31);
     const r = validateUnlockBody({ identifier: 'leak@example.test', authProof: p });

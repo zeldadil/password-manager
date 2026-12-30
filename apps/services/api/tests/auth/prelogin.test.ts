@@ -441,3 +441,113 @@ describe('BE-OPB-4: prelogin rate limit — 20/min per client IP (A §6.3)', () 
     expect(userRow(reg.email)).toEqual(before);
   });
 });
+
+// ─── t_b14f6627 — pins found by the QA review of PR #179 ─────────────────────
+
+describe('t_b14f6627: an email match wins over a username match (A §3.2 step 1)', () => {
+  // register-body.ts accepts any 3–32 character username, including one shaped
+  // like somebody else's email. Whatever the registration order, prelogin on
+  // that email must return the email owner's record, never the squatter's:
+  // otherwise the victim derives with the attacker's salt/verifierSecret and
+  // can no longer unlock. Both orders are tested so neither "first row" nor
+  // "last row" can pass for "email match".
+  let seq = 0;
+  /** The prelogin pair of a register body (destructured: no field copy). */
+  const params = ({ salt, verifierSecret }: PmV1RegisterBody) => ({ salt, verifierSecret });
+  async function squat(order: 'attacker first' | 'victim first') {
+    seq += 1;
+    const victimEmail = `vic${seq}@example.test`;
+    const victim = syntheticRegisterBody({ email: victimEmail, username: `squatvictim${seq}` });
+    const attacker = syntheticRegisterBody({ email: `atk${seq}@example.test`, username: victimEmail });
+    const bodies = order === 'attacker first' ? [attacker, victim] : [victim, attacker];
+    for (const body of bodies) {
+      const res = await server.inject({ method: 'POST', url: '/auth/register', payload: body });
+      expect(res.statusCode).toBe(201);
+    }
+    return { victim, attacker, victimEmail };
+  }
+
+  it.each(['attacker first', 'victim first'] as const)(
+    '%s: prelogin(victim email) returns the victim record, not the squatter',
+    async (order) => {
+      const { victim, attacker, victimEmail } = await squat(order);
+      const ip = freshIp();
+      for (const identifier of [victimEmail, `  ${victimEmail.toUpperCase()} `]) {
+        const res = await prelogin({ identifier }, ip);
+        expect(res.statusCode).toBe(200);
+        const body = res.json() as { salt: string; verifierSecret: string };
+        expect(body).toEqual({ ...params(victim), kdfParams: KDF_PARAMS });
+        expect(body.salt).not.toBe(attacker.salt);
+        expect(body.verifierSecret).not.toBe(attacker.verifierSecret);
+      }
+    },
+  );
+
+  it.each(['attacker first', 'victim first'] as const)(
+    '%s: the other identifiers still resolve to their own owner',
+    async (order) => {
+      const { victim, attacker } = await squat(order);
+      const ip = freshIp();
+      const byAttackerEmail = (await prelogin({ identifier: attacker.email }, ip)).json();
+      const byVictimUsername = (await prelogin({ identifier: victim.username }, ip)).json();
+      expect(byAttackerEmail).toMatchObject(params(attacker));
+      expect(byVictimUsername).toMatchObject(params(victim));
+    },
+  );
+});
+
+describe('t_b14f6627: identifier length boundary is 320 characters', () => {
+  // Literal lengths (not MAX_IDENTIFIER_LENGTH ± 1), so a change of the
+  // constant itself is caught.
+  const ofLength = (n: number) => `${'a'.repeat(n - '@example.test'.length)}@example.test`;
+
+  it('320 characters → 200 with the fake parameters of that identifier', async () => {
+    const identifier = ofLength(320);
+    expect(identifier).toHaveLength(320);
+    const res = await prelogin({ identifier }, freshIp());
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ ...expectedFake(fakeKey, identifier), kdfParams: KDF_PARAMS });
+  });
+
+  it('320 characters plus surrounding whitespace → 200 (the length is checked after trimming)', async () => {
+    const identifier = ofLength(320);
+    const res = await prelogin({ identifier: `  ${identifier}\t` }, freshIp());
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject(expectedFake(fakeKey, identifier));
+  });
+
+  it('321 characters → ADR-004 400 naming the identifier, no parameters', async () => {
+    const identifier = ofLength(321);
+    expect(identifier).toHaveLength(321);
+    const res = await prelogin({ identifier }, freshIp());
+    expect(res.statusCode).toBe(400);
+    const body = res.json() as { body: { errors: Array<{ field: string }> } };
+    expect(body.body.errors[0]!.field).toMatch(/identifier/);
+    expect(res.body).not.toContain('salt');
+    expect(res.body).not.toContain('verifierSecret');
+  });
+});
+
+describe('t_b14f6627: the identifier is lowercased and trimmed ONLY (A §3.1.1)', () => {
+  // U+FB01 LATIN SMALL LIGATURE FI: toLowerCase() keeps it, NFKC folds it to
+  // "fi". U+0065 U+0301 (e + combining acute): NFC composes it to U+00E9. The
+  // independent recomputation applies trim + lowercase and nothing else.
+  it.each([
+    ['U+FB01 ligature (NFKC-sensitive)', '  \uFB01Le.Lig@Example.TEST '],
+    ['e + U+0301 combining acute (NFC-sensitive)', 'Jose\u0301.Comb@example.test'],
+  ])('%s: fake values = HMAC over the lowercased + trimmed identifier', async (_label, identifier) => {
+    const ip = freshIp();
+    const res = await prelogin({ identifier }, ip);
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject(expectedFake(fakeKey, identifier));
+
+    for (const form of ['NFC', 'NFKC'] as const) {
+      const folded = identifier.normalize(form);
+      if (folded.trim().toLowerCase() === identifier.trim().toLowerCase()) continue;
+      const other = (await prelogin({ identifier: folded }, ip)).json() as { salt: string; verifierSecret: string };
+      expect(other).toMatchObject(expectedFake(fakeKey, folded));
+      expect(other.salt).not.toBe(res.json().salt);
+      expect(other.verifierSecret).not.toBe(res.json().verifierSecret);
+    }
+  });
+});
