@@ -1,0 +1,18 @@
+== c0c7f62 <scratch>/m1 mutant Q3b (-t t_b14f6627)
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: an email match wins over a username match (A §3.2 step 1) > attacker first: prelogin(victim email) returns the victim record, not the squatter
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: an email match wins over a username match (A §3.2 step 1) > victim first: prelogin(victim email) returns the victim record, not the squatter
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > attacker first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > victim first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > attacker first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > victim first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only
+ Test Files  2 failed (2)
+      Tests  6 failed | 7 passed | 56 skipped (69)
+== b2ce0f1 <scratch>/r1 mutant Q3b (-t t_b14f6627)
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: an email match wins over a username match (A §3.2 step 1) > attacker first: prelogin(victim email) returns the victim record, not the squatter
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: an email match wins over a username match (A §3.2 step 1) > victim first: prelogin(victim email) returns the victim record, not the squatter
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > attacker first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > victim first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > attacker first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > victim first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only
+ Test Files  2 failed (2)
+      Tests  6 failed | 7 passed | 56 skipped (69)

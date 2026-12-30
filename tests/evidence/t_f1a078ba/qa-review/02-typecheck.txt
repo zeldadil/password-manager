@@ -1,0 +1,5 @@
+
+> @password-manager/api@0.1.0 typecheck <scratch>/r1/apps/services/api
+> tsc --noEmit
+
+typecheck exit=0

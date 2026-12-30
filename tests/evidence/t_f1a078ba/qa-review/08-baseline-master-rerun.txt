@@ -1,0 +1,8 @@
+     × padded mixed-case email and username → 201, stored and replied trimmed + lowercase 26ms
+     × 409 for a duplicate that differs only by surrounding whitespace and case 22ms
+     × 400 /username for a username containing '@'; nothing written 13ms
+     × email of 255 characters → 400 /email, nothing written; 254 → 201 13ms
+     × the owner of the email a@b.test keeps their record; a username 'a@b.test' cannot be registered 24ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 4 passed (9)
+restore check: src matches HEAD

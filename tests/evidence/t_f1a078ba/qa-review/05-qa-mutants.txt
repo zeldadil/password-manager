@@ -1,0 +1,14 @@
+suites: tests/auth/identifier-hygiene.unit.test.ts tests/auth/identifier-hygiene.test.ts tests/auth/prelogin.test.ts tests/auth/prelogin-unit.test.ts tests/auth/unlock.test.ts tests/auth/unlock-body.unit.test.ts tests/auth/register.test.ts tests/auth/register-body.unit.test.ts tests/auth/unlock-security.test.ts
+Q1 unlock lookup not lowercased (unlock-body only) | KILLED | Tests  6 failed | 258 passed (264) | timeouts=0 | failing files: tests/auth/identifier-hygiene.test.ts tests/auth/unlock-body.unit.test.ts tests/auth/unlock.test.ts 
+Q2 unlock lookup not normalised at all | KILLED | Tests  8 failed | 256 passed (264) | timeouts=0 | failing files: tests/auth/identifier-hygiene.test.ts tests/auth/unlock-body.unit.test.ts tests/auth/unlock.test.ts 
+Q3 email-over-username precedence dropped (squat pins) | KILLED | Tests  1 failed | 263 passed (264) | timeouts=0 | failing files: tests/auth/prelogin-unit.test.ts 
+Q4 register adds NFKC (diverges from lookup) | KILLED | Tests  1 failed | 263 passed (264) | timeouts=0 | failing files: tests/auth/identifier-hygiene.unit.test.ts 
+Q5 register Turkish-locale lowercase | KILLED | Tests  1 failed | 263 passed (264) | timeouts=0 | failing files: tests/auth/identifier-hygiene.unit.test.ts 
+Q6 '@' refused only when not leading | KILLED | Tests  2 failed | 262 passed (264) | timeouts=0 | failing files: tests/auth/identifier-hygiene.test.ts tests/auth/identifier-hygiene.unit.test.ts 
+Q7 email length >= 254 | KILLED | Tests  3 failed | 261 passed (264) | timeouts=0 | failing files: tests/auth/identifier-hygiene.test.ts tests/auth/identifier-hygiene.unit.test.ts 
+Q8 register.ts stores the raw (untrimmed) email | KILLED | Tests  5 failed | 259 passed (264) | timeouts=0 | failing files: tests/auth/identifier-hygiene.test.ts tests/auth/register.test.ts 
+Q9 register.ts stores the raw (untrimmed) username | KILLED | Tests  5 failed | 259 passed (264) | timeouts=0 | failing files: tests/auth/identifier-hygiene.test.ts tests/auth/register.test.ts 
+Q10 trim only ASCII spaces | KILLED | Tests  5 failed | 259 passed (264) | timeouts=0 | failing files: tests/auth/identifier-hygiene.test.ts tests/auth/identifier-hygiene.unit.test.ts 
+Q11 username trimmed only at the end | KILLED | Tests  4 failed | 260 passed (264) | timeouts=0 | failing files: tests/auth/identifier-hygiene.test.ts tests/auth/identifier-hygiene.unit.test.ts 
+restore check: src identical to backup
+git status (src) above; empty = clean

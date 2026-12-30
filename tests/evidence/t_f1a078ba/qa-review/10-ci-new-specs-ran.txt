@@ -1,0 +1,9 @@
+CI run 52740581805 (pull_request, head 0ab70bc71c2db07d2aa3672c0c83d5c734810dd5), conclusion success
+unit job 163232671907 log sha256 3397b2b192538701dda10a67319fa68656b18f2655c3e00cfc9ff3a18c0a9f5c
+apps/services/api test:unit:  ✓ tests/auth/identifier-hygiene.test.ts (9 tests) 193ms
+apps/services/api test:unit:  ✓ tests/auth/identifier-hygiene.unit.test.ts (21 tests) 20ms
+apps/services/api test:unit:       Tests  1097 passed (1097)
+integration job 163232672057 log sha256 ed04cb8f9f939c10ec2601fdb027f827e52fad67f27932c6e2144f003fe9b931
+apps/services/api test:integration:  ✓ tests/auth/identifier-hygiene.test.ts (9 tests) 161ms
+apps/services/api test:integration:  ✓ tests/auth/identifier-hygiene.unit.test.ts (21 tests) 11ms
+apps/services/api test:integration:       Tests  1097 passed (1097)
