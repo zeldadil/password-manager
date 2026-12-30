@@ -717,7 +717,7 @@
           "format": "uuid",
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
-        "description": "Only resources carrying this tag (t_6c134a63). Equivalent array form:\nfilter[]=tag:<tagId>. Combines with filter[search] as AND.\nThe value must be a canonical lowercase UUID v4, the form tag ids are\nserialized in; anything else, an empty value, or more than one tag\nfilter gives 400 with errors[0].field = \"/filter[tag]\". The message never\nechoes the submitted value.\nScoped to the caller's own vault: a tag of another user, an unknown id and\na soft-deleted tag all give the same 200 with an empty list, so the\nresponse never reveals whether the id exists elsewhere.\nORIGINAL.\n"
+        "description": "Only resources carrying this tag (t_6c134a63). Equivalent array form:\nfilter[]=tag:<tagId>. Combines with filter[search] as AND.\nThe value must be a canonical lowercase UUID v4, the form tag ids are\nserialized in; anything else, an empty value, or more than one tag\nfilter gives 400 with errors[0].field = \"/filter[tag]\". The value is\ntaken verbatim, never trimmed: an id with surrounding whitespace (e.g.\nfilter[tag]=%20<uuid>%20) is \"anything else\" and gives 400 too\n(t_f6aa420f). filter[search], by contrast, trims its term. The message never\nechoes the submitted value.\nScoped to the caller's own vault: a tag of another user, an unknown id and\na soft-deleted tag all give the same 200 with an empty list, so the\nresponse never reveals whether the id exists elsewhere.\nORIGINAL.\n"
       },
       "IncludeDeleted": {
         "name": "includeDeleted",
@@ -1108,7 +1108,7 @@
             }
           },
           "400": {
-            "description": "Malformed filter. errors[0].field names it: \"/filter[tag]\" when the tag\nid is not a canonical lowercase UUID v4, is empty, or is repeated.\n",
+            "description": "Malformed filter. errors[0].field names it: \"/filter[tag]\" when the tag\nid is not a canonical lowercase UUID v4 (including one padded with\nwhitespace — the value is never trimmed), is empty, or is repeated.\n",
             "content": {
               "application/json": {
                 "schema": {
