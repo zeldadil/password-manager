@@ -86,7 +86,7 @@
  */
 
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { db, type Db } from '../db';
 import { folders, permissions, resourceTags, resources, tags } from '../schema';
 import { httpError } from '../middleware/error-handler';
@@ -492,6 +492,12 @@ export function resourcesPlugin(server: FastifyInstance): void {
 
       const rows = await db.query.resources.findMany({
         where: and(...conditions),
+        // t_86bf8a0d / ADR-004 listResources: default order is
+        // `name COLLATE NOCASE ASC, id ASC` — a total order, so limit/offset
+        // pages are stable and a re-encrypted secret (fresh IV, ADR-010 §2)
+        // no longer moves the row. Without it SQLite scans the
+        // uq_resources_vault_secret_iv index and returns rows in IV order.
+        orderBy: [sql`${resources.name} COLLATE NOCASE ASC`, asc(resources.id)],
         limit: q.pagination.limit,
         offset: q.pagination.offset,
       });

@@ -1,0 +1,11 @@
+t_86bf8a0d mutants — 2026-12-30T15:41:52Z — runs per mutant: 3
+== baseline (unmutated) ==
+      Tests  14 passed (14)
+== M1 no ORDER BY (master behaviour): killed 3/3 — last run:       Tests  12 failed | 2 passed (14) ==
+== M2 name only, no id tie-breaker: killed 3/3 — last run:       Tests  12 failed | 2 passed (14) ==
+== M3 BINARY collation (COLLATE NOCASE dropped): killed 3/3 — last run:       Tests  8 failed | 6 passed (14) ==
+== M4 id DESC tie-breaker: killed 3/3 — last run:       Tests  12 failed | 2 passed (14) ==
+== M5 name DESC: killed 3/3 — last run:       Tests  8 failed | 6 passed (14) ==
+== M6 order by id only: killed 3/3 — last run:       Tests  10 failed | 4 passed (14) ==
+== M7 order by created_at, id: killed 3/3 — last run:       Tests  10 failed | 4 passed (14) ==
+src restored: OK
