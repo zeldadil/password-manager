@@ -523,6 +523,39 @@ components:
         gt/gte/lt/lte (comparison), in (value in set), null/notNull (null check).
         Example: filter[]=name:contains:Git&filter[]=type:eq:username-password-uri
 
+    FilterSearch:
+      name: filter[search]
+      in: query
+      required: false
+      schema:
+        type: string
+      description: |
+        Case-insensitive substring search across name, username and uri (BE-003h).
+        Equivalent array form: filter[]=search:<term>. For a resource with
+        metadataEncrypted=true only the name is searchable (plaintext metadata is
+        never stored). No match gives an empty list, not an error.
+        ORIGINAL.
+
+    FilterTag:
+      name: filter[tag]
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+        pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+      description: |
+        Only resources carrying this tag (t_6c134a63). Equivalent array form:
+        filter[]=tag:<tagId>. Combines with filter[search] as AND.
+        The value must be a canonical lowercase UUID v4, the form tag ids are
+        serialized in; anything else, an empty value, or more than one tag
+        filter gives 400 with errors[0].field = "/filter[tag]". The message never
+        echoes the submitted value.
+        Scoped to the caller's own vault: a tag of another user, an unknown id and
+        a soft-deleted tag all give the same 200 with an empty list, so the
+        response never reveals whether the id exists elsewhere.
+        ORIGINAL.
+
     IncludeDeleted:
       name: includeDeleted
       in: query
@@ -772,13 +805,25 @@ paths:
         - $ref: '#/components/parameters/IncludeDeleted'
         - $ref: '#/components/parameters/IncludeRelations'
         - $ref: '#/components/parameters/Filter'
+        - $ref: '#/components/parameters/FilterSearch'
+        - $ref: '#/components/parameters/FilterTag'
       responses:
         '200':
-          description: Paginated list of resources.
+          description: |
+            Paginated list of resources. Filters (filter[search], filter[tag]) are
+            applied before pagination.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/EnvelopeSuccess'
+        '400':
+          description: |
+            Malformed filter. errors[0].field names it: "/filter[tag]" when the tag
+            id is not a canonical lowercase UUID v4, is empty, or is repeated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeError'
         '403':
           description: Not authorized.
           content:
