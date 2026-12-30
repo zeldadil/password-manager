@@ -6,17 +6,30 @@ import Header from './Header'
 import Sidebar from './Sidebar'
 import AutoLockBanner from '../AutoLockBanner'
 import { useSession } from '../../auth/SessionProvider'
+import type { SidebarProps } from './Sidebar'
 import type { FolderNode, TagNode } from './types'
 import './layout.css'
 
-export interface AppShellProps {
+/** The sidebar's folder callbacks and error, passed through as-is. */
+type FolderHandlers = Pick<
+  SidebarProps,
+  'onAddSubfolder' | 'onRenameFolderConfirm' | 'onMoveFolder' | 'onDeleteFolder' | 'folderError'
+>
+
+export interface AppShellProps extends FolderHandlers {
   appName?: string
   userName?: string
   folders?: readonly FolderNode[]
   tags?: readonly TagNode[]
 }
 
-export default function AppShell({ appName, userName, folders, tags }: AppShellProps) {
+export default function AppShell({
+  appName,
+  userName,
+  folders,
+  tags,
+  ...folderHandlers
+}: AppShellProps) {
   const theme = useThemeStore((s) => s.theme)
   const { active } = useSession()
 
@@ -36,7 +49,7 @@ export default function AppShell({ appName, userName, folders, tags }: AppShellP
   return (
     <div className="app-shell">
       <Header appName={appName} userName={userName} />
-      <Sidebar folders={folders} tags={tags} />
+      <Sidebar folders={folders} tags={tags} {...folderHandlers} />
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="app-main">
         {active && <AutoLockBanner />}
         <Outlet />

@@ -137,6 +137,20 @@ function mockError(status = 500): Response {
   } as unknown as Response
 }
 
+/**
+ * The shell's sidebar reads GET /folders on every screen (t_37fc5ece). The
+ * call-order stubs below script VaultPage's own requests only (none of their
+ * rows has a folder), so the sidebar's folder read is answered here, with an
+ * empty list, and never consumes one of the scripted replies.
+ */
+function withShell(stub: FetchStub): FetchStub {
+  return vi.fn((input: string, init?: RequestInit) =>
+    String(input).startsWith('/api/v1/folders')
+      ? Promise.resolve(listBody([], 'ListFolders'))
+      : stub(input, init),
+  )
+}
+
 /** A list answer, or a failure, or a reply that never comes, or one held until the test resolves it. */
 type Lookup = readonly unknown[] | 'error' | 'pending' | Promise<readonly unknown[]>
 
@@ -214,7 +228,7 @@ describe('VaultPage — authenticated', () => {
     stub.mockResolvedValueOnce(
       mockResources([{ id: 'r1', name: 'A', username: '', uri: '', folderId: null, tagIds: [] }]),
     )
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -243,7 +257,7 @@ describe('VaultPage — authenticated', () => {
       ok: true,
       json: () => pendingJson,
     } as unknown as Response)
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -261,7 +275,7 @@ describe('VaultPage — authenticated', () => {
     const stub = vi.fn()
     stub.mockResolvedValueOnce(loginOk)
     stub.mockResolvedValueOnce(mockResources([]))
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -337,7 +351,7 @@ describe('VaultPage — authenticated', () => {
         },
       ]),
     )
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -354,7 +368,7 @@ describe('VaultPage — authenticated', () => {
     const stub = vi.fn()
     stub.mockResolvedValueOnce(loginOk)
     stub.mockResolvedValueOnce(mockResources([]))
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -367,7 +381,7 @@ describe('VaultPage — authenticated', () => {
     const stub = vi.fn()
     stub.mockResolvedValueOnce(loginOk)
     stub.mockResolvedValueOnce(mockError())
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -389,7 +403,7 @@ describe('VaultPage — authenticated', () => {
         { id: 'r3', name: 'C', username: '', uri: '', folderId: null, tagIds: [] },
       ]),
     )
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -424,7 +438,7 @@ describe('VaultPage — authenticated', () => {
         },
       ]),
     )
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -448,7 +462,7 @@ describe('VaultPage — search bar (FE-003c)', () => {
     const stub = vi.fn()
     stub.mockResolvedValueOnce(loginOk)
     stub.mockResolvedValueOnce(mockResources([]))
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -474,7 +488,7 @@ describe('VaultPage — search bar (FE-003c)', () => {
       ]),
     )
     stub.mockResolvedValueOnce(mockResources([]))
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -530,7 +544,7 @@ describe('VaultPage — search bar (FE-003c)', () => {
         },
       ]),
     )
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -574,7 +588,7 @@ describe('VaultPage — search bar (FE-003c)', () => {
         },
       ]),
     )
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -612,7 +626,7 @@ describe('VaultPage — search bar (FE-003c)', () => {
       ]),
     )
     stub.mockResolvedValueOnce(mockResources([]))
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    vi.stubGlobal('fetch', withPrelogin(withShell(stub)))
 
     const { login } = renderAppWithLogin(stub)
     await login()
@@ -678,7 +692,7 @@ describe('VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3
     expect(cell(bank, 'Tags')).toHaveTextContent(/^—$/)
   })
 
-  it('does not request folders or tags when no resource has any', async () => {
+  it('does not request folders or tags for its columns when no resource has any', async () => {
     const stub = routedFetch({
       resources: [{ id: 'r1', name: 'Mail', username: '', uri: '', folderId: null, tagIds: [] }],
     })
@@ -689,7 +703,8 @@ describe('VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3
     await Promise.resolve()
 
     const paths = calledPaths(stub)
-    expect(paths.some((p) => p.startsWith('/api/v1/folders'))).toBe(false)
+    // One folder read only: the sidebar tree's (t_37fc5ece), not a column lookup.
+    expect(paths.filter((p) => p.startsWith('/api/v1/folders'))).toHaveLength(1)
     expect(paths.some((p) => p.startsWith('/api/v1/tags'))).toBe(false)
   })
 

@@ -409,6 +409,33 @@ export async function createFolder(
   return json.body;
 }
 
+/** `GET /api/v1/folders` (one page of 100: the specs create a handful at most). */
+export async function listFolders(session: SeedSession): Promise<FolderDTO[]> {
+  const { json } = await call<Envelope<{ data: FolderDTO[] }>>('GET', '/api/v1/folders?page=1&per_page=100', {
+    auth: session.accessToken,
+    expect: [200],
+  });
+  return json.body.data;
+}
+
+/**
+ * `PATCH /api/v1/folders/:id` setting the permission mask. The Web UI has no mask
+ * editor (sharing is post-MVP), so a spec that needs a mask on a folder created in
+ * the UI sets it here.
+ */
+export async function setFolderPermissionMask(
+  session: SeedSession,
+  id: string,
+  permissionMask: FolderDTO['permissionMask'],
+): Promise<FolderDTO> {
+  const { json } = await call<Envelope<FolderDTO>>('PATCH', `/api/v1/folders/${id}`, {
+    auth: session.accessToken,
+    body: { permissionMask },
+    expect: [200],
+  });
+  return json.body;
+}
+
 export interface TagDTO {
   id: string;
   name: string;

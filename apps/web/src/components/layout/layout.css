@@ -197,6 +197,14 @@
   color: var(--muted-foreground);
 }
 
+/* A failed folder action from the tree (t_37fc5ece). */
+.app-sidebar__error {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
 .app-sidebar ul {
   margin: 0;
   padding: 0 0 0 12px;

@@ -45,6 +45,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { RESOURCE_SECRET_DECRYPTION_FAILED } from '@password-manager/crypto/client'
 import { ApiError } from '../api/errors'
+import { folderPaths, listFolders } from '../api/folders'
 import { startOptimisticEdit } from '../api/optimisticEdit'
 import {
   RESOURCE_TYPES,
@@ -60,6 +61,7 @@ import {
 } from '../api/resources'
 import { useSession } from '../auth/SessionProvider'
 import { useSessionRequest } from '../auth/useSessionRequest'
+import { RESOURCE_FORM_FOLDERS_KEY } from '../hooks/useFolders'
 import PasswordGeneratorPanel from './PasswordGeneratorPanel'
 import './ResourceForm.css'
 
@@ -93,34 +95,9 @@ const EMPTY_VALUES: ResourceFormValues = {
   tagIds: [],
 }
 
-interface FolderItem {
-  id: string
-  name: string
-  parentId: string | null
-}
-
 interface TagItem {
   id: string
   name: string
-}
-
-/** Folder options labelled with their tree path ("Work / Infra"), sorted. */
-function folderOptions(folders: readonly FolderItem[]): Array<{ id: string; label: string }> {
-  const byId = new Map(folders.map((f) => [f.id, f]))
-  const pathOf = (folder: FolderItem): string => {
-    const names: string[] = []
-    const seen = new Set<string>()
-    let current: FolderItem | undefined = folder
-    while (current && !seen.has(current.id)) {
-      seen.add(current.id)
-      names.unshift(current.name)
-      current = current.parentId ? byId.get(current.parentId) : undefined
-    }
-    return names.join(' / ')
-  }
-  return folders
-    .map((f) => ({ id: f.id, label: pathOf(f) }))
-    .sort((a, b) => a.label.localeCompare(b.label))
 }
 
 function isResourceType(value: string): value is ResourceTypeId {
@@ -177,9 +154,12 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
 
   // ── Data: folders, tags, and (edit) the resource's metadata ──────────────
   const enabled = accessToken !== null
+  // Folders: its own query, read when the form mounts (a folder created
+  // elsewhere since sign-in is offered); folder writes in the app invalidate
+  // it (hooks/useFolders.ts, t_37fc5ece).
   const folders = useQuery({
-    queryKey: ['resource-form', 'folders'],
-    queryFn: () => sessionRequest((c) => listAll<FolderItem>(c, '/folders')),
+    queryKey: RESOURCE_FORM_FOLDERS_KEY,
+    queryFn: () => sessionRequest((c) => listFolders(c)),
     enabled,
     refetchInterval: false,
   })
@@ -268,7 +248,7 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
     passwordRef.current?.focus()
   }, [])
 
-  const options = useMemo(() => folderOptions(folders.data ?? []), [folders.data])
+  const options = useMemo(() => folderPaths(folders.data ?? []), [folders.data])
   const sortedTags = useMemo(
     () => [...(tags.data ?? [])].sort((a, b) => a.name.localeCompare(b.name)),
     [tags.data],

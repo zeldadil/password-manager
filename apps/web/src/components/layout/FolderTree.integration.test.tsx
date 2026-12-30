@@ -72,8 +72,9 @@ describe('FolderTree — context menu integration', () => {
     // Submit with the default name.
     fireEvent.click(screen.getByRole('button', { name: 'Create' }))
 
-    // onAddSubfolder fires with parentId + name; dialog closes.
-    expect(onAddSubfolder).toHaveBeenCalledWith(null, 'New folder')
+    // onAddSubfolder fires with the right-clicked folder as the parent (a
+    // subfolder of Work, not a sibling — t_37fc5ece) + name; dialog closes.
+    expect(onAddSubfolder).toHaveBeenCalledWith('root1', 'New folder')
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 

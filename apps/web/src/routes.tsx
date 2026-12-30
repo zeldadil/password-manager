@@ -2,7 +2,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import A11yLayout from './a11y/A11yLayout'
 import RequireAuth from './auth/RequireAuth'
 import type { SessionState } from './auth/SessionProvider'
-import AppShell from './components/layout/AppShell'
+import ConnectedAppShell from './components/layout/ConnectedAppShell'
 import ChangePasswordPage from './pages/ChangePasswordPage'
 import FoldersPage from './pages/FoldersPage'
 import GeneratorPage from './pages/GeneratorPage'
@@ -48,7 +48,8 @@ export function buildRoutes({ initialSession }: BuildRoutesOptions = {}): RouteO
           element: <RequireAuth />,
           children: [
             {
-              element: <AppShell />,
+              // The shell with live data: sidebar folders from the folder API (t_37fc5ece).
+              element: <ConnectedAppShell />,
               children: [
                 { path: '/vault', element: <VaultPage /> },
                 { path: '/resources/new', element: <NewResourcePage /> },

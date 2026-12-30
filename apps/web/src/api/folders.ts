@@ -9,6 +9,7 @@
  */
 
 import { ApiClient } from './client'
+import { listAll } from './resources'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -65,12 +66,39 @@ export function toFolderNode(
 
 // ── Public API ──────────────────────────────────────────────────────────────────
 
+/**
+ * Each folder labelled with its tree path ("Work / Infra"), sorted by that
+ * path, so nested folders are unambiguous in a list or a select. A parent
+ * cycle or a missing parent ends the path instead of looping.
+ */
+export function folderPaths(
+  folders: readonly Pick<FolderRecord, 'id' | 'name' | 'parentId'>[],
+): Array<{ id: string; label: string }> {
+  const byId = new Map(folders.map((f) => [f.id, f]))
+  const pathOf = (folder: Pick<FolderRecord, 'id' | 'name' | 'parentId'>): string => {
+    const names: string[] = []
+    const seen = new Set<string>()
+    let current: Pick<FolderRecord, 'id' | 'name' | 'parentId'> | undefined = folder
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id)
+      names.unshift(current.name)
+      current = current.parentId ? byId.get(current.parentId) : undefined
+    }
+    return names.join(' / ')
+  }
+  return folders
+    .map((f) => ({ id: f.id, label: pathOf(f) }))
+    .sort((a, b) => a.label.localeCompare(b.label))
+}
+
 /** List all folders in the authenticated user's vault.
  *
- * The backend scopes the list to the caller's own vault (BE-003d).
+ * The backend scopes the list to the caller's own vault (BE-003d) and pages it
+ * (`{ data, pagination }`, 20 per page by default), so every page is read at
+ * the maximum size (t_37fc5ece) — the folder screens need the whole tree.
  */
-export async function listFolders(client: ApiClient): Promise<FolderRecord[]> {
-  return client.get<FolderRecord[]>('/folders')
+export async function listFolders(client: Pick<ApiClient, 'get'>): Promise<FolderRecord[]> {
+  return listAll<FolderRecord>(client, '/folders')
 }
 
 /** Create a new folder. Returns the created folder as a `FolderRecord`.
