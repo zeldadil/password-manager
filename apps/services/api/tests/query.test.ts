@@ -336,6 +336,35 @@ describe('parseFilters', () => {
     const result = parseFilters({ search: 'contains:foo' });
     expect(result.clauses[0]).toMatchObject({ field: 'search', operator: 'contains', value: 'contains:foo' });
   });
+
+  // ── `tag` virtual field (t_6c134a63) ──────────────────────────────────────
+
+  const TAG_ID = '0b6e3f0a-2c1d-4e5f-8a9b-0c1d2e3f4a5b';
+
+  it('parses object-form filter[tag]=<id> WITHOUT requiring an operator prefix', () => {
+    const result = parseFilters({ tag: TAG_ID });
+    expect(result.clauses).toEqual([expect.objectContaining({ field: 'tag', operator: 'eq', value: TAG_ID })]);
+  });
+
+  it('parses array-form filter[]=tag:<id> the same way, trimmed', () => {
+    const result = parseFilters([` tag : ${TAG_ID} `]);
+    expect(result.clauses).toEqual([expect.objectContaining({ field: 'tag', operator: 'eq', value: TAG_ID })]);
+  });
+
+  it('KEEPS an empty tag value (value "") so the route can refuse it, instead of dropping the clause', () => {
+    const result = parseFilters(['tag:']);
+    expect(result.clauses).toEqual([expect.objectContaining({ field: 'tag', value: '' })]);
+  });
+
+  it('keeps a malformed tag value verbatim for the route to validate (no operator stripping)', () => {
+    const result = parseFilters(['tag:eq:not-a-uuid']);
+    expect(result.clauses).toEqual([expect.objectContaining({ field: 'tag', operator: 'eq', value: 'eq:not-a-uuid' })]);
+  });
+
+  it('keeps every repeated tag clause (the route decides what to do with several)', () => {
+    const result = parseFilters([`tag:${TAG_ID}`, 'tag:x']);
+    expect(result.clauses.map((c) => c.value)).toEqual([TAG_ID, 'x']);
+  });
 });
 
 /* ═══════════════════════════════════════════════════════════════════════

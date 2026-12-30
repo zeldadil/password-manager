@@ -1,0 +1,36 @@
+job 163328474195 run 52768894920 head_sha=00fe93ef1b148f72ed7ac65f9608e0e0d42fc195 conclusion=success
+  step: Set up job => success
+  step: Run actions/checkout@v4 => success
+  step: Run pnpm/action-setup@v4 => success
+  step: Run actions/setup-node@v4 => success
+  step: Install dependencies (frozen lockfile) => success
+  step: Cache Playwright browsers => success
+  step: Install Playwright browsers (Chromium, Firefox, WebKit) => success
+  step: E2E engine-matrix check — self-test => success
+  step: E2E tests => success
+  step: E2E per-engine verdict (Chromium, Firefox, WebKit) => success
+  step: Upload Playwright HTML report + traces/screenshots => success
+  step: Post Cache Playwright browsers => success
+  step: Post Run actions/setup-node@v4 => success
+  step: Post Run pnpm/action-setup@v4 => success
+  step: Post Run actions/checkout@v4 => success
+  step: Complete job => success
+##[group]Run node scripts/qa/e2e-engine-matrix.selftest.mjs
+[36;1mnode scripts/qa/e2e-engine-matrix.selftest.mjs[0m
+31 passed, 0 failed
+##[group]Run node scripts/qa/e2e-engine-matrix.mjs --report test-results/report.json --json-out test-results/engine-matrix.json
+[36;1mnode scripts/qa/e2e-engine-matrix.mjs --report test-results/report.json --json-out test-results/engine-matrix.json[0m
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-chromium: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky
+PASS web-firefox: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky
+PASS web-webkit: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky
+engine matrix: PASS (6 projects)
+PR check-run annotations (check-run 163328474195, Node-20 runner warning omitted):
+notice | e2e web-webkit: PASS | 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected
+notice | e2e web-firefox: PASS | 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected
+notice | e2e web-chromium: PASS | 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected
+notice | e2e webkit: PASS | 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected
+notice | e2e firefox: PASS | 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected
+notice | e2e chromium: PASS | 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected
