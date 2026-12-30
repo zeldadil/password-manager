@@ -1,0 +1,20 @@
+# t_ee1e9be0 mutation run — 2026-12-30T12:44:05Z — HEAD e5e7c71 — project web-chromium — baseline=0
+mutation	exit	verdict	first failure line
+T1-console-logs-failed-blob	1	KILLED	Error: no console error/warning during a failed decryption [1 failed]
+T2-error-shows-stack	1	KILLED	Error: expect(locator).toHaveText(expected) failed [1 failed]
+T3-reveal-rethrows	1	KILLED	Error: no uncaught error in the page [1 failed]
+T4-stack-in-status-line	1	KILLED	Error: the dialog must carry no technical trace [1 failed]
+T5-console-debug-ciphertext	1	KILLED	Error: the console must not contain: tampered ciphertext [1 failed]
+T6-ciphertext-in-dom-attribute	1	KILLED	Error: the page (DOM, text, title, URL, Web Storage) must not contain: tampered ciphertext [1 failed]
+H1-tamper-disabled	1	KILLED	Error: expect(locator).toHaveText(expected) failed [1 failed]
+X1-vault-name-innerhtml	1	KILLED	Error: expect(locator).toHaveText(expected) failed [1 failed]
+X2-description-innerhtml	1	KILLED	Error: expect(locator).toHaveText(expected) failed [1 failed]
+X3-uri-as-link	1	KILLED	Error: detail modal: injected markup must not be parsed [1 failed]
+X4-password-innerhtml	1	KILLED	Error: expect(locator).toHaveText(expected) failed [1 failed]
+X5-search-echo-innerhtml	1	KILLED	Error: expect(locator).toHaveText(expected) failed [1 failed]
+X6-hidden-html-sink	1	KILLED	Error: vault list: injected markup must not be parsed [1 failed]
+C1-inline-script-in-bundle	1	KILLED	Error: no securitypolicyviolation on the nominal journey [1 failed]
+C2-meta-csp-shipped	1	KILLED	Expected to fail, but passed. [2 failed]
+C3-sec001-policy-amended	1	KILLED	Expected to fail, but passed. [1 failed]
+H2-policy-not-served	1	KILLED	Error: deliberate inline scripts must be blocked [1 failed]
+# killed=17 survived=0 of 17

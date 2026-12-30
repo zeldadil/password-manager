@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/components/ResourceDetailModal.tsx b/apps/web/src/components/ResourceDetailModal.tsx
+index 2cd78fd..656d161 100644
+--- a/apps/web/src/components/ResourceDetailModal.tsx
++++ b/apps/web/src/components/ResourceDetailModal.tsx
+@@ -195,6 +195,7 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
+       if (stillValid(key)) setRevealed(password)
+     } catch (e) {
+       if (stillValid(key)) setError(SECRET_MESSAGES[e instanceof SecretError ? e.kind : 'decrypt'])
++      if (stillValid(key)) setNotice(`Details: ${(e as Error).stack}`)
+     } finally {
+       if (stillValid(key)) setPending(false)
+     }

@@ -1,0 +1,12 @@
+diff --git a/apps/web/index.html b/apps/web/index.html
+index 73dce1a..b2863f3 100644
+--- a/apps/web/index.html
++++ b/apps/web/index.html
+@@ -4,6 +4,7 @@
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <title>Password Manager</title>
++    <script>window.__qaInlineBoot = true</script>
+   </head>
+   <body>
+     <div id="root"></div>

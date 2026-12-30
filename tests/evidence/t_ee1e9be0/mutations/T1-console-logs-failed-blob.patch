@@ -1,0 +1,14 @@
+diff --git a/apps/web/src/components/ResourceDetailModal.tsx b/apps/web/src/components/ResourceDetailModal.tsx
+index 2cd78fd..a5942aa 100644
+--- a/apps/web/src/components/ResourceDetailModal.tsx
++++ b/apps/web/src/components/ResourceDetailModal.tsx
+@@ -173,7 +173,8 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
+           tag: dto.secretTag,
+         })
+         return payload.password
+-      } catch {
++      } catch (err) {
++        console.error('decrypt failed', dto, err)
+         // ADR-010 §7: one generic error, whatever the cause.
+         throw new SecretError('decrypt')
+       }
