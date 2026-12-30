@@ -1,0 +1,12 @@
+diff --git a/apps/web/index.html b/apps/web/index.html
+index 73dce1a..c182da5 100644
+--- a/apps/web/index.html
++++ b/apps/web/index.html
+@@ -3,6 +3,7 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'" />
+     <title>Password Manager</title>
+   </head>
+   <body>

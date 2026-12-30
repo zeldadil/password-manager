@@ -14,6 +14,15 @@ harness the other QA-002 cards build on (`t_6adb0178` is the base card).
 | `rate-limit.spec.ts` | 5 wrong master passwords → lockout → unlock after the cooldown | all UI; the server-side lockout is also checked through the API |
 | `session-expiry.spec.ts` | idle past the auto-lock timeout → next request ends the session → unlock restores the vault | all UI |
 | `resource-form.spec.ts` | register → unlock → **create (form)** → search → **edit** (metadata only, then a new password) → lock → unlock → view secret; create with an empty password refused on the field, nothing sent; generator (embedded in the form) → create with the generated password | all UI; one resource seeded through the API (search exclusion); every stored secret is also read back through the API and decrypted on the test side (`seed.readResourceSecret`, ADR-010) |
+| `security-tamper.spec.ts` | tampered ciphertext → Reveal / Copy fail with the one generic message; no technical trace, no crash (an intact resource still reveals in the same session), no key / plaintext / ciphertext in the console, DOM, title, URL, Web Storage or request URLs; premise: nothing is persisted in Web Storage or IndexedDB | 5 at-rest variants (stored blob overwritten through the API: bit flips in ciphertext / tag / IV, truncation) and 5 in-transit variants (`page.route`: AAD swap, bad base64, wrong IV size, empty, missing fields) |
+| `security-xss.spec.ts` | injection strings in name, username, URI, description (notes), password, tag name, folder name and the search box → rendered literally, never parsed or executed (`__xssHit` binding, `on*` / `data-xss` / `javascript:` / inline-script DOM scan, no `src=x` request) | form entry (UI) and stored injection (API); vault list, detail modal + Reveal, edit form, Tags screen |
+| `security-csp.spec.ts` | the served app ships a CSP and reports a deliberate violation (**`test.fail`**, `t_c1c9b52e`); positive control under the SEC-001 policy; bundle vs the SEC-001 policy as written (**`test.fail`**: Argon2id WASM blocked); nominal journey under the candidate policy raises no violation | policy applied as a document response header with `page.route` (what a proxy would add) |
+
+The security specs (`t_ee1e9be0`) use `support/security.ts` (page observations, leak needles,
+XSS DOM scan). Each of their assertions has a mutation that must turn it red, kept with the
+evidence in `tests/evidence/t_ee1e9be0/` (patch generator and runner script there).
+The resource model has no custom fields on master; the ADR-010 payload's extra keys (where they
+would live) are seeded with payloads and are never rendered.
 
 `resource-form.spec.ts` (`t_30981437`, after FE-003e) checks each secret the form stores twice: by
 Reveal after a fresh unlock (browser-side decryption) and by `seed.readResourceSecret`, which
@@ -31,10 +40,11 @@ its follow-up card in the annotation.
 
 | Test | Defect on master | Card |
 |---|---|---|
-| folders: the vault list shows the folder of a moved resource | `VaultPage` reads `folderName`; `GET /api/v1/resources` returns `folderId` only | `t_af3091c3` |
-| tags: the vault list shows the tags of a resource | `VaultPage` reads tag names (`tags`); the API returns `tagIds` only | `t_af3091c3` |
 | tags: the Tags screen shows a tag right after it is assigned | `TagsPage` reads resources from the vault's query cache; the inactive query is never refetched after the PATCH | `t_f14e9e6c` |
 | session-expiry: the auto-lock warning banner appears in the last minute | `AutoLockBanner` re-evaluates visibility only when `expiresAt` changes (no timer) | `t_e74cfcda` |
+| security-csp: the served app ships a CSP with script-src self and object-src none | no CSP header or meta anywhere (vite preview, API, `index.html`) | `t_c1c9b52e` |
+| security-csp: the served app blocks and reports a deliberate inline-script violation | same: inline script and `onclick` run, no `securitypolicyviolation` | `t_c1c9b52e` |
+| security-csp: the bundle is compatible with the SEC-001 policy as written | `script-src 'self'` blocks the Argon2id WASM (`wasm-eval`); needs `'wasm-unsafe-eval'` | `t_c1c9b52e` |
 
 A `test.fail()` test only proves the defect if it fails at its last assertion. Its earlier
 steps (seed, sign in, navigate) are the same as in the passing tests, which catch any

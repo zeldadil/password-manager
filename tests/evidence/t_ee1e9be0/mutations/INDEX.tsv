@@ -1,0 +1,18 @@
+T1-console-logs-failed-blob	apps/web/src/components/ResourceDetailModal.tsx	decryption failure logs the fetched record and the exception to the console
+T2-error-shows-stack	apps/web/src/components/ResourceDetailModal.tsx	the Reveal error message carries the exception's stack trace
+T3-reveal-rethrows	apps/web/src/components/ResourceDetailModal.tsx	a failed Reveal rethrows (uncaught error in the page)
+T4-stack-in-status-line	apps/web/src/components/ResourceDetailModal.tsx	the alert stays generic but a status line next to it shows the stack trace
+T5-console-debug-ciphertext	apps/web/src/components/ResourceDetailModal.tsx	a debug-level console line (not error/warning) carries the failed ciphertext
+T6-ciphertext-in-dom-attribute	apps/web/src/components/ResourceDetailModal.tsx	the failed ciphertext is left in a DOM attribute (invisible, no console line)
+H1-tamper-disabled	tests/e2e/web/security-tamper.spec.ts	harness: the in-transit tamper is a no-op (the blob reaches the browser intact)
+X1-vault-name-innerhtml	apps/web/src/pages/VaultPage.tsx	vault list renders the resource name as HTML
+X2-description-innerhtml	apps/web/src/components/ResourceDetailModal.tsx	detail modal renders the description (notes) as HTML
+X3-uri-as-link	apps/web/src/components/ResourceDetailModal.tsx	detail modal renders the URI as a clickable link (javascript: URL kept)
+X4-password-innerhtml	apps/web/src/components/ResourceDetailModal.tsx	Reveal renders the decrypted password as HTML
+X5-search-echo-innerhtml	apps/web/src/pages/VaultPage.tsx	vault renders the echoed search term as HTML
+X6-hidden-html-sink	apps/web/src/pages/VaultPage.tsx	a hidden cell parses the name as HTML while the visible cell still renders it literally
+X7-save-notice-innerhtml	apps/web/src/components/SaveNotices.tsx	the rolled-back-edit notice (FE-003i) renders its message, which names the resource, as HTML
+C1-inline-script-in-bundle	apps/web/index.html	the served page carries an inline script (violates script-src 'self')
+C2-meta-csp-shipped	apps/web/index.html	the defect is fixed (a CSP is shipped): the test.fail() pins must turn red
+C3-sec001-policy-amended	tests/e2e/web/security-csp.spec.ts	SEC-001 amended with 'wasm-unsafe-eval': the compatibility pin must turn red
+H2-policy-not-served	tests/e2e/web/security-csp.spec.ts	harness: the policy is never applied (the positive control must catch it)

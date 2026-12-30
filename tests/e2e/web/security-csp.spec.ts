@@ -1,0 +1,213 @@
+/**
+ * Security E2E 3 — Content Security Policy (QA-002b, t_ee1e9be0, criterion 3).
+ *
+ * Criterion: CSP violations are reported — a deliberate violation is reported,
+ * and the nominal journey raises none.
+ *
+ * Reference policy: SEC-001 V3 control and NEGATIVE_TEST_CHECKLIST ORG-15,
+ * `script-src 'self'; object-src 'none'` (no inline script, no eval).
+ *
+ * State on master (found by this spec):
+ *   - the served app has NO policy at all: no Content-Security-Policy header
+ *     (vite preview, the API, no proxy config in the repo) and no
+ *     `<meta http-equiv>` in apps/web/index.html (deployment diagram, open
+ *     question 4);
+ *   - the SEC-001 policy as written blocks the Argon2id WebAssembly module
+ *     (`wasm-eval`, script-src), so register and unlock never complete under it:
+ *     it needs `'wasm-unsafe-eval'` (ADR-009 already notes the CSP dependency).
+ *
+ * Tests
+ *   1. the served app ships a policy                       — test.fail (defect)
+ *   2. the served app blocks + reports a deliberate violation — test.fail (defect)
+ *   3. positive control: with the SEC-001 policy applied the way a proxy would
+ *      (response header on the document), deliberate violations ARE blocked and
+ *      DO arrive as `securitypolicyviolation` events. Without this, "no
+ *      violation" in 4/5 would prove nothing.
+ *   4. the bundle is compatible with the SEC-001 policy as written — test.fail
+ *      (defect: wasm-eval blocked at the first key derivation). The test records
+ *      what each engine observed (`QA-OBSERVED`): Chromium and Firefox raise a
+ *      `script-src:wasm-eval` violation; WebKit blocks the module too but raises
+ *      NO securitypolicyviolation event (console line only) — an engine gap to
+ *      weigh in the reporting decision on t_c1c9b52e.
+ *   5. under the candidate policy (SEC-001 + 'wasm-unsafe-eval' in script-src),
+ *      the nominal journey (register → unlock → create through the form → reveal
+ *      → lock → unlock) raises no violation and no CSP console message. It is a
+ *      CANDIDATE for the policy decision, not a shipped protection: nothing here
+ *      relaxes a policy the app serves.
+ *
+ * A `test.fail()` test asserts the correct behaviour and turns red once the
+ * defect is fixed; the fixing PR removes the annotation (README, Known defects).
+ *
+ * Mutations that must turn this spec red: tests/evidence/t_ee1e9be0/mutations/.
+ */
+
+import type { Page } from '@playwright/test';
+import { test, expect, DERIVATION_TIMEOUT_MS } from './support/fixtures';
+import { observePage, type PageObservations } from './support/security';
+import { syntheticAccount, syntheticName, syntheticSecretPassword } from './support/synthetic';
+
+/** SEC-001 V3 / ORG-15 reference policy, as written. */
+const SEC001_POLICY = "script-src 'self'; object-src 'none'";
+/** SEC-001 + the one source the Argon2id WASM needs (candidate for the policy decision). */
+const CANDIDATE_POLICY = "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'";
+
+const DEFECT_NO_CSP = 'Defect t_c1c9b52e: no CSP is served by the web app (tests/e2e/web/README.md, Known defects)';
+const DEFECT_WASM = "Defect t_c1c9b52e: the SEC-001 policy as written blocks the Argon2id WASM (needs 'wasm-unsafe-eval')";
+
+/** Serve every HTML document with `policy` as a response header (what a proxy would add). */
+async function servePolicy(page: Page, policy: string): Promise<void> {
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() !== 'document') return route.fallback();
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': policy } });
+  });
+}
+
+/**
+ * Two deliberate violations of `script-src 'self'`: an inline <script> element and
+ * an inline event-handler attribute. Returns whether either of them ran.
+ */
+async function attemptInlineScripts(page: Page): Promise<{ inlineScriptRan: boolean; inlineHandlerRan: boolean }> {
+  return page.evaluate(async () => {
+    const w = window as unknown as { __cspInlineScript?: boolean; __cspInlineHandler?: boolean };
+    const s = document.createElement('script');
+    s.textContent = 'window.__cspInlineScript = true';
+    document.head.appendChild(s);
+    const b = document.createElement('button');
+    b.setAttribute('onclick', 'window.__cspInlineHandler = true');
+    document.body.appendChild(b);
+    b.click();
+    b.remove();
+    s.remove();
+    await new Promise((r) => setTimeout(r, 250));
+    return { inlineScriptRan: w.__cspInlineScript === true, inlineHandlerRan: w.__cspInlineHandler === true };
+  });
+}
+
+/** Both attempts were blocked AND each produced a reported, enforced script-src violation. */
+async function expectBlockedAndReported(page: Page, obs: PageObservations): Promise<void> {
+  const ran = await attemptInlineScripts(page);
+  expect(ran, 'deliberate inline scripts must be blocked').toEqual({ inlineScriptRan: false, inlineHandlerRan: false });
+  await expect
+    .poll(() => obs.cspViolations.filter((v) => /^script-src/.test(v.directive)).length, {
+      message: 'each blocked inline script must raise a securitypolicyviolation event',
+      timeout: 5_000,
+    })
+    .toBeGreaterThanOrEqual(2);
+  expect(obs.cspViolations.every((v) => v.disposition === 'enforce')).toBe(true);
+}
+
+/** CSP-related console lines (browsers log every violation). */
+function cspConsoleLines(obs: PageObservations): string[] {
+  return obs.console.map((m) => m.text).filter((t) => /content.security.policy|\bCSP\b/i.test(t));
+}
+
+test.describe('Content Security Policy', () => {
+  test('the served app ships a CSP with script-src self and object-src none (SEC-001)', async ({ page }) => {
+    test.fail(true, DEFECT_NO_CSP);
+    const response = await page.goto('/login');
+    const header = (await response?.allHeaders())?.['content-security-policy'] ?? '';
+    const meta = await page.evaluate(
+      () => document.querySelector('meta[http-equiv="Content-Security-Policy" i]')?.getAttribute('content') ?? '',
+    );
+    const policy = `${header};${meta}`;
+    const scriptSrc = /(?:^|;)\s*script-src\s+([^;]*)/i.exec(policy)?.[1] ?? '';
+    expect(scriptSrc, 'script-src is set').not.toBe('');
+    expect(scriptSrc).toContain("'self'");
+    expect(scriptSrc).not.toMatch(/'unsafe-inline'|'unsafe-eval'|\*/);
+    expect(policy).toMatch(/(?:^|;)\s*object-src\s+'none'/i);
+  });
+
+  test('the served app blocks and reports a deliberate inline-script violation', async ({ page }) => {
+    test.fail(true, DEFECT_NO_CSP);
+    const obs = await observePage(page);
+    await page.goto('/login');
+    await expectBlockedAndReported(page, obs);
+  });
+
+  test('positive control: under the SEC-001 policy a deliberate violation is blocked and reported', async ({ page }) => {
+    const obs = await observePage(page);
+    await servePolicy(page, SEC001_POLICY);
+    await page.goto('/login');
+    await expect(page.locator('#masterPassword')).toBeVisible();
+    expect(obs.cspViolations, 'loading the login screen raises no violation').toEqual([]);
+    await expectBlockedAndReported(page, obs);
+  });
+
+  test('the bundle is compatible with the SEC-001 policy as written (first key derivation)', async ({ page }) => {
+    test.fail(true, DEFECT_WASM);
+    // Bounded so the pin always ends on an assertion, never on the test timeout.
+    test.setTimeout(DERIVATION_TIMEOUT_MS + 30_000);
+    const obs = await observePage(page);
+    await servePolicy(page, SEC001_POLICY);
+    const account = syntheticAccount();
+    await page.goto('/register');
+    await page.getByLabel('Email').fill(account.email);
+    await page.getByLabel('Username').fill(account.username);
+    await page.getByLabel('Master password', { exact: true }).fill(account.masterPassword);
+    await page.getByLabel('Confirm master password').fill(account.masterPassword);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    // Whichever comes first: registration completes, a violation is reported, or
+    // the engine logs a CSP refusal to the console.
+    const settled = () => obs.cspViolations.length > 0 || cspConsoleLines(obs).length > 0 || page.url().endsWith('/login');
+    await expect.poll(settled, { timeout: DERIVATION_TIMEOUT_MS }).toBe(true).catch(() => undefined);
+    // Engine-level record of what happened (directive names and booleans only).
+    const observed = {
+      registered: page.url().endsWith('/login'),
+      violations: obs.cspViolations.map((v) => `${v.directive}:${v.blockedURI}`),
+      cspConsoleLines: cspConsoleLines(obs).length,
+    };
+    test.info().annotations.push({ type: 'observed', description: JSON.stringify(observed) });
+    console.log(`QA-OBSERVED ${test.info().project.name} ${JSON.stringify(observed)}`);
+    expect(observed.violations, 'no violation during the Argon2id derivation').toEqual([]);
+    expect(observed.cspConsoleLines, 'no CSP refusal in the console').toBe(0);
+    expect(observed.registered, 'registration completes under the policy').toBe(true);
+  });
+
+  test("under the candidate policy (SEC-001 + 'wasm-unsafe-eval') the nominal journey raises no violation", async ({
+    page,
+    ui,
+    seed,
+  }) => {
+    test.setTimeout(240_000);
+    const obs = await observePage(page);
+    await servePolicy(page, CANDIDATE_POLICY);
+    const account = syntheticAccount();
+    const name = syntheticName('csp');
+    const pw = syntheticSecretPassword();
+
+    await test.step('register and unlock through the UI (Argon2id WASM in the browser)', async () => {
+      await ui.register(page, account);
+      await ui.signIn(page, account);
+    });
+
+    await test.step('create a resource through the form, then reveal it', async () => {
+      await page.getByRole('link', { name: 'New resource', exact: true }).click();
+      await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
+      await page.getByRole('textbox', { name: 'Password', exact: true }).fill(pw);
+      await page.getByRole('button', { name: 'Create resource' }).click();
+      await expect(page).toHaveURL(/\/vault$/);
+      const dialog = page.getByRole('dialog');
+      await page.getByRole('button', { name: `View ${name}`, exact: true }).click();
+      await dialog.getByRole('button', { name: 'Reveal password' }).click();
+      await expect(dialog.locator('code.resource-detail__secret')).toHaveText(pw);
+      await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    });
+
+    await test.step('lock, then unlock again', async () => {
+      await page.getByRole('button', { name: 'Lock vault' }).click();
+      await expect(page).toHaveURL(/\/unlock$/);
+      await ui.signIn(page, account);
+      await expect(ui.vaultRow(page, name)).toBeVisible();
+    });
+
+    // The journey really ran under the policy: the API sees what the form stored.
+    const api = await seed.unlockRegisteredAccount(account);
+    expect((await seed.listResources(api)).map((r) => r.name)).toContain(name);
+
+    await obs.settle();
+    expect(obs.cspViolations, 'no securitypolicyviolation on the nominal journey').toEqual([]);
+    expect(cspConsoleLines(obs), 'no CSP message in the console').toEqual([]);
+    expect(obs.pageErrors).toEqual([]);
+  });
+});
