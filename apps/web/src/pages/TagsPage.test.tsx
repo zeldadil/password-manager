@@ -477,3 +477,149 @@ describe('TagsPage — assignments reflect the server (t_f14e9e6c)', () => {
     await waitFor(() => expect(server.patches).toEqual([{ id: 'r1', tagIds: ['t1', 't2'] }]))
   })
 })
+
+/**
+ * Wrap a stateful server so every GET /api/v1/resources issued after the
+ * first PATCH waits for `release()` (or fails, with `failRefetch`). This opens
+ * the window between "PATCH answered" and "fresh resource list landed".
+ */
+function holdRefetchAfterPatch(
+  server: ReturnType<typeof statefulServer>,
+  { failRefetch = false }: { failRefetch?: boolean } = {},
+) {
+  let patched = false
+  let release: () => void = () => {}
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const stub = vi.fn((url: string, init?: RequestInit) => {
+    const method = init?.method ?? 'GET'
+    if (method === 'PATCH') patched = true
+    if (patched && method === 'GET' && url.startsWith('/api/v1/resources')) {
+      if (failRefetch) return Promise.reject(new Error('network down'))
+      return held.then(() => server.stub(url, init))
+    }
+    return server.stub(url, init)
+  })
+  return { stub, release: () => release() }
+}
+
+/** Let the first PATCH settle, so a stale-window bug has time to show. */
+async function afterFirstPatch(server: ReturnType<typeof statefulServer>) {
+  await waitFor(() => expect(server.patches.length).toBe(1))
+  await new Promise((resolve) => setTimeout(resolve, 50))
+}
+
+describe('TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', undefined)
+  })
+
+  const twoTags = [
+    { id: 't1', name: 'Work' },
+    { id: 't2', name: 'Personal' },
+  ]
+
+  it('a second add while the post-PATCH refetch is in flight keeps the first tag', async () => {
+    const server = statefulServer(twoTags, [{ id: 'r1', name: 'GitHub', tagIds: [] }])
+    const held = holdRefetchAfterPatch(server)
+    const user = await openTagsScreen(held.stub)
+
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    const input = screen.getByLabelText(/add tags by name/i) as HTMLInputElement
+    await user.type(input, 'Work')
+    await user.click(screen.getByRole('button', { name: 'Assign' }))
+    await afterFirstPatch(server)
+
+    // Act inside the window if the screen lets the user; otherwise after it.
+    if (!input.disabled) {
+      await user.type(input, 'Personal')
+      await user.click(screen.getByRole('button', { name: 'Assign' }))
+      await waitFor(() => expect(server.patches.length).toBe(2))
+    }
+    held.release()
+    if (server.patches.length === 1) {
+      await waitFor(() => expect(input.disabled).toBe(false))
+      await user.type(input, 'Personal')
+      await user.click(screen.getByRole('button', { name: 'Assign' }))
+      await waitFor(() => expect(server.patches.length).toBe(2))
+    }
+
+    expect(server.patches[1]).toEqual({ id: 'r1', tagIds: ['t1', 't2'] })
+    expect(server.resources[0].tagIds).toEqual(['t1', 't2'])
+  })
+
+  it('a remove while the post-PATCH refetch is in flight keeps the just-added tag', async () => {
+    const server = statefulServer(twoTags, [{ id: 'r1', name: 'GitHub', tagIds: ['t1'] }])
+    const held = holdRefetchAfterPatch(server)
+    const user = await openTagsScreen(held.stub)
+
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    await user.type(screen.getByLabelText(/add tags by name/i), 'Personal')
+    await user.click(screen.getByRole('button', { name: 'Assign' }))
+    await afterFirstPatch(server)
+
+    const removeWork = () =>
+      screen.getByRole('button', { name: /remove work from github/i }) as HTMLButtonElement
+    if (!removeWork().disabled) {
+      await user.click(removeWork())
+      await waitFor(() => expect(server.patches.length).toBe(2))
+    }
+    held.release()
+    if (server.patches.length === 1) {
+      await waitFor(() => expect(removeWork().disabled).toBe(false))
+      await user.click(removeWork())
+      await waitFor(() => expect(server.patches.length).toBe(2))
+    }
+
+    expect(server.patches[1]).toEqual({ id: 'r1', tagIds: ['t2'] })
+    expect(server.resources[0].tagIds).toEqual(['t2'])
+  })
+
+  it('keeps assign and remove locked until the refetched list has landed', async () => {
+    const server = statefulServer(twoTags, [{ id: 'r1', name: 'GitHub', tagIds: ['t1'] }])
+    const held = holdRefetchAfterPatch(server)
+    const user = await openTagsScreen(held.stub)
+
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    const input = screen.getByLabelText(/add tags by name/i) as HTMLInputElement
+    await user.type(input, 'Personal')
+    await user.click(screen.getByRole('button', { name: 'Assign' }))
+    await afterFirstPatch(server)
+
+    expect(input.disabled).toBe(true)
+    expect(
+      (screen.getByRole('button', { name: /remove work from github/i }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true)
+
+    held.release()
+    await waitFor(() => expect(input.disabled).toBe(false))
+    expect(
+      (screen.getByRole('button', { name: /remove work from github/i }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(false)
+  })
+
+  it('keeps the assigned tag and the next add correct when the refetch fails', async () => {
+    const server = statefulServer(twoTags, [{ id: 'r1', name: 'GitHub', tagIds: [] }])
+    const held = holdRefetchAfterPatch(server, { failRefetch: true })
+    const user = await openTagsScreen(held.stub)
+
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    const input = screen.getByLabelText(/add tags by name/i) as HTMLInputElement
+    await user.type(input, 'Work')
+    await user.click(screen.getByRole('button', { name: 'Assign' }))
+    await waitFor(() => expect(server.patches.length).toBe(1))
+
+    // The PATCH succeeded, so the screen shows Work even though GET failed…
+    const list = screen.getByRole('list', { name: 'Tags for GitHub' })
+    await waitFor(() => expect(list.textContent).toContain('Work'))
+    // …and the next add is built on it, not on the pre-PATCH list.
+    await waitFor(() => expect(input.disabled).toBe(false))
+    await user.type(input, 'Personal')
+    await user.click(screen.getByRole('button', { name: 'Assign' }))
+    await waitFor(() => expect(server.patches.length).toBe(2))
+    expect(server.patches[1]).toEqual({ id: 'r1', tagIds: ['t1', 't2'] })
+  })
+})

@@ -18,3 +18,28 @@ The following also ran on the final code (output not kept as files): `pnpm typec
 both TagsPage files exit 0. The full `pnpm lint` run (before the tidy-up) gave 0 errors, and its only TagsPage warning
 was the pre-existing `tags` exhaustive-deps one, which the `useMemo` removes. `pnpm test:a11y` (also before the
 tidy-up): 24 passed.
+
+## Round 2 (after QA r1, comment 1460: second edit inside the refetch window)
+
+QA r1 found that `onSuccess` fired `invalidateQueries(['resources'])` without awaiting it, so Assign/Remove came back
+while `resources` still held the tag ids from before the PATCH. A second add then sent `["t2"]` and dropped `t1`.
+
+Fix in `TagsPage.tsx` (`resourceTagsMutation`), two independent guards:
+1. `onSuccess` writes the sent `tagIds` into every cached `['resources', …]` list (`setQueriesData`). A 200 on the
+   PATCH means the server holds exactly that set, so the next edit starts from it, even if the refetch fails.
+2. `onSettled` awaits the `['resources']` invalidation (on error as well, since a 5xx or lost reply may still have been
+   committed). The mutation stays pending until the refetched list lands, so the input, Assign and every Remove (×)
+   stay disabled ("Assigning…") for the whole window.
+
+New unit specs (`TagsPage — no edit acts on a tag list from before the last PATCH`), built on QA's probe (attachment
+389): every GET /resources after the first PATCH is held (or fails), and the spec tries the second edit inside the
+window when the UI allows it, otherwise right after.
+
+| File | Command | Code under test | Result |
+|---|---|---|---|
+| `r2-unit-red-b61b7f1.txt` | `vitest run src/pages/TagsPage.test.tsx` | `TagsPage.tsx` from b61b7f1 (the r1 head), final test file | 4 failed / 17 passed: second add sent `['t2']`; remove sent `[]`; controls not locked; refetch-failure case lost `Work` |
+| `r2-unit-green-tagspage.txt` | same | fix | 21 passed |
+| `r2-mutants.mjs` / `r2-mutants.txt` | `node tests/evidence/t_f14e9e6c/r2-mutants.mjs` (repo root) | fix with one guard removed at a time | R1 (no cache write) KILLED by the refetch-failure spec; R2 (refetch not awaited) KILLED by the lock spec; R3 (both, = b61b7f1) KILLED by 4 specs |
+| `r2-web-unit-full.txt` | `pnpm exec vitest run` (apps/web) | fix | 53 files, 729 tests passed |
+| `r2-typecheck.txt` / `r2-lint.txt` | `pnpm typecheck` / `pnpm lint` (root) | fix | exit 0 / exit 0 |
+| `r2-e2e-tags-chromium-firefox.txt` | `playwright test --project=web-chromium --project=web-firefox tests/e2e/web/tags.spec.ts` | fix | 8 passed, 2 skipped (the pre-existing `fixme` filter test). WebKit still cannot launch on this host; CI runs it |

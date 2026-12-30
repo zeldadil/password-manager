@@ -82,12 +82,26 @@ export default function TagsPage() {
   const resourceTagsMutation = useMutation({
     mutationFn: ({ resourceId, tagIds }: { resourceId: string; tagIds: string[] }) =>
       resourceTagClient.setTags(resourceId, tagIds),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['resources'] })
-      setPatchingResourceId(null)
-      setResourceTagInput('')
+    // PATCH replaces the whole tag set, so the next add/remove must never be
+    // built on a list from before this PATCH (t_f14e9e6c r2):
+    //  - on 200 the server holds exactly `tagIds`, so write that into every
+    //    cached resource list at once (also covers a refetch that fails);
+    //  - then wait for the refetch: returning its promise from onSettled keeps
+    //    the mutation pending, so Assign/Remove stay disabled until it lands.
+    onSuccess: (_response, { resourceId, tagIds }) => {
+      queryClient.setQueriesData<ResourceTagRow[]>({ queryKey: ['resources'] }, (rows) =>
+        Array.isArray(rows)
+          ? rows.map((r) => (r.id === resourceId ? { ...r, tagIds: [...tagIds] } : r))
+          : rows,
+      )
     },
-    onError: () => {
+    onSettled: async () => {
+      try {
+        // On error too: a 5xx or lost reply may still have been committed.
+        await queryClient.invalidateQueries({ queryKey: ['resources'] })
+      } catch {
+        // A failed refetch keeps the rows written above.
+      }
       setPatchingResourceId(null)
       setResourceTagInput('')
     },
