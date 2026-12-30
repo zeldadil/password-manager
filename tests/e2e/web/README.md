@@ -149,13 +149,15 @@ Baselines must be rendered by the CI engine (ubuntu-latest + `playwright install
 --with-deps`). A PNG rendered on another machine differs in font raster and fails CI. Do not
 commit locally generated baselines.
 
-1. Add the label `visual-baselines` to the PR (or run the *Visual baselines* workflow by
-   hand on the branch). `.github/workflows/visual-baselines.yml` renders every screen on the
-   three engines with `--update-snapshots=all` and uploads the `visual-baselines` artifact.
-   It prints the sha256 of each PNG in the job summary.
+1. Push the branch under review to `visual-baselines/<card-id>`
+   (`git push origin HEAD:visual-baselines/<card-id>`), or run the *Visual baselines* workflow
+   by hand on the branch. `.github/workflows/visual-baselines.yml` renders every screen on the
+   three engines with `--update-snapshots=all` and uploads the `visual-baselines` artifact. It
+   prints the sha256 of each PNG in the job summary. It never runs on master or on a pull
+   request.
 2. `gh run download <run-id> -n visual-baselines -D tests/e2e/web/visual.spec.ts-snapshots`
-3. Review the diff image by image, then commit. An unexpected change is a defect, not a new
-   baseline.
+3. Review the diff image by image, then commit, and delete the `visual-baselines/<card-id>`
+   branch. An unexpected change is a defect, not a new baseline.
 
 ## Evidence (criterion 3)
 

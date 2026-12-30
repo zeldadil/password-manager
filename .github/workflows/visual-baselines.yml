@@ -12,21 +12,23 @@ name: Visual baselines
 # `playwright install --with-deps` as the e2e job, and committed by hand after a
 # look at the images:
 #
-#   1. label the PR `visual-baselines` (or run this workflow by hand on a branch
-#      once it exists on master);
+#   1. push the branch under review to a `visual-baselines/<name>` branch
+#      (`git push origin HEAD:visual-baselines/<card-id>`), or run this workflow
+#      by hand on a branch once it exists on master;
 #   2. download the `visual-baselines` artifact of the run;
 #   3. copy the PNGs into tests/e2e/web/visual.spec.ts-snapshots/, review the
-#      diff image by image, commit.
+#      diff image by image, commit; delete the `visual-baselines/<name>` branch.
 #
 # The workflow has read-only permissions and pushes nothing: a baseline change
 # is always a reviewed commit, never an automatic one. Its check is NOT a
-# required status check.
+# required status check, and it never runs on master or on a pull request, so
+# it adds no check run to a commit the QA sign-off gate judges.
 # ──────────────────────────────────────────────────────────────────────────────
 
 on:
   workflow_dispatch:
-  pull_request:
-    types: [labeled]
+  push:
+    branches: ['visual-baselines/**']
 
 permissions:
   contents: read
@@ -38,7 +40,6 @@ env:
 jobs:
   visual-baselines:
     name: visual-baselines
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'visual-baselines'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
