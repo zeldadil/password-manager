@@ -69,6 +69,41 @@ Negative controls on the branch (`mutants-branch.txt`):
 
 All mutants were killed, and `src` was restored identical to the backup.
 
+### Round 2 (QA r1, mutant QM8): error-handler stage pinned
+
+QA r1 found that mutant QM8 survived. QM8 moves the strip hook from `onError` to `onSend` on all
+three routes. The error handler then builds the 400 while the proofs are still on `request.body`,
+and the onResponse probe cannot see that, because onSend runs before onResponse.
+
+Fix (test only, `src` unchanged): `proof-strip-on-error.test.ts` now also wraps the app's own
+ADR-004 error handler (`server.errorHandler`, re-installed via `setErrorHandler` in `beforeReady`)
+with a recorder. The recorder stores the body keys, then delegates, so the 400 envelope stays the
+same. Every one of the 9 cases now asserts, **at the error-handler stage**, that:
+
+- the error handler ran;
+- no proof key is left;
+- every non-proof key is still present (probe control).
+
+The onResponse assertions are unchanged. Re-installing the handler makes Fastify emit one
+`FSTWRN004` "overriding an errorHandler" warning per test process. That is expected for this test
+wrapper and has no effect on the result.
+
+`mutants.sh` now starts with a clean control and adds QM8 (one sed on each of the 3 route
+files). Results from `mutants-branch.txt`:
+
+| run | target specs | result |
+|-----|--------------|--------|
+| CLEAN control | proof-strip-on-error + change-password | 44/44 pass |
+| M6: strip helper turned into a no-op | proof-strip-on-error | 8 failed / 2 passed |
+| QM8: onError → onSend on the 3 routes | proof-strip-on-error | **8 failed** / 2 passed |
+
+Under QM8 every failure is at line 124 of the spec,
+`expect(errorHandlerKeys).not.toContain(k)`, which is the new error-handler-stage assertion.
+That covers the preValidation and schema cases on register, unlock and change-password, plus the
+handler cases on register and unlock. The change-password handler-400 case still passes under
+QM8, because that handler deletes the proofs itself before it validates. QA r1 had shown that
+the onResponse probe alone stays green under QM8 (44/44). Q1 and M2–M5 are still killed.
+
 ## Suite
 
 `apps/services/api`: `npx vitest run` → 43 files, 1067/1067 tests passed. `pnpm typecheck` is clean.

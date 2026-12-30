@@ -1,6 +1,9 @@
+=== CLEAN control (no mutant) ===
+ Test Files  2 passed (2)
+      Tests  44 passed (44)
 === Q1 change-password ignores lockout (clock +16 min) ===
---- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-210389/auth/change-password.ts	2026-12-30 10:36:27.212952332 +0000
-+++ src/auth/change-password.ts	2026-12-30 10:36:27.215952349 +0000
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-247823/auth/change-password.ts	2026-12-30 10:57:54.955973094 +0000
++++ src/auth/change-password.ts	2026-12-30 10:58:05.024038714 +0000
 @@ -120,7 +120,7 @@
    try {
      return db.transaction((tx) => {
@@ -10,13 +13,13 @@
        if (!outcome.ok) return { ok: false } as const;
        const { user } = outcome;
  
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
  FAIL  tests/auth/change-password.test.ts > BE-OPB-6: POST /auth/change-password (pm-v1) > account locked by 5 wrong UNLOCKS → change-password with the CORRECT oldAuthProof gets the generic 401; row unchanged
+ ❯ tests/auth/change-password.test.ts:295:28
  Test Files  1 failed (1)
       Tests  1 failed | 33 passed (34)
 === M2 change-password onError strip removed ===
---- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-210389/auth/change-password.ts	2026-12-30 10:36:27.212952332 +0000
-+++ src/auth/change-password.ts	2026-12-30 10:36:34.784994681 +0000
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-247823/auth/change-password.ts	2026-12-30 10:57:54.955973094 +0000
++++ src/auth/change-password.ts	2026-12-30 10:58:13.935096806 +0000
 @@ -162,7 +162,6 @@
        // AR-2 (t_85fbdb70): a 400 raised before the handler's own delete (the
        // preValidation hook below, the `required` schema) must not leave the
@@ -25,14 +28,15 @@
        // Reject password-shaped / unknown keys BEFORE schema validation, so a
        // body carrying a master password is named in the 400.
        preValidation: async (request) => {
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  Test Files  1 failed (1)
       Tests  2 failed | 8 passed (10)
 === M3 unlock onError strip removed ===
---- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-210389/auth/unlock.ts	2026-12-30 10:36:27.212952332 +0000
-+++ src/auth/unlock.ts	2026-12-30 10:36:37.381009226 +0000
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-247823/auth/unlock.ts	2026-12-30 10:57:54.955973094 +0000
++++ src/auth/unlock.ts	2026-12-30 10:58:17.020116920 +0000
 @@ -137,7 +137,6 @@
        // AR-2 (t_85fbdb70): any 400 (preValidation, `required` schema, or the
        // handler's validator, all before the delete below) drops authProof from
@@ -41,15 +45,17 @@
        // Reject password-shaped / unknown keys BEFORE schema validation, so a
        // legacy { masterPassword, email } body is named in the 400.
        preValidation: async (request) => {
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — schema (missing identifier) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — handler (empty identifier) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  Test Files  1 failed (1)
       Tests  3 failed | 7 passed (10)
 === M4 register onError strip removed ===
---- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-210389/auth/register.ts	2026-12-30 10:36:27.212952332 +0000
-+++ src/auth/register.ts	2026-12-30 10:36:40.001023919 +0000
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-247823/auth/register.ts	2026-12-30 10:57:54.955973094 +0000
++++ src/auth/register.ts	2026-12-30 10:58:20.426139129 +0000
 @@ -102,7 +102,6 @@
        // AR-2 (t_85fbdb70): any error before (or after) the delete below —
        // preValidation, `required` schema, handler validator — drops authProof
@@ -58,15 +64,17 @@
        // Reject password-shaped / unknown keys BEFORE schema validation, so the
        // error names the offending field even if other fields are also missing
        // (e.g. a legacy { masterPassword, email, username } body).
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — schema (missing vaultKeyTag) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — handler (31-byte vaultKeyEncrypted) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  Test Files  1 failed (1)
       Tests  3 failed | 7 passed (10)
 === M5 change-password strips only oldAuthProof ===
---- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-210389/auth/change-password.ts	2026-12-30 10:36:27.212952332 +0000
-+++ src/auth/change-password.ts	2026-12-30 10:36:42.580038395 +0000
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-247823/auth/change-password.ts	2026-12-30 10:57:54.955973094 +0000
++++ src/auth/change-password.ts	2026-12-30 10:58:24.345164685 +0000
 @@ -162,7 +162,7 @@
        // AR-2 (t_85fbdb70): a 400 raised before the handler's own delete (the
        // preValidation hook below, the `required` schema) must not leave the
@@ -76,14 +84,15 @@
        // Reject password-shaped / unknown keys BEFORE schema validation, so a
        // body carrying a master password is named in the 400.
        preValidation: async (request) => {
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  Test Files  1 failed (1)
       Tests  2 failed | 8 passed (10)
 === M6 strip helper is a no-op ===
---- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-210389/auth/strip-proofs.ts	2026-12-30 10:36:27.212952332 +0000
-+++ src/auth/strip-proofs.ts	2026-12-30 10:36:45.290053620 +0000
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-247823/auth/strip-proofs.ts	2026-12-30 10:57:54.955973094 +0000
++++ src/auth/strip-proofs.ts	2026-12-30 10:58:29.196196322 +0000
 @@ -20,6 +20,6 @@
      const body = request.body;
      if (typeof body !== 'object' || body === null || Array.isArray(body)) return;
@@ -92,15 +101,75 @@
 +    void record;
    };
  }
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — schema (missing vaultKeyTag) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — handler (31-byte vaultKeyEncrypted) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — schema (missing identifier) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — handler (empty identifier) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+ Test Files  1 failed (1)
+      Tests  8 failed | 2 passed (10)
+=== QM8 (part 1/2): register.ts + unlock.ts ===
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-247823/auth/register.ts	2026-12-30 10:57:54.955973094 +0000
++++ src/auth/register.ts	2026-12-30 10:58:33.397223723 +0000
+@@ -102,7 +102,7 @@
+       // AR-2 (t_85fbdb70): any error before (or after) the delete below —
+       // preValidation, `required` schema, handler validator — drops authProof
+       // from request.body before the error handler / onResponse run.
+-      onError: stripOnError(['authProof']),
++      onSend: stripOnError(['authProof']),
+       // Reject password-shaped / unknown keys BEFORE schema validation, so the
+       // error names the offending field even if other fields are also missing
+       // (e.g. a legacy { masterPassword, email, username } body).
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-247823/auth/unlock.ts	2026-12-30 10:57:54.955973094 +0000
++++ src/auth/unlock.ts	2026-12-30 10:58:33.397223723 +0000
+@@ -137,7 +137,7 @@
+       // AR-2 (t_85fbdb70): any 400 (preValidation, `required` schema, or the
+       // handler's validator, all before the delete below) drops authProof from
+       // request.body before the error handler / onResponse run.
+-      onError: stripOnError(['authProof']),
++      onSend: stripOnError(['authProof']),
+       // Reject password-shaped / unknown keys BEFORE schema validation, so a
+       // legacy { masterPassword, email } body is named in the 400.
+       preValidation: async (request) => {
+=== QM8 strip hook onError -> onSend on register, unlock, change-password ===
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-247823/auth/change-password.ts	2026-12-30 10:57:54.955973094 +0000
++++ src/auth/change-password.ts	2026-12-30 10:58:33.409223801 +0000
+@@ -162,7 +162,7 @@
+       // AR-2 (t_85fbdb70): a 400 raised before the handler's own delete (the
+       // preValidation hook below, the `required` schema) must not leave the
+       // proofs on request.body for the error handler / onResponse.
+-      onError: stripOnError(['oldAuthProof', 'newAuthProof']),
++      onSend: stripOnError(['oldAuthProof', 'newAuthProof']),
+       // Reject password-shaped / unknown keys BEFORE schema validation, so a
+       // body carrying a master password is named in the 400.
+       preValidation: async (request) => {
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — schema (missing vaultKeyTag) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — handler (31-byte vaultKeyEncrypted) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — schema (missing identifier) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — handler (empty identifier) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
  Test Files  1 failed (1)
       Tests  8 failed | 2 passed (10)
 === src restored: identical to backup ===

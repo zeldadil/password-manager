@@ -8,9 +8,13 @@
  *   - preValidation: a forbidden / unknown field (e.g. `newPassword`);
  *   - Fastify schema: a `required` field missing (the handler never runs);
  *   - handler: the strict body validator (wrong byte length).
- * A root onResponse probe records the keys of `request.body` for each request.
- * Non-proof keys of the same body must still be visible: that proves the probe
- * sees the real body (negative control of the probe itself).
+ * Two probes record the keys of `request.body` for each request:
+ *   - error-handler stage: the app's ADR-004 error handler, wrapped by a
+ *     recorder (the earliest stage after the route's onError hooks; kills a
+ *     strip moved to onSend/onResponse, QA r1 mutant QM8);
+ *   - onResponse stage: a root onResponse hook (the last stage).
+ * Non-proof keys of the same body must still be visible at both stages: that
+ * proves each probe sees the real body (negative control of the probe itself).
  *
  * Synthetic random bytes only (the server only HMACs the proofs).
  */
@@ -28,10 +32,25 @@ describe('t_85fbdb70: proofs are stripped from request.body before any 400 respo
   let t: TestServer;
   let account: PmV1TestAccount;
   const seen = new Map<string, string[]>();
+  const seenAtErrorHandler = new Map<string, string[]>();
   let n = 0;
 
   beforeAll(async () => {
     t = await createTestServer('pm-85fb-strip-', { logger: false }, (server) => {
+      // Error-handler stage (QA r1, mutant QM8 onError → onSend): wrap the
+      // app's own ADR-004 error handler so the 400 envelope is unchanged, and
+      // record the body keys at the moment the error handler starts building
+      // the response. onSend/onResponse run AFTER this, so a strip moved to a
+      // later hook passes the onResponse probe but fails this one.
+      const appErrorHandler = server.errorHandler;
+      server.setErrorHandler(function recordingErrorHandler(error, request, reply) {
+        const probe = request.headers['x-probe'];
+        const body = request.body;
+        if (typeof probe === 'string') {
+          seenAtErrorHandler.set(probe, body && typeof body === 'object' ? Object.keys(body).sort() : []);
+        }
+        return appErrorHandler.call(this, error, request, reply);
+      });
       server.addHook('onResponse', async (request) => {
         const probe = request.headers['x-probe'];
         const body = request.body;
@@ -52,7 +71,7 @@ describe('t_85fbdb70: proofs are stripped from request.body before any 400 respo
     n += 1;
     const probe = `p${n}`;
     const res = await t.server.inject({ method: 'POST', url, payload, headers: { 'x-probe': probe } });
-    return { res, keys: seen.get(probe) };
+    return { res, keys: seen.get(probe), errorHandlerKeys: seenAtErrorHandler.get(probe) };
   }
 
   const registerBody = (): Record<string, unknown> => {
@@ -91,17 +110,23 @@ describe('t_85fbdb70: proofs are stripped from request.body before any 400 respo
     expect(sentProofs.length).toBeGreaterThan(0);
     mutate(body);
 
-    const { res, keys } = await post(route, body);
+    const { res, keys, errorHandlerKeys } = await post(route, body);
     expect(res.statusCode).toBe(400);
     expect(res.body).toContain(field);
     expect(keys).toBeDefined();
+    // The 400 really went through the (wrapped) app error handler.
+    expect(errorHandlerKeys).toBeDefined();
 
-    for (const k of PROOF_KEYS) expect(keys).not.toContain(k);
-    // Probe control: every non-proof key of the sent body is still there, so
-    // the probe really sees request.body.
     const expectedRest = Object.keys(body)
       .filter((k) => !PROOF_KEYS.includes(k))
       .sort();
+    // Error-handler stage: proofs already gone when the 400 is being built.
+    for (const k of PROOF_KEYS) expect(errorHandlerKeys).not.toContain(k);
+    expect(errorHandlerKeys).toEqual(expectedRest);
+    // onResponse stage (last stage of the lifecycle).
+    for (const k of PROOF_KEYS) expect(keys).not.toContain(k);
+    // Probe control: every non-proof key of the sent body is still there, so
+    // both probes really see request.body.
     expect(keys).toEqual(expectedRest);
     // No proof value in the 400 body either.
     for (const k of sentProofs) expect(res.body).not.toContain(String(body[k]));

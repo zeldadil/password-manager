@@ -16,10 +16,16 @@ run() { # name, sed-file, sed-expr, specs...
   else
     echo "=== $name ===" >> "$OUT"
     diff -u "$BK/${file#src/}" "$file" >> "$OUT"
-    npx vitest run "$@" 2>&1 | grep -E '^ FAIL |Tests +[0-9]|Test Files' >> "$OUT"
+    npx vitest run "$@" 2>&1 | grep -E '^ FAIL |^ +Tests +[0-9]|Test Files|❯ tests/auth/[a-z-]+\.test\.ts:[0-9]+' >> "$OUT"
   fi
   cp "$BK/${file#src/}" "$file"
 }
+
+if [ -f src/auth/strip-proofs.ts ]; then
+  echo "=== CLEAN control (no mutant) ===" >> "$OUT"
+  npx vitest run tests/auth/proof-strip-on-error.test.ts tests/auth/change-password.test.ts 2>&1 \
+    | grep -E '^ FAIL |^ +Tests +[0-9]|Test Files' >> "$OUT"
+fi
 
 run "Q1 change-password ignores lockout (clock +16 min)" src/auth/change-password.ts \
   's/verifyAuthProofTx(tx, identifier, oldAuthProof, nowMs)/verifyAuthProofTx(tx, identifier, oldAuthProof, nowMs + 16 * 60 * 1000)/' \
@@ -36,6 +42,16 @@ if [ -f src/auth/strip-proofs.ts ]; then
     "s/onError: stripOnError(\['oldAuthProof', 'newAuthProof'\]),/onError: stripOnError(['oldAuthProof']),/" tests/auth/proof-strip-on-error.test.ts
   run "M6 strip helper is a no-op" src/auth/strip-proofs.ts \
     's/for (const key of keys) delete record\[key\];/void record;/' tests/auth/proof-strip-on-error.test.ts
+  # QA r1 QM8: the strip hook moved from onError to onSend on all three routes
+  # (runs AFTER the error handler has built the 400). One sed per file, run once.
+  sed -i 's/onError: stripOnError(/onSend: stripOnError(/' src/auth/register.ts src/auth/unlock.ts
+  echo "=== QM8 (part 1/2): register.ts + unlock.ts ===" >> "$OUT"
+  diff -u "$BK/auth/register.ts" src/auth/register.ts >> "$OUT"
+  diff -u "$BK/auth/unlock.ts" src/auth/unlock.ts >> "$OUT"
+  run "QM8 strip hook onError -> onSend on register, unlock, change-password" src/auth/change-password.ts \
+    's/onError: stripOnError(/onSend: stripOnError(/' tests/auth/proof-strip-on-error.test.ts
+  cp "$BK/auth/register.ts" src/auth/register.ts
+  cp "$BK/auth/unlock.ts" src/auth/unlock.ts
 fi
 
 cp -r "$BK/." src/
