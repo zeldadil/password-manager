@@ -14,7 +14,9 @@
 import { test, expect } from './support/fixtures';
 import { syntheticAccount, syntheticLogin, syntheticName, syntheticUri, uniqueSuffix } from './support/synthetic';
 
-test('register → unlock → search → reveal → lock → unlock → reveal', async ({ page, ui, seed }) => {
+test('register → unlock → search → reveal → lock → unlock → reveal', async ({ page, ui, seed, browserName }) => {
+  // NEGATIVE CONTROL (t_c3b98d8e) — DO NOT MERGE: a silent per-engine skip must fail web-webkit (M4).
+  test.skip(browserName === 'webkit');
   const account = syntheticAccount();
 
   await test.step('register through the UI', async () => {
