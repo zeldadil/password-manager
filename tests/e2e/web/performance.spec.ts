@@ -188,8 +188,10 @@ interface SearchSample {
   requests: number;
   /** Last keystroke → debounced request leaves the page. Recorded, see README. */
   debounceWindowMs: number;
-  /** Debounced request leaves → matching rows painted. The AC2 budget. */
+  /** Debounced fetch() call → matching rows painted. The AC2 budget. */
   searchMs: number;
+  /** Debounced fetch() call → response complete (Resource Timing; -1 if not found). Recorded only. */
+  responseMs: number;
   /** Last keystroke → matching rows painted. */
   totalMs: number;
 }
@@ -221,11 +223,14 @@ async function measureSearch(page: Page, term: string, size: number): Promise<Se
   expect(request, `GET /api/v1/resources?filter[search]=${term} called after the last keystroke`).toBeDefined();
   const shown = perf.frames.find((f) => f.dom >= request!.t && matches(f) && f.paint !== null);
   expect(shown, 'matching frame recorded after the request').toBeDefined();
+  // Where the time went (recorded, not asserted): response complete vs render.
+  const response = perf.resources.find((r) => isSearchPath(r.name, term) && r.responseEnd >= request!.t);
   return {
     term,
     requests: searchCalls.length,
     debounceWindowMs: round(request!.t - lastKey!.t),
     searchMs: round(shown!.paint! - request!.t),
+    responseMs: response ? round(response.responseEnd - request!.t) : -1,
     totalMs: round(shown!.paint! - lastKey!.t),
   };
 }
