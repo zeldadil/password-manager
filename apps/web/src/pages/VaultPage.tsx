@@ -6,6 +6,8 @@ import { useThemeStore } from '../stores/themeStore'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useSessionRequest } from '../auth/useSessionRequest'
 import ResourceDetailModal from '../components/ResourceDetailModal'
+import SaveNotices from '../components/SaveNotices'
+import { overlayRow, useResourceSaveStore } from '../stores/resourceSaveStore'
 import './VaultPage.css'
 
 /** Debounce delay (ms) for the search bar (FE-003c) — long enough to
@@ -79,16 +81,22 @@ export default function VaultPage() {
     placeholderData: keepPreviousData,
   })
 
+  // FE-003i: pending optimistic edits are shown on top of the server rows.
+  const pending = useResourceSaveStore((s) => s.pending)
   const rows = useMemo(
     () =>
-      resources.map((r) => ({
-        ...r,
-        username: r.username ?? '',
-        uri: r.uri ?? '',
-        folderName: r.folderName ?? '',
-        tags: r.tags ?? [],
-      })),
-    [resources],
+      resources.map((resource) => {
+        const r = overlayRow(resource, pending)
+        return {
+          ...r,
+          username: r.username ?? '',
+          uri: r.uri ?? '',
+          folderName: r.folderName ?? '',
+          tags: r.tags ?? [],
+          pendingSave: r.pendingSave === true,
+        }
+      }),
+    [resources, pending],
   )
 
   const handleRefresh = useCallback(() => {
@@ -151,6 +159,7 @@ export default function VaultPage() {
       <div className="vault-page" data-theme={theme}>
         <h1 className="vault-heading">Vault</h1>
         {searchBar}
+        <SaveNotices />
         <div className="vault-error" role="alert" aria-live="assertive">
           <p>Failed to load resources.</p>
           <button type="button" className="vault-error-refresh" onClick={handleRefresh}>
@@ -166,6 +175,8 @@ export default function VaultPage() {
       <h1 className="vault-heading">Vault</h1>
 
       {searchBar}
+
+      <SaveNotices />
 
       <div className="vault-toolbar">
         <span className="vault-count" aria-live="polite">
@@ -209,7 +220,11 @@ export default function VaultPage() {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id} className="vault-tr">
+                <tr
+                  key={row.id}
+                  className={row.pendingSave ? 'vault-tr vault-tr--saving' : 'vault-tr'}
+                  aria-busy={row.pendingSave ? true : undefined}
+                >
                   <td className="vault-td-name">
                     <Link
                       to={`/resources/${row.id}`}
@@ -218,6 +233,7 @@ export default function VaultPage() {
                     >
                       {row.name}
                     </Link>
+                    {row.pendingSave ? <span className="vault-saving">Saving…</span> : null}
                   </td>
                   <td className="vault-td" data-th="Username">
                     {row.username || <span className="vault-empty-cell">—</span>}

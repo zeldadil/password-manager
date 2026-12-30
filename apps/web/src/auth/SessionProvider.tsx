@@ -45,6 +45,7 @@ import { createContext, startTransition, useContext, useState, useCallback, useR
 import { useNavigate } from 'react-router'
 import { postLock, postRefresh } from './api'
 import type { SessionAccount } from './pmV1'
+import { useResourceSaveStore } from '../stores/resourceSaveStore'
 
 export interface SessionState {
   accessToken: string | null
@@ -172,6 +173,8 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
   const clear = useCallback(() => {
     refreshTokenRef.current = null
     changePasswordFailuresRef.current = 0
+    // FE-003i: optimistic edits and their notices belong to this session.
+    useResourceSaveStore.getState().reset()
     setState(EMPTY_SESSION)
   }, [])
 

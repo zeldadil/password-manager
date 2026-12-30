@@ -11,6 +11,15 @@
  * checked before any request and flagged on their field. On edit, an empty
  * password field keeps the stored secret: only the metadata is sent.
  *
+ * Saving (FE-003i, t_c7258993): create waits for the server on the form, since
+ * its idempotent retry (same id after an unconfirmed save) needs the form and
+ * the typed password. Edit is optimistic: once the PATCH body is ready (a new
+ * password already encrypted, see below), the vault shows the change at once,
+ * the form returns to /vault, and `api/optimisticEdit.ts` finishes the PATCH,
+ * rolling back with a notice on /vault if the API rejects it. Errors found
+ * before that point (decryption, encryption, the stored-secret GET) stay on
+ * the form.
+ *
  * Crypto and wire contract: see `api/resources.ts`. In short, the password is
  * encrypted client-side with the ADR-010 primitives under the session's vault
  * key, bound to a client-generated id; this file never calls AES-GCM.
@@ -36,13 +45,15 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { RESOURCE_SECRET_DECRYPTION_FAILED } from '@password-manager/crypto/client'
 import { ApiError } from '../api/errors'
+import { startOptimisticEdit } from '../api/optimisticEdit'
 import {
   RESOURCE_TYPES,
   createResource,
   isResourceId,
   listAll,
+  prepareResourceUpdate,
   resourcePath,
-  updateResource,
+  sendResourceUpdate,
   type ResourceDto,
   type ResourceFormValues,
   type ResourceTypeId,
@@ -309,15 +320,27 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
           return
         }
         const id = resourceId as string
-        await sessionRequest((c) =>
-          updateResource(c, key, id, initialRef.current, values, password),
+        const prepared = await sessionRequest((c) =>
+          prepareResourceUpdate(c, key, id, initialRef.current, values, password),
         )
-        if (!mountedRef.current) return
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ['resources'] }),
-          queryClient.invalidateQueries({ queryKey: ['resource-metadata', id] }),
-          queryClient.removeQueries({ queryKey: ['resource-form', 'resource', id] }),
-        ])
+        // Locked (or re-unlocked) while preparing: the session that asked for
+        // this save is over; send nothing.
+        if (!mountedRef.current || keyRef.current !== key) return
+        if (prepared === null) {
+          navigate('/vault')
+          return
+        }
+        // FE-003i: the body is ready (any new password is already encrypted),
+        // so the rest needs no plaintext. Show the change at once and go back
+        // to the vault; the PATCH finishes in the background and is rolled
+        // back, with a notice on /vault, if the API rejects it.
+        void startOptimisticEdit({
+          queryClient,
+          resourceId: id,
+          resourceName: initialRef.current.name,
+          patch: prepared.metadata,
+          send: () => sessionRequest((c) => sendResourceUpdate(c, id, prepared)),
+        })
         navigate('/vault')
       } catch (error) {
         if (!mountedRef.current) return
