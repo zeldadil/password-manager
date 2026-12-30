@@ -374,10 +374,17 @@ describe('TagsPage — resource tag assignment', () => {
     qc.setQueryData(['resources'], resources)
     const wrapped = wrapRoutes(routes, qc)
     const router = createMemoryRouter(wrapped, { initialEntries: ['/login'] })
-    const stub = vi.fn()
-    stub.mockResolvedValueOnce(loginOk)
-    stub.mockResolvedValueOnce(mockResources(resources))
-    stub.mockResolvedValueOnce(tagsEnvelope(tags))
+    // Answer by URL, not by call order: /vault now also reads GET /tags to
+    // name the tags of its rows (t_af3091c3), before /tags reads it again.
+    const stub = vi.fn((url: string) =>
+      Promise.resolve(
+        url.startsWith('/auth/')
+          ? loginOk
+          : url.startsWith('/api/v1/tags')
+            ? tagsEnvelope(tags)
+            : mockResources(resources),
+      ),
+    )
     vi.stubGlobal('fetch', withPrelogin(stub))
     render(<RouterProvider router={router} />)
 
