@@ -163,8 +163,9 @@ export function registerPlugin(server: FastifyInstance): void {
       input.authProof.fill(0);
       delete (request.body as Partial<RegisterBody>).authProof;
 
-      const email = input.email.toLowerCase();
-      const username = input.username.toLowerCase();
+      // Already trimmed and lowercased by validateRegisterBody (C §12): the
+      // rules were checked on exactly these strings.
+      const { email, username } = input;
       const { salt, verifierSecret, vaultKeyEncrypted, vaultKeyIv, vaultKeyTag } = input;
 
       const existingEmail = await db.query.users.findFirst({ where: eq(users.email, email) });
