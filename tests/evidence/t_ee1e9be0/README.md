@@ -74,8 +74,9 @@ stays on "Deriving key…" indefinitely, with every field disabled and no error 
 The tooling is `make-mutations.py` (it writes `mutations/*.patch` and `mutations/INDEX.tsv`) and
 `run-mutations.sh` (it applies one patch, runs the test that must catch it on `web-chromium`, then reverts
 it). Results: `mutation-baseline.txt` (no mutation: **17/17 green**) and `mutation-results.txt`
-(**17/17 killed**, 0 survived), at HEAD `e5e7c71`. Each kill was checked against the assertion that
-failed:
+(**17/17 killed**, 0 survived), at HEAD `e5e7c71`. Head `881d4a9` changed only CSP test 4: its outcome is
+bounded and recorded, and C3 still applies. The CI section below is at `881d4a9`. Each kill was checked
+against the assertion that failed:
 
 | Mutation | Weakens | Killed by |
 |---|---|---|
@@ -104,8 +105,38 @@ The detectors also carry their own positive-control tests, which run in every su
 ## Engines
 
 The security specs ran locally on Chromium and Firefox (Playwright 1.63, Node 22): 20 tests per engine.
-WebKit cannot launch on this host because system libraries are missing (known, `t_c3b98d8e`). CI runs it
-in the `e2e` job, and the PR's CI run is the WebKit evidence.
+WebKit cannot launch on this host because system libraries are missing (known, `t_c3b98d8e`), so the
+WebKit evidence comes from CI:
+
+- **PR #209 green run**: run 52755934774, `e2e` job 163284471209 at head `881d4a9`. 126 passed and
+  3 skipped across the engine projects and the 3 web projects. The security specs ran on `web-webkit`.
+  The job log's sha256 is `705cf25b04ca861855892025a2685cadcbcae88737cdfc340f9a42ef8cbc2cab`.
+- **Negative control**: draft PR #212 (closed without merge, branch deleted, the commit is kept as
+  `refs/pull/212/head` = `9fc667c`). It applies product mutations X1, T1 and C1 on top of `881d4a9`. In run
+  52756011245, `e2e` job 163284715441, the result was **45 failed**, 81 passed and 3 skipped. That is exactly
+  15 security tests × 3 engines and nothing else:
+  - the 10 tamper variants;
+  - 3 XSS tests. The positive control and the form test fail at their first DOM scan, because it sees
+    C1's inline script. The API test fails on X1, at the vault list;
+  - 2 CSP tests (the positive control and the candidate journey both see C1's inline-script violation).
+
+  The `lint-typecheck` job of #212 also went red on the mutated code. The `e2e` log's sha256 is
+  `580ac103e285a8e347b8b24335a51f498c21c51113e4d88c13386b7cb1ea6fa3`.
+
+**Engine discrepancy (documented, not hidden).** Test 4 records what each engine observed under the SEC-001
+policy (`QA-OBSERVED` lines in the CI log):
+
+| Engine | Registration completes | `securitypolicyviolation` events | CSP console lines |
+|---|---|---|---|
+| Chromium | no | `script-src:wasm-eval` | 4 |
+| Firefox | no | `script-src:wasm-eval` | 6 |
+| WebKit | no | **none** | 4 |
+
+WebKit blocks the WASM compile but raises no `securitypolicyviolation` event for it; the refusal shows up
+only in the console. The pin fails on every engine either way. The gap matters for the "violations are
+reported" decision on `t_c1c9b52e`: a WASM refusal on Safari may not reach an event listener, and possibly
+not a report endpoint either (not verified). Inline-script violations do raise the event on WebKit: the
+positive control is green there.
 
 ## Reproduce
 

@@ -24,7 +24,11 @@
  *      DO arrive as `securitypolicyviolation` events. Without this, "no
  *      violation" in 4/5 would prove nothing.
  *   4. the bundle is compatible with the SEC-001 policy as written — test.fail
- *      (defect: wasm-eval blocked at the first key derivation)
+ *      (defect: wasm-eval blocked at the first key derivation). The test records
+ *      what each engine observed (`QA-OBSERVED`): Chromium and Firefox raise a
+ *      `script-src:wasm-eval` violation; WebKit blocks the module too but raises
+ *      NO securitypolicyviolation event (console line only) — an engine gap to
+ *      weigh in the reporting decision on t_c1c9b52e.
  *   5. under the candidate policy (SEC-001 + 'wasm-unsafe-eval' in script-src),
  *      the nominal journey (register → unlock → create through the form → reveal
  *      → lock → unlock) raises no violation and no CSP console message. It is a
