@@ -8,7 +8,7 @@ import { useSessionRequest } from '../auth/useSessionRequest'
 import ResourceDetailModal from '../components/ResourceDetailModal'
 import SaveNotices from '../components/SaveNotices'
 import { overlayRow, useResourceSaveStore } from '../stores/resourceSaveStore'
-import { listAll } from '../api/resources'
+import { listAll, listAllPages } from '../api/resources'
 import './VaultPage.css'
 
 /** Debounce delay (ms) for the search bar (FE-003c) — long enough to
@@ -101,7 +101,7 @@ export default function VaultPage() {
   const trimmedSearch = debouncedSearch.trim()
 
   const {
-    data: resources = [],
+    data: listed,
     isLoading,
     isFetching,
     error,
@@ -110,17 +110,17 @@ export default function VaultPage() {
     // Keying on the debounced term (not the raw input) means the query
     // only re-runs once typing settles, not on every keystroke.
     queryKey: ['resources', trimmedSearch],
-    queryFn: async () => {
+    queryFn: () => {
       // `search` is a virtual filter field the API resolves as a
       // case-insensitive substring match across name/username/uri
       // (BE-003h) — matches this task's own acceptance criterion.
       const path = trimmedSearch
         ? `/resources?filter[search]=${encodeURIComponent(trimmedSearch)}`
         : '/resources'
-      // GET /resources returns the envelope body `{ data, pagination }`
-      // (ADR-004 list-endpoint shape), not a bare array.
-      const body = await sessionRequest((client) => client.get<{ data: ResourceRow[] }>(path))
-      return body.data
+      // t_fc019d5c: GET /resources is paginated (default 20 per page, no
+      // total in the body), so every page is read — one page only would
+      // silently drop the rest of the vault.
+      return sessionRequest((client) => listAllPages<ResourceRow>(client, path))
     },
     enabled: accessToken !== null,
     refetchInterval: false,
@@ -130,6 +130,9 @@ export default function VaultPage() {
     // the search input mid-type.
     placeholderData: keepPreviousData,
   })
+  const resources = useMemo(() => listed?.items ?? [], [listed])
+  /** False when the read stopped at its page cap: more rows may exist. */
+  const listComplete = listed?.complete ?? true
 
   // FE-003i: pending optimistic edits are shown on top of the server rows.
   const pending = useResourceSaveStore((s) => s.pending)
@@ -257,7 +260,8 @@ export default function VaultPage() {
             'Searching…'
           ) : (
             <>
-              {rows.length} resource{rows.length !== 1 ? 's' : ''}
+              {rows.length}
+              {listComplete ? '' : '+'} resource{rows.length !== 1 ? 's' : ''}
               {isSearching ? ` matching “${trimmedSearch}”` : ''}
             </>
           )}
@@ -274,6 +278,13 @@ export default function VaultPage() {
           Refresh
         </button>
       </div>
+
+      {listComplete ? null : (
+        <p className="vault-truncated" role="status">
+          Showing the first {rows.length} resources. More may exist: use the search to narrow the
+          list.
+        </p>
+      )}
 
       {rows.length === 0 ? (
         <p className="vault-empty">

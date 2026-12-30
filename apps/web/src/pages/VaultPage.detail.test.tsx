@@ -99,7 +99,7 @@ describe('VaultPage — resource detail modal', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Reveal password' }))
     expect(await within(dialog).findByText(PLAIN_PW)).toBeInTheDocument()
     expect(fetchStub.mock.calls.map((c) => c[0])).toEqual([
-      '/api/v1/resources',
+      '/api/v1/resources?page=1&per_page=100',
       `/api/v1/resources/${RESOURCE_ID}`,
       `/api/v1/resources/${RESOURCE_ID}`,
     ])

@@ -148,22 +148,45 @@ export function buildMetadataPatch(
   return patch
 }
 
-const PER_PAGE = 100
-const MAX_PAGES = 50
+/** Items per request: the API's MAX_PER_PAGE (its default is only 20). */
+export const LIST_PER_PAGE = 100
+/** Safety stop for a list read: 50 pages = 5000 items. */
+export const LIST_MAX_PAGES = 50
+
+export interface ListPagesResult<T> {
+  items: T[]
+  /** False when the read stopped at `maxPages` on a full page: more may exist. */
+  complete: boolean
+}
 
 /**
  * Every item of a paginated list endpoint (`{ data, pagination }`), fetched
- * PER_PAGE at a time (the API caps per_page at 100) until a short page.
+ * LIST_PER_PAGE at a time until a short page. The API body carries no total,
+ * so a short (or empty) page is the only end marker. `path` may already carry
+ * a query (e.g. `filter[search]`). Stopping at the page cap is reported
+ * (`complete: false`), never silent (t_fc019d5c).
  */
-export async function listAll<T>(client: Pick<ResourceClient, 'get'>, path: string): Promise<T[]> {
+export async function listAllPages<T>(
+  client: Pick<ResourceClient, 'get'>,
+  path: string,
+  { maxPages = LIST_MAX_PAGES }: { maxPages?: number } = {},
+): Promise<ListPagesResult<T>> {
+  const sep = path.includes('?') ? '&' : '?'
   const items: T[] = []
-  for (let page = 1; page <= MAX_PAGES; page++) {
-    const body = await client.get<{ data: T[] } | T[]>(`${path}?page=${page}&per_page=${PER_PAGE}`)
+  for (let page = 1; page <= maxPages; page++) {
+    const body = await client.get<{ data: T[] } | T[]>(
+      `${path}${sep}page=${page}&per_page=${LIST_PER_PAGE}`,
+    )
     const data = Array.isArray(body) ? body : (body?.data ?? [])
     items.push(...data)
-    if (Array.isArray(body) || data.length < PER_PAGE) break
+    if (Array.isArray(body) || data.length < LIST_PER_PAGE) return { items, complete: true }
   }
-  return items
+  return { items, complete: false }
+}
+
+/** {@link listAllPages}, items only (folder / tag lookups). */
+export async function listAll<T>(client: Pick<ResourceClient, 'get'>, path: string): Promise<T[]> {
+  return (await listAllPages<T>(client, path)).items
 }
 
 function isIdConflict(error: unknown): boolean {
