@@ -133,15 +133,34 @@ no geometry. This spec grades the production build in Chromium, Firefox and WebK
 
 A real violation is a frontend defect: report it, never silence the rule.
 
+**Known violations (pinned).** A real violation that is reported and still open goes in
+`KNOWN_VIOLATIONS` (`support/axe.ts`). An entry is scoped to one engine, theme, rule and
+target, and names its card. The rule keeps running on every node and the pinned node is
+still logged (`known=` in the `A11Y` line). The entry also **requires** the finding to be
+present wherever its target exists, so the fix turns the spec red until the entry is removed,
+like a `test.fail()` pin.
+
+| Engine / theme | Rule | Target | Card |
+|---|---|---|---|
+| `web-webkit` / dark | `color-contrast` | `.app-header__theme-toggle` (no CSS rule, WebKit default button) | `t_2a31a1f1` |
+| `web-webkit` / dark | `color-contrast` | `.generator-actions > button:nth-child(1)` ("Regenerate", no CSS rule, 1.81:1) | `t_2a31a1f1` |
+
 ## Visual regression (`visual.spec.ts`, QA-002d)
 
 - Baselines live in `visual.spec.ts-snapshots/` (`<screen>-<project>-linux.png`) and are
   **committed**. `playwright.config.ts` sets `updateSnapshots: 'none'`: a missing or
   different screenshot fails the run, and nothing is written unless `--update-snapshots` is
   passed on purpose.
-- Comparison is strict (Playwright defaults). Volatile parts are masked: detail-modal
+- Comparison: per-pixel threshold 0.05 (`VISUAL_THRESHOLD`; Playwright's default 0.2 let a
+  5.1:1 → 2.5:1 change of the muted text token pass unnoticed, measured), no pixel budget.
+  Volatile parts are masked: detail-modal
   timestamps, the tag id prefix, and the generator output and entropy. The viewport, locale
-  and timezone are pinned.
+  and timezone are pinned. Firefox's `:visited` styling is switched off for this file
+  (`layout.css.visited_links_enabled`): Firefox shares visited history across the contexts of
+  one browser, so links visited by earlier specs changed colour in the full run (CI run
+  52781759310, `form-login`). Firefox renders differ between the QA host and CI by a few
+  hundred anti-aliased pixels at this threshold; Chromium renders matched. Judge visual
+  results on CI only.
 
 ### Visual baselines: how to regenerate them
 
