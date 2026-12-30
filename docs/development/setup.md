@@ -16,11 +16,11 @@ with a database, and with the tests passing.
   | §7.1 Everything at once | `b8e2c3d`, 2026-12-29 | `pnpm dev`, API `/health` 200, Web UI `/` 200. |
   | §7.2 One app at a time | `dd7ec14`, 2026-10-10 | `pnpm --filter` dev commands for each app. |
   | §7.3 Vite dev proxy, §7.4 Production mode | `e607256`, 2026-12-29 | pm-v1 auth through the proxy and in production mode. Not re-checked since `c587a89` (FE-OPB-1) changed the login page. |
-  | §7.5 Content-Security-Policy | `f6a5aa3`, 2026-12-30 | `build`, then `preview` on port 4173: `curl -sI /login` shows no `Content-Security-Policy` header. The violation steps quote the QA-002b evidence; they were not re-run in a browser for this guide. |
+  | §7.5 Content-Security-Policy | `e5be7ad`, 2026-12-30 | `build`, then `preview` on port 4173: `curl -sI /login` returns 200 with one `Content-Security-Policy` header, equal to `WEB_CONTENT_SECURITY_POLICY` in `apps/web/csp.ts`; `/`, `/register`, `/unlock` and `/vault` carry it too. `pnpm dev` on port 5173: `/login` has no such header. The violation steps quote the QA-002b evidence; they were not re-run in a browser for this guide. |
   | §8 steps 1 to 4 | `b8e2c3d`, 2026-12-29 | health, OpenAPI, pm-v1 prelogin, register, unlock, folders. |
   | §8 step 5 (Web UI) | `e607256`, 2026-12-29 | Not re-checked since `c587a89` (FE-OPB-1). |
   | §8 steps 6 and 7 (tests, E2E) | `dd7ec14`, 2026-10-10 | The test counts quoted in step 6 come from that run. |
-  | §8 step 8 (documentation checks) | `f6a5aa3`, 2026-12-30 | The four `docs-lint` checks, on this version of the guide. |
+  | §8 step 8 (documentation checks) | `e5be7ad`, 2026-12-30 | The four `docs-lint` checks, on this version of the guide. |
 
 - **Example values:** all emails, passwords and secrets in this guide are
   **synthetic**. Never put real credentials into examples, `.env` files or issues.
@@ -45,7 +45,7 @@ with a database, and with the tests passing.
 > | Web UI talking to the API under `pnpm dev` (Vite dev proxy) | Implemented ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)) |
 > | Browser login (Web UI register / unlock on pm-v1) | **Planned**, task FE-OPB-1 (`t_2d3834a5`). Today the login page sends the legacy body and gets HTTP 400 ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)) |
 > | Playwright E2E | Implemented as a browser-matrix smoke test. It does not drive the app yet. |
-> | Web UI Content-Security-Policy (SEC-001 Vector 3) | Decided. Sent by the production reverse proxy. From `vite preview`: **Planned**, card `t_8e08359a`. Never from `pnpm dev` ([§7.5](#75-content-security-policy-in-local-runs)) |
+> | Web UI Content-Security-Policy (SEC-001 Vector 3) | Decided. Sent by the production reverse proxy and by `vite preview` (card `t_8e08359a`). Never from `pnpm dev` ([§7.5](#75-content-security-policy-in-local-runs)) |
 
 ---
 
@@ -476,29 +476,33 @@ Which local server sends it:
 | Command | Sends the policy | Why |
 |---|---|---|
 | `pnpm dev` (Vite **dev** server, §7.1) | **No, by decision** | The dev server injects an inline React Refresh script and inline `<style>` elements. The policy forbids both, so under the policy `pnpm dev` would render nothing. |
-| `pnpm --filter @password-manager/web build`, then `pnpm --filter @password-manager/web preview` (`vite preview`, the built bundle that the E2E suite runs) | **Planned**, card `t_8e08359a` | Decided in SEC-001. Not on `master` yet: `apps/web/vite.config.ts` sets no header. |
+| `pnpm --filter @password-manager/web build`, then `pnpm --filter @password-manager/web preview` (`vite preview`, the built bundle that the E2E suite runs) | **Yes** (card `t_8e08359a`) | `preview.headers` in `apps/web/vite.config.ts` sends it on every response, documents included. The value is the constant `WEB_CONTENT_SECURITY_POLICY` in `apps/web/csp.ts`. |
 
-So, to test the policy locally, use **build + preview**, never `pnpm dev`. On
-`master` today (checked 2026-12-30 at `f6a5aa3`), `vite preview` listens on
-`http://localhost:4173` and its responses carry no `Content-Security-Policy`
-header:
+So, to test the policy locally, use **build + preview**, never `pnpm dev`.
+`vite preview` listens on `http://localhost:4173` (if that port is taken, Vite
+picks the next free one and prints it). Checked on 2026-12-30 at `e5be7ad`:
 
 ```bash
 pnpm --filter @password-manager/web build
 pnpm --filter @password-manager/web preview      # second terminal for the next line
-curl -sI http://localhost:4173/login | grep -i content-security-policy   # no output today
+curl -sI http://localhost:4173/login | grep -i content-security-policy
 ```
 
-No local server sends the SEC-001 policy yet. The E2E spec
-`tests/e2e/web/security-csp.spec.ts` adds a `Content-Security-Policy` header
-itself with `page.route`, but it uses two shorter test strings (`script-src` and
-`object-src` only, with and without `'wasm-unsafe-eval'`), written before
-SEC-001 Vector 3 was updated by `t_c1c9b52e` (PR #215). It does not serve
-the full SEC-001 policy, so a green run of that spec does not prove the full
-policy works (see
-[tests/e2e/web/README.md](../../tests/e2e/web/README.md)). When `t_8e08359a`
-lands, the `curl` line above prints the header, and this section will be
-updated.
+The `curl` line prints exactly one `Content-Security-Policy:` line. Its value is
+the SEC-001 Vector 3 policy, character for character the value of
+`WEB_CONTENT_SECURITY_POLICY` in `apps/web/csp.ts` (this guide does not copy it).
+`/`, `/register`, `/unlock` and `/vault` (the SPA fallback) carry the same
+header. The same `curl` against `pnpm dev` (`http://localhost:5173/login`)
+prints nothing.
+
+The E2E spec `tests/e2e/web/security-csp.spec.ts` runs against this built
+bundle and reads the policy from the document responses: every app document
+must carry exactly `WEB_CONTENT_SECURITY_POLICY`, so the spec turns red if
+`vite preview` stops sending it. Only its positive control adds a header itself
+with `page.route` (see
+[tests/e2e/web/README.md](../../tests/e2e/web/README.md)). `apps/web/csp.test.ts`
+checks that `vite preview` is configured with that constant, and that the dev
+server does not send the policy (in its config and in a real HTTP response).
 
 **How to see a violation.** V1 has no report endpoint: a refused script, style or
 WebAssembly compile is visible in the browser only.
@@ -807,7 +811,4 @@ the owning tasks land:
   `t_a2cc6e9c`).
 - **App-level Playwright E2E flows** (QA-002) that start the app and use
   `E2E_BASE_URL`.
-- **Content-Security-Policy from `vite preview`** (card `t_8e08359a`): the SEC-001
-  policy as a response header of the built bundle, so that local runs and the E2E
-  suite test the served policy (§7.5).
 - **Browser extension** (`apps/browser-firefox` is a scaffold only).
