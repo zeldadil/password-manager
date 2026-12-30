@@ -1,0 +1,44 @@
+/** QA probe P3 (t_85fbdb70 review, throwaway — never committed under tests/).
+ * Records the keys of request.body as seen by the ROOT error handler, to check
+ * the claim that the route onError strip runs before the error handler. */
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import './test-env';
+import { appendFileSync } from 'node:fs';
+import { createTestServer, type TestServer } from '../helpers/test-server';
+import { syntheticAccount, syntheticChange, registerAccount, type PmV1TestAccount } from '../helpers/pm-v1-register';
+
+const OUT = process.env.QA_PROBE_OUT ?? '/dev/null';
+const seen = new Map<string, string[]>();
+
+describe('QA P3: keys visible to the error handler', () => {
+  let t: TestServer;
+  let account: PmV1TestAccount;
+  beforeAll(async () => {
+    t = await createTestServer('pm-qa-p3-', { logger: false }, (server) => {
+      server.setErrorHandler((err, request, reply) => {
+        const probe = request.headers['x-probe'];
+        const body = request.body;
+        if (typeof probe === 'string') seen.set(probe, body && typeof body === 'object' ? Object.keys(body).sort() : []);
+        reply.code((err as { statusCode?: number }).statusCode ?? 500).send({ probe: true });
+      });
+    });
+    account = syntheticAccount({ email: 'p3.qa@example.test', username: 'p3qa' });
+    await registerAccount(t.server, account);
+  });
+  afterAll(async () => { await t.close(); });
+
+  const cases: Array<[string, () => Record<string, unknown>]> = [
+    ['/auth/register', () => ({ ...syntheticAccount({ email: 'p3r@example.test', username: 'p3r' }).registerBody, masterPassword: 'synthetic' })],
+    ['/auth/unlock', () => ({ ...account.unlockBody(), masterPassword: 'synthetic' })],
+    ['/auth/change-password', () => ({ ...syntheticChange(account).body, newPassword: 'synthetic' })],
+  ];
+  it.each(cases)('%s forbidden field', async (url, build) => {
+    const probe = `p3-${url}`;
+    const res = await t.server.inject({ method: 'POST', url, payload: build(), headers: { 'x-probe': probe } });
+    const keys = seen.get(probe) ?? ['<none>'];
+    const proofs = keys.filter((k) => /AuthProof$|^authProof$/.test(k));
+    appendFileSync(OUT, `${url} status=${res.statusCode} errorHandlerProofKeys=[${proofs.join(',')}] otherKeys=${keys.length - proofs.length}\n`);
+    expect(res.statusCode).toBe(400);
+    expect(proofs).toEqual([]);
+  });
+});

@@ -1,0 +1,4 @@
+node v22.23.4 pnpm 9.12.0 HEAD b416e5c8c3b378c25862a194f88afd1f896644ab master d62460d61eedc006f750e13a6fe435661637073e pr 94af2ad2eb9f9e6b61a316f894ac880f631b2eca
+ Test Files  43 passed (43)
+      Tests  1067 passed (1067)
+vitest-exit 0

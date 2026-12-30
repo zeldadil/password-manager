@@ -1,0 +1,44 @@
+### control
+/auth/register status=400 errorHandlerProofKeys=[] otherKeys=9
+/auth/unlock status=400 errorHandlerProofKeys=[] otherKeys=2
+/auth/change-password status=400 errorHandlerProofKeys=[] otherKeys=6
+### Q1
+/auth/register status=400 errorHandlerProofKeys=[] otherKeys=9
+/auth/unlock status=400 errorHandlerProofKeys=[] otherKeys=2
+/auth/change-password status=400 errorHandlerProofKeys=[] otherKeys=6
+### M2
+/auth/register status=400 errorHandlerProofKeys=[] otherKeys=9
+/auth/unlock status=400 errorHandlerProofKeys=[] otherKeys=2
+/auth/change-password status=400 errorHandlerProofKeys=[newAuthProof,oldAuthProof] otherKeys=6
+### M3
+/auth/register status=400 errorHandlerProofKeys=[] otherKeys=9
+/auth/unlock status=400 errorHandlerProofKeys=[authProof] otherKeys=2
+/auth/change-password status=400 errorHandlerProofKeys=[] otherKeys=6
+### M4
+/auth/register status=400 errorHandlerProofKeys=[authProof] otherKeys=9
+/auth/unlock status=400 errorHandlerProofKeys=[] otherKeys=2
+/auth/change-password status=400 errorHandlerProofKeys=[] otherKeys=6
+### M5
+/auth/register status=400 errorHandlerProofKeys=[] otherKeys=9
+/auth/unlock status=400 errorHandlerProofKeys=[] otherKeys=2
+/auth/change-password status=400 errorHandlerProofKeys=[newAuthProof] otherKeys=6
+### QM7
+/auth/register status=400 errorHandlerProofKeys=[] otherKeys=9
+/auth/unlock status=400 errorHandlerProofKeys=[] otherKeys=2
+/auth/change-password status=400 errorHandlerProofKeys=[oldAuthProof] otherKeys=6
+### M6
+/auth/register status=400 errorHandlerProofKeys=[authProof] otherKeys=9
+/auth/unlock status=400 errorHandlerProofKeys=[authProof] otherKeys=2
+/auth/change-password status=400 errorHandlerProofKeys=[newAuthProof,oldAuthProof] otherKeys=6
+### QM9
+/auth/register status=400 errorHandlerProofKeys=[] otherKeys=0
+/auth/unlock status=400 errorHandlerProofKeys=[] otherKeys=0
+/auth/change-password status=400 errorHandlerProofKeys=[] otherKeys=0
+### QM8
+/auth/register status=400 errorHandlerProofKeys=[authProof] otherKeys=9
+/auth/unlock status=400 errorHandlerProofKeys=[authProof] otherKeys=2
+/auth/change-password status=400 errorHandlerProofKeys=[newAuthProof,oldAuthProof] otherKeys=6
+### QM10
+/auth/register status=400 errorHandlerProofKeys=[authProof] otherKeys=9
+/auth/unlock status=400 errorHandlerProofKeys=[authProof] otherKeys=2
+/auth/change-password status=400 errorHandlerProofKeys=[newAuthProof,oldAuthProof] otherKeys=6
