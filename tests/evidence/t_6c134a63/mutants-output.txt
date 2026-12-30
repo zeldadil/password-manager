@@ -1,0 +1,55 @@
+t_6c134a63 mutants — 2026-12-30T13:32:19Z — HEAD cc354be
+M1 filter ignored (tag condition never pushed): KILLED — Tests  11 failed | 111 passed (122)
+           × returns exactly the resources carrying the tag (bracket form) 14ms
+           × also accepts the array form filter[]=tag:<uuid> 6ms
+           × every returned resource lists the tag in its tagIds 7ms
+           × a tag of the caller carried by no resource gives an empty list 6ms
+           × a soft-deleted tag gives an empty list 5ms
+           × applies the tag filter before pagination 7ms
+           × returns only resources matching BOTH the tag and the search term 4ms
+           × is empty when the search matches only resources without the tag 4ms
+           × gives the caller an empty 200 list, never B's resource 5ms
+           × a junction row pointing A's resource at B's tag still gives A an empty list 35ms
+           × a soft-deleted tag whose junction rows survived still gives an empty list 42ms
+M2 uuid check removed: KILLED — Tests  17 failed | 105 passed (122)
+           × not a uuid → 400 on /filter[tag] 10ms
+           × empty value → 400 on /filter[tag] 3ms
+           × uppercase (non-canonical) uuid → 400 on /filter[tag] 3ms
+           × uuid with trailing junk → 400 on /filter[tag] 2ms
+           × uuid without dashes → 400 on /filter[tag] 3ms
+           × SQL-looking value → 400 on /filter[tag] 2ms
+           × uuid version 1 → 400 on /filter[tag] 2ms
+           × array form filter[]=tag:<bad> → 400 on /filter[tag] too 3ms
+           × a malformed tag is refused even when combined with a valid search 3ms
+           × the 400 does not echo the submitted value 2ms
+         × empty → 400 on /filter[tag] 8ms
+         × not a uuid → 400 on /filter[tag] 1ms
+M3 search dropped when a tag is present (OR-ish): KILLED — Tests  3 failed | 119 passed (122)
+           × returns only resources matching BOTH the tag and the search term 11ms
+           × is empty when the search matches only resources without the tag 5ms
+           × works the same with both filters in array form 5ms
+M4 tags.vaultId guard removed: KILLED — Tests  1 failed | 121 passed (122)
+           × a junction row pointing A's resource at B's tag still gives A an empty list 47ms
+M5 tags.deletedAt guard removed: KILLED — Tests  1 failed | 121 passed (122)
+           × a soft-deleted tag whose junction rows survived still gives an empty list 60ms
+M6 repeated tag filters accepted: KILLED — Tests  2 failed | 120 passed (122)
+           × more than one tag filter → 400 on /filter[tag] (a single tag is supported) 11ms
+         × two tag clauses → 400 on /filter[tag], even when both are valid 8ms
+M7 parser drops empty tag value: KILLED — Tests  2 failed | 120 passed (122)
+           × empty value → 400 on /filter[tag] 12ms
+         × KEEPS an empty tag value (value "") so the route can refuse it, instead of dropping the clause 13ms
+M8 parser has no tag virtual field: KILLED — Tests  27 failed | 95 passed (122)
+           × returns exactly the resources carrying the tag (bracket form) 14ms
+           × also accepts the array form filter[]=tag:<uuid> 6ms
+           × every returned resource lists the tag in its tagIds 7ms
+           × a tag of the caller carried by no resource gives an empty list 5ms
+           × a soft-deleted tag gives an empty list 5ms
+           × applies the tag filter before pagination 8ms
+           × returns only resources matching BOTH the tag and the search term 5ms
+           × is empty when the search matches only resources without the tag 4ms
+           × gives the caller an empty 200 list, never B's resource 5ms
+           × not a uuid → 400 on /filter[tag] 5ms
+           × empty value → 400 on /filter[tag] 4ms
+           × uppercase (non-canonical) uuid → 400 on /filter[tag] 4ms
+src restored: OK
+unmutated: Tests  122 passed (122)
