@@ -1,0 +1,172 @@
+/**
+ * QA-002d (t_0c22d797) — visual regression of the production build.
+ *
+ * Screens: the vault (dark and light), the forms (login, register, unlock, new and
+ * edit resource, change master password, generator, tags) and the resource detail
+ * modal. Each is compared with `toHaveScreenshot` against a baseline COMMITTED in
+ * `visual.spec.ts-snapshots/` (one PNG per screen and engine), never generated on
+ * the fly: a missing baseline fails the run.
+ *
+ * Baselines must come from the CI engine (ubuntu-latest + `playwright install
+ * --with-deps`); a baseline rendered on another OS or font stack is a false
+ * positive waiting to happen. They are regenerated from the CI run's artifact,
+ * procedure in tests/e2e/web/README.md ("Visual baselines").
+ *
+ * Determinism:
+ *   - The vault content rendered on screen uses fixed, obviously synthetic display
+ *     values (VISUAL_FIXTURE below: reserved `.example.test` TLD, no secret). The
+ *     random per-run values of the other specs would change text widths and so the
+ *     table layout. The account and every password stay random (support/synthetic.ts)
+ *     and are never on screen.
+ *   - What still varies per run is masked: timestamps in the detail modal (server
+ *     clock), the tag id prefix on the Tags screen, the generator's output and
+ *     entropy line (random by design).
+ *   - Fixed viewport, locale and timezone; animations disabled and caret hidden by
+ *     toHaveScreenshot; web fonts awaited.
+ *   - Comparison is strict (Playwright defaults: per-pixel threshold 0.2, no pixel
+ *     budget), so a real change of colour, spacing or text shows up.
+ */
+
+import type { Locator, Page } from '@playwright/test';
+import { test, expect } from './support/fixtures';
+import type { SeedSession } from './support/api';
+
+test.use({
+  viewport: { width: 1280, height: 1000 },
+  locale: 'en-US',
+  timezoneId: 'UTC',
+  colorScheme: 'dark',
+});
+
+/** Fixed display values (AR-4: synthetic, reserved TLD, never a real vault entry). */
+const VISUAL_FIXTURE = {
+  folder: 'Visual folder',
+  tag: 'Visual tag',
+  resources: [
+    {
+      name: 'Visual fixture — Alpha mail',
+      username: 'alpha.user@example.test',
+      uri: 'https://mail.example.test/login',
+      description: 'Synthetic resource for the visual baseline.',
+      inFolder: true,
+      tagged: true,
+    },
+    { name: 'Visual fixture — Bravo wiki', username: 'bravo.user@example.test', uri: null, description: null, inFolder: false, tagged: false },
+    { name: 'Visual fixture — Charlie repo', username: null, uri: 'https://repo.example.test/', description: null, inFolder: false, tagged: true },
+  ],
+} as const;
+
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
+async function snap(page: Page, name: string, mask: Locator[] = []): Promise<void> {
+  await settle(page);
+  // Soft: one run reports every screen that differs, not only the first one.
+  await expect.soft(page).toHaveScreenshot(`${name}.png`, { mask, animations: 'disabled', caret: 'hide' });
+}
+
+/**
+ * GET /api/v1/resources has no ORDER BY: SQLite serves the rows through the unique
+ * index (vault_id, secret_iv), i.e. in the order of the random IVs (query plan:
+ * the `probe-list-query-plan` script in tests/evidence/t_0c22d797/). The on-screen order of the
+ * vault list is therefore random per run. Defect t_86bf8a0d; until the API defines
+ * an order, the list response is sorted by name here — the rows themselves are
+ * untouched. Once the API sorts by name, this is a no-op.
+ */
+async function normalizeListOrder(page: Page): Promise<void> {
+  await page.route(/\/api\/v1\/resources(\?.*)?$/, async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const response = await route.fetch();
+    const json = (await response.json()) as { body?: { data?: { name: string }[] } };
+    json.body?.data?.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    await route.fulfill({ response, json });
+  });
+}
+
+async function seedVisualVault(seed: typeof import('./support/api')): Promise<{ session: SeedSession; firstId: string }> {
+  const session = await seed.seedAccount();
+  const folder = await seed.createFolder(session, { name: VISUAL_FIXTURE.folder });
+  const tag = await seed.createTag(session, { name: VISUAL_FIXTURE.tag });
+  let firstId = '';
+  for (const r of VISUAL_FIXTURE.resources) {
+    const created = await seed.createResource(session, {
+      name: r.name,
+      username: r.username,
+      uri: r.uri,
+      description: r.description,
+      folderId: r.inFolder ? folder.id : null,
+      tagIds: r.tagged ? [tag.id] : [],
+    });
+    firstId ||= created.id;
+  }
+  return { session, firstId };
+}
+
+test.describe('visual regression — committed baselines', () => {
+  test('pre-auth forms: login, register, unlock', async ({ page }) => {
+    await page.goto('/login');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await snap(page, 'form-login');
+
+    await page.goto('/register');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await snap(page, 'form-register');
+
+    await page.goto('/unlock');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await snap(page, 'form-unlock');
+  });
+
+  test('vault, detail modal and the authenticated forms', async ({ page, ui, seed }) => {
+    test.setTimeout(180_000);
+    const { session, firstId } = await seedVisualVault(seed);
+    const first = VISUAL_FIXTURE.resources[0];
+    await normalizeListOrder(page);
+    await page.goto('/login');
+    await ui.signIn(page, session.account);
+    await expect(page.locator('.vault-count')).toHaveText('3 resources');
+    await expect(page.locator('tr.vault-tr').first()).toContainText(first.name);
+    await expect(ui.vaultRow(page, first.name).locator('td[data-th="Folder"]')).toHaveText(VISUAL_FIXTURE.folder);
+    await snap(page, 'vault-dark');
+
+    await page.getByRole('button', { name: `View ${first.name}`, exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('heading', { name: first.name })).toBeVisible();
+    await expect(dialog.getByText('Password hidden')).toBeAttached();
+    await snap(page, 'modal-resource-detail', [dialog.locator('dd:has(time)')]);
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+
+    await ui.navigateInApp(page, '/resources/new');
+    await expect(page.getByRole('heading', { level: 1, name: 'New resource' })).toBeVisible();
+    await snap(page, 'form-resource-new');
+
+    await ui.navigateInApp(page, `/resources/${firstId}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Edit resource' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(first.name);
+    await snap(page, 'form-resource-edit', [page.locator('input[type="password"]')]);
+
+    await ui.navigateInApp(page, '/settings/change-password');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await snap(page, 'form-change-password');
+
+    await ui.navigateInApp(page, '/generator');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await snap(page, 'form-generator', [page.locator('.generator-output'), page.getByTestId('generator-entropy')]);
+
+    await ui.navigateInApp(page, '/tags');
+    await expect(page.getByRole('heading', { level: 1, name: 'Tags' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Tags' }).getByText(VISUAL_FIXTURE.tag, { exact: true })).toBeVisible();
+    await snap(page, 'form-tags', [page.locator('.tags-card__id')]);
+
+    await ui.navigateInApp(page, '/vault');
+    await page.getByRole('button', { name: 'Switch to light mode' }).click();
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
+    await expect(page.locator('.vault-count')).toHaveText('3 resources');
+    await snap(page, 'vault-light');
+  });
+});

@@ -1,0 +1,72 @@
+name: Visual baselines
+
+# ──────────────────────────────────────────────────────────────────────────────
+# QA-002d (t_0c22d797) — regenerate the visual-regression baselines of
+# tests/e2e/web/visual.spec.ts ON THE CI ENGINE.
+#
+# The `e2e` job in ci.yml compares screenshots against PNGs committed in
+# tests/e2e/web/visual.spec.ts-snapshots/ and never writes them
+# (playwright.config.ts: updateSnapshots 'none'). A baseline rendered on a
+# developer machine differs from the runner's (fonts, hinting, GPU-less raster),
+# so baselines are produced here, on the same runner image and the same
+# `playwright install --with-deps` as the e2e job, and committed by hand after a
+# look at the images:
+#
+#   1. label the PR `visual-baselines` (or run this workflow by hand on a branch
+#      once it exists on master);
+#   2. download the `visual-baselines` artifact of the run;
+#   3. copy the PNGs into tests/e2e/web/visual.spec.ts-snapshots/, review the
+#      diff image by image, commit.
+#
+# The workflow has read-only permissions and pushes nothing: a baseline change
+# is always a reviewed commit, never an automatic one. Its check is NOT a
+# required status check.
+# ──────────────────────────────────────────────────────────────────────────────
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  PNPM_VERSION: "9.12.0"
+
+jobs:
+  visual-baselines:
+    name: visual-baselines
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'visual-baselines'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      # Same browser install as the e2e job in ci.yml (same engine, same fonts).
+      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Render the visual baselines (all three engines)
+        run: >-
+          pnpm exec playwright test tests/e2e/web/visual.spec.ts
+          --project=web-chromium --project=web-firefox --project=web-webkit
+          --update-snapshots=all
+      - name: Checksums of the rendered baselines
+        if: always()
+        run: sha256sum tests/e2e/web/visual.spec.ts-snapshots/*.png | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload the baselines
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-baselines
+          path: tests/e2e/web/visual.spec.ts-snapshots/
+          if-no-files-found: error
+          retention-days: 14

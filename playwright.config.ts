@@ -48,6 +48,10 @@ export default defineConfig({
     ['json', { outputFile: 'test-results/report.json' }],
   ],
   outputDir: 'test-results',
+  // Visual baselines (tests/e2e/web/visual.spec.ts, QA-002d t_0c22d797) are committed
+  // and never written by a normal run: a missing or different screenshot fails, and
+  // only an explicit `--update-snapshots` rewrites them (procedure: web/README.md).
+  updateSnapshots: 'none',
   use: {
     baseURL: process.env.E2E_BASE_URL,
     trace: 'retain-on-failure',
