@@ -39,6 +39,40 @@ body {
   outline: none;
 }
 
+/* --- Form buttons (t_2a31a1f1) ---
+   Shared look for buttons that have no component stylesheet of their own: the
+   pre-auth submit/retry buttons, the change-password submit and the generator
+   actions. A <button> with no rule is drawn in the browser's default colours,
+   which differ by engine; under `color-scheme: dark` WebKit's default failed
+   WCAG 1.4.3 (1.81:1). Text and surface come from the theme tokens, so the
+   ratio is the token pair in every engine: --foreground on --background is
+   ≈16:1 dark / ≈16:1 light. `buttonStyles.contract.test.ts` keeps every
+   <button> on a rule like this one. */
+.form-button {
+  min-height: 32px;
+  padding: 6px 14px;
+  font: inherit;
+  color: var(--foreground);
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.form-button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.form-button--primary {
+  font-weight: 600;
+  border-color: var(--accent);
+}
+
+.form-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 /* Skip link: hidden until it receives focus, then shown as the first tab stop. */
 .skip-link {
   position: absolute;

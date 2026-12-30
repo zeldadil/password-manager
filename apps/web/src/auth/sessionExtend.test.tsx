@@ -170,6 +170,67 @@ describe('SessionProvider.extend() — single-flight', () => {
   })
 })
 
+describe('SessionProvider.extend() — keeps the unlock context (t_be545e32)', () => {
+  // login() is called WITHOUT a vault key and account on the refresh path, and
+  // must keep the current ones (`?? prev.*`). If either fell back to null, the
+  // session would lose its account context at the first token refresh
+  // (~15 min) and /settings/change-password would ask the user to lock and
+  // unlock again instead of showing the form (QA mutant Q3, t_a2cc6e9c).
+  it('rotates the tokens but keeps the same account (identifier + wrapped vault key) and vault key', async () => {
+    const { refreshBodies } = stubRotatingApi()
+    // Synthetic, non-extractable key: only its identity matters here.
+    const vaultKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
+      'encrypt',
+      'decrypt',
+    ])
+    const start = { ...authenticatedTestSession(), vaultKey }
+    const expectedAccount = authenticatedTestSession().account
+    const captured: { session: SessionContextValue | null } = { session: null }
+    function Capture() {
+      captured.session = useSession()
+      return <h1>Screen</h1>
+    }
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/screen',
+          element: (
+            <SessionProvider initialSession={start}>
+              <Capture />
+            </SessionProvider>
+          ),
+        },
+        { path: '/login', element: <h1>Login</h1> },
+      ],
+      { initialEntries: ['/screen'] },
+    )
+    render(<RouterProvider router={router} />)
+    const before = captured.session as SessionContextValue
+    expect(before.account).toEqual(expectedAccount)
+    expect(before.vaultKey).toBe(vaultKey)
+
+    let newToken: string | undefined
+    await act(async () => {
+      newToken = await before.extend()
+    })
+
+    // The refresh really happened: one POST /auth/refresh, tokens rotated.
+    expect(refreshBodies.map((b) => JSON.parse(b))).toEqual([{ refreshToken: 'refresh-1' }])
+    expect(newToken).toBe('access-2')
+    const after = captured.session as SessionContextValue
+    expect(after.accessToken).toBe('access-2')
+    expect(after.refreshToken).toBe('refresh-2')
+    expect(after.active).toBe(true)
+    // ...and the unlock context survived it, unchanged.
+    expect(after.account).toEqual(expectedAccount)
+    expect(after.account?.identifier).toBe('test-user@example.test')
+    expect(after.account?.wrappedVaultKey).toEqual(expectedAccount?.wrappedVaultKey)
+    expect(after.account).toBe(start.account)
+    expect(after.vaultKey).toBe(vaultKey)
+    expect(router.state.location.pathname).toBe('/screen')
+  })
+})
+
 describe('SessionProvider.extend() — no refresh token', () => {
   it('calls expire(): /login with replace and an empty session', async () => {
     const fetchSpy = vi.fn()
