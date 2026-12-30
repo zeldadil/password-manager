@@ -14,3 +14,11 @@ WebKit cannot launch on this host (tests/e2e/README.md, D2); CI is the reference
 | `xss.txt` | `security-xss.spec.ts` after the fix (the control's document is served without the CSP): 6/6 pass |
 | `final-csp-xss-argon2.txt` | final run on the restored config: `security-csp`, `security-xss`, `argon2-unavailable`, Chromium + Firefox, 24/24 pass |
 | `web-unit-summary.txt` | `apps/web` `pnpm test`: 56 files, 777 tests pass |
+
+## After merging master (QA-002d `a11y-axe` / `visual` specs, t_0c22d797)
+
+| File | What it shows |
+|---|---|
+| `post-merge-a11y-visual-csp.txt` | `a11y-axe` + `visual` + `security-csp` under the served policy, Chromium + Firefox: 16 pass; 6 `a11y-axe` failures, all from the spec's own contrast **mutation** self-check ("did not fail color-contrast"). It injected an inline `<style>`, which `style-src 'self'` now blocks; the real axe assertions passed |
+| `post-merge-a11y-fixed.txt` | after `support/axe.ts` applies that mutation via a constructed stylesheet (`adoptedStyleSheets`, CSSOM): `a11y-axe` 8/8 |
+| `web-full-post-merge.txt` | whole web suite, Chromium + Firefox, merged branch: 86 passed, 2 skipped, 0 failed (the 2 `✘` lines are the expected-fail `test.fail()` pin of `t_e74cfcda`, counted as passed) |
