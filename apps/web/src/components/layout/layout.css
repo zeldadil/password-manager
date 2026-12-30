@@ -143,6 +143,44 @@
   background-color: var(--background);
 }
 
+/* Primary navigation (t_8654c4d8): client-side NavLinks to the shell screens.
+   The active link is marked by weight, a filled background and an accent bar
+   (never by colour alone — aria-current="page" carries it for assistive tech). */
+.primary-nav {
+  margin-bottom: 24px;
+}
+
+.app-sidebar .primary-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+}
+
+.app-sidebar .primary-nav__item {
+  padding: 0;
+}
+
+.primary-nav__link {
+  display: block;
+  padding: 6px 12px;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.primary-nav__link:hover {
+  background-color: var(--card);
+  text-decoration: underline;
+}
+
+.primary-nav__link--active {
+  font-weight: 600;
+  border-left-color: var(--accent);
+  background-color: var(--card);
+}
+
 .app-sidebar__section + .app-sidebar__section {
   margin-top: 24px;
 }

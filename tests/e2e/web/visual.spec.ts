@@ -155,29 +155,30 @@ test.describe('visual regression — committed baselines', () => {
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(dialog).toHaveCount(0);
 
-    await ui.navigateInApp(page, '/resources/new');
+    await ui.openShellRoute(page, '/resources/new');
     await expect(page.getByRole('heading', { level: 1, name: 'New resource' })).toBeVisible();
     await snap(page, 'form-resource-new');
 
-    await ui.navigateInApp(page, `/resources/${firstId}`);
+    await ui.openShellRoute(page, '/resources/:id', first.name);
+    await expect(page).toHaveURL(new RegExp(`/resources/${firstId}$`));
     await expect(page.getByRole('heading', { level: 1, name: 'Edit resource' })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(first.name);
     await snap(page, 'form-resource-edit', [page.locator('input[type="password"]')]);
 
-    await ui.navigateInApp(page, '/settings/change-password');
+    await ui.openShellRoute(page, '/settings/change-password');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await snap(page, 'form-change-password');
 
-    await ui.navigateInApp(page, '/generator');
+    await ui.openFromNav(page, 'Generator');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await snap(page, 'form-generator', [page.locator('.generator-output'), page.getByTestId('generator-entropy')]);
 
-    await ui.navigateInApp(page, '/tags');
+    await ui.openFromNav(page, 'Tags');
     await expect(page.getByRole('heading', { level: 1, name: 'Tags' })).toBeVisible();
     await expect(page.getByRole('list', { name: 'Tags' }).getByText(VISUAL_FIXTURE.tag, { exact: true })).toBeVisible();
     await snap(page, 'form-tags', [page.locator('.tags-card__id')]);
 
-    await ui.navigateInApp(page, '/vault');
+    await ui.openFromNav(page, 'Vault');
     await page.getByRole('button', { name: 'Switch to light mode' }).click();
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
     await expect(page.locator('.vault-count')).toHaveText('3 resources');

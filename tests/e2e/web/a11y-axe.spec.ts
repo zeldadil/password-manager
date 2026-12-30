@@ -116,15 +116,14 @@ test.describe('axe-core in the browser — full default rule set + target-size',
       expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
 
       for (const pattern of SHELL) {
-        const path = pattern.replace(':id', resource.id);
-        await ui.navigateInApp(page, path);
+        await ui.openShellRoute(page, pattern, resource.name);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         if (pattern === '/vault') await expect(ui.vaultRow(page, resource.name)).toBeVisible();
         if (pattern === '/resources/:id') await expect(page.locator('input').first()).toBeVisible();
         await gradeRoute(page, info, { route: pattern, theme: 'dark' }, records);
       }
 
-      await ui.navigateInApp(page, '/vault');
+      await ui.openFromNav(page, 'Vault');
       await page.getByRole('button', { name: `View ${resource.name}`, exact: true }).click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
@@ -135,7 +134,7 @@ test.describe('axe-core in the browser — full default rule set + target-size',
       await expect(dialog).toHaveCount(0);
 
       await page.getByRole('button', { name: 'Account' }).click();
-      await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
+      await expect(page.getByRole('banner').getByRole('link', { name: 'Settings' })).toBeVisible();
       await gradeRoute(page, info, { route: '/vault', theme: 'dark', state: 'account disclosure open' }, records);
     } finally {
       await attachRecords(info, records);
@@ -160,14 +159,13 @@ test.describe('axe-core in the browser — full default rule set + target-size',
       await isLight();
 
       for (const pattern of SHELL) {
-        const path = pattern.replace(':id', resource.id);
-        await ui.navigateInApp(page, path);
+        await ui.openShellRoute(page, pattern, resource.name);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await isLight();
         await gradeRoute(page, info, { route: pattern, theme: 'light' }, records);
       }
 
-      await ui.navigateInApp(page, '/vault');
+      await ui.openFromNav(page, 'Vault');
       await page.getByRole('button', { name: `View ${resource.name}`, exact: true }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await gradeRoute(page, info, { route: '/vault', theme: 'light', state: 'detail modal' }, records);

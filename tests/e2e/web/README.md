@@ -12,6 +12,7 @@ harness the other QA-002 cards build on (`t_6adb0178` is the base card).
 | `folders.spec.ts` | folder create → move a resource in → permission mask applied | folder create and move through the API (no folder UI on master), mask checked from the grantee's side (404 → 200 read, 403 update), vault row checked in the UI |
 | `tags.spec.ts` | tag create → assign → filter | create and assign in the UI (Tags screen), assignment checked through the API; **filter is a `test.fixme`**: no tag filter exists yet (UI or API) |
 | `rate-limit.spec.ts` | 5 wrong master passwords → lockout → unlock after the cooldown | all UI; the server-side lockout is also checked through the API |
+| `shell-nav.spec.ts` | the sidebar's primary nav lists Vault, Folders, Tags, Generator, Settings; each link opens its screen client-side (URL, `aria-current="page"`, `h1`, no document request, `window` marker kept); after unlock → Tags → Vault, Reveal still decrypts (the vault key survived) (`t_8654c4d8`) | all UI; one resource seeded through the API |
 | `session-expiry.spec.ts` | idle past the auto-lock timeout → next request ends the session → unlock restores the vault | all UI |
 | `resource-form.spec.ts` | register → unlock → **create (form)** → search → **edit** (metadata only, then a new password) → lock → unlock → view secret; create with an empty password refused on the field, nothing sent; generator (embedded in the form) → create with the generated password | all UI; one resource seeded through the API (search exclusion); every stored secret is also read back through the API and decrypted on the test side (`seed.readResourceSecret`, ADR-010) |
 | `security-tamper.spec.ts` | tampered ciphertext → Reveal / Copy fail with the one generic message; no technical trace, no crash (an intact resource still reveals in the same session), no key / plaintext / ciphertext in the console, DOM, title, URL, Web Storage or request URLs; premise: nothing is persisted in Web Storage or IndexedDB | 5 at-rest variants (stored blob overwritten through the API: bit flips in ciphertext / tag / IV, truncation) and 5 in-transit variants (`page.route`: AAD swap, bad base64, wrong IV size, empty, missing fields) |
@@ -51,9 +52,11 @@ A `test.fail()` test only proves the defect if it fails at its last assertion. I
 steps (seed, sign in, navigate) are the same as in the passing tests, which catch any
 breakage there.
 
-The API-driven folder steps, the tag-filter `fixme` and the `navigateInApp` workaround
-come from features missing on master (folder UI, tag filter, shell navigation): scope gap
-card `t_f584f2cc`.
+The API-driven folder steps and the tag-filter `fixme` come from features missing on master
+(folder UI, tag filter): scope gap card `t_f584f2cc`. The third gap of that card, shell
+navigation, is closed (`t_8654c4d8`): every authenticated screen is reached through the
+sidebar's primary nav (`ui.openFromNav`, `ui.openShellRoute`), so the specs fail if a link
+is removed or if a click loads a new document.
 
 ## Stack (`playwright.config.ts` → `webServer`)
 
@@ -266,8 +269,17 @@ test('my flow', async ({ page, ui, seed }) => {
 });
 ```
 
-- Reach authenticated screens with `ui.navigateInApp(page, path)`, never `page.goto`: a
-  reload drops the in-memory session (SEC-001).
+- Reach authenticated screens by clicking, never with `page.goto`: a reload drops the
+  in-memory session (SEC-001).
+  - `ui.openFromNav(page, 'Vault' | 'Folders' | 'Tags' | 'Generator' | 'Settings')` clicks the
+    sidebar's primary nav link (`navigation` "Primary", `t_8654c4d8`), then checks the URL,
+    `aria-current="page"` on the link, an `h1`, and that the document was not reloaded (a
+    marker set on `window` before the click must survive it).
+  - `ui.openShellRoute(page, route, resourceName?)` does the same for any shell route,
+    following the in-page link for sub-screens (`/resources/new` ← "New resource",
+    `/resources/:id` ← the vault row's "Open …", `/settings/change-password` ← Settings).
+  - `ui.navigateInApp(page, path)` (`history.pushState`) is kept for the pre-auth screens
+    only (`/login`, `/register` after Lock), which the unlock screen does not link to.
 - Unlocks run Argon2id in the browser; use `DERIVATION_TIMEOUT_MS` for waits that follow
   one.
 

@@ -180,7 +180,7 @@ guards), `apps/browser-firefox/src/background/**/*.test.ts`, `apps/browser-firef
 | ORG-12 | Autofill without explicit user action / on page load / on non-login form | No fill occurs; fill requires icon click + credential selection | `tests/e2e/extension/` (E2E-EXT-006/009) · `apps/browser-firefox/src/content/**/detect*.test.ts` | V3 · ADR-005 §5.3 |
 | ORG-13 | Vault key present in `storage.local` or reaching a content script | Vault key never persisted; content script never sees it | `apps/browser-firefox/src/background/**/vaultkey*.test.ts` · `tests/security/vectors/` (V5) | V3/V5 · BR-002e |
 | ORG-14 | Extension manifest gains `<all_urls>` or extra permission without ADR update | Permission diff test fails if manifest permissions diverge from ADR-005 §4.1 | `pnpm lint` / `web-ext lint` (manifest diff) — wired by QA-001b | V3 · ADR-005 §4.1 |
-| ORG-15 | CSP violation — inline script / eval in web app or extension | CSP `script-src 'self'; object-src 'none'` blocks; no inline/eval | `tests/e2e/web/` · `apps/web/**` CSP header test | V3 · SEC-001 V3 control |
+| ORG-15 | CSP violation — inline script / eval in web app or extension | Blocked by the policy that is served. Web app: the SEC-001 Vector 3 policy (header from `vite preview` and the reverse proxy; `'wasm-unsafe-eval'` for the Argon2id WASM only), so inline scripts, inline handlers, `eval` and `new Function` stay blocked and the violation is reported. Extension: `script-src 'self'; object-src 'none'` (BR-001a) | `tests/e2e/web/security-csp.spec.ts` · `apps/web/csp.test.ts` | V3 · SEC-001 V3 control |
 
 ---
 
