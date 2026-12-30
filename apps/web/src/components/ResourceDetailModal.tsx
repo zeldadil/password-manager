@@ -34,6 +34,7 @@ import { useQuery } from '@tanstack/react-query'
 import { decryptResourceSecret } from '@password-manager/crypto/client'
 import { useSession } from '../auth/SessionProvider'
 import { useSessionRequest } from '../auth/useSessionRequest'
+import { overlayRow, useResourceSaveStore } from '../stores/resourceSaveStore'
 import './ResourceDetailModal.css'
 
 /** Fields of GET /api/v1/resources/:id this modal reads (ADR-004 Resource). */
@@ -282,7 +283,9 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
     [onClose],
   )
 
-  const data = metadata.data
+  // FE-003i: a pending optimistic edit is shown here too (metadata only).
+  const pendingEdits = useResourceSaveStore((s) => s.pending)
+  const data = metadata.data ? overlayRow(metadata.data, pendingEdits) : undefined
   const title = data?.name ?? 'Resource'
   const noKey = vaultKey === null
 

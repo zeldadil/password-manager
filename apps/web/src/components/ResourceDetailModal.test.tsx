@@ -465,6 +465,20 @@ describe('ResourceDetailModal — secret lifetime (security gate)', () => {
     expect(sessionStorage.length).toBe(0)
   })
 
+  it('never opens IndexedDB while revealing and copying (FE-003i)', async () => {
+    // jsdom has no IndexedDB: install a spy so any use of it is caught
+    // (removed by the afterEach unstubAllGlobals).
+    const open = vi.fn()
+    vi.stubGlobal('indexedDB', { open, deleteDatabase: vi.fn() })
+    const user = userEvent.setup()
+    const { dialog, sealed } = await openWithMetadata()
+    fetchStub.mockResolvedValueOnce(envelope(resourceDto(sealed)))
+    await user.click(within(dialog).getByRole('button', { name: 'Reveal password' }))
+    await within(dialog).findByText(PLAIN_PW)
+    await user.click(within(dialog).getByRole('button', { name: 'Copy password' }))
+    expect(open).not.toHaveBeenCalled()
+  })
+
   it('never logs the plaintext', async () => {
     const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) =>
       vi.spyOn(console, m).mockImplementation(() => {}),

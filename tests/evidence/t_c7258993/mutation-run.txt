@@ -1,0 +1,40 @@
+M1 no rollback on API error: exit=1 | Tests  10 failed | 13 passed (23) -> KILLED
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 400 (http): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 403 (http): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 404 (http): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 409 (http): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 500 (http): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 0 (network): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 200 (envelope): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > a 401 after a refused refresh (session ended) rolls back but leaves no notice
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > 403: the old name comes back and an alert says why, with a link to edit again
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > no reply: rolled back and refetched; the alert does not claim it was not saved
+M2 vault list ignores the optimistic overlay: exit=1 | Tests  8 failed | 1 passed (9) -> KILLED
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > is back on the vault with the new name before the PATCH answers; confirmed, it stays
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > a refetch of the list during the save does not wipe the optimistic value
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > the detail window shows the pending name too
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > 403: the old name comes back and an alert says why, with a link to edit again
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > no reply: rolled back and refetched; the alert does not claim it was not saved
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > 404: says the resource is gone, with no edit-again link; Dismiss removes the alert
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — accessibility > has no axe violations with a row being saved, then with a rollback notice
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — secret handling (SEC-001, AR-2) > locking the vault drops the pending overlay and the notices
+M3 form waits for the PATCH before leaving (not optimistic): exit=1 | Tests  8 failed | 1 passed (9) -> KILLED
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > is back on the vault with the new name before the PATCH answers; confirmed, it stays
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > a refetch of the list during the save does not wipe the optimistic value
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > the detail window shows the pending name too
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > 403: the old name comes back and an alert says why, with a link to edit again
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > no reply: rolled back and refetched; the alert does not claim it was not saved
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > 404: says the resource is gone, with no edit-again link; Dismiss removes the alert
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — secret handling (SEC-001, AR-2) > a password change is encrypted on the form; the plaintext reaches no storage, cache or overlay
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — secret handling (SEC-001, AR-2) > locking the vault drops the pending overlay and the notices
+M4 session clear keeps overlay and notices: exit=1 | Tests  1 failed | 8 passed (9) -> KILLED
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — secret handling (SEC-001, AR-2) > locking the vault drops the pending overlay and the notices
+M5 store keeps the raw patch (no allow-list): exit=1 | Tests  1 failed | 9 passed (10) -> KILLED
+   - src/stores/resourceSaveStore.test.ts > useResourceSaveStore — pending edits > begin() stores a sanitized patch only
+M6 settle ignores the edit token: exit=1 | Tests  2 failed | 22 passed (24) -> KILLED
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > the rollback of an older edit leaves a newer one in place
+   - src/stores/resourceSaveStore.test.ts > useResourceSaveStore — pending edits > a newer edit is not undone when an older one settles
+M7 overlay dropped before the refetch on success: exit=1 | Tests  1 failed | 13 passed (14) -> KILLED
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — success > keeps the overlay until the refetch is done (no flash of the old values)
+M8 notice left after a 401 (session ended): exit=1 | Tests  1 failed | 13 passed (14) -> KILLED
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > a 401 after a refused refresh (session ended) rolls back but leaves no notice

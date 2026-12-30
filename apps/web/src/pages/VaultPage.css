@@ -233,3 +233,41 @@
   border: 1px solid var(--border);
   border-radius: 12px;
 }
+
+/* FE-003i: a row whose optimistic edit is still being saved. */
+.vault-saving {
+  margin-left: 8px;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.vault-tr--saving .vault-name-link {
+  font-style: italic;
+}
+
+/* FE-003i: an edit the API rejected, rolled back. */
+.vault-save-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.vault-save-notice {
+  padding: 8px 12px;
+  color: var(--foreground);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+}
+
+.vault-save-notice p {
+  margin: 0 0 6px;
+}
+
+.vault-save-notice__actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
