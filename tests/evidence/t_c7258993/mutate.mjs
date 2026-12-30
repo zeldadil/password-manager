@@ -14,8 +14,8 @@ const probes = [
     file: 'src/api/optimisticEdit.ts',
     edits: [
       [
-        "    async (error: unknown) => {\n      useResourceSaveStore.getState().settle(resourceId, token)\n",
-        '    async (error: unknown) => {\n',
+        'useResourceSaveStore.getState().settle(resourceId, ticket)\n      // 401 here',
+        '// 401 here',
       ],
     ],
     specs: [RUNNER, PAGE],
@@ -46,13 +46,19 @@ const probes = [
   {
     id: 'M5 store keeps the raw patch (no allow-list)',
     file: 'src/stores/resourceSaveStore.ts',
-    edits: [['...sanitizePatch({ ...patch })', '...patch']],
+    edits: [['patch: sanitizePatch({ ...patch })', 'patch: { ...patch }']],
     specs: [STORE],
   },
   {
-    id: 'M6 settle ignores the edit token',
+    id: 'M6 settle ignores the edit token (drops every in-flight edit)',
     file: 'src/stores/resourceSaveStore.ts',
-    edits: [['      if (state.pending[resourceId]?.token !== token) return state\n', '']],
+    edits: [
+      [
+        'if (!entry?.edits.some((edit) => edit.token === ticket)) return state',
+        'if (!entry) return state',
+      ],
+      ['entry.edits.filter((edit) => edit.token !== ticket)', 'entry.edits.filter(() => false)'],
+    ],
     specs: [STORE, RUNNER],
   },
   {
@@ -60,8 +66,8 @@ const probes = [
     file: 'src/api/optimisticEdit.ts',
     edits: [
       [
-        '      await refetch(queryClient, resourceId)\n      useResourceSaveStore.getState().settle(resourceId, token)\n',
-        '      useResourceSaveStore.getState().settle(resourceId, token)\n      await refetch(queryClient, resourceId)\n',
+        "      await refetch(queryClient, resourceId)\n      // Ended during the refetch: reset() already dropped the overlay.\n      if (!stillValid()) return 'discarded' as const\n      useResourceSaveStore.getState().settle(resourceId, ticket)\n",
+        '      useResourceSaveStore.getState().settle(resourceId, ticket)\n      await refetch(queryClient, resourceId)\n',
       ],
     ],
     specs: [RUNNER],
@@ -71,6 +77,35 @@ const probes = [
     file: 'src/api/optimisticEdit.ts',
     edits: [['if (!(error instanceof ApiError && error.isUnauthorized)) {', 'if (true) {']],
     specs: [RUNNER],
+  },
+  // ── Rework after QA verdict 1418 (session generation + per-edit overlay) ──
+  {
+    id: 'M9 NEGATIVE CONTROL: no session-generation guard (late answer after lock/sign-out)',
+    file: 'src/api/optimisticEdit.ts',
+    edits: [
+      [
+        'const stillValid = () => useResourceSaveStore.getState().generation === generation',
+        'const stillValid = () => generation === generation',
+      ],
+    ],
+    specs: [RUNNER, PAGE],
+  },
+  {
+    id: 'M10 reset() does not bump the generation',
+    file: 'src/stores/resourceSaveStore.ts',
+    edits: [['generation: state.generation + 1', 'generation: state.generation']],
+    specs: [STORE, RUNNER, PAGE],
+  },
+  {
+    id: 'M11 a failed older edit keeps its fields while a newer one is pending (pre-fix settle)',
+    file: 'src/stores/resourceSaveStore.ts',
+    edits: [
+      [
+        'if (!entry?.edits.some((edit) => edit.token === ticket)) return state',
+        'if (entry?.token !== ticket) return state',
+      ],
+    ],
+    specs: [STORE, RUNNER],
   },
 ]
 
@@ -86,11 +121,17 @@ for (const probe of probes) {
   }
   writeFileSync(probe.file, mutated)
   try {
-    const run = spawnSync('npx', ['vitest', 'run', ...probe.specs], { encoding: 'utf8' })
+    const run = spawnSync('npx', ['vitest', 'run', ...probe.specs], {
+      encoding: 'utf8',
+    })
     const out = `${run.stdout}\n${run.stderr}`
     const summary = (out.match(/Tests\s+[^\n]+/) ?? ['no summary'])[0]
-    const failed = [...out.matchAll(/FAIL\s+(\S+) > ([^\n]+)/g)].map((m) => `   - ${m[1]} > ${m[2]}`)
-    console.log(`${probe.id}: exit=${run.status} | ${summary.trim()} -> ${run.status === 0 ? 'SURVIVED' : 'KILLED'}`)
+    const failed = [...out.matchAll(/FAIL\s+(\S+) > ([^\n]+)/g)].map(
+      (m) => `   - ${m[1]} > ${m[2]}`,
+    )
+    console.log(
+      `${probe.id}: exit=${run.status} | ${summary.trim()} -> ${run.status === 0 ? 'SURVIVED' : 'KILLED'}`,
+    )
     for (const line of [...new Set(failed)]) console.log(line)
   } finally {
     writeFileSync(probe.file, original)

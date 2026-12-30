@@ -51,9 +51,19 @@ export function sanitizePatch(input: Readonly<Record<string, unknown>>): Resourc
   return patch as ResourceMetadataPatch
 }
 
-export interface PendingEdit {
+/** One edit still on its way to the server, with its own fields only. */
+export interface InFlightEdit {
   token: number
   patch: ResourceMetadataPatch
+}
+
+export interface PendingEdit {
+  /** The latest edit's token. */
+  token: number
+  /** What the vault shows: the in-flight edits merged, oldest first. */
+  patch: ResourceMetadataPatch
+  /** Each in-flight edit of this resource, oldest first. */
+  edits: readonly InFlightEdit[]
 }
 
 export interface SaveNotice {
@@ -69,9 +79,18 @@ export interface SaveNotice {
 export interface ResourceSaveState {
   pending: Readonly<Record<string, PendingEdit>>
   notices: readonly SaveNotice[]
+  /**
+   * Session generation, bumped by `reset()`. An edit started in an earlier
+   * generation belongs to a session that has ended (lock, sign-out, expiry):
+   * its late answer must not touch the store (no rollback, no notice).
+   */
+  generation: number
   /** Show `patch` for `resourceId` until `settle` is called with the token. */
   begin: (resourceId: string, patch: ResourceMetadataPatch) => number
-  /** Drop the overlay, unless a newer edit of the same resource replaced it. */
+  /**
+   * Drop this edit's own fields from the overlay. The fields of other edits
+   * of the same resource still in flight stay shown.
+   */
   settle: (resourceId: string, token: number) => void
   notify: (notice: Omit<SaveNotice, 'id'>) => void
   dismiss: (noticeId: number) => void
@@ -80,35 +99,43 @@ export interface ResourceSaveState {
 
 let counter = 0
 
+function merge(edits: readonly InFlightEdit[]): ResourceMetadataPatch {
+  return edits.reduce<ResourceMetadataPatch>((acc, edit) => ({ ...acc, ...edit.patch }), {})
+}
+
 export const useResourceSaveStore = create<ResourceSaveState>()((set) => ({
   pending: {},
   notices: [],
+  generation: 0,
   begin: (resourceId, patch) => {
-    const token = ++counter
-    set((state) => ({
-      pending: {
-        ...state.pending,
-        [resourceId]: {
-          token,
-          // A newer edit keeps the fields of an older one still in flight.
-          patch: { ...state.pending[resourceId]?.patch, ...sanitizePatch({ ...patch }) },
-        },
-      },
-    }))
-    return token
-  },
-  settle: (resourceId, token) =>
+    const ticket = ++counter
     set((state) => {
-      if (state.pending[resourceId]?.token !== token) return state
+      // A newer edit keeps the fields of an older one still in flight.
+      const edits = [
+        ...(state.pending[resourceId]?.edits ?? []),
+        { token: ticket, patch: sanitizePatch({ ...patch }) },
+      ]
+      return {
+        pending: { ...state.pending, [resourceId]: { token: ticket, patch: merge(edits), edits } },
+      }
+    })
+    return ticket
+  },
+  settle: (resourceId, ticket) =>
+    set((state) => {
+      const entry = state.pending[resourceId]
+      if (!entry?.edits.some((edit) => edit.token === ticket)) return state
       const next = { ...state.pending }
-      delete next[resourceId]
+      const edits = entry.edits.filter((edit) => edit.token !== ticket)
+      if (edits.length === 0) delete next[resourceId]
+      else next[resourceId] = { token: edits[edits.length - 1].token, patch: merge(edits), edits }
       return { pending: next }
     }),
   notify: (notice) =>
     set((state) => ({ notices: [...state.notices, { ...notice, id: ++counter }] })),
   dismiss: (noticeId) =>
     set((state) => ({ notices: state.notices.filter((n) => n.id !== noticeId) })),
-  reset: () => set({ pending: {}, notices: [] }),
+  reset: () => set((state) => ({ pending: {}, notices: [], generation: state.generation + 1 })),
 }))
 
 /** `row` with its pending edit applied (and `pendingSave: true`), or `row` itself. */

@@ -77,6 +77,31 @@ describe('useResourceSaveStore — pending edits', () => {
     expect(row.name).toBe('First')
     expect(row.username).toBe('new-user')
   })
+
+  it('settle() drops only that edit’s own fields while another edit is in flight', () => {
+    const first = useResourceSaveStore.getState().begin(ID, { name: 'First' })
+    const second = useResourceSaveStore.getState().begin(ID, { username: 'new-user' })
+    useResourceSaveStore.getState().settle(ID, first)
+    expect(useResourceSaveStore.getState().pending[ID].patch).toEqual({ username: 'new-user' })
+    useResourceSaveStore.getState().settle(ID, second)
+    expect(useResourceSaveStore.getState().pending[ID]).toBeUndefined()
+  })
+
+  it('settling the newer edit first keeps the older edit’s fields shown', () => {
+    const first = useResourceSaveStore.getState().begin(ID, { name: 'First' })
+    const second = useResourceSaveStore.getState().begin(ID, { name: 'Second', uri: 'u' })
+    useResourceSaveStore.getState().settle(ID, second)
+    expect(useResourceSaveStore.getState().pending[ID].patch).toEqual({ name: 'First' })
+    useResourceSaveStore.getState().settle(ID, first)
+    expect(useResourceSaveStore.getState().pending[ID]).toBeUndefined()
+  })
+
+  it('settle() with an unknown token changes nothing', () => {
+    useResourceSaveStore.getState().begin(ID, { name: 'First' })
+    const before = useResourceSaveStore.getState().pending
+    useResourceSaveStore.getState().settle(ID, -1)
+    expect(useResourceSaveStore.getState().pending).toBe(before)
+  })
 })
 
 describe('useResourceSaveStore — notices', () => {
@@ -101,5 +126,11 @@ describe('useResourceSaveStore — notices', () => {
     useResourceSaveStore.getState().reset()
     expect(useResourceSaveStore.getState().pending).toEqual({})
     expect(useResourceSaveStore.getState().notices).toEqual([])
+  })
+
+  it('reset() bumps the session generation (late answers of the ended session are ignored)', () => {
+    const before = useResourceSaveStore.getState().generation
+    useResourceSaveStore.getState().reset()
+    expect(useResourceSaveStore.getState().generation).toBe(before + 1)
   })
 })

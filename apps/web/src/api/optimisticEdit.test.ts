@@ -152,4 +152,64 @@ describe('startOptimisticEdit — rollback on API error', () => {
     })
     expect(JSON.stringify(useResourceSaveStore.getState())).not.toContain('secretCiphertext')
   })
+
+  it('an older edit that fails while a newer one is pending drops only its own fields', async () => {
+    const older = deferred<unknown>()
+    const first = start(() => older.promise) // { name: 'GitLab' }
+    const newer = deferred<unknown>()
+    const second = startOptimisticEdit({
+      queryClient,
+      resourceId: ID,
+      resourceName: 'GitHub',
+      patch: { description: 'desc-B' },
+      send: () => newer.promise,
+    })
+    older.reject(httpError(400))
+    await first
+    // The vault must not show the rejected name next to "Nothing was saved".
+    expect(useResourceSaveStore.getState().pending[ID].patch).toEqual({ description: 'desc-B' })
+    expect(useResourceSaveStore.getState().notices).toHaveLength(1)
+    newer.resolve({})
+    await second
+    expect(useResourceSaveStore.getState().pending[ID]).toBeUndefined()
+  })
+})
+
+describe('startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry)', () => {
+  it.each([
+    ['403', () => Promise.reject(httpError(403))],
+    ['500', () => Promise.reject(httpError(500))],
+    ['network', () => Promise.reject(httpError(0, 'network'))],
+    ['unexpected throw', () => Promise.reject(new Error('boom'))],
+    ['success', () => Promise.resolve({})],
+  ] as const)('%s: discarded — no notice, no overlay, no refetch', async (_label, answer) => {
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
+    const pending = deferred<void>()
+    const outcome = start(() => pending.promise.then(answer))
+    useResourceSaveStore.getState().reset() // SessionProvider.clear()
+    pending.resolve()
+    expect(await outcome).toBe('discarded')
+    expect(useResourceSaveStore.getState().notices).toEqual([])
+    expect(useResourceSaveStore.getState().pending).toEqual({})
+    expect(invalidate).not.toHaveBeenCalled()
+  })
+
+  it('an edit started in the next session is not touched by the old one', async () => {
+    const old = deferred<unknown>()
+    const first = start(() => old.promise)
+    useResourceSaveStore.getState().reset()
+    const fresh = deferred<unknown>()
+    void startOptimisticEdit({
+      queryClient,
+      resourceId: ID,
+      resourceName: 'GitHub',
+      patch: { name: 'Fresh' },
+      send: () => fresh.promise,
+    })
+    old.reject(httpError(403))
+    expect(await first).toBe('discarded')
+    expect(useResourceSaveStore.getState().pending[ID].patch).toEqual({ name: 'Fresh' })
+    expect(useResourceSaveStore.getState().notices).toEqual([])
+    fresh.resolve({})
+  })
 })

@@ -33,7 +33,8 @@ export const EDIT_MESSAGES = Object.freeze({
   failed: (name: string) => `Could not save the changes to “${name}”. Nothing was saved.`,
 })
 
-export type EditOutcome = 'saved' | 'failed'
+/** `discarded`: the session that started the edit ended before the answer. */
+export type EditOutcome = 'saved' | 'failed' | 'discarded'
 
 export interface OptimisticEditOptions {
   queryClient: QueryClient
@@ -72,7 +73,15 @@ async function refetch(queryClient: QueryClient, resourceId: string): Promise<vo
   }
 }
 
-/** Apply `patch` now, send, then confirm or roll back. Never rejects. */
+/**
+ * Apply `patch` now, send, then confirm or roll back. Never rejects.
+ *
+ * The edit belongs to the session that started it. If that session ends
+ * (lock, sign-out, expiry: `reset()` bumps the store generation) before the
+ * PATCH answers, the answer is ignored: no rollback, no notice, no refetch.
+ * The store was already emptied, and a notice naming the resource would be
+ * shown to whoever unlocks or signs in next (SEC-001 D6).
+ */
 export function startOptimisticEdit({
   queryClient,
   resourceId,
@@ -81,15 +90,21 @@ export function startOptimisticEdit({
   send,
 }: OptimisticEditOptions): Promise<EditOutcome> {
   const store = useResourceSaveStore.getState()
-  const token = store.begin(resourceId, patch)
+  const { generation } = store
+  const ticket = store.begin(resourceId, patch)
+  const stillValid = () => useResourceSaveStore.getState().generation === generation
   return send().then(
     async () => {
+      if (!stillValid()) return 'discarded' as const
       await refetch(queryClient, resourceId)
-      useResourceSaveStore.getState().settle(resourceId, token)
+      // Ended during the refetch: reset() already dropped the overlay.
+      if (!stillValid()) return 'discarded' as const
+      useResourceSaveStore.getState().settle(resourceId, ticket)
       return 'saved' as const
     },
     async (error: unknown) => {
-      useResourceSaveStore.getState().settle(resourceId, token)
+      if (!stillValid()) return 'discarded' as const
+      useResourceSaveStore.getState().settle(resourceId, ticket)
       // 401 here means the refresh was refused: the session has ended and
       // its state was reset; a notice would leak into the next session.
       if (!(error instanceof ApiError && error.isUnauthorized)) {

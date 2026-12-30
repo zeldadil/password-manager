@@ -340,3 +340,54 @@ describe('optimistic edit — secret handling (SEC-001, AR-2)', () => {
     await act(async () => releasePatch(envelope({ ...server, name: 'Mailbox' })))
   })
 })
+
+// ── A PATCH that fails after the session ended (QA probes, verdict 1418) ─────
+//
+// Lock / sign-out do not abort the request in flight. Its late failure must
+// not leave a notice (resource name = plaintext metadata) for whoever unlocks
+// or signs in next (SEC-001 D6). Adapted from qa attachment 369.
+
+const LATE_FAILURES = [
+  ['403', () => envelope(null, 403)],
+  ['500', () => envelope(null, 500)],
+  ['network', () => new Error('network down')],
+] as const
+
+async function lockVault(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Lock vault' }))
+}
+
+async function signOut(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { expanded: false, name: /account|user/i }))
+  await user.click(screen.getByRole('button', { name: 'Sign out' }))
+}
+
+describe('optimistic edit — a failure that lands after the session ended', () => {
+  for (const [endLabel, endSession] of [
+    ['lock', lockVault],
+    ['sign-out', signOut],
+  ] as const) {
+    for (const [label, answer] of LATE_FAILURES) {
+      it(`${endLabel}, then PATCH ${label}: no notice and no overlay survive into the next session`, async () => {
+        const user = userEvent.setup()
+        const { queryClient } = renderApp()
+        await renameTo(user, 'Mailbox')
+        await screen.findByRole('link', { name: 'Open Mailbox' })
+        await endSession(user)
+        await waitFor(() => expect(useResourceSaveStore.getState().pending).toEqual({}))
+        const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
+
+        await act(async () => {
+          releasePatch(answer())
+          await new Promise((r) => setTimeout(r, 50))
+        })
+
+        expect(useResourceSaveStore.getState().notices).toEqual([])
+        expect(useResourceSaveStore.getState().pending).toEqual({})
+        expect(screen.queryByText(/Mail/)).toBeNull()
+        // No refetch on behalf of the ended session either.
+        expect(invalidate).not.toHaveBeenCalled()
+      })
+    }
+  }
+})
