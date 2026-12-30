@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { AuthError, registerAccount, type AuthPhase } from '../auth/pmV1'
+import {
+  AuthError,
+  CRYPTO_UNAVAILABLE_MESSAGE,
+  registerAccount,
+  type AuthPhase,
+} from '../auth/pmV1'
 import { MAIN_CONTENT_ID } from '../a11y/RouteFocusManager'
 
 /**
@@ -20,6 +25,7 @@ export const REGISTER_MESSAGES = Object.freeze({
   network: 'Network error — please try again.',
   failed: 'Registration failed. Please try again.',
   deriving: 'Deriving your encryption key… This can take a few seconds.',
+  cryptoUnavailable: CRYPTO_UNAVAILABLE_MESSAGE,
 })
 
 function messageFor(err: unknown): string {
@@ -31,6 +37,8 @@ function messageFor(err: unknown): string {
       return REGISTER_MESSAGES.invalid
     case 'network':
       return REGISTER_MESSAGES.network
+    case 'crypto-unavailable':
+      return REGISTER_MESSAGES.cryptoUnavailable
     default:
       return REGISTER_MESSAGES.failed
   }
