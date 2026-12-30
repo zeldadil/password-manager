@@ -36,12 +36,12 @@
 .app-header__actions {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 0;
 }
 
 .app-header__lock,
 .app-header__user-toggle {
-  padding: 0 2px;
+  padding: 0;
   font: inherit;
   color: var(--foreground);
   background: transparent;
@@ -335,4 +335,7 @@
 .app-header__user-toggle {
   font-size: 9px;
   line-height: 9px;
+  width: 14px;
+  min-width: 0;
+  overflow: hidden;
 }
