@@ -21,6 +21,7 @@ Defined in `playwright.config.ts` (repo root):
 |------|---------|
 | `smoke.spec.ts` | each engine launches and renders a DOM (QA-001c) |
 | `argon2id-conformance.spec.ts` | permanent Argon2id conformance check of the pinned `argon2-browser` (ADR-009, `t_d31b31ee`): RFC 9106 §5.3 vector + SEC-001 vectors frozen from the server binding, both library builds, byte-for-byte. Correctness only, no timing. Parameters come from `packages/crypto/src/kdf-params.ts`, vectors from `packages/crypto/tests/vectors/argon2id-vectors.ts` (re-proved against the server binding by `packages/crypto/tests/argon2id-conformance.test.ts`). |
+| `web/*.spec.ts` | Web UI critical paths against the real stack (API + production build), projects `web-chromium` / `web-firefox` / `web-webkit` (QA-002a, `t_6adb0178`). See [web/README.md](web/README.md). |
 
 ## Run
 
@@ -42,9 +43,11 @@ pnpm test:e2e:report
 
 The `e2e` job (`.github/workflows/ci.yml`) installs the three browser binaries
 (`playwright install --with-deps chromium firefox webkit`, cached under
-`~/.cache/ms-playwright`) and then runs `pnpm test:e2e`. On failure, Playwright's
+`~/.cache/ms-playwright`) and then runs `pnpm test:e2e`. Playwright's `webServer`
+starts the API and the production build of `apps/web` for the `web-*` projects
+(see [web/README.md](web/README.md)). On failure, Playwright's
 trace/screenshot/video are retained under `test-results/` and the HTML report under
-`playwright-report/`; QA-001g uploads them.
+`playwright-report/`; the job uploads both with `if: always()`.
 
 ## Playwright MCP server
 
@@ -77,7 +80,6 @@ Notes:
 - **Artifacts (§9, §11):** `test-results/` + `playwright-report/` are git-ignored and
   uploaded by QA-001g (retention 14 days, release candidates 90 days).
 - **Synthetic data (AR-4, §7):** E2E users are created through the real registration API
-  and removed after the run; no real secrets/domains/PII anywhere under `tests/`.
+  on a fresh per-run database; no real secrets/domains/PII anywhere under `tests/`.
 - **Environments (§3.4):** production-mode built bundle (not the dev server) so CSP and
-  headers are exercised realistically. Point `E2E_BASE_URL` at the built bundle once
-  `apps/web` ships.
+  headers are exercised realistically. `E2E_BASE_URL` overrides the target.

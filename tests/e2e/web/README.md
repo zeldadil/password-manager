@@ -1,0 +1,117 @@
+# E2E — Web critical paths (QA-002a)
+
+Playwright suite for the Web UI's critical user paths, run against the real stack: the
+API on a fresh SQLite file and the production build of `apps/web`. This directory is the
+harness the other QA-002 cards build on (`t_6adb0178` is the base card).
+
+## What runs
+
+| Spec | Path | UI / API split |
+|---|---|---|
+| `vault.spec.ts` | register → unlock → vault list + search → view secret (Reveal) → lock → unlock → Reveal again | all UI; the three resources are seeded through the API |
+| `folders.spec.ts` | folder create → move a resource in → permission mask applied | folder create and move through the API (no folder UI on master), mask checked from the grantee's side (404 → 200 read, 403 update), vault row checked in the UI |
+| `tags.spec.ts` | tag create → assign → filter | create and assign in the UI (Tags screen), assignment checked through the API; **filter is a `test.fixme`**: no tag filter exists yet (UI or API) |
+| `rate-limit.spec.ts` | 5 wrong master passwords → lockout → unlock after the cooldown | all UI; the server-side lockout is also checked through the API |
+| `session-expiry.spec.ts` | idle past the auto-lock timeout → next request ends the session → unlock restores the vault | all UI |
+
+Form-based create/edit and `generator → create` are on `t_30981437` (after FE-003e).
+
+### Known defects pinned with `test.fail()`
+
+A test marked `test.fail()` asserts the **correct** behaviour and is expected to fail
+while the defect is open. It is reported as passed ("expected to fail"); once the defect
+is fixed it turns red, so the annotation must be removed in the fixing PR. Each one names
+its follow-up card on the QA-002a card.
+
+| Test | Defect on master |
+|---|---|
+| folders: the vault list shows the folder of a moved resource | `VaultPage` reads `folderName`; `GET /api/v1/resources` returns `folderId` only |
+| tags: the vault list shows the tags of a resource | `VaultPage` reads tag names (`tags`); the API returns `tagIds` only |
+| tags: the Tags screen shows a tag right after it is assigned | `TagsPage` reads resources from the vault's query cache; the inactive query is never refetched after the PATCH |
+| session-expiry: the auto-lock warning banner appears in the last minute | `AutoLockBanner` re-evaluates visibility only when `expiresAt` changes (no timer) |
+
+## Stack (`playwright.config.ts` → `webServer`)
+
+- **API**: `support/start-api.mjs` creates a temp directory with a fresh SQLite file,
+  applies the migrations, draws a per-run random `JWT_SECRET`, and starts the API with
+  `tsx` on `E2E_API_PORT` (default 3210). The temp directory is removed on exit.
+- **Web**: `vite build`, then `vite preview` on `E2E_WEB_PORT` (default 4210). The preview
+  server proxies `/auth/*` and `/api/v1/*` to the API (`apps/web/dev-proxy.ts`), so the
+  browser sees one origin, as in production.
+- Projects `web-chromium`, `web-firefox`, `web-webkit` run this directory; the engine
+  projects (`chromium`, `firefox`, `webkit`) ignore it.
+- `workers: 1`: the specs share one API process whose clock they move forward.
+
+## Time control
+
+Two flows depend on server-side windows of 15 minutes (account lockout, access-token
+lifetime and auto-lock inactivity). Nothing sleeps:
+
+- the browser clock is driven with `page.clock` (`install()`, `fastForward()`);
+- the API clock is moved with the `serverClock` fixture, which calls the test-only shim
+  `support/clock-shim.mjs` preloaded into the API process (`--import`). The shim shifts
+  `Date.now()` / `new Date()` by a forward-only offset and listens on `E2E_CLOCK_PORT`
+  (default 3211, bound to 127.0.0.1). It is inert unless `E2E_CLOCK_CONTROL_PORT` is set,
+  which only `start-api.mjs` does.
+
+The prelogin limiter allows 20 requests per minute per IP and every browser unlock spends
+one. The auto fixture `freshPreloginWindow` moves the API clock past the current window
+before each test, so tests never throttle each other.
+
+## Data (AR-2 / AR-4, TEST_STRATEGY §7)
+
+- Every account, folder, tag and resource is created **through the public API** right
+  before the test that uses it (`support/api.ts`), never by a DB insert and never from a
+  data file.
+- Values come from `support/synthetic.ts`: run-unique random suffixes, reserved TLDs only
+  (`.example.test`), master passwords and secrets from `tests/fixtures/crypto.ts`
+  (`randomBytes`). Nothing is hard-coded, so no value can come from a real vault.
+- Resources are encrypted on the test side with `@password-manager/crypto/client`
+  (pm-v1 derivation + ADR-010 resource secrets), exactly as the Web UI does, so Reveal
+  decrypts a real ADR-010 ciphertext.
+- Under Node, argon2-browser is loaded through its `loadArgon2WasmModule` hook
+  (`support/argon2-node.ts`), the same approach as the crypto unit tests.
+
+## Evidence (criterion 3)
+
+Configured once in `playwright.config.ts` for every project, so the QA-002 sub-cards get it
+without extra setup:
+
+- `trace: 'retain-on-failure'` → `test-results/<test>/trace.zip`
+- `screenshot: 'only-on-failure'`, `video: 'retain-on-failure'`
+- HTML report in `playwright-report/`, JSON report in `test-results/report.json`
+- the CI `e2e` job uploads `playwright-report/` and `test-results/` with `if: always()`
+  (14-day retention), so a failing run keeps its report.
+
+Traces and videos of a failed test contain the synthetic per-run values typed or revealed
+during it (master password, seeded secret). They are valid only against the ephemeral
+E2E database, which is deleted when the run ends; never commit them.
+
+## Writing a new spec
+
+```ts
+import { test, expect } from './support/fixtures';
+import { syntheticName } from './support/synthetic';
+
+test('my flow', async ({ page, ui, seed }) => {
+  const session = await seed.seedAccount(); // register + unlock through the API
+  const resource = await seed.createResource(session, { name: syntheticName('demo') });
+  await page.goto('/login');
+  await ui.signIn(page, session.account);
+  await expect(ui.vaultRow(page, resource.name)).toBeVisible();
+});
+```
+
+- Reach authenticated screens with `ui.navigateInApp(page, path)`, never `page.goto`: a
+  reload drops the in-memory session (SEC-001).
+- Unlocks run Argon2id in the browser; use `DERIVATION_TIMEOUT_MS` for waits that follow
+  one.
+
+## Run
+
+```bash
+pnpm test:e2e:install                     # once: browser binaries
+pnpm exec playwright test --project=web-chromium
+pnpm test:e2e                             # whole matrix: engine checks + web flows × 3 engines
+pnpm test:e2e:report                      # open the last HTML report
+```
