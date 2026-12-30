@@ -1,0 +1,93 @@
+M1 no rollback on API error: exit=1 | Tests  11 failed | 25 passed (36) -> KILLED
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 400 (http): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 403 (http): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 404 (http): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 409 (http): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 500 (http): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 0 (network): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > 200 (envelope): drops the overlay, refetches, and leaves a notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > a 401 after a refused refresh (session ended) rolls back but leaves no notice
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > an older edit that fails while a newer one is pending drops only its own fields
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > 403: the old name comes back and an alert says why, with a link to edit again
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > no reply: rolled back and refetched; the alert does not claim it was not saved
+M2 vault list ignores the optimistic overlay: exit=1 | Tests  14 failed | 1 passed (15) -> KILLED
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > is back on the vault with the new name before the PATCH answers; confirmed, it stays
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > a refetch of the list during the save does not wipe the optimistic value
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > the detail window shows the pending name too
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > 403: the old name comes back and an alert says why, with a link to edit again
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > no reply: rolled back and refetched; the alert does not claim it was not saved
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > 404: says the resource is gone, with no edit-again link; Dismiss removes the alert
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — accessibility > has no axe violations with a row being saved, then with a rollback notice
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — secret handling (SEC-001, AR-2) > locking the vault drops the pending overlay and the notices
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH 403: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH 500: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH network: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH 403: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH 500: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH network: no notice and no overlay survive into the next session
+M3 form waits for the PATCH before leaving (not optimistic): exit=1 | Tests  14 failed | 1 passed (15) -> KILLED
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > is back on the vault with the new name before the PATCH answers; confirmed, it stays
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > a refetch of the list during the save does not wipe the optimistic value
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — apply and confirm > the detail window shows the pending name too
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > 403: the old name comes back and an alert says why, with a link to edit again
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > no reply: rolled back and refetched; the alert does not claim it was not saved
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — rollback on API error > 404: says the resource is gone, with no edit-again link; Dismiss removes the alert
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — secret handling (SEC-001, AR-2) > a password change is encrypted on the form; the plaintext reaches no storage, cache or overlay
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — secret handling (SEC-001, AR-2) > locking the vault drops the pending overlay and the notices
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH 403: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH 500: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH network: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH 403: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH 500: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH network: no notice and no overlay survive into the next session
+M4 session clear keeps overlay and notices: exit=1 | Tests  7 failed | 8 passed (15) -> KILLED
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — secret handling (SEC-001, AR-2) > locking the vault drops the pending overlay and the notices
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH 403: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH 500: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH network: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH 403: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH 500: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH network: no notice and no overlay survive into the next session
+M5 store keeps the raw patch (no allow-list): exit=1 | Tests  1 failed | 13 passed (14) -> KILLED
+   - src/stores/resourceSaveStore.test.ts > useResourceSaveStore — pending edits > begin() stores a sanitized patch only
+M6 settle ignores the edit token (drops every in-flight edit): exit=1 | Tests  6 failed | 29 passed (35) -> KILLED
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > the rollback of an older edit leaves a newer one in place
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > an older edit that fails while a newer one is pending drops only its own fields
+   - src/stores/resourceSaveStore.test.ts > useResourceSaveStore — pending edits > a newer edit is not undone when an older one settles
+   - src/stores/resourceSaveStore.test.ts > useResourceSaveStore — pending edits > settle() drops only that edit’s own fields while another edit is in flight
+   - src/stores/resourceSaveStore.test.ts > useResourceSaveStore — pending edits > settling the newer edit first keeps the older edit’s fields shown
+   - src/stores/resourceSaveStore.test.ts > useResourceSaveStore — pending edits > settle() with an unknown token changes nothing
+M7 overlay dropped before the refetch on success: exit=1 | Tests  1 failed | 20 passed (21) -> KILLED
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — success > keeps the overlay until the refetch is done (no flash of the old values)
+M8 notice left after a 401 (session ended): exit=1 | Tests  1 failed | 20 passed (21) -> KILLED
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > a 401 after a refused refresh (session ended) rolls back but leaves no notice
+M9 NEGATIVE CONTROL: no session-generation guard (late answer after lock/sign-out): exit=1 | Tests  12 failed | 24 passed (36) -> KILLED
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > 403: discarded — no notice, no overlay, no refetch
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > 500: discarded — no notice, no overlay, no refetch
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > network: discarded — no notice, no overlay, no refetch
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > unexpected throw: discarded — no notice, no overlay, no refetch
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > success: discarded — no notice, no overlay, no refetch
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > an edit started in the next session is not touched by the old one
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH 403: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH 500: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH network: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH 403: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH 500: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH network: no notice and no overlay survive into the next session
+M10 reset() does not bump the generation: exit=1 | Tests  13 failed | 37 passed (50) -> KILLED
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > 403: discarded — no notice, no overlay, no refetch
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > 500: discarded — no notice, no overlay, no refetch
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > network: discarded — no notice, no overlay, no refetch
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > unexpected throw: discarded — no notice, no overlay, no refetch
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > success: discarded — no notice, no overlay, no refetch
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — the session ended before the answer (lock, sign-out, expiry) > an edit started in the next session is not touched by the old one
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH 403: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH 500: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > lock, then PATCH network: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH 403: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH 500: no notice and no overlay survive into the next session
+   - src/pages/VaultPage.optimistic.test.tsx > optimistic edit — a failure that lands after the session ended > sign-out, then PATCH network: no notice and no overlay survive into the next session
+   - src/stores/resourceSaveStore.test.ts > useResourceSaveStore — notices > reset() bumps the session generation (late answers of the ended session are ignored)
+M11 a failed older edit keeps its fields while a newer one is pending (pre-fix settle): exit=1 | Tests  2 failed | 33 passed (35) -> KILLED
+   - src/api/optimisticEdit.test.ts > startOptimisticEdit — rollback on API error > an older edit that fails while a newer one is pending drops only its own fields
+   - src/stores/resourceSaveStore.test.ts > useResourceSaveStore — pending edits > settle() drops only that edit’s own fields while another edit is in flight

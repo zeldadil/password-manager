@@ -26,6 +26,7 @@ import {
   createResource,
   isResourceId,
   listAll,
+  prepareResourceUpdate,
   toCreateBody,
   updateResource,
   type ResourceClient,
@@ -397,6 +398,40 @@ describe('updateResource', () => {
       password: PW,
       notes: 'kept as-is',
     })
+  })
+
+  it('prepareResourceUpdate builds the body (GET + re-encrypt) without sending the PATCH', async () => {
+    const stored = await encryptResourceSecret(vaultKey, ID_A, { v: 1, password: 'old-pw-1' })
+    const { client, calls } = fakeClient([
+      () =>
+        dto(ID_A, {
+          secretCiphertext: stored.ciphertext,
+          secretIv: stored.iv,
+          secretTag: stored.tag,
+        }),
+    ])
+    const prepared = await prepareResourceUpdate(
+      client,
+      vaultKey,
+      ID_A,
+      values(),
+      values({ name: 'GitLab' }),
+      PW,
+    )
+    expect(calls.map((c) => c.method)).toEqual(['get'])
+    expect(prepared?.metadata).toEqual({ name: 'GitLab' })
+    expect(Object.keys(prepared?.body ?? {}).sort()).toEqual([
+      'name',
+      'secretCiphertext',
+      'secretIv',
+      'secretTag',
+    ])
+    expect(JSON.stringify(prepared)).not.toContain(PW)
+  })
+
+  it('prepareResourceUpdate returns null when nothing changed', async () => {
+    const { client } = fakeClient([])
+    expect(await prepareResourceUpdate(client, vaultKey, ID_A, values(), values(), '')).toBeNull()
   })
 
   it('refuses to overwrite a secret it cannot decrypt, and sends no PATCH', async () => {

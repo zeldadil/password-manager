@@ -15,11 +15,16 @@
  * that a metadata-only edit and a password change are both accepted (no IV
  * reuse) and decrypt to what the user typed.
  *
+ * FE-003i (t_c7258993): edits are optimistic. With the PATCH held before it
+ * reaches the server, the vault already shows the new name; the real server
+ * then commits it, or rejects it (a tag deleted while the form was open → 400)
+ * and the vault rolls back to the stored name with a notice.
+ *
  * AR-4: synthetic data only (example.test identities, generated passwords).
  */
 
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
-import { configure, render, screen, waitFor } from '@testing-library/react';
+import { act, configure, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -38,6 +43,7 @@ import { decryptResourceSecret } from '../../../packages/crypto/src/client-deriv
 import { buildRoutes } from '../../../apps/web/src/routes';
 import { useSession, type SessionContextValue } from '../../../apps/web/src/auth/SessionProvider';
 import { FORM_MESSAGES } from '../../../apps/web/src/components/ResourceForm';
+import { EDIT_MESSAGES } from '../../../apps/web/src/api/optimisticEdit';
 import { createQueryClient } from '../../../apps/web/src/queryClient';
 import {
   derivedAccount,
@@ -98,6 +104,15 @@ interface WireRecord {
 let wire: WireRecord[] = [];
 /** When set, the next matching request reaches the server but its reply is lost. */
 let loseNextReply: ((method: string, url: string) => boolean) | null = null;
+/** When set, the next matching request waits for `gate` before reaching the server. */
+let holdNext: { match: (method: string, url: string) => boolean; gate: Promise<void> } | null = null;
+
+/** Hold the next matching request; returns the function that lets it through. */
+function hold(match: (method: string, url: string) => boolean): () => void {
+  let release!: () => void;
+  holdNext = { match, gate: new Promise<void>((resolve) => (release = resolve)) };
+  return release;
+}
 
 function stubFetchForServer() {
   return vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -105,6 +120,11 @@ function stubFetchForServer() {
     const method = (init?.method ?? 'GET').toUpperCase();
     const body = typeof init?.body === 'string' ? init.body : '';
     const headers = init?.headers ? Object.fromEntries(new Headers(init.headers)) : {};
+    if (holdNext?.match(method, urlStr)) {
+      const gate = holdNext.gate;
+      holdNext = null;
+      await gate; // the request has not reached the server yet
+    }
     const res = await serverInstance.inject({
       method: method as 'GET' | 'POST' | 'PATCH',
       url: urlStr,
@@ -125,7 +145,7 @@ function stubFetchForServer() {
 }
 
 /** Direct API call with the session's token (setup and verification only). */
-async function api<T>(method: 'GET' | 'POST', url: string, payload?: unknown): Promise<{ status: number; body: T }> {
+async function api<T>(method: 'GET' | 'POST' | 'DELETE', url: string, payload?: unknown): Promise<{ status: number; body: T }> {
   const res = await serverInstance.inject({
     method,
     url,
@@ -189,6 +209,7 @@ function renderApp(initialPath: string) {
 beforeEach(() => {
   wire = [];
   loseNextReply = null;
+  holdNext = null;
   probe.session = null;
   localStorage.clear();
   sessionStorage.clear();
@@ -346,6 +367,8 @@ describe('FE-003e: resource form against the real API', () => {
       wire = [];
       await user.click(screen.getByRole('button', { name: 'Save changes' }));
       await screen.findByRole('heading', { name: 'Vault', level: 1 });
+      // FE-003i: the vault is shown before the PATCH settles; wait for it.
+      await waitFor(() => expect(wire.find((r) => r.method === 'PATCH')).toBeDefined());
       const patch1 = wire.find((r) => r.method === 'PATCH')!;
       expect(patch1.status).toBe(200);
       expect(JSON.parse(patch1.body)).toEqual({ name: 'Bank (joint)' });
@@ -359,6 +382,7 @@ describe('FE-003e: resource form against the real API', () => {
       wire = [];
       await user.click(screen.getByRole('button', { name: 'Save changes' }));
       await screen.findByRole('heading', { name: 'Vault', level: 1 });
+      await waitFor(() => expect(wire.find((r) => r.method === 'PATCH')).toBeDefined());
       const patch2 = wire.find((r) => r.method === 'PATCH')!;
       expect(patch2.status).toBe(200);
       expectWireFreeOf(EDITED_PW, TYPED_PW);
@@ -371,6 +395,70 @@ describe('FE-003e: resource form against the real API', () => {
         password: EDITED_PW,
       });
       await waitFor(() => expect(localStorage.length + sessionStorage.length).toBe(0));
+    },
+    SLOW,
+  );
+
+  it(
+    'FE-003i: an edit shows on the vault before the server has it; the real server commits it',
+    async () => {
+      const user = userEvent.setup();
+      const router = renderApp('/login');
+      await signIn(user);
+      const bank = (await listResources()).find((r) => r.name === 'Bank (joint)')!;
+
+      await router.navigate(`/resources/${bank.id}`);
+      const name = await screen.findByDisplayValue('Bank (joint)');
+      await user.clear(name);
+      await user.type(name, 'Bank (shared)');
+      wire = [];
+      const release = hold((method) => method === 'PATCH');
+      await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+      // The PATCH has not reached the server, yet the vault shows the new name.
+      expect(await screen.findByRole('link', { name: 'Open Bank (shared)' })).toBeInTheDocument();
+      expect(screen.getByText('Saving…')).toBeInTheDocument();
+      expect((await api<ResourceWire>('GET', `/api/v1/resources/${bank.id}`)).body.name).toBe('Bank (joint)');
+
+      await act(async () => release());
+      await waitFor(() => expect(screen.queryByText('Saving…')).toBeNull());
+      expect(screen.getByRole('link', { name: 'Open Bank (shared)' })).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect((await api<ResourceWire>('GET', `/api/v1/resources/${bank.id}`)).body.name).toBe('Bank (shared)');
+    },
+    SLOW,
+  );
+
+  it(
+    'FE-003i: the real server rejects an edit (tag deleted meanwhile): rolled back, with a notice',
+    async () => {
+      const user = userEvent.setup();
+      const router = renderApp('/login');
+      await signIn(user);
+      const bank = (await listResources()).find((r) => r.name === 'Bank (shared)')!;
+      const tags = (await api<{ data: Array<{ id: string; name: string }> }>('GET', '/api/v1/tags')).body.data;
+      const twoFa = tags.find((t) => t.name === '2fa')!;
+
+      await router.navigate(`/resources/${bank.id}`);
+      const name = await screen.findByDisplayValue('Bank (shared)');
+      await user.clear(name);
+      await user.type(name, 'Bank (closed)');
+      await user.click(await screen.findByRole('checkbox', { name: '2fa' }));
+      // Someone deletes the tag while the form is open.
+      expect((await api('DELETE', `/api/v1/tags/${twoFa.id}`)).status).toBe(200);
+
+      wire = [];
+      const release = hold((method) => method === 'PATCH');
+      await user.click(screen.getByRole('button', { name: 'Save changes' }));
+      expect(await screen.findByRole('link', { name: 'Open Bank (closed)' })).toBeInTheDocument();
+
+      await act(async () => release());
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent(EDIT_MESSAGES.rejected('Bank (shared)'));
+      expect(wire.find((r) => r.method === 'PATCH')!.status).toBe(400);
+      expect(await screen.findByRole('link', { name: 'Open Bank (shared)' })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Open Bank (closed)' })).toBeNull();
+      expect((await api<ResourceWire>('GET', `/api/v1/resources/${bank.id}`)).body.name).toBe('Bank (shared)');
     },
     SLOW,
   );

@@ -230,21 +230,33 @@ export async function createResource(
 
 // ── Update ───────────────────────────────────────────────────────────────────
 
+/** A ready-to-send PATCH: the full body, and its metadata part alone. */
+export interface PreparedUpdate {
+  /** Metadata fields + (password change) the freshly sealed secret triple. */
+  body: Record<string, unknown>
+  /** The changed metadata only: what an optimistic UI may show (no secret). */
+  metadata: ResourceMetadataBody
+}
+
 /**
- * PATCH the changed metadata. With a non-empty `newPassword`, the stored
- * secret is fetched and decrypted now, the password replaced (other keys kept)
- * and the payload re-encrypted with a fresh IV under the same id. Returns null
- * when there is nothing to send.
+ * Build the PATCH body for an edit, without sending it. With a non-empty
+ * `newPassword`, the stored secret is fetched and decrypted now, the password
+ * replaced (other keys kept) and the payload re-encrypted with a fresh IV under
+ * the same id. Returns null when there is nothing to send.
+ *
+ * Split from the send (FE-003i) so the plaintext password is only needed while
+ * the form is still on screen; the PATCH itself carries ciphertext only.
  */
-export async function updateResource(
-  client: ResourceClient,
+export async function prepareResourceUpdate(
+  client: Pick<ResourceClient, 'get'>,
   vaultKey: CryptoKey | null,
   id: string,
   initial: ResourceFormValues,
   current: ResourceFormValues,
   newPassword: string,
-): Promise<ResourceDto | null> {
-  const body: Record<string, unknown> = { ...buildMetadataPatch(initial, current) }
+): Promise<PreparedUpdate | null> {
+  const metadata = buildMetadataPatch(initial, current)
+  const body: Record<string, unknown> = { ...metadata }
   if (newPassword !== '') {
     // A metadata-only edit needs no key; a password change does.
     if (!vaultKey) throw new Error('vault key required')
@@ -257,5 +269,31 @@ export async function updateResource(
     Object.assign(body, await seal(vaultKey, id, { ...payload, v: 1, password: newPassword }))
   }
   if (Object.keys(body).length === 0) return null
-  return client.patch<ResourceDto>(resourcePath(id), body)
+  return { body, metadata }
+}
+
+/** Send a body built by {@link prepareResourceUpdate}. */
+export function sendResourceUpdate(
+  client: Pick<ResourceClient, 'patch'>,
+  id: string,
+  prepared: PreparedUpdate,
+): Promise<ResourceDto> {
+  return client.patch<ResourceDto>(resourcePath(id), prepared.body)
+}
+
+/**
+ * PATCH the changed metadata (and, with a non-empty `newPassword`, the
+ * re-encrypted secret): {@link prepareResourceUpdate} then send. Returns null
+ * when there is nothing to send.
+ */
+export async function updateResource(
+  client: ResourceClient,
+  vaultKey: CryptoKey | null,
+  id: string,
+  initial: ResourceFormValues,
+  current: ResourceFormValues,
+  newPassword: string,
+): Promise<ResourceDto | null> {
+  const prepared = await prepareResourceUpdate(client, vaultKey, id, initial, current, newPassword)
+  return prepared ? sendResourceUpdate(client, id, prepared) : null
 }
