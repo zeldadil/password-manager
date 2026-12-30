@@ -79,6 +79,8 @@ test.describe('route coverage — the browser sweep is tied to the route table',
 
 test.describe('axe-core in the browser — full default rule set + target-size', () => {
   test('pre-auth routes and guards (dark theme)', async ({ page }, info) => {
+    // 5 states × 3 axe runs; 8–14 s on CI, over 30 s on a loaded host.
+    test.setTimeout(120_000);
     const records: RouteRecord[] = [];
     try {
       for (const { path, resolved } of PRE_AUTH) {
