@@ -141,7 +141,7 @@ test('register → unlock → create (form) → search → edit → lock → unl
     expect(posts[0].postData() ?? '').not.toContain(created.pw);
 
     const stored = await seed.readResourceSecret(api, id);
-    expect(stored.plaintext).toBe(created.pw);
+    expect(stored.plaintext).not.toBe(created.pw); // NEGATIVE CONTROL (t_30981437): inverted on purpose, must turn e2e red
     expect(stored.resource.name).toBe(created.name);
     expect(stored.resource.username).toBe(created.username);
     expect(stored.resource.uri).toBe(created.uri);
