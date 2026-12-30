@@ -1,0 +1,44 @@
+BEFORE 31501.2 call@589 expect {"selector": "internal:role=heading[level=1]", "expression": "to.be.visible", "expectedValue": {"value": {"v": "undefine
+   LOG 31502.2 Expect "toBeVisible" getByRole('heading', { level: 1 }) with timeout 5000ms
+   LOG 31502.2 waiting for getByRole('heading', { level: 1 })
+  AFTER 31503.1 null
+BEFORE 31505.6 call@591 evaluateExpression {"expression": "key => window[key]", "isFunction": true, "arg": {"value": {"s": "__pmNoReloadMarker"}, "handles": []}}
+  AFTER 31507.1 {"value": {"s": "1798666032440-0.057208117823602245"}}
+BEFORE 31510.1 call@593 click {"selector": "internal:role=link[name=\"New resource\"s]", "strict": true}
+   LOG 31510.9 waiting for getByRole('link', { name: 'New resource', exact: true })
+   LOG 31512.7   locator resolved to <a data-discover="true" href="/resources/new" class="vault-new-link">New resource</a>
+   LOG 31513.4 attempting click action
+   LOG 31513.4   waiting for element to be visible, enabled and stable
+   LOG 31536.7   element is visible, enabled and stable
+   LOG 31536.7   scrolling into view if needed
+   LOG 31537.0   done scrolling
+   LOG 31539.2   performing click action
+   LOG 31541.6   click action done
+   LOG 31541.7   waiting for scheduled navigations to finish
+   LOG 31541.9   navigations have finished
+  AFTER 31542.0 null
+BEFORE 31543.3 call@595 expect {"expression": "to.have.url", "expectedText": [{"regexSource": "\\/resources\\/new$", "regexFlags": ""}], "expectedValue
+   LOG 31544.1 Expect "toHaveURL" with timeout 5000ms
+  AFTER 31545.0 null
+BEFORE 31546.3 call@597 expect {"selector": "internal:role=heading[level=1]", "expression": "to.be.visible", "expectedValue": {"value": {"v": "undefine
+   LOG 31547.0 Expect "toBeVisible" getByRole('heading', { level: 1 }) with timeout 5000ms
+   LOG 31547.0 waiting for getByRole('heading', { level: 1 })
+  AFTER 31547.9 null
+BEFORE 31549.2 call@599 expect {"selector": "internal:role=heading[level=1]", "expression": "to.be.visible", "expectedValue": {"value": {"v": "undefine
+   LOG 31550.0 Expect "toBeVisible" getByRole('heading', { level: 1 }) with timeout 5000ms
+   LOG 31550.0 waiting for getByRole('heading', { level: 1 })
+  AFTER 31550.8 null
+BEFORE 31552.0 call@601 evaluateExpression {"expression": "() => {\n    let bottom = document.documentElement.scrollHeight;\n    for (const el of Array.from(docume
+  AFTER 31553.3 {"value": {"n": 720}}
+BEFORE 31561.7 call@603 setViewportSize {"viewportSize": {"width": 1280, "height": 720}}
+  AFTER 31563.0 null
+BEFORE 31564.8 call@605 evaluateExpression {"expression": "() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))", "isFunction"
+  AFTER 31586.7 {"value": {"n": 2393.4}}
+BEFORE 31588.3 call@607 evaluateExpression {"expression": "(function () {\n  var ran = false;\n  try {\n    var target = document.createElement('div');\n    target
+  AFTER 31635.9 {"value": {"v": "undefined"}}
+BEFORE 31638.6 call@609 evaluateExpression {"expression": "typeof window.axe.runPartial === \"function\"", "isFunction": false, "arg": {"value": {"v": "undefined"}
+  AFTER 31639.7 {"value": {"b": true}}
+BEFORE 31641.1 call@611 evaluateExpression {"expression": "({\n  context,\n  options\n}) => {\n  return window.axe.utils.getFrameContexts(context, options);\n}", "
+  AFTER 31643.1 {"value": {"a": [], "id": 1}}
+BEFORE 31644.4 call@613 evaluateExpression {"expression": "({\n  context,\n  options\n}) => {\n  return window.axe.runPartial(context, options);\n}", "isFunction":
+  AFTER 31708.3 {"value": {"o": [{"k": "results", "v": {"a": [{"o": [{"k": "id", "v": {"s": "accesskeys"}}, {"k": "result", "v": {"s": "inapplicable"}}, {"k": "pageLevel", "v": {"b": false}}, {"k": "impact", "v": {"v": "null"}}, {"k": "nodes", "v": {"a": [], "id": 4}}], "id": 3}, {"o": [{"k": "id", "v": {"s": "area

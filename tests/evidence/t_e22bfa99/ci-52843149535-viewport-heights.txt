@@ -1,0 +1,13 @@
+web-chromium retry 0 dark page vh= 720 inc= ['color-contrast']
+web-chromium retry 0 light page vh= 982 inc= []
+web-firefox retry 0 dark page vh= 982 inc= []
+web-firefox retry 0 light page vh= 978 inc= []
+web-webkit retry 0 dark page vh= 1001 inc= []
+web-webkit retry 0 light page vh= 998 inc= []
+--- attempt 2 (rerun, green)
+web-chromium retry 0 dark page vh= 1009 inc= []
+web-chromium retry 0 light page vh= 1009 inc= []
+web-firefox retry 0 dark page vh= 982 inc= []
+web-firefox retry 0 light page vh= 978 inc= []
+web-webkit retry 0 dark page vh= 1001 inc= []
+web-webkit retry 0 light page vh= 998 inc= []
