@@ -10,12 +10,13 @@
  * `window.__qaPerf`:
  *   - `submits`  — `performance.now()` of every form submit (start of an unlock);
  *   - `inputs`   — every `input` event on the vault search box, with its value;
+ *   - `fetches`  — every `fetch()` call of the page (URL, call time);
  *   - `frames`   — a snapshot of the vault list after each DOM mutation batch,
  *                  stamped twice: when the mutation was observed (`dom`) and at
  *                  the next animation frame (`paint`, the frame that shows it).
- * Network timings come from `performance.getEntriesByType('resource')`: the app
+ * Response timings come from `performance.getEntriesByType('resource')`: the app
  * and the API share one origin (vite preview proxy), so every entry carries the
- * full start/response timings.
+ * full timings.
  */
 
 import type { Page } from '@playwright/test';
@@ -45,6 +46,8 @@ export interface ResourceEntry {
 export interface PerfSnapshot {
   submits: number[];
   inputs: Array<{ t: number; value: string }>;
+  /** Every `fetch()` call the page made: absolute URL and call time. */
+  fetches: Array<{ url: string; t: number }>;
   frames: VaultFrame[];
   resources: ResourceEntry[];
 }
@@ -64,11 +67,24 @@ export async function installPerfProbe(page: Page): Promise<void> {
     const state = {
       submits: [] as number[],
       inputs: [] as Array<{ t: number; value: string }>,
+      fetches: [] as Array<{ url: string; t: number }>,
       frames: [] as Frame[],
     };
     (window as unknown as { __qaPerf: typeof state }).__qaPerf = state;
     // Keep every Resource Timing entry (the default buffer holds 250).
     performance.setResourceTimingBufferSize?.(5000);
+
+    // The moment the app *calls* fetch (apps/web/src/api/client.ts resolves
+    // `globalThis.fetch` at call time, so this wrapper sees every API call).
+    // Resource Timing's `startTime` is not a substitute: in WebKit it starts
+    // after a Playwright route handler has run, so a delay injected there
+    // (the search control below) would be invisible to it.
+    const nativeFetch = window.fetch;
+    window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      state.fetches.push({ url: new URL(url, location.href).href, t: performance.now() });
+      return nativeFetch.call(this, input, init);
+    };
 
     document.addEventListener('submit', () => state.submits.push(performance.now()), true);
     document.addEventListener(

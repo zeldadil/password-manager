@@ -10,11 +10,11 @@
  *
  * What is measured — and what is deliberately not
  * ------------------------------------------------
- * Every number is read from the page's own clock (support/perf.ts): Resource
- * Timing for the requests, DOM event timestamps for the keystrokes, and the
- * animation frame after the DOM mutation for "shown on screen". The test
- * runner's wall clock is never used, so Playwright's Node↔browser round trips are
- * not part of any budget.
+ * Every number is read from the page's own clock (support/perf.ts): the app's
+ * `fetch()` calls and Resource Timing for the requests, DOM event timestamps for
+ * the keystrokes, and the animation frame after the DOM mutation for "shown on
+ * screen". The test runner's wall clock is never used, so Playwright's
+ * Node↔browser round trips are not part of any budget.
  *
  * Vault load starts at the end of the `POST /auth/unlock` response and ends at
  * the first painted frame where all 100 seeded rows are listed with their
@@ -26,9 +26,9 @@
  * `unlockRttMs`) but are a different operation with its own budget (ADR-009
  * #937). Folding them in would measure the 2 s budget on the wrong operation.
  *
- * The search budget starts when the debounced request leaves the page (the
- * debounce has fired) and ends at the painted frame that shows the matching
- * rows and count. The debounce window itself (last keystroke → request) is
+ * The search budget starts when the app calls `fetch()` for the debounced term
+ * (the debounce has fired) and ends at the painted frame that shows the matching
+ * rows and count. The debounce window itself (last keystroke → that call) is
  * measured and recorded (`debounceWindowMs`); see the README section for why it
  * is reported rather than held to 100 ms.
  *
@@ -215,19 +215,17 @@ async function measureSearch(page: Page, term: string, size: number): Promise<Se
   const first = typed[0];
   const lastKey = lastOf(typed);
   expect(lastKey?.value, 'last input event carries the full term').toBe(term);
-  // Any search request (any term) sent since the burst began.
-  const searchRequests = perf.resources.filter(
-    (r) => r.startTime >= first.t && new URL(r.name).searchParams.has('filter[search]'),
-  );
-  const request = searchRequests.find((r) => isSearchPath(r.name, term) && r.startTime >= lastKey!.t);
-  expect(request, `GET /api/v1/resources?filter[search]=${term} sent after the last keystroke`).toBeDefined();
-  const shown = perf.frames.find((f) => f.dom >= request!.startTime && matches(f) && f.paint !== null);
+  // Every search call (any term) the app made since the burst began.
+  const searchCalls = perf.fetches.filter((r) => r.t >= first.t && new URL(r.url).searchParams.has('filter[search]'));
+  const request = searchCalls.find((r) => isSearchPath(r.url, term) && r.t >= lastKey!.t);
+  expect(request, `GET /api/v1/resources?filter[search]=${term} called after the last keystroke`).toBeDefined();
+  const shown = perf.frames.find((f) => f.dom >= request!.t && matches(f) && f.paint !== null);
   expect(shown, 'matching frame recorded after the request').toBeDefined();
   return {
     term,
-    requests: searchRequests.length,
-    debounceWindowMs: round(request!.startTime - lastKey!.t),
-    searchMs: round(shown!.paint! - request!.startTime),
+    requests: searchCalls.length,
+    debounceWindowMs: round(request!.t - lastKey!.t),
+    searchMs: round(shown!.paint! - request!.t),
     totalMs: round(shown!.paint! - lastKey!.t),
   };
 }
