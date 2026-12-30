@@ -1,0 +1,144 @@
+M1 KILLED   — trustProxy forced to true (trust any XFF) — Tests 5 failed | 69 passed (74)
+           × an IP/CIDR list is accepted and reaches Fastify trustProxy 274ms
+           × TRUST_PROXY unset: 20 calls with 20 different forged XFF, the 21st (another XFF) → 429 88ms
+           × TRUST_PROXY set but the socket is not a listed proxy: forged XFF still ignored 98ms
+           × leftmost entries vary on every call, the rightmost client is fixed → 21st call 429 82ms
+           × a fixed leftmost value never becomes the key: different real clients behind it are not merged 74ms
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC1: TRUST_PROXY is validated at startup > an IP/CIDR list is accepted and reaches Fastify trustProxy
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (a): a forged X-Forwarded-For from an unlisted socket is ignored > TRUST_PROXY unset: 20 calls with 20 different forged XFF, the 21st (another XFF) → 429
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (a): a forged X-Forwarded-For from an unlisted socket is ignored > TRUST_PROXY set but the socket is not a listed proxy: forged XFF still ignored
+M2 KILLED   — TRUST_PROXY ignored (trustProxy always false) — Tests 6 failed | 68 passed (74)
+           × an IP/CIDR list is accepted and reaches Fastify trustProxy 276ms
+           × client A: calls 1..20 → 200, 21st → 429; client B through the same proxy → 200 81ms
+           × behind a listed proxy: 20 calls from 2001:db8:1:2::1, the 21st from 2001:db8:1:2:ffff::9 → 429 90ms
+           × behind a listed proxy, mapped XFF clients also keep one bucket each 82ms
+           × leftmost entries vary on every call, the rightmost client is fixed → 21st call 429 80ms
+           × a fixed leftmost value never becomes the key: different real clients behind it are not merged 99ms
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC1: TRUST_PROXY is validated at startup > an IP/CIDR list is accepted and reaches Fastify trustProxy
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (b): behind a listed proxy, two XFF clients have two buckets > client A: calls 1..20 → 200, 21st → 429; client B through the same proxy → 200
+M3 KILLED   — hop count 1 instead of the allow-list — Tests 6 failed | 68 passed (74)
+           × an IP/CIDR list is accepted and reaches Fastify trustProxy 261ms
+           × client A: calls 1..20 → 200, 21st → 429; client B through the same proxy → 200 80ms
+           × behind a listed proxy: 20 calls from 2001:db8:1:2::1, the 21st from 2001:db8:1:2:ffff::9 → 429 87ms
+           × behind a listed proxy, mapped XFF clients also keep one bucket each 77ms
+           × leftmost entries vary on every call, the rightmost client is fixed → 21st call 429 72ms
+           × a fixed leftmost value never becomes the key: different real clients behind it are not merged 78ms
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC1: TRUST_PROXY is validated at startup > an IP/CIDR list is accepted and reaches Fastify trustProxy
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (b): behind a listed proxy, two XFF clients have two buckets > client A: calls 1..20 → 200, 21st → 429; client B through the same proxy → 200
+M4 KILLED   — limiter keyed on raw request.ip (no rateLimitKey) — Tests 3 failed | 71 passed (74)
+           × behind a listed proxy: 20 calls from 2001:db8:1:2::1, the 21st from 2001:db8:1:2:ffff::9 → 429 82ms
+           × direct IPv6 sockets (no proxy): same /64 shares, another /64 does not 76ms
+           × the mapped and the plain form of one IPv4 address share a bucket 74ms
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (c): two IPv6 addresses of one /64 share a bucket > behind a listed proxy: 20 calls from 2001:db8:1:2::1, the 21st from 2001:db8:1:2:ffff::9 → 429
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (c): two IPv6 addresses of one /64 share a bucket > direct IPv6 sockets (no proxy): same /64 shares, another /64 does not
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (d): IPv4 clients seen as ::ffff:… keep one bucket each > the mapped and the plain form of one IPv4 address share a bucket
+M5 KILLED   — limiter keyed on the LEFTMOST X-Forwarded-For entry — Tests 4 failed | 70 passed (74)
+           × TRUST_PROXY unset: 20 calls with 20 different forged XFF, the 21st (another XFF) → 429 112ms
+           × TRUST_PROXY set but the socket is not a listed proxy: forged XFF still ignored 114ms
+           × leftmost entries vary on every call, the rightmost client is fixed → 21st call 429 83ms
+           × a fixed leftmost value never becomes the key: different real clients behind it are not merged 84ms
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (a): a forged X-Forwarded-For from an unlisted socket is ignored > TRUST_PROXY unset: 20 calls with 20 different forged XFF, the 21st (another XFF) → 429
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (a): a forged X-Forwarded-For from an unlisted socket is ignored > TRUST_PROXY set but the socket is not a listed proxy: forged XFF still ignored
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (e): multi-entry XFF — the rightmost non-listed entry is the key > leftmost entries vary on every call, the rightmost client is fixed → 21st call 429
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (e): multi-entry XFF — the rightmost non-listed entry is the key > a fixed leftmost value never becomes the key: different real clients behind it are not merged
+M6 KILLED   — no IPv4-mapped conversion (mapped falls into the /64 rule) — Tests 9 failed | 65 passed (74)
+           × 20 calls from ::ffff:198.51.100.21, 21st → 429; ::ffff:198.51.100.22 → 200 84ms
+           × the mapped and the plain form of one IPv4 address share a bucket 77ms
+           × behind a listed proxy, mapped XFF clients also keep one bucket each 77ms
+           × IPv4-mapped ::ffff:198.51.100.7 → its IPv4 form 198.51.100.7 7ms
+           × IPv4-mapped ::FFFF:198.51.100.7 → its IPv4 form 198.51.100.7 1ms
+           × IPv4-mapped ::ffff:c633:6407 → its IPv4 form 198.51.100.7 1ms
+           × IPv4-mapped 0:0:0:0:0:ffff:c633:6407 → its IPv4 form 198.51.100.7 1ms
+           × IPv4-mapped ::ffff:0.0.0.1 → its IPv4 form 0.0.0.1 1ms
+M7 KILLED   — IPv4-mapped keyed as the raw string — Tests 6 failed | 68 passed (74)
+           × the mapped and the plain form of one IPv4 address share a bucket 91ms
+           × IPv4-mapped ::ffff:198.51.100.7 → its IPv4 form 198.51.100.7 6ms
+           × IPv4-mapped ::FFFF:198.51.100.7 → its IPv4 form 198.51.100.7 1ms
+           × IPv4-mapped ::ffff:c633:6407 → its IPv4 form 198.51.100.7 2ms
+           × IPv4-mapped 0:0:0:0:0:ffff:c633:6407 → its IPv4 form 198.51.100.7 1ms
+           × IPv4-mapped ::ffff:0.0.0.1 → its IPv4 form 0.0.0.1 1ms
+       FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC2: rateLimitKey (C §11) > IPv4-mapped ::ffff:198.51.100.7 → its IPv4 form 198.51.100.7
+       FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC2: rateLimitKey (C §11) > IPv4-mapped ::FFFF:198.51.100.7 → its IPv4 form 198.51.100.7
+M8 KILLED   — /48 instead of /64 — Tests 12 failed | 62 passed (74)
+           × behind a listed proxy: 20 calls from 2001:db8:1:2::1, the 21st from 2001:db8:1:2:ffff::9 → 429 110ms
+           × direct IPv6 sockets (no proxy): same /64 shares, another /64 does not 94ms
+           × native IPv6 2001:db8:1:2::1 → its /64 prefix 2001:db8:1:2::/64 6ms
+           × native IPv6 2001:db8:1:2:ffff:ffff:ffff:ffff → its /64 prefix 2001:db8:1:2::/64 1ms
+           × native IPv6 2001:0DB8:0001:0002:0000:0000:0000:0009 → its /64 prefix 2001:db8:1:2::/64 1ms
+           × native IPv6 2001:db8:1:2::192.0.2.1 → its /64 prefix 2001:db8:1:2::/64 1ms
+           × native IPv6 fe80::1%eth0 → its /64 prefix fe80:0:0:0::/64 1ms
+           × native IPv6 ::1 → its /64 prefix 0:0:0:0::/64 1ms
+M9 KILLED   — full address instead of /64 — Tests 11 failed | 63 passed (74)
+           × behind a listed proxy: 20 calls from 2001:db8:1:2::1, the 21st from 2001:db8:1:2:ffff::9 → 429 106ms
+           × direct IPv6 sockets (no proxy): same /64 shares, another /64 does not 127ms
+           × native IPv6 2001:db8:1:2::1 → its /64 prefix 2001:db8:1:2::/64 17ms
+           × native IPv6 2001:db8:1:2:ffff:ffff:ffff:ffff → its /64 prefix 2001:db8:1:2::/64 1ms
+           × native IPv6 2001:0DB8:0001:0002:0000:0000:0000:0009 → its /64 prefix 2001:db8:1:2::/64 1ms
+           × native IPv6 2001:db8:1:2::192.0.2.1 → its /64 prefix 2001:db8:1:2::/64 1ms
+           × native IPv6 fe80::1%eth0 → its /64 prefix fe80:0:0:0::/64 1ms
+           × native IPv6 ::1 → its /64 prefix 0:0:0:0::/64 1ms
+M10 KILLED   — 'true' accepted — Tests 5 failed | 69 passed (74)
+           × TRUST_PROXY="true" → createServer() refuses to start 23ms
+           × refuses "true" ('true') 9ms
+           × refuses "TRUE" ('true') 1ms
+           × refuses " True " ('true') 1ms
+           × refuses "203.0.113.10,true" ('true') 4ms
+       FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C §11) > refuses "true" ('true')
+       FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C §11) > refuses "203.0.113.10,true" ('true')
+       FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C §11) > refuses "TRUE" ('true')
+M11 KILLED   — hop counts accepted — Tests 6 failed | 68 passed (74)
+           × TRUST_PROXY="1" → createServer() refuses to start 14ms
+           × TRUST_PROXY="2" → createServer() refuses to start 2ms
+           × refuses "1" (hop count) 7ms
+           × refuses "2" (hop count) 1ms
+           × refuses " 10 " (hop count) 1ms
+           × refuses "203.0.113.10, 1" (hop count) 1ms
+       FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C §11) > refuses "1" (hop count)
+       FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C §11) > refuses "203.0.113.10, 1" (hop count)
+M12 KILLED   — invalid entries accepted (no IP/CIDR check) — Tests 10 failed | 64 passed (74)
+           × TRUST_PROXY="loopback" → createServer() refuses to start 62ms
+           × refuses "loopback" (not an IP address or CIDR range) 8ms
+           × refuses "false" (not an IP address or CIDR range) 1ms
+           × refuses "10.0.0.0/33" (not an IP address or CIDR range) 1ms
+           × refuses "2001:db8::/129" (not an IP address or CIDR range) 1ms
+           × refuses "10.0.0.0/255.0.0.0" (not an IP address or CIDR range) 1ms
+           × refuses "10.0.0.0/" (not an IP address or CIDR range) 1ms
+           × refuses "10.0.0/8" (not an IP address or CIDR range) 1ms
+M13 KILLED   — production warning removed — Tests 5 failed | 69 passed (74)
+           × production, TRUST_PROXY unset: exactly one warning, at startup, not repeated per request 84ms
+           × production, TRUST_PROXY empty: the warning appears only when production has no trusted proxy 62ms
+           × default logger (as src/index.ts): production, TRUST_PROXY unset → 1 warning(s) on stderr, not repeated per request 58ms
+           × default logger (as src/index.ts): production, TRUST_PROXY empty → 1 warning(s) on stderr, not repeated per request 60ms
+           × real entry point, production, TRUST_PROXY unset: the warning is printed exactly once 1140ms
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > production, TRUST_PROXY unset: exactly one warning, at startup, not repeated per request
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > production, TRUST_PROXY empty: the warning appears only when production has no trusted proxy
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > default logger (as src/index.ts): production, TRUST_PROXY unset → 1 warning(s) on stderr, not repeated per request
+M14 KILLED   — warning logged in every environment — Tests 3 failed | 71 passed (74)
+           × test, TRUST_PROXY unset: the warning appears only when production has no trusted proxy 74ms
+           × development, TRUST_PROXY unset: the warning appears only when production has no trusted proxy 56ms
+           × default logger (as src/index.ts): test, TRUST_PROXY unset → 0 warning(s) on stderr, not repeated per request 60ms
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > test, TRUST_PROXY unset: the warning appears only when production has no trusted proxy
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > development, TRUST_PROXY unset: the warning appears only when production has no trusted proxy
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > default logger (as src/index.ts): test, TRUST_PROXY unset → 0 warning(s) on stderr, not repeated per request
+M15 KILLED   — warning also logged on every prelogin request — Tests 1 failed | 73 passed (74)
+           × production, TRUST_PROXY unset: exactly one warning, at startup, not repeated per request 99ms
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > production, TRUST_PROXY unset: exactly one warning, at startup, not repeated per request
+M16 KILLED   — default path: no stderr fallback (warning only via the disabled logger) — Tests 3 failed | 71 passed (74)
+           × default logger (as src/index.ts): production, TRUST_PROXY unset → 1 warning(s) on stderr, not repeated per request 96ms
+           × default logger (as src/index.ts): production, TRUST_PROXY empty → 1 warning(s) on stderr, not repeated per request 59ms
+           × real entry point, production, TRUST_PROXY unset: the warning is printed exactly once 1291ms
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > default logger (as src/index.ts): production, TRUST_PROXY unset → 1 warning(s) on stderr, not repeated per request
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > default logger (as src/index.ts): production, TRUST_PROXY empty → 1 warning(s) on stderr, not repeated per request
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > real entry point, production, TRUST_PROXY unset: the warning is printed exactly once
+M17 KILLED   — logger set but the warning goes to stderr instead of the logger — Tests 2 failed | 72 passed (74)
+           × production, TRUST_PROXY unset: exactly one warning, at startup, not repeated per request 85ms
+           × production, TRUST_PROXY empty: the warning appears only when production has no trusted proxy 70ms
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > production, TRUST_PROXY unset: exactly one warning, at startup, not repeated per request
+       FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > production, TRUST_PROXY empty: the warning appears only when production has no trusted proxy
+M18 KILLED   — IPv4-mapped check without the h[4] === 0 conjunct — Tests 1 failed | 73 passed (74)
+           × native IPv6 ::1:ffff:c633:6407 → its /64 prefix 0:0:0:0::/64 14ms
+       FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC2: rateLimitKey (C §11) > native IPv6 ::1:ffff:c633:6407 → its /64 prefix 0:0:0:0::/64
+M19 KILLED   — IPv4-mapped check without the h[3] === 0 conjunct — Tests 1 failed | 73 passed (74)
+           × native IPv6 0:0:0:1:0:ffff:c633:6407 → its /64 prefix 0:0:0:1::/64 7ms
+       FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC2: rateLimitKey (C §11) > native IPv6 0:0:0:1:0:ffff:c633:6407 → its /64 prefix 0:0:0:1::/64
+src restored: identical to backup
