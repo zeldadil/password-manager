@@ -39,7 +39,10 @@
   gap: 8px;
 }
 
+/* The theme toggle had no rule and fell back to the browser's default button
+   colours: WebKit's dark-scheme default failed WCAG 1.4.3 (t_2a31a1f1). */
 .app-header__lock,
+.app-header__theme-toggle,
 .app-header__user-toggle {
   padding: 6px 12px;
   font: inherit;
@@ -203,6 +206,44 @@
 .app-sidebar li {
   padding: 4px 0;
   color: var(--foreground);
+}
+
+/* Sidebar buttons (t_2a31a1f1): token colours instead of the browser's default
+   button colours; at least 24×24 px (WCAG 2.5.8). */
+.tags-list__tag {
+  min-height: 24px;
+  padding: 2px 8px;
+  font: inherit;
+  text-align: left;
+  color: var(--foreground);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tags-list__tag:hover {
+  text-decoration: underline;
+}
+
+.tags-list__tag--active {
+  font-weight: 600;
+  background-color: var(--card);
+  border-color: var(--accent);
+}
+
+.folder-tree__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  color: var(--foreground);
+  background-color: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
 }
 
 /* --- Folder context menu --- */

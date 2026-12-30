@@ -128,24 +128,10 @@ export interface KnownViolation {
   why: string;
 }
 
-export const KNOWN_VIOLATIONS: readonly KnownViolation[] = [
-  {
-    card: 't_2a31a1f1',
-    engine: 'web-webkit',
-    theme: 'dark',
-    rule: 'color-contrast',
-    target: '.app-header__theme-toggle',
-    why: 'header theme toggle has no CSS rule; WebKit draws its default dark-scheme button below 4.5:1',
-  },
-  {
-    card: 't_2a31a1f1',
-    engine: 'web-webkit',
-    theme: 'dark',
-    rule: 'color-contrast',
-    target: '.generator-actions > button:nth-child(1)',
-    why: 'generator "Regenerate" button has no CSS rule; WebKit default dark-scheme button is #ffffff on #c0c0c0 (1.81:1, CI run 52781759310)',
-  },
-];
+// Empty: the two WebKit dark-theme `color-contrast` pins of t_2a31a1f1 (header theme
+// toggle, generator "Regenerate") were removed by the fix that styled every <button>
+// with the theme tokens.
+export const KNOWN_VIOLATIONS: readonly KnownViolation[] = [];
 
 function knownFor(engine: string, theme: 'dark' | 'light'): KnownViolation[] {
   return KNOWN_VIOLATIONS.filter((k) => k.engine === engine && k.theme === theme);
