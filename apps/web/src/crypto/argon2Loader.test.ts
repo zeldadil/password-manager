@@ -8,7 +8,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ARGON2_ASSET_URLS, installArgon2BrowserLoader, type Argon2Hooks } from './argon2Loader'
-import { isArgon2Unavailable, resetArgon2ReadinessForTests } from './argon2Readiness'
+import { isArgon2Ready, isArgon2Unavailable, resetArgon2ReadinessForTests } from './argon2Readiness'
 
 afterEach(() => {
   resetArgon2ReadinessForTests()
@@ -59,6 +59,32 @@ describe('installArgon2BrowserLoader — failure reporting (t_3e3fbc0f)', () => 
     installArgon2BrowserLoader(target, { fetch: vi.fn(fetchImpl), document })
     await expect(target.loadArgon2WasmBinary!()).rejects.toThrow()
     expect(isArgon2Unavailable()).toBe(true)
+  })
+
+  it('reports the module ready when Emscripten calls postRun, before the library resumes (t_7dda17d1)', async () => {
+    const readyWhenLibraryResumed: boolean[] = []
+    const libraryPostRun = vi.fn(() => {
+      readyWhenLibraryResumed.push(isArgon2Ready())
+    })
+    const target: Argon2Hooks = { Module: { postRun: libraryPostRun } }
+    installArgon2BrowserLoader(target, { fetch: vi.fn(), document })
+
+    const loading = target.loadArgon2WasmModule!()
+    const script = document.head.querySelector(`script[src="${ARGON2_ASSET_URLS.glue}"]`)!
+    script.dispatchEvent(new Event('load'))
+    await loading
+    script.remove()
+    // The glue script has loaded, but the module is not running yet.
+    expect(isArgon2Ready()).toBe(false)
+
+    const postRun = target.Module!.postRun as () => void
+    postRun()
+    expect(isArgon2Ready()).toBe(true)
+    // lib/argon2.js's own postRun (which resolves the hash) still runs, once,
+    // and the bound is already stopped when it does.
+    expect(libraryPostRun).toHaveBeenCalledTimes(1)
+    expect(readyWhenLibraryResumed).toEqual([true])
+    expect(isArgon2Unavailable()).toBe(false)
   })
 
   it('reports nothing on a successful load', async () => {

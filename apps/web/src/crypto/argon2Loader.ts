@@ -22,6 +22,10 @@
  * load, and Emscripten's `Module.onAbort`, which the glue calls when compiling or
  * instantiating the WASM fails (e.g. a CSP without 'wasm-unsafe-eval').
  *
+ * Readiness (t_7dda17d1): Emscripten's `Module.postRun` reports the module
+ * running, so the guard's bound stops before the first hash runs and never
+ * applies to a derivation.
+ *
  * A hook that is already installed is left alone. Under Vitest the Node setup
  * file (`packages/crypto/tests/setup/argon2-browser-node.ts`) installs its own
  * `loadArgon2WasmModule`, and lib/argon2.js takes its Node path there.
@@ -29,11 +33,13 @@
 
 import argon2WasmUrl from 'argon2-browser/dist/argon2.wasm?url'
 import argon2GlueUrl from 'argon2-browser/dist/argon2.js?url'
-import { reportArgon2Unavailable } from './argon2Readiness'
+import { reportArgon2Ready, reportArgon2Unavailable } from './argon2Readiness'
 
 /** The part of the Emscripten `Module` object lib/argon2.js puts on the global. */
 export interface EmscriptenModuleConfig {
   onAbort?: (what: unknown) => void
+  /** lib/argon2.js sets a function that resolves its pending module promise. */
+  postRun?: () => void
 }
 
 export interface Argon2Hooks {
@@ -43,14 +49,25 @@ export interface Argon2Hooks {
   Module?: EmscriptenModuleConfig
 }
 
-/** Make Emscripten's abort (WASM compile / instantiate failure) reject the derivation. */
-function watchForAbort(target: Argon2Hooks): void {
+/**
+ * Watch the Emscripten start-up: `onAbort` (WASM compile / instantiate failure)
+ * rejects the derivation; `postRun` (module running) stops the guard's bound
+ * before lib/argon2.js resumes the hash, so the derivation itself is never
+ * timed out (t_7dda17d1). The glue reads both from this same object when it
+ * runs, which is after this hook returns (it is loaded as an async script).
+ */
+function watchStartup(target: Argon2Hooks): void {
   const config = target.Module
   if (!config || typeof config !== 'object') return
   const previous = config.onAbort
   config.onAbort = (what) => {
     reportArgon2Unavailable()
     previous?.(what)
+  }
+  const libraryPostRun = config.postRun
+  config.postRun = () => {
+    reportArgon2Ready()
+    libraryPostRun?.()
   }
 }
 
@@ -86,7 +103,7 @@ export function installArgon2BrowserLoader(
   if (!target.loadArgon2WasmModule) {
     let loading: Promise<unknown> | null = null
     target.loadArgon2WasmModule = () => {
-      watchForAbort(target)
+      watchStartup(target)
       // lib/argon2.js caches its module, so this runs once per page; the guard
       // also keeps a retry from injecting the script twice.
       loading ??= new Promise<unknown>((resolve, reject) => {
