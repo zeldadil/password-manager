@@ -1,0 +1,7 @@
+== before (master): no ORDER BY ==
+QUERY PLAN
+`--SEARCH resources USING INDEX uq_resources_vault_secret_iv (vault_id=?)
+== after (t_86bf8a0d): ORDER BY name COLLATE NOCASE ASC, id ASC ==
+QUERY PLAN
+|--SEARCH resources USING INDEX uq_resources_vault_secret_iv (vault_id=?)
+`--USE TEMP B-TREE FOR ORDER BY

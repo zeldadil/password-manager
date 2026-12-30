@@ -1069,7 +1069,7 @@
         ],
         "operationId": "listResources",
         "summary": "List resources",
-        "description": "List resources in authenticated user's vault. Filtered by vault + authorization.\nSoft-deleted excluded unless includeDeleted=true.\n",
+        "description": "List resources in authenticated user's vault. Filtered by vault + authorization.\nSoft-deleted excluded unless includeDeleted=true.\n\nDefault order (architect decision, t_86bf8a0d): `name` ascending,\ncase-insensitive (SQLite `COLLATE NOCASE`, which folds ASCII A-Z only),\nthen `id` ascending as the tie-breaker. This is a total order: it is the\nsame with or without filters, page boundaries are stable, and a row does\nnot move when its secret is re-encrypted (fresh IV, ADR-010 §2). No sort\nparameter is offered.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/PageAfter"
@@ -1098,7 +1098,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated list of resources. Filters (filter[search], filter[tag]) are\napplied before pagination.\n",
+            "description": "Paginated list of resources, sorted by `name` (case-insensitive) then\n`id`, both ascending. Filters (filter[search], filter[tag]) are\napplied before sorting and pagination.\n",
             "content": {
               "application/json": {
                 "schema": {
