@@ -200,8 +200,20 @@ jobs:
             playwright-${{ runner.os }}-
       - name: Install Playwright browsers (Chromium, Firefox, WebKit)
         run: pnpm exec playwright install --with-deps chromium firefox webkit
+      # QA-002c (t_c3b98d8e): the per-engine verdict check is self-tested first, so a
+      # broken checker cannot report a vacuous PASS.
+      - name: E2E engine-matrix check — self-test
+        run: node scripts/qa/e2e-engine-matrix.selftest.mjs
       - name: E2E tests
         run: pnpm test:e2e
+      # QA-002c (t_c3b98d8e): one verdict per engine (chromium / firefox / webkit, for
+      # the engine-level and the web projects). `playwright test` alone exits 0 when an
+      # engine did not run or skipped tests; this step fails on that, writes the
+      # per-engine table to the job summary and one annotation per engine on the PR.
+      # `if: always()` so the table is also there when the E2E step failed.
+      - name: E2E per-engine verdict (Chromium, Firefox, WebKit)
+        if: always()
+        run: node scripts/qa/e2e-engine-matrix.mjs --report test-results/report.json --json-out test-results/engine-matrix.json
       - name: Upload Playwright HTML report + traces/screenshots
         uses: actions/upload-artifact@v4
         if: always()
