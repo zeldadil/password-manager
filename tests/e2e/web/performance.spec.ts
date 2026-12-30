@@ -29,8 +29,9 @@
  * The search budget starts when the app calls `fetch()` for the debounced term
  * (the debounce has fired) and ends at the painted frame that shows the matching
  * rows and count. The debounce window itself (last keystroke → that call) is
- * measured and recorded (`debounceWindowMs`), not asserted: whether "search
- * debounce < 100 ms" bounds it is an open decision on t_c02b7770 (README).
+ * measured and recorded (`debounceWindowMs`), not asserted: architect decided on
+ * t_c02b7770 (option A) that "search debounce < 100 ms" bounds the answer after the
+ * debounce fires, and that the 300 ms window is a UX setting with no budget (README).
  *
  * Sampling and margin (README "Performance budgets" has the dispersion table)
  * ----------------------------------------------------------------------------
@@ -195,7 +196,7 @@ interface SearchSample {
   term: string;
   /** Search requests sent while the burst was typed and settled (1 = debounced). */
   requests: number;
-  /** Last keystroke → debounced fetch() call. Recorded only (open decision, README). */
+  /** Last keystroke → debounced fetch() call. Recorded only, no budget (option A, README). */
   debounceWindowMs: number;
   /** Debounced fetch() call → matching rows painted. The AC2 budget. */
   searchMs: number;

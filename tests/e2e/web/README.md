@@ -192,8 +192,11 @@ fails the `e2e` job on every engine. Neither is a figure that only lands in a re
 budget (ADR-009 #937): prelogin, the Argon2id derivation, and the `/auth/unlock` round trip.
 Every sample still records it (`derivationMs`, `unlockRttMs`), but it is not in the 2 s.
 Likewise, the debounce window (last keystroke → request, `debounceWindowMs`) is recorded but
-not asserted. It is about 305 ms because `SEARCH_DEBOUNCE_MS = 300` (FE-003c). How it relates
-to "search debounce < 100 ms" is an open decision on `t_c02b7770`.
+not asserted. It is about 305 ms because `SEARCH_DEBOUNCE_MS = 300` (FE-003c). Architect
+decided on `t_c02b7770` (2026-12-30, option A): "search debounce < 100 ms" bounds the answer
+once the debounce has fired (request → matching rows painted), and a burst typed faster than
+the debounce must send exactly one request. The 300 ms window is a UX setting: recorded on
+every run, with no budget.
 
 **How it is measured** (`support/perf.ts`): an init script records `submit` and `input`
 events, every `fetch()` call, and a snapshot of the vault list after each DOM mutation. Each
@@ -227,10 +230,11 @@ needed a `listAll` spike, see the note below.
 - If a budget turns out not to hold on the runner, report it as a decision (raise the
   threshold or change the architecture). Do not loosen or skip the assertion.
 
-**Vault size.** The vault load is red on master until `t_fc019d5c` lands: `/vault` lists only
-the first API page (20 of 100) and never reaches the end condition. The 100-row figures above
-come from draft PR #228 (`DO NOT MERGE`), which fetches every page through `listAll()`. That
-draft only measured the budget and is not the fix.
+**Vault size.** Until `t_fc019d5c` (PR #229, merged in `e0d60bf`), `/vault` listed only the
+first API page (20 of 100) and the vault load could not reach its end condition. The CI figures
+in the table come from draft PR #228 (closed, `DO NOT MERGE`), which fetched every page through
+a `listAll()` spike. Since `e0d60bf`, master itself lists all 100 rows, and this PR's CI run on
+master measures the real fix (`tests/evidence/t_c02b7770/README.md`).
 
 ## Evidence (criterion 3)
 
