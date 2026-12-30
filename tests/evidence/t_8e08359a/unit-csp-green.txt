@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 <repo>/apps/web
+
+ ✓ csp.test.ts (7 tests) 202ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  17:05:48
+   Duration  851ms (transform 88ms, setup 129ms, collect 182ms, tests 202ms, environment 0ms, prepare 82ms)
+

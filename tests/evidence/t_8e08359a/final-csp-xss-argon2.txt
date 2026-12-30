@@ -1,0 +1,34 @@
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3210 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4210/
+
+Running 24 tests using 1 worker
+
+  ✓   1 [web-chromium] › tests/e2e/web/argon2-unavailable.spec.ts:59:9 › Argon2id WASM unavailable (compile refused) › register shows a generic error, re-enables the form and sends nothing (700ms)
+  ✓   2 [web-chromium] › tests/e2e/web/argon2-unavailable.spec.ts:81:9 › Argon2id WASM unavailable (compile refused) › unlock shows a generic error, re-enables the form and never sends /auth/unlock (1.4s)
+  ✓   3 [web-chromium] › tests/e2e/web/argon2-unavailable.spec.ts:59:9 › Argon2id WASM unavailable (fetch failed) › register shows a generic error, re-enables the form and sends nothing (505ms)
+  ✓   4 [web-chromium] › tests/e2e/web/argon2-unavailable.spec.ts:81:9 › Argon2id WASM unavailable (fetch failed) › unlock shows a generic error, re-enables the form and never sends /auth/unlock (1.2s)
+  ✓   5 [web-chromium] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy (523ms)
+  ✓   6 [web-chromium] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation (644ms)
+  ✓   7 [web-chromium] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported (661ms)
+QA-OBSERVED web-chromium {"registered":true,"violations":[],"cspConsoleLines":0}
+  ✓   8 [web-chromium] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') (1.3s)
+  ✓   9 [web-chromium] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation (3.5s)
+  ✓  10 [web-chromium] › tests/e2e/web/security-xss.spec.ts:154:7 › XSS in resource fields › positive control: a payload parsed as HTML is detected (marker, handler, execution) (463ms)
+  ✓  11 [web-chromium] › tests/e2e/web/security-xss.spec.ts:180:7 › XSS in resource fields › payloads typed into the form are stored and rendered as text, never executed (4.4s)
+  ✓  12 [web-chromium] › tests/e2e/web/security-xss.spec.ts:254:7 › XSS in resource fields › payloads stored through the API (another client) render as text in every screen (3.0s)
+  ✓  13 [web-firefox] › tests/e2e/web/argon2-unavailable.spec.ts:59:9 › Argon2id WASM unavailable (compile refused) › register shows a generic error, re-enables the form and sends nothing (2.4s)
+  ✓  14 [web-firefox] › tests/e2e/web/argon2-unavailable.spec.ts:81:9 › Argon2id WASM unavailable (compile refused) › unlock shows a generic error, re-enables the form and never sends /auth/unlock (1.7s)
+  ✓  15 [web-firefox] › tests/e2e/web/argon2-unavailable.spec.ts:59:9 › Argon2id WASM unavailable (fetch failed) › register shows a generic error, re-enables the form and sends nothing (976ms)
+  ✓  16 [web-firefox] › tests/e2e/web/argon2-unavailable.spec.ts:81:9 › Argon2id WASM unavailable (fetch failed) › unlock shows a generic error, re-enables the form and never sends /auth/unlock (1.5s)
+  ✓  17 [web-firefox] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy (1.1s)
+  ✓  18 [web-firefox] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation (872ms)
+  ✓  19 [web-firefox] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported (966ms)
+QA-OBSERVED web-firefox {"registered":true,"violations":[],"cspConsoleLines":0}
+  ✓  20 [web-firefox] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') (1.6s)
+  ✓  21 [web-firefox] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation (3.8s)
+  ✓  22 [web-firefox] › tests/e2e/web/security-xss.spec.ts:154:7 › XSS in resource fields › positive control: a payload parsed as HTML is detected (marker, handler, execution) (1.5s)
+  ✓  23 [web-firefox] › tests/e2e/web/security-xss.spec.ts:180:7 › XSS in resource fields › payloads typed into the form are stored and rendered as text, never executed (5.0s)
+  ✓  24 [web-firefox] › tests/e2e/web/security-xss.spec.ts:254:7 › XSS in resource fields › payloads stored through the API (another client) render as text in every screen (3.3s)
+
+  24 passed (50.4s)

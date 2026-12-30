@@ -1,0 +1,42 @@
+
+ RUN  v3.2.7 <repo>/apps/web
+
+ ❯ csp.test.ts (7 tests | 1 failed) 204ms
+   ✓ WEB_CONTENT_SECURITY_POLICY (SEC-001 Vector 3, t_c1c9b52e) > is exactly the policy decided in SEC-001 1ms
+   ✓ WEB_CONTENT_SECURITY_POLICY (SEC-001 Vector 3, t_c1c9b52e) > allows WebAssembly compilation only: 'wasm-unsafe-eval', never 'unsafe-eval' nor 'unsafe-inline' 2ms
+   ✓ WEB_CONTENT_SECURITY_POLICY (SEC-001 Vector 3, t_c1c9b52e) > locks down plugins, base URI, framing and form targets; no report endpoint 1ms
+   ✓ WEB_CONTENT_SECURITY_POLICY (SEC-001 Vector 3, t_c1c9b52e) > is sent as an enforcing header, not Report-Only 0ms
+   × vite.config.ts headers > vite preview sends the shared policy constant 8ms
+     → expected undefined to deeply equal { Object (Content-Security-Policy) }
+   ✓ vite.config.ts headers > the dev server does NOT send it (React Refresh preamble and injected <style> are inline) 1ms
+   ✓ vite dev server (real HTTP response) > serves the document without a Content-Security-Policy header 71ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  csp.test.ts > vite.config.ts headers > vite preview sends the shared policy constant
+AssertionError: expected undefined to deeply equal { Object (Content-Security-Policy) }
+
+- Expected: 
+{
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+}
+
++ Received: 
+undefined
+
+ ❯ csp.test.ts:66:37
+     64| describe('vite.config.ts headers', () => {
+     65|   it('vite preview sends the shared policy constant', () => {
+     66|     expect(config.preview?.headers).toEqual(webCspHeaders)
+       |                                     ^
+     67|     expect(config.preview?.headers?.[CONTENT_SECURITY_POLICY_HEADER]).…
+     68|       WEB_CONTENT_SECURITY_POLICY,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  17:04:33
+   Duration  843ms (transform 92ms, setup 129ms, collect 185ms, tests 204ms, environment 0ms, prepare 81ms)
+
