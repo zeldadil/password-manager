@@ -240,6 +240,12 @@ async function fillRequired(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/^Name/), 'Mail')
 }
 
+/** Create mode: the name and the (required) password. */
+async function fillCreate(user: ReturnType<typeof userEvent.setup>) {
+  await fillRequired(user)
+  await user.type(screen.getByLabelText(/^Password/), NEW_PW)
+}
+
 function body(r: Recorded): Record<string, unknown> {
   return r.body as Record<string, unknown>
 }
@@ -264,7 +270,7 @@ describe('ResourceForm — fields (AC)', () => {
     expect(screen.getByLabelText('Username')).toBeInTheDocument()
     expect(screen.getByLabelText('URI')).toBeInTheDocument()
     expect(screen.getByLabelText('Description').tagName).toBe('TEXTAREA')
-    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
+    expect(screen.getByLabelText(/^Password/)).toHaveAttribute('type', 'password')
 
     const type = screen.getByLabelText('Resource type') as HTMLSelectElement
     expect(Array.from(type.options).map((o) => o.textContent)).toEqual([
@@ -332,11 +338,89 @@ describe('ResourceForm — fields (AC)', () => {
     expect(writes()).toEqual([])
   })
 
+  // Architect decision on t_59303b60 (2026-12-30): password required and
+  // non-empty on create; qa probe (attachment 338) kept as a regression test.
+  it('requires a password on create: an empty password is refused before any request, on the field', async () => {
+    serveLists()
+    on('POST', '/resources', (b) => ok({ ...(b as object) }, 201))
+    const user = userEvent.setup()
+    renderForm()
+    const pw = screen.getByLabelText(/^Password/)
+    expect(pw).toBeRequired()
+    await fillRequired(user)
+    await user.click(screen.getByRole('button', { name: 'Create resource' }))
+    await new Promise((r) => setTimeout(r, 100))
+
+    expect(writes()).toEqual([])
+    expect(pw).toHaveAttribute('aria-invalid', 'true')
+    expect(pw).toHaveAccessibleDescription(FORM_MESSAGES.passwordRequired)
+    expect(pw).toHaveFocus()
+    expect(screen.getByLabelText(/^Name/)).not.toHaveAttribute('aria-invalid')
+    expect(screen.getByTestId('where')).toHaveTextContent('/resources/new')
+  })
+
+  it('flags both fields when name and password are empty, focusing the name', async () => {
+    serveLists()
+    const user = userEvent.setup()
+    renderForm()
+    await user.click(screen.getByRole('button', { name: 'Create resource' }))
+    const name = screen.getByLabelText(/^Name/)
+    expect(name).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText(/^Password/)).toHaveAttribute('aria-invalid', 'true')
+    expect(name).toHaveFocus()
+    expect(writes()).toEqual([])
+  })
+
+  it('clears the password error once a password is typed, then creates', async () => {
+    serveLists()
+    on('POST', '/resources', (b) => ok({ ...(b as object) }, 201))
+    const user = userEvent.setup()
+    renderForm()
+    await fillRequired(user)
+    await user.click(screen.getByRole('button', { name: 'Create resource' }))
+    const pw = screen.getByLabelText(/^Password/)
+    expect(pw).toHaveAttribute('aria-invalid', 'true')
+    await user.type(pw, NEW_PW)
+    expect(pw).not.toHaveAttribute('aria-invalid')
+    expect(screen.queryByText(FORM_MESSAGES.passwordRequired)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Create resource' }))
+    await waitFor(() => expect(writes()).toHaveLength(1))
+  })
+
+  it('clears the password error when the generator fills the field', async () => {
+    serveLists()
+    const user = userEvent.setup()
+    renderForm()
+    await fillRequired(user)
+    await user.click(screen.getByRole('button', { name: 'Create resource' }))
+    const pw = screen.getByLabelText(/^Password/)
+    expect(pw).toHaveAttribute('aria-invalid', 'true')
+    await user.click(screen.getByRole('button', { name: 'Generate password' }))
+    await user.click(screen.getByRole('button', { name: 'Fill form' }))
+    expect(pw).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('does not trim the password: a spaces-only password is accepted and encrypted as typed', async () => {
+    serveLists()
+    on('POST', '/resources', (b) => ok({ ...(b as object) }, 201))
+    const user = userEvent.setup()
+    renderForm()
+    await fillRequired(user)
+    await user.type(screen.getByLabelText(/^Password/), '   ')
+    await user.click(screen.getByRole('button', { name: 'Create resource' }))
+    await waitFor(() => expect(writes()).toHaveLength(1))
+    const sent = body(writes()[0])
+    expect(await decryptResourceSecret(vaultKey, String(sent.id), blobOf(sent))).toEqual({
+      v: 1,
+      password: '   ',
+    })
+  })
+
   it('shows and hides the password on request', async () => {
     serveLists()
     const user = userEvent.setup()
     renderForm()
-    const pw = screen.getByLabelText('Password')
+    const pw = screen.getByLabelText(/^Password/)
     await user.click(screen.getByRole('button', { name: 'Show password' }))
     expect(pw).toHaveAttribute('type', 'text')
     await user.click(screen.getByRole('button', { name: 'Hide password' }))
@@ -361,7 +445,7 @@ describe('ResourceForm — generator (FE-003f onFill)', () => {
     expect(generated.length).toBeGreaterThan(0)
 
     await user.click(screen.getByRole('button', { name: 'Fill form' }))
-    const pw = screen.getByLabelText('Password') as HTMLInputElement
+    const pw = screen.getByLabelText(/^Password/) as HTMLInputElement
     expect(pw.value).toBe(generated)
     expect(pw).toHaveFocus()
     // The panel closes once it has filled the field.
@@ -396,7 +480,7 @@ describe('ResourceForm — create', () => {
     await user.selectOptions(screen.getByLabelText('Folder'), 'f-infra')
     await user.click(screen.getByRole('checkbox', { name: 'prod' }))
     await user.click(screen.getByRole('checkbox', { name: '2fa' }))
-    await user.type(screen.getByLabelText('Password'), NEW_PW)
+    await user.type(screen.getByLabelText(/^Password/), NEW_PW)
     await user.click(screen.getByRole('button', { name: 'Create resource' }))
 
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/vault'))
@@ -434,7 +518,7 @@ describe('ResourceForm — create', () => {
     on('POST', '/resources', (b) => ok({ ...(b as object) }, 201))
     const user = userEvent.setup()
     renderForm()
-    await fillRequired(user)
+    await fillCreate(user)
     await user.click(screen.getByRole('button', { name: 'Create resource' }))
     await waitFor(() => expect(writes()).toHaveLength(1))
     expect(body(writes()[0])).toMatchObject({
@@ -457,7 +541,7 @@ describe('ResourceForm — create', () => {
     const user = userEvent.setup()
     renderForm()
     await fillRequired(user)
-    await user.type(screen.getByLabelText('Password'), NEW_PW)
+    await user.type(screen.getByLabelText(/^Password/), NEW_PW)
 
     await user.click(screen.getByRole('button', { name: 'Create resource' }))
     expect(await screen.findByText(FORM_MESSAGES.unconfirmed)).toBeInTheDocument()
@@ -491,7 +575,7 @@ describe('ResourceForm — create', () => {
     on('GET', `/resources/${RESOURCE_ID}`, () => fail(404))
     renderForm()
     await fillRequired(user)
-    await user.type(screen.getByLabelText('Password'), NEW_PW)
+    await user.type(screen.getByLabelText(/^Password/), NEW_PW)
     await user.click(screen.getByRole('button', { name: 'Create resource' }))
 
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/vault'))
@@ -512,7 +596,7 @@ describe('ResourceForm — create', () => {
     on('POST', '/resources', () => fail(400, '/name'))
     const user = userEvent.setup()
     renderForm()
-    await fillRequired(user)
+    await fillCreate(user)
     await user.click(screen.getByRole('button', { name: 'Create resource' }))
     const name = screen.getByLabelText(/^Name/)
     await waitFor(() => expect(name).toHaveAttribute('aria-invalid', 'true'))
@@ -524,7 +608,7 @@ describe('ResourceForm — create', () => {
     on('POST', '/resources', () => fail(400, ''))
     const user = userEvent.setup()
     renderForm()
-    await fillRequired(user)
+    await fillCreate(user)
     await user.click(screen.getByRole('button', { name: 'Create resource' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(FORM_MESSAGES.rejected)
     expect(screen.getByLabelText(/^Name/)).toHaveValue('Mail')
@@ -536,17 +620,17 @@ describe('ResourceForm — create', () => {
     const submit = screen.getByRole('button', { name: 'Create resource' })
     expect(submit).toBeDisabled()
     expect(submit).toHaveAccessibleDescription(FORM_MESSAGES.noKey)
-    expect(screen.getByLabelText('Password')).toBeDisabled()
+    expect(screen.getByLabelText(/^Password/)).toBeDisabled()
   })
 
   it('drops the typed password when the session locks', async () => {
     serveLists()
     const user = userEvent.setup()
     renderForm()
-    await user.type(screen.getByLabelText('Password'), NEW_PW)
-    expect(screen.getByLabelText('Password')).toHaveValue(NEW_PW)
+    await user.type(screen.getByLabelText(/^Password/), NEW_PW)
+    expect(screen.getByLabelText(/^Password/)).toHaveValue(NEW_PW)
     await user.click(screen.getByRole('button', { name: 'test-lock' }))
-    await waitFor(() => expect(screen.getByLabelText('Password')).toHaveValue(''))
+    await waitFor(() => expect(screen.getByLabelText(/^Password/)).toHaveValue(''))
   })
 
   it('Cancel goes back to the vault without a request', async () => {

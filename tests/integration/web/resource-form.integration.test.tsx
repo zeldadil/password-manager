@@ -259,7 +259,7 @@ describe('FE-003e: resource form against the real API', () => {
       await user.click(screen.getByRole('button', { name: 'Generate password' }));
       const generated = (screen.getByLabelText('Generated password') as HTMLInputElement).value;
       await user.click(screen.getByRole('button', { name: 'Fill form' }));
-      expect(screen.getByLabelText('Password')).toHaveValue(generated);
+      expect(screen.getByLabelText(/^Password/)).toHaveValue(generated);
 
       wire = [];
       await user.click(screen.getByRole('button', { name: 'Create resource' }));
@@ -298,7 +298,7 @@ describe('FE-003e: resource form against the real API', () => {
       await signIn(user);
       await openNewResource(user);
       await user.type(screen.getByLabelText(/^Name/), 'Bank');
-      await user.type(screen.getByLabelText('Password'), TYPED_PW);
+      await user.type(screen.getByLabelText(/^Password/), TYPED_PW);
 
       wire = [];
       loseNextReply = (method, url) => method === 'POST' && url === '/api/v1/resources';

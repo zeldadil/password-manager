@@ -6,6 +6,11 @@
  * the password, which the password generator (FE-003f) can fill through its
  * `onFill(password)` callback.
  *
+ * Validation (architect decision on t_59303b60, 2026-12-30): on create, the
+ * name (trimmed) and the password (not trimmed) must be non-empty; both are
+ * checked before any request and flagged on their field. On edit, an empty
+ * password field keeps the stored secret: only the metadata is sent.
+ *
  * Crypto and wire contract: see `api/resources.ts`. In short, the password is
  * encrypted client-side with the ADR-010 primitives under the session's vault
  * key, bound to a client-generated id; this file never calls AES-GCM.
@@ -49,6 +54,7 @@ import './ResourceForm.css'
 
 export const FORM_MESSAGES = Object.freeze({
   nameRequired: 'Enter a name.',
+  passwordRequired: 'Enter a password, or generate one.',
   noKey: 'Unlock your vault to save a password.',
   keepPassword: 'Leave empty to keep the current password.',
   noTags: 'No tags yet. Create tags on the Tags page.',
@@ -189,6 +195,7 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [generatorOpen, setGeneratorOpen] = useState(false)
   const [nameError, setNameError] = useState(false)
+  const [passwordError, setPasswordError] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -212,6 +219,7 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
     keyRef.current = vaultKey
     // Lock, sign-out, expiry or a new unlock: drop the typed password.
     setPassword('')
+    setPasswordError(false)
     setShowPassword(false)
     setGeneratorOpen(false)
   }, [vaultKey])
@@ -244,6 +252,7 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
 
   const handleFill = useCallback((generated: string) => {
     setPassword(generated)
+    if (generated !== '') setPasswordError(false)
     setGeneratorOpen(false)
     passwordRef.current?.focus()
   }, [])
@@ -261,12 +270,19 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
     async (event: React.FormEvent) => {
       event.preventDefault()
       if (saving || values === null) return
-      if (values.name.trim() === '') {
-        setNameError(true)
-        nameRef.current?.focus()
+      // Architect decision (t_59303b60, 2026-12-30): a new resource needs a
+      // non-empty password. Not trimmed: a password may legitimately be
+      // spaces. Without a vault key the field is disabled and the noKey
+      // message explains why, so the field is not flagged then.
+      const nameMissing = values.name.trim() === ''
+      const passwordMissing = isCreate && vaultKey !== null && password === ''
+      setNameError(nameMissing)
+      setPasswordError(passwordMissing)
+      if (nameMissing || passwordMissing) {
+        const firstInvalid = nameMissing ? nameRef : passwordRef
+        firstInvalid.current?.focus()
         return
       }
-      setNameError(false)
       setFormError(null)
       const key = vaultKey
       if (needsKey && !key) {
@@ -372,6 +388,7 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
     type: `${uid}-type`,
     folder: `${uid}-folder`,
     password: `${uid}-password`,
+    passwordError: `${uid}-password-error`,
     passwordHint: `${uid}-password-hint`,
     generator: `${uid}-generator`,
     noKey: `${uid}-nokey`,
@@ -438,7 +455,15 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
       </div>
 
       <div className="resource-form__field">
-        <label htmlFor={ids.password}>{isCreate ? 'Password' : 'New password'}</label>
+        <label htmlFor={ids.password}>
+          {isCreate ? (
+            <>
+              Password <span aria-hidden="true">*</span>
+            </>
+          ) : (
+            'New password'
+          )}
+        </label>
         <div className="resource-form__password">
           <input
             ref={passwordRef}
@@ -452,8 +477,15 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
             translate="no"
             value={password}
             disabled={noKey}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-describedby={isCreate ? undefined : ids.passwordHint}
+            required={isCreate}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              if (passwordError && e.target.value !== '') setPasswordError(false)
+            }}
+            aria-invalid={passwordError ? true : undefined}
+            aria-describedby={
+              isCreate ? (passwordError ? ids.passwordError : undefined) : ids.passwordHint
+            }
           />
           <button
             type="button"
@@ -474,6 +506,11 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
             Generate password
           </button>
         </div>
+        {passwordError ? (
+          <p id={ids.passwordError} className="resource-form__error">
+            {FORM_MESSAGES.passwordRequired}
+          </p>
+        ) : null}
         {isCreate ? null : (
           <p id={ids.passwordHint} className="resource-form__hint">
             {FORM_MESSAGES.keepPassword}
