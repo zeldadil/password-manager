@@ -17,6 +17,8 @@ harness the other QA-002 cards build on (`t_6adb0178` is the base card).
 | `security-tamper.spec.ts` | tampered ciphertext → Reveal / Copy fail with the one generic message; no technical trace, no crash (an intact resource still reveals in the same session), no key / plaintext / ciphertext in the console, DOM, title, URL, Web Storage or request URLs; premise: nothing is persisted in Web Storage or IndexedDB | 5 at-rest variants (stored blob overwritten through the API: bit flips in ciphertext / tag / IV, truncation) and 5 in-transit variants (`page.route`: AAD swap, bad base64, wrong IV size, empty, missing fields) |
 | `security-xss.spec.ts` | injection strings in name, username, URI, description (notes), password, tag name, folder name and the search box → rendered literally, never parsed or executed (`__xssHit` binding, `on*` / `data-xss` / `javascript:` / inline-script DOM scan, no `src=x` request) | form entry (UI) and stored injection (API); vault list, detail modal + Reveal, edit form, Tags screen |
 | `security-csp.spec.ts` | the served app ships a CSP and reports a deliberate violation (**`test.fail`**, `t_c1c9b52e`); positive control under the SEC-001 policy; bundle vs the SEC-001 policy as written (**`test.fail`**: Argon2id WASM blocked); nominal journey under the candidate policy raises no violation | policy applied as a document response header with `page.route` (what a proxy would add) |
+| `a11y-axe.spec.ts` | axe-core in the real engine on every route of `apps/web/src/routes.tsx` (tied to it in both directions): 5 pre-auth cases incl. the 2 guards, the 8 shell screens, the detail modal (password revealed), the account disclosure; again in the light theme, and the pre-auth screens after Lock in the light theme. Per state: `violations == []` **and** `incomplete == []`, `color-contrast` and `target-size` each grade ≥ 1 node, every rule axe enables by default ran, and two deliberate mutations must fail (`color-contrast`, `target-size`) | all UI; data seeded through the API (QA-002d, `t_0c22d797`) |
+| `visual.spec.ts` | screenshot comparison against **committed** baselines (`visual.spec.ts-snapshots/`, one PNG per screen and engine): login, register, unlock, vault (dark, light), resource detail modal, new / edit resource, change master password, generator, tags | all UI; fixed synthetic display values, volatile parts masked (QA-002d, `t_0c22d797`) |
 | `argon2-unavailable.spec.ts` | Argon2id WASM unusable (`t_3e3fbc0f`) → register and unlock show one generic error well before the 30 s guard, the form is usable again, no `/auth/register` / `/auth/unlock` is sent, and an unlock retry sends nothing | two faults: WASM compile refused (SEC-001 policy as written, used only as a fault injector; no policy decision implied) and `.wasm` answered 404 (`page.route`) |
 
 The security specs (`t_ee1e9be0`) use `support/security.ts` (page observations, leak needles,
@@ -96,6 +98,87 @@ before each test, so tests never throttle each other.
   decrypts a real ADR-010 ciphertext.
 - Under Node, argon2-browser is loaded through its `loadArgon2WasmModule` hook
   (`support/argon2-node.ts`), the same approach as the crypto unit tests.
+- Exception, `visual.spec.ts` only: the names, usernames, URIs, folder and tag shown on
+  screen are fixed synthetic values (`VISUAL_FIXTURE`, reserved `.example.test` TLD, no
+  secret), because random text changes text widths and so the layout under comparison.
+  The account and every password stay random and are never on screen. The spec asserts
+  the vault list order the API now guarantees (name, case-insensitive, then id,
+  `t_86bf8a0d`). Before that fix, rows came in the order of the random secret IVs.
+
+## Accessibility in the browser (`a11y-axe.spec.ts`, QA-002d)
+
+The jsdom sweep of FE-001k (`apps/web/src/a11y/routes.a11y.test.tsx`) disables
+`color-contrast` (WCAG 1.4.3) and `target-size` (WCAG 2.5.8): jsdom has no rendering and
+no geometry. This spec grades the production build in Chromium, Firefox and WebKit with
+`@axe-core/playwright` (`support/axe.ts`):
+
+- **Rule set**: axe's default set with nothing disabled, **plus `target-size`**, which
+  axe-core 4.14 leaves out of its default run (measured: absent from every result
+  bucket unless enabled). The harness reads axe's rule registry in the page and fails
+  if a rule enabled by default did not run, so a `disableRules()` or `withRules()` added
+  later turns the spec red rather than shrinking it quietly.
+- **Verdict per route/state**: `violations == []`, `incomplete == []`, and
+  `color-contrast` / `target-size` each in `passes` with at least one node.
+- **Viewport**: grown until no scroll container clips content. In the fixed-height shell,
+  text below the fold of `<main>` is otherwise reported `incomplete` for
+  `color-contrast` ("partially obscured"), which was measured on the resource form at
+  1280×720.
+- **Mutations, on every graded state**: the app's `--foreground` token is pushed close to
+  the background (it must fail `color-contrast` on real elements styled by the real
+  stylesheet), and two adjacent 12 px buttons are injected (they must fail `target-size`).
+  Both run through the same builder as the verdict.
+- **Evidence**: one `A11Y <engine> <theme> <route> -> <resolved> (<state>) violations=…
+  incomplete=… passes=… color-contrast.nodes=… target-size.nodes=… mutation[…]=…` line per
+  state in the run log, plus an `a11y-routes.json` attachment per test in the report.
+
+A real violation is a frontend defect: report it, never silence the rule.
+
+**Known violations (pinned).** A real violation that is reported and still open goes in
+`KNOWN_VIOLATIONS` (`support/axe.ts`). An entry is scoped to one engine, theme, rule and
+target, and names its card. The rule keeps running on every node and the pinned node is
+still logged (`known=` in the `A11Y` line). The entry also **requires** the finding to be
+present wherever its target exists, so the fix turns the spec red until the entry is removed,
+like a `test.fail()` pin.
+
+| Engine / theme | Rule | Target | Card |
+|---|---|---|---|
+| `web-webkit` / dark | `color-contrast` | `.app-header__theme-toggle` (no CSS rule, WebKit default button) | `t_2a31a1f1` |
+| `web-webkit` / dark | `color-contrast` | `.generator-actions > button:nth-child(1)` ("Regenerate", no CSS rule, 1.81:1) | `t_2a31a1f1` |
+
+## Visual regression (`visual.spec.ts`, QA-002d)
+
+- Baselines live in `visual.spec.ts-snapshots/` (`<screen>-<project>-linux.png`) and are
+  **committed**. `playwright.config.ts` sets `updateSnapshots: 'none'`: a missing or
+  different screenshot fails the run, and nothing is written unless `--update-snapshots` is
+  passed on purpose.
+- Comparison: per-pixel threshold 0.05 (`VISUAL_THRESHOLD`; Playwright's default 0.2 let a
+  5.1:1 → 2.5:1 change of the muted text token pass unnoticed, measured) and a 10-pixel
+  budget (`VISUAL_MAX_DIFF_PIXELS`): Chromium differs by 1–2 isolated pixels between CI runs
+  of the same commit, and the smallest real change the source mutations produced was 367 px.
+  Volatile parts are masked: detail-modal
+  timestamps, the tag id prefix, and the generator output and entropy. The viewport, locale
+  and timezone are pinned. Firefox's `:visited` styling is switched off for this file
+  (`layout.css.visited_links_enabled`): Firefox shares visited history across the contexts of
+  one browser, so links visited by earlier specs changed colour in the full run (CI run
+  52781759310, `form-login`). Firefox renders differ between the QA host and CI by a few
+  hundred anti-aliased pixels at this threshold; Chromium renders matched. Judge visual
+  results on CI only.
+
+### Visual baselines: how to regenerate them
+
+Baselines must be rendered by the CI engine (ubuntu-latest + `playwright install
+--with-deps`). A PNG rendered on another machine differs in font raster and fails CI. Do not
+commit locally generated baselines.
+
+1. Push the branch under review to `visual-baselines/<card-id>`
+   (`git push origin HEAD:visual-baselines/<card-id>`), or run the *Visual baselines* workflow
+   by hand on the branch. `.github/workflows/visual-baselines.yml` renders every screen on the
+   three engines with `--update-snapshots=all` and uploads the `visual-baselines` artifact. It
+   prints the sha256 of each PNG in the job summary. It never runs on master or on a pull
+   request.
+2. `gh run download <run-id> -n visual-baselines -D tests/e2e/web/visual.spec.ts-snapshots`
+3. Review the diff image by image, then commit, and delete the `visual-baselines/<card-id>`
+   branch. An unexpected change is a defect, not a new baseline.
 
 ## Evidence (criterion 3)
 

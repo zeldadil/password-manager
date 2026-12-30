@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/theme.css b/apps/web/src/theme.css
+index 7590970..733a674 100644
+--- a/apps/web/src/theme.css
++++ b/apps/web/src/theme.css
+@@ -29,7 +29,7 @@
+   color-scheme: dark;
+ 
+   --foreground: #e6edf3;
+-  --muted-foreground: #7d8590;
++  --muted-foreground: #4d545c;
+   --accent: #4a84fe;
+   --border: #30363d;
+   --card: #161b22;
