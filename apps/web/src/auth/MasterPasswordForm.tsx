@@ -5,7 +5,7 @@ import {
   type ChangePasswordLockedState,
   type PasswordChangedState,
 } from './SessionProvider'
-import { AuthError, unlockAccount, type AuthPhase } from './pmV1'
+import { AuthError, CRYPTO_UNAVAILABLE_MESSAGE, unlockAccount, type AuthPhase } from './pmV1'
 import { MAIN_CONTENT_ID } from '../a11y/RouteFocusManager'
 
 type UnlockNavStateFields = PasswordChangedState & ChangePasswordLockedState
@@ -39,6 +39,7 @@ export const AUTH_MESSAGES = Object.freeze({
   network: 'Network error — please try again.',
   failed: 'Unlock failed. Please try again.',
   deriving: 'Deriving your encryption key… This can take a few seconds.',
+  cryptoUnavailable: CRYPTO_UNAVAILABLE_MESSAGE,
   passwordChanged: 'Master password changed. Unlock with your new master password.',
   // The change form locked the session (ADR-008 C §10, t_5ab15091).
   changePasswordAttempts:
@@ -211,7 +212,13 @@ export default function MasterPasswordForm({ variant }: MasterPasswordFormProps)
         }
       } else {
         setErrorKind('auth')
-        setError(kind === 'rate-limited' ? AUTH_MESSAGES.throttled : AUTH_MESSAGES.failed)
+        setError(
+          kind === 'rate-limited'
+            ? AUTH_MESSAGES.throttled
+            : kind === 'crypto-unavailable'
+              ? AUTH_MESSAGES.cryptoUnavailable
+              : AUTH_MESSAGES.failed,
+        )
       }
       // Security: clear the master password after a failed attempt.
       setMasterPassword('')

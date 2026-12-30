@@ -31,6 +31,8 @@ import {
   jsonResponse,
   unlockOkBody,
 } from './testPmV1'
+import { resetArgon2ReadinessForTests } from '../crypto/argon2Readiness'
+import { wasmCompileFailure } from '../crypto/testArgon2Failure'
 
 vi.mock('@password-manager/crypto/client', async (importOriginal) =>
   (await import('./testPmV1')).mockCryptoClient(await importOriginal<object>()),
@@ -134,6 +136,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  resetArgon2ReadinessForTests()
 })
 
 async function submit(user: ReturnType<typeof userEvent.setup>, buttonName: string) {
@@ -288,4 +291,36 @@ describe('pm-v1 unlock form — UI states (AC3)', () => {
     expect(captured.session?.active).toBe(false)
     expect(captured.session?.vaultKey).toBeNull()
   })
+
+  it.each([
+    ['/login', 'Sign in'],
+    ['/unlock', 'Unlock'],
+  ])(
+    '%s: an Argon2id WASM compile failure leaves the busy state with a generic error; /auth/unlock is never sent (t_3e3fbc0f)',
+    async (path, button) => {
+      const user = userEvent.setup()
+      const calls = apiStub(() => jsonResponse(200, unlockOkBody()))
+      vi.mocked(deriveClientKeys).mockImplementationOnce(() => wasmCompileFailure())
+
+      renderAt(path)
+      await submit(user, button)
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(AUTH_MESSAGES.cryptoUnavailable)
+      expect(screen.queryByText(AUTH_MESSAGES.deriving)).toBeNull()
+      expect(screen.getByLabelText('Email')).toBeEnabled()
+      expect(screen.getByLabelText('Master password')).toBeEnabled()
+      expect(screen.getByLabelText('Master password')).toHaveValue('')
+      expect(document.querySelector('form')).toHaveAttribute('aria-busy', 'false')
+      expect(document.body.textContent).not.toMatch(/wasm|CompileError|argon2/i)
+      expect(calls.map((c) => c.url)).toEqual(['/auth/prelogin'])
+      expect(captured.session?.vaultKey).toBeNull()
+
+      // A retry fails at once (the module cannot start before a reload) and
+      // sends nothing at all.
+      await user.type(screen.getByLabelText('Master password'), MASTER_PW)
+      await user.click(screen.getByRole('button', { name: button }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(AUTH_MESSAGES.cryptoUnavailable)
+      expect(calls.map((c) => c.url)).toEqual(['/auth/prelogin'])
+    },
+  )
 })
