@@ -276,6 +276,35 @@ describe('BE-OPB-6: POST /auth/change-password (pm-v1)', () => {
     expect((await change(syntheticChange(a).body)).statusCode).toBe(401);
   });
 
+  // t_85fbdb70 (QA mutant Q1): the lock is written by /auth/unlock ONLY, so
+  // change-password must honour a lockout it did not create itself. A
+  // change-password that verified with a shifted clock (lockout ignored) used
+  // to survive, because every other lockout spec let change-password write
+  // the lock on the same shifted clock.
+  it(`account locked by ${MAX_FAILED_ATTEMPTS} wrong UNLOCKS → change-password with the CORRECT oldAuthProof gets the generic 401; row unchanged`, async () => {
+    const a = await freshAccount();
+    for (let i = 0; i < MAX_FAILED_ATTEMPTS; i++) {
+      expect((await unlock({ identifier: a.email, authProof: wrongProof() })).statusCode).toBe(401);
+    }
+    const locked = row(a.email);
+    expect(locked.lockedUntil).not.toBeNull();
+    expect(locked.failedAttempts).toBe(MAX_FAILED_ATTEMPTS);
+
+    const attempt = syntheticChange(a);
+    const res = await change(attempt.body);
+    expect(res.statusCode).toBe(401);
+    expect(res.json()).toEqual(INVALID);
+    expect(res.body).toBe((await unlock({ identifier: a.email, authProof: wrongProof() })).body);
+
+    // The whole row, column by column, is the locked snapshot: nothing replaced,
+    // no revocation, the counter not advanced while locked.
+    expect(row(a.email)).toEqual(locked);
+    expect(row(a.email).tokenGen).toBe(0);
+    // The new proof was not installed; the old one is still the account's.
+    expect((await unlock(attempt.after.unlockBody())).statusCode).toBe(401);
+    expect(row(a.email)).toEqual(locked);
+  });
+
   it('a successful change after failures resets failed_attempts (B §4)', async () => {
     const a = await freshAccount();
     for (let i = 0; i < MAX_FAILED_ATTEMPTS - 1; i++) {
