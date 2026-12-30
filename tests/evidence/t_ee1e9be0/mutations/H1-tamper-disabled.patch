@@ -1,0 +1,13 @@
+diff --git a/tests/e2e/web/security-tamper.spec.ts b/tests/e2e/web/security-tamper.spec.ts
+index 629de94..16963db 100644
+--- a/tests/e2e/web/security-tamper.spec.ts
++++ b/tests/e2e/web/security-tamper.spec.ts
+@@ -283,7 +283,7 @@ test.describe('tampered ciphertext', () => {
+           expect(now, 'the stored blob must no longer decrypt').toBeNull();
+           if (altered.secretCiphertext) extraNeedles.push({ label: 'tampered ciphertext', value: altered.secretCiphertext });
+         } else {
+-          await rewriteResourceResponse(page, target.id, (record) => variant.tamper(record, tripleOf(controlTriple)));
++          await rewriteResourceResponse(page, target.id, (record) => record);
+         }
+       });
+ 

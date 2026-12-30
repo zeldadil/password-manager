@@ -215,19 +215,22 @@ export function parseFilters(raw: unknown): ParsedFilters {
 
   const strings: string[] = [];
 
+  // Clauses are collected VERBATIM (whitespace-only entries are skipped):
+  // each component is trimmed in tryParseOneFilter, except the `tag` value,
+  // which must reach the route unaltered (t_f6aa420f, see below).
   if (typeof raw === 'string') {
-    if (raw.trim().length > 0) strings.push(raw.trim());
+    if (raw.trim().length > 0) strings.push(raw);
   } else if (Array.isArray(raw)) {
     for (const item of raw) {
       if (typeof item === 'string' && item.trim().length > 0) {
-        strings.push(item.trim());
+        strings.push(item);
       }
     }
   } else if (typeof raw === 'object' && raw !== null) {
     const record = raw as Record<string, unknown>;
     for (const [field, val] of Object.entries(record)) {
       if (typeof val === 'string' && val.trim().length > 0) {
-        strings.push(`${field}:${val.trim()}`);
+        strings.push(`${field}:${val}`);
       }
     }
   }
@@ -262,6 +265,19 @@ function tryParseOneFilter(raw: string): FilterClause | null {
     const value = rest.trim();
     if (value.length === 0) return null;
     return { field, operator: 'contains', value, raw };
+  }
+
+  // `tag` (t_6c134a63) is a virtual field too: `filter[tag]=<tagId>` /
+  // `filter[]=tag:<tagId>` means "resources carrying this tag". The value is
+  // an id, so no operator prefix is taken. Unlike every other field, an EMPTY
+  // value is kept (value "") instead of dropped: the route must answer a
+  // malformed tag id with a 400 on /filter[tag], and silently dropping the
+  // clause would turn `filter[tag]=` into an unfiltered list.
+  // The value is NOT trimmed either (t_f6aa420f, ADR-004 FilterTag: anything
+  // but a canonical lowercase UUID v4 gives 400): `filter[tag]=%20<uuid>%20`
+  // reaches the route padded and is refused, like any other non-canonical id.
+  if (field === 'tag') {
+    return { field, operator: 'eq', value: rest, raw };
   }
 
   const secondColon = rest.indexOf(':');

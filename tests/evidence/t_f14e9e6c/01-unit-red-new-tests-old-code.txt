@@ -1,0 +1,1579 @@
+
+ RUN  v3.2.7 apps/web
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage — assignments reflect the server (t_f14e9e6c) > shows an assigned tag without leaving the screen
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file://node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage — assignments reflect the server (t_f14e9e6c) > adding a tag keeps the tags already on the resource
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file://node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+stderr | src/pages/TagsPage.test.tsx > TagsPage — assignments reflect the server (t_f14e9e6c) > does not send a tag the resource already has twice
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (file://node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+
+ ❯ src/pages/TagsPage.test.tsx (17 tests | 2 failed | 14 skipped) 3139ms
+   ↓ TagsPage > renders the heading and create form
+   ↓ TagsPage > renders the tag list section with count
+   ↓ TagsPage > renders each tag as a card with name and delete button
+   ↓ TagsPage > creates a tag and clears the form on success
+   ↓ TagsPage > shows a form error when creating with an empty name
+   ↓ TagsPage > shows a form error on API failure
+   ↓ TagsPage > deletes a tag on confirm
+   ↓ TagsPage > shows a loading state while tags are fetching
+   ↓ TagsPage > shows an error state when the tags API fails
+   ↓ TagsPage — resource tag assignment > renders resource items with current tags
+   ↓ TagsPage — resource tag assignment > expands a resource to show tag assignment controls
+   ↓ TagsPage — resource tag assignment > assigns tags to a resource by name
+   ↓ TagsPage — resource tag assignment > removes a tag from a resource
+   ↓ TagsPage — resource tag assignment > clears the assign input after a successful assign
+   × TagsPage — assignments reflect the server (t_f14e9e6c) > shows an assigned tag without leaving the screen 1506ms
+     → expected '' to contain 'Work'
+
+Ignored nodes: comments, script, style
+<html
+  data-theme="dark"
+>
+  <head>
+    <title>
+      Tags · Password Manager
+    </title>
+    <meta
+      content="dark"
+      name="color-scheme"
+    />
+  </head>
+  <body>
+    <div>
+      <a
+        class="skip-link"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
+      <div
+        aria-atomic="true"
+        aria-live="polite"
+        class="visually-hidden"
+        role="status"
+      >
+        Tags · Password Manager
+      </div>
+      <div
+        class="app-shell"
+      >
+        <header
+          class="app-header"
+        >
+          <a
+            class="app-header__brand"
+            data-discover="true"
+            href="/vault"
+          >
+            Password Manager
+          </a>
+          <div
+            class="app-header__actions"
+          >
+            <button
+              aria-label="Lock vault"
+              class="app-header__lock"
+              title="Lock vault"
+              type="button"
+            >
+              Lock
+            </button>
+            <button
+              aria-label="Switch to light mode"
+              aria-pressed="true"
+              class="app-header__theme-toggle"
+              title="Switch to light mode"
+              type="button"
+            >
+              Light
+            </button>
+            <div
+              class="app-header__user"
+            >
+              <button
+                aria-expanded="false"
+                class="app-header__user-toggle"
+                type="button"
+              >
+                Account
+              </button>
+            </div>
+          </div>
+        </header>
+        <aside
+          aria-label="Vault navigation"
+          class="app-sidebar"
+        >
+          <nav
+            aria-labelledby="app-sidebar__folders-heading"
+            class="app-sidebar__section"
+          >
+            <h2
+              class="app-sidebar__heading"
+              id="app-sidebar__folders-heading"
+            >
+              Folders
+            </h2>
+          </nav>
+          <nav
+            aria-labelledby="app-sidebar__tags-heading"
+            class="app-sidebar__section"
+          >
+            <h2
+              class="app-sidebar__heading"
+              id="app-sidebar__tags-heading"
+            >
+              Tags
+            </h2>
+          </nav>
+        </aside>
+        <main
+          class="app-main"
+          id="main-content"
+          tabindex="-1"
+        >
+          <div
+            class="tags-page"
+          >
+            <h1
+              class="tags-heading"
+            >
+              Tags
+            </h1>
+            <section
+              aria-labelledby="tags-create-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-create-heading"
+              >
+                Create tag
+              </h2>
+              <form
+                class="tags-create-form"
+                novalidate=""
+              >
+                <div
+                  class="tags-create-row"
+                >
+                  <label
+                    class="tags-label"
+                    for="tag-name"
+                  >
+                    Name
+                  </label>
+                  <input
+                    autocomplete="off"
+                    class="tags-input"
+                    id="tag-name"
+                    placeholder="e.g. Work"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="tags-create-row"
+                >
+                  <label
+                    class="tags-label"
+                    for="tag-color"
+                  >
+                    Color
+                  </label>
+                  <input
+                    class="tags-color-input"
+                    id="tag-color"
+                    type="color"
+                    value=""
+                  />
+                  <label
+                    class="tags-label"
+                    for="tag-color-text"
+                  >
+                    Hex
+                  </label>
+                  <input
+                    class="tags-color-text"
+                    id="tag-color-text"
+                    pattern="^#[0-9a-fA-F]{6}$"
+                    title="Hex color, e.g. 6-digit hex"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="tags-create-actions"
+                >
+                  <button
+                    class="tags-button tags-button--primary"
+                    type="submit"
+                  >
+                    Create tag
+                  </button>
+                </div>
+              </form>
+            </section>
+            <section
+              aria-labelledby="tags-list-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-list-heading"
+              >
+                Tags (
+                1
+                )
+              </h2>
+              <ul
+                aria-label="Tags"
+                class="tags-grid"
+                role="list"
+              >
+                <li
+                  class="tags-card"
+                >
+                  <div
+                    class="tags-card__header"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="tags-card__color"
+                      style="background-color: var(--border);"
+                    />
+                    <span
+                      class="tags-card__name"
+                    >
+                      Work
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__meta"
+                  >
+                    <span
+                      class="tags-card__id"
+                    >
+                      t1
+                      …
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__actions"
+                  >
+                    <button
+                      aria-label="Delete tag Work"
+                      class="tags-button tags-button--danger"
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              </ul>
+            </section>
+            <section
+              aria-labelledby="tags-assign-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-assign-heading"
+              >
+                Assign tags to resources
+              </h2>
+              <ul
+                aria-label="Resources"
+                class="tags-resource-list"
+                role="list"
+              >
+                <li
+                  class="tags-resource-item"
+                >
+                  <button
+                    aria-controls="resource-tags-r1"
+                    aria-expanded="true"
+                    class="tags-resource-header"
+                    type="button"
+                  >
+                    <span
+                      class="tags-resource-name"
+                    >
+                      GitHub
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      class="tags-resource-toggle"
+                    >
+                      −
+                    </span>
+                  </button>
+                  <div
+                    aria-labelledby="resource-tags-r1-btn"
+                    class="tags-resource-body"
+                    id="resource-tags-r1"
+                    role="region"
+                  >
+                    <p
+                      class="tags-resource-current"
+                    >
+                      No tags assigned
+                    </p>
+                    <div
+                      class="tags-resource-assign"
+                    >
+                      <label
+                        class="tags-label"
+                        for="assign-input-r1"
+                      >
+                        Add tags by name (comma or space separated):
+                      </label>
+                      <input
+                        class="tags-input"
+                        id="assign-input-r1"
+                        placeholder="e.g. Work, Production"
+                        type="text"
+                        value=""
+                      />
+                      <button
+                        class="tags-button tags-button--secondary"
+                        disabled=""
+                        type="button"
+                      >
+                        Assign
+                      </button>
+                    </div>
+                    <ul
+                      aria-label="Tags for GitHub"
+                      class="tags-resource-tag-list"
+                      role="list"
+                    />
+                  </div>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+   × TagsPage — assignments reflect the server (t_f14e9e6c) > adding a tag keeps the tags already on the resource 1330ms
+     → expected [ { id: 'r1', tagIds: [ 't2' ] } ] to deeply equal [ Array(1) ]
+
+Ignored nodes: comments, script, style
+<html
+  data-theme="dark"
+>
+  <head>
+    <title>
+      Tags · Password Manager
+    </title>
+    <meta
+      content="dark"
+      name="color-scheme"
+    />
+  </head>
+  <body>
+    <div>
+      <a
+        class="skip-link"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
+      <div
+        aria-atomic="true"
+        aria-live="polite"
+        class="visually-hidden"
+        role="status"
+      >
+        Tags · Password Manager
+      </div>
+      <div
+        class="app-shell"
+      >
+        <header
+          class="app-header"
+        >
+          <a
+            class="app-header__brand"
+            data-discover="true"
+            href="/vault"
+          >
+            Password Manager
+          </a>
+          <div
+            class="app-header__actions"
+          >
+            <button
+              aria-label="Lock vault"
+              class="app-header__lock"
+              title="Lock vault"
+              type="button"
+            >
+              Lock
+            </button>
+            <button
+              aria-label="Switch to light mode"
+              aria-pressed="true"
+              class="app-header__theme-toggle"
+              title="Switch to light mode"
+              type="button"
+            >
+              Light
+            </button>
+            <div
+              class="app-header__user"
+            >
+              <button
+                aria-expanded="false"
+                class="app-header__user-toggle"
+                type="button"
+              >
+                Account
+              </button>
+            </div>
+          </div>
+        </header>
+        <aside
+          aria-label="Vault navigation"
+          class="app-sidebar"
+        >
+          <nav
+            aria-labelledby="app-sidebar__folders-heading"
+            class="app-sidebar__section"
+          >
+            <h2
+              class="app-sidebar__heading"
+              id="app-sidebar__folders-heading"
+            >
+              Folders
+            </h2>
+          </nav>
+          <nav
+            aria-labelledby="app-sidebar__tags-heading"
+            class="app-sidebar__section"
+          >
+            <h2
+              class="app-sidebar__heading"
+              id="app-sidebar__tags-heading"
+            >
+              Tags
+            </h2>
+          </nav>
+        </aside>
+        <main
+          class="app-main"
+          id="main-content"
+          tabindex="-1"
+        >
+          <div
+            class="tags-page"
+          >
+            <h1
+              class="tags-heading"
+            >
+              Tags
+            </h1>
+            <section
+              aria-labelledby="tags-create-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-create-heading"
+              >
+                Create tag
+              </h2>
+              <form
+                class="tags-create-form"
+                novalidate=""
+              >
+                <div
+                  class="tags-create-row"
+                >
+                  <label
+                    class="tags-label"
+                    for="tag-name"
+                  >
+                    Name
+                  </label>
+                  <input
+                    autocomplete="off"
+                    class="tags-input"
+                    id="tag-name"
+                    placeholder="e.g. Work"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="tags-create-row"
+                >
+                  <label
+                    class="tags-label"
+                    for="tag-color"
+                  >
+                    Color
+                  </label>
+                  <input
+                    class="tags-color-input"
+                    id="tag-color"
+                    type="color"
+                    value=""
+                  />
+                  <label
+                    class="tags-label"
+                    for="tag-color-text"
+                  >
+                    Hex
+                  </label>
+                  <input
+                    class="tags-color-text"
+                    id="tag-color-text"
+                    pattern="^#[0-9a-fA-F]{6}$"
+                    title="Hex color, e.g. 6-digit hex"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="tags-create-actions"
+                >
+                  <button
+                    class="tags-button tags-button--primary"
+                    type="submit"
+                  >
+                    Create tag
+                  </button>
+                </div>
+              </form>
+            </section>
+            <section
+              aria-labelledby="tags-list-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-list-heading"
+              >
+                Tags (
+                2
+                )
+              </h2>
+              <ul
+                aria-label="Tags"
+                class="tags-grid"
+                role="list"
+              >
+                <li
+                  class="tags-card"
+                >
+                  <div
+                    class="tags-card__header"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="tags-card__color"
+                      style="background-color: var(--border);"
+                    />
+                    <span
+                      class="tags-card__name"
+                    >
+                      Work
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__meta"
+                  >
+                    <span
+                      class="tags-card__id"
+                    >
+                      t1
+                      …
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__actions"
+                  >
+                    <button
+                      aria-label="Delete tag Work"
+                      class="tags-button tags-button--danger"
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+                <li
+                  class="tags-card"
+                >
+                  <div
+                    class="tags-card__header"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="tags-card__color"
+                      style="background-color: var(--border);"
+                    />
+                    <span
+                      class="tags-card__name"
+                    >
+                      Personal
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__meta"
+                  >
+                    <span
+                      class="tags-card__id"
+                    >
+                      t2
+                      …
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__actions"
+                  >
+                    <button
+                      aria-label="Delete tag Personal"
+                      class="tags-button tags-button--danger"
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              </ul>
+            </section>
+            <section
+              aria-labelledby="tags-assign-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-assign-heading"
+              >
+                Assign tags to resources
+              </h2>
+              <ul
+                aria-label="Resources"
+                class="tags-resource-list"
+                role="list"
+              >
+                <li
+                  class="tags-resource-item"
+                >
+                  <button
+                    aria-controls="resource-tags-r1"
+                    aria-expanded="true"
+                    class="tags-resource-header"
+                    type="button"
+                  >
+                    <span
+                      class="tags-resource-name"
+                    >
+                      GitHub
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      class="tags-resource-toggle"
+                    >
+                      −
+                    </span>
+                  </button>
+                  <div
+                    aria-labelledby="resource-tags-r1-btn"
+                    class="tags-resource-body"
+                    id="resource-tags-r1"
+                    role="region"
+                  >
+                    <p
+                      class="tags-resource-current"
+                    >
+                      Work
+                    </p>
+                    <div
+                      class="tags-resource-assign"
+                    >
+                      <label
+                        class="tags-label"
+                        for="assign-input-r1"
+                      >
+                        Add tags by name (comma or space separated):
+                      </label>
+                      <input
+                        class="tags-input"
+                        id="assign-input-r1"
+                        placeholder="e.g. Work, Production"
+                        type="text"
+                        value=""
+                      />
+                      <button
+                        class="tags-button tags-button--secondary"
+                        disabled=""
+                        type="button"
+                      >
+                        Assign
+                      </button>
+                    </div>
+                    <ul
+                      aria-label="Tags for GitHub"
+                      class="tags-resource-tag-list"
+                      role="list"
+                    >
+                      <li
+                        class="tags-resource-tag"
+                      >
+                        <span
+                          aria-hidden="true"
+                          class="tags-resource-tag__color"
+                          style="background-color: var(--border);"
+                        />
+                        <span
+                          class="tags-resource-tag__name"
+                        >
+                          Work
+                        </span>
+                        <button
+                          aria-label="Remove Work from GitHub"
+                          class="tags-button tags-button--ghost"
+                          type="button"
+                        >
+                          ×
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+   ✓ TagsPage — assignments reflect the server (t_f14e9e6c) > does not send a tag the resource already has twice  301ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/TagsPage.test.tsx > TagsPage — assignments reflect the server (t_f14e9e6c) > shows an assigned tag without leaving the screen
+AssertionError: expected '' to contain 'Work'
+
+Ignored nodes: comments, script, style
+<html
+  data-theme="dark"
+>
+  <head>
+    <title>
+      Tags · Password Manager
+    </title>
+    <meta
+      content="dark"
+      name="color-scheme"
+    />
+  </head>
+  <body>
+    <div>
+      <a
+        class="skip-link"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
+      <div
+        aria-atomic="true"
+        aria-live="polite"
+        class="visually-hidden"
+        role="status"
+      >
+        Tags · Password Manager
+      </div>
+      <div
+        class="app-shell"
+      >
+        <header
+          class="app-header"
+        >
+          <a
+            class="app-header__brand"
+            data-discover="true"
+            href="/vault"
+          >
+            Password Manager
+          </a>
+          <div
+            class="app-header__actions"
+          >
+            <button
+              aria-label="Lock vault"
+              class="app-header__lock"
+              title="Lock vault"
+              type="button"
+            >
+              Lock
+            </button>
+            <button
+              aria-label="Switch to light mode"
+              aria-pressed="true"
+              class="app-header__theme-toggle"
+              title="Switch to light mode"
+              type="button"
+            >
+              Light
+            </button>
+            <div
+              class="app-header__user"
+            >
+              <button
+                aria-expanded="false"
+                class="app-header__user-toggle"
+                type="button"
+              >
+                Account
+              </button>
+            </div>
+          </div>
+        </header>
+        <aside
+          aria-label="Vault navigation"
+          class="app-sidebar"
+        >
+          <nav
+            aria-labelledby="app-sidebar__folders-heading"
+            class="app-sidebar__section"
+          >
+            <h2
+              class="app-sidebar__heading"
+              id="app-sidebar__folders-heading"
+            >
+              Folders
+            </h2>
+          </nav>
+          <nav
+            aria-labelledby="app-sidebar__tags-heading"
+            class="app-sidebar__section"
+          >
+            <h2
+              class="app-sidebar__heading"
+              id="app-sidebar__tags-heading"
+            >
+              Tags
+            </h2>
+          </nav>
+        </aside>
+        <main
+          class="app-main"
+          id="main-content"
+          tabindex="-1"
+        >
+          <div
+            class="tags-page"
+          >
+            <h1
+              class="tags-heading"
+            >
+              Tags
+            </h1>
+            <section
+              aria-labelledby="tags-create-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-create-heading"
+              >
+                Create tag
+              </h2>
+              <form
+                class="tags-create-form"
+                novalidate=""
+              >
+                <div
+                  class="tags-create-row"
+                >
+                  <label
+                    class="tags-label"
+                    for="tag-name"
+                  >
+                    Name
+                  </label>
+                  <input
+                    autocomplete="off"
+                    class="tags-input"
+                    id="tag-name"
+                    placeholder="e.g. Work"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="tags-create-row"
+                >
+                  <label
+                    class="tags-label"
+                    for="tag-color"
+                  >
+                    Color
+                  </label>
+                  <input
+                    class="tags-color-input"
+                    id="tag-color"
+                    type="color"
+                    value=""
+                  />
+                  <label
+                    class="tags-label"
+                    for="tag-color-text"
+                  >
+                    Hex
+                  </label>
+                  <input
+                    class="tags-color-text"
+                    id="tag-color-text"
+                    pattern="^#[0-9a-fA-F]{6}$"
+                    title="Hex color, e.g. 6-digit hex"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="tags-create-actions"
+                >
+                  <button
+                    class="tags-button tags-button--primary"
+                    type="submit"
+                  >
+                    Create tag
+                  </button>
+                </div>
+              </form>
+            </section>
+            <section
+              aria-labelledby="tags-list-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-list-heading"
+              >
+                Tags (
+                1
+                )
+              </h2>
+              <ul
+                aria-label="Tags"
+                class="tags-grid"
+                role="list"
+              >
+                <li
+                  class="tags-card"
+                >
+                  <div
+                    class="tags-card__header"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="tags-card__color"
+                      style="background-color: var(--border);"
+                    />
+                    <span
+                      class="tags-card__name"
+                    >
+                      Work
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__meta"
+                  >
+                    <span
+                      class="tags-card__id"
+                    >
+                      t1
+                      …
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__actions"
+                  >
+                    <button
+                      aria-label="Delete tag Work"
+                      class="tags-button tags-button--danger"
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              </ul>
+            </section>
+            <section
+              aria-labelledby="tags-assign-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-assign-heading"
+              >
+                Assign tags to resources
+              </h2>
+              <ul
+                aria-label="Resources"
+                class="tags-resource-list"
+                role="list"
+              >
+                <li
+                  class="tags-resource-item"
+                >
+                  <button
+                    aria-controls="resource-tags-r1"
+                    aria-expanded="true"
+                    class="tags-resource-header"
+                    type="button"
+                  >
+                    <span
+                      class="tags-resource-name"
+                    >
+                      GitHub
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      class="tags-resource-toggle"
+                    >
+                      −
+                    </span>
+                  </button>
+                  <div
+                    aria-labelledby="resource-tags-r1-btn"
+                    class="tags-resource-body"
+                    id="resource-tags-r1"
+                    role="region"
+                  >
+                    <p
+                      class="tags-resource-current"
+                    >
+                      No tags assigned
+                    </p>
+                    <div
+                      class="tags-resource-assign"
+                    >
+                      <label
+                        class="tags-label"
+                        for="assign-input-r1"
+                      >
+                        Add tags by name (comma or space separated):
+                      </label>
+                      <input
+                        class="tags-input"
+                        id="assign-input-r1"
+                        placeholder="e.g. Work, Production"
+                        type="text"
+                        value=""
+                      />
+                      <button
+                        class="tags-button tags-button--secondary"
+                        disabled=""
+                        type="button"
+                      >
+                        Assign
+                      </button>
+                    </div>
+                    <ul
+                      aria-label="Tags for GitHub"
+                      class="tags-resource-tag-list"
+                      role="list"
+                    />
+                  </div>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
+- Expected
++ Received
+
+- Work
+
+ ❯ src/pages/TagsPage.test.tsx:745:50
+    743| 
+    744|     const list = screen.getByRole('list', { name: 'Tags for GitHub' })
+    745|     await waitFor(() => expect(list.textContent).toContain('Work'))
+       |                                                  ^
+    746|     expect(screen.queryByText('No tags assigned')).toBeNull()
+    747|   })
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/pages/TagsPage.test.tsx > TagsPage — assignments reflect the server (t_f14e9e6c) > adding a tag keeps the tags already on the resource
+AssertionError: expected [ { id: 'r1', tagIds: [ 't2' ] } ] to deeply equal [ Array(1) ]
+
+Ignored nodes: comments, script, style
+<html
+  data-theme="dark"
+>
+  <head>
+    <title>
+      Tags · Password Manager
+    </title>
+    <meta
+      content="dark"
+      name="color-scheme"
+    />
+  </head>
+  <body>
+    <div>
+      <a
+        class="skip-link"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
+      <div
+        aria-atomic="true"
+        aria-live="polite"
+        class="visually-hidden"
+        role="status"
+      >
+        Tags · Password Manager
+      </div>
+      <div
+        class="app-shell"
+      >
+        <header
+          class="app-header"
+        >
+          <a
+            class="app-header__brand"
+            data-discover="true"
+            href="/vault"
+          >
+            Password Manager
+          </a>
+          <div
+            class="app-header__actions"
+          >
+            <button
+              aria-label="Lock vault"
+              class="app-header__lock"
+              title="Lock vault"
+              type="button"
+            >
+              Lock
+            </button>
+            <button
+              aria-label="Switch to light mode"
+              aria-pressed="true"
+              class="app-header__theme-toggle"
+              title="Switch to light mode"
+              type="button"
+            >
+              Light
+            </button>
+            <div
+              class="app-header__user"
+            >
+              <button
+                aria-expanded="false"
+                class="app-header__user-toggle"
+                type="button"
+              >
+                Account
+              </button>
+            </div>
+          </div>
+        </header>
+        <aside
+          aria-label="Vault navigation"
+          class="app-sidebar"
+        >
+          <nav
+            aria-labelledby="app-sidebar__folders-heading"
+            class="app-sidebar__section"
+          >
+            <h2
+              class="app-sidebar__heading"
+              id="app-sidebar__folders-heading"
+            >
+              Folders
+            </h2>
+          </nav>
+          <nav
+            aria-labelledby="app-sidebar__tags-heading"
+            class="app-sidebar__section"
+          >
+            <h2
+              class="app-sidebar__heading"
+              id="app-sidebar__tags-heading"
+            >
+              Tags
+            </h2>
+          </nav>
+        </aside>
+        <main
+          class="app-main"
+          id="main-content"
+          tabindex="-1"
+        >
+          <div
+            class="tags-page"
+          >
+            <h1
+              class="tags-heading"
+            >
+              Tags
+            </h1>
+            <section
+              aria-labelledby="tags-create-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-create-heading"
+              >
+                Create tag
+              </h2>
+              <form
+                class="tags-create-form"
+                novalidate=""
+              >
+                <div
+                  class="tags-create-row"
+                >
+                  <label
+                    class="tags-label"
+                    for="tag-name"
+                  >
+                    Name
+                  </label>
+                  <input
+                    autocomplete="off"
+                    class="tags-input"
+                    id="tag-name"
+                    placeholder="e.g. Work"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="tags-create-row"
+                >
+                  <label
+                    class="tags-label"
+                    for="tag-color"
+                  >
+                    Color
+                  </label>
+                  <input
+                    class="tags-color-input"
+                    id="tag-color"
+                    type="color"
+                    value=""
+                  />
+                  <label
+                    class="tags-label"
+                    for="tag-color-text"
+                  >
+                    Hex
+                  </label>
+                  <input
+                    class="tags-color-text"
+                    id="tag-color-text"
+                    pattern="^#[0-9a-fA-F]{6}$"
+                    title="Hex color, e.g. 6-digit hex"
+                    type="text"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="tags-create-actions"
+                >
+                  <button
+                    class="tags-button tags-button--primary"
+                    type="submit"
+                  >
+                    Create tag
+                  </button>
+                </div>
+              </form>
+            </section>
+            <section
+              aria-labelledby="tags-list-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-list-heading"
+              >
+                Tags (
+                2
+                )
+              </h2>
+              <ul
+                aria-label="Tags"
+                class="tags-grid"
+                role="list"
+              >
+                <li
+                  class="tags-card"
+                >
+                  <div
+                    class="tags-card__header"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="tags-card__color"
+                      style="background-color: var(--border);"
+                    />
+                    <span
+                      class="tags-card__name"
+                    >
+                      Work
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__meta"
+                  >
+                    <span
+                      class="tags-card__id"
+                    >
+                      t1
+                      …
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__actions"
+                  >
+                    <button
+                      aria-label="Delete tag Work"
+                      class="tags-button tags-button--danger"
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+                <li
+                  class="tags-card"
+                >
+                  <div
+                    class="tags-card__header"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="tags-card__color"
+                      style="background-color: var(--border);"
+                    />
+                    <span
+                      class="tags-card__name"
+                    >
+                      Personal
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__meta"
+                  >
+                    <span
+                      class="tags-card__id"
+                    >
+                      t2
+                      …
+                    </span>
+                  </div>
+                  <div
+                    class="tags-card__actions"
+                  >
+                    <button
+                      aria-label="Delete tag Personal"
+                      class="tags-button tags-button--danger"
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              </ul>
+            </section>
+            <section
+              aria-labelledby="tags-assign-heading"
+              class="tags-section"
+            >
+              <h2
+                class="tags-section-title"
+                id="tags-assign-heading"
+              >
+                Assign tags to resources
+              </h2>
+              <ul
+                aria-label="Resources"
+                class="tags-resource-list"
+                role="list"
+              >
+                <li
+                  class="tags-resource-item"
+                >
+                  <button
+                    aria-controls="resource-tags-r1"
+                    aria-expanded="true"
+                    class="tags-resource-header"
+                    type="button"
+                  >
+                    <span
+                      class="tags-resource-name"
+                    >
+                      GitHub
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      class="tags-resource-toggle"
+                    >
+                      −
+                    </span>
+                  </button>
+                  <div
+                    aria-labelledby="resource-tags-r1-btn"
+                    class="tags-resource-body"
+                    id="resource-tags-r1"
+                    role="region"
+                  >
+                    <p
+                      class="tags-resource-current"
+                    >
+                      Work
+                    </p>
+                    <div
+                      class="tags-resource-assign"
+                    >
+                      <label
+                        class="tags-label"
+                        for="assign-input-r1"
+                      >
+                        Add tags by name (comma or space separated):
+                      </label>
+                      <input
+                        class="tags-input"
+                        id="assign-input-r1"
+                        placeholder="e.g. Work, Production"
+                        type="text"
+                        value=""
+                      />
+                      <button
+                        class="tags-button tags-button--secondary"
+                        disabled=""
+                        type="button"
+                      >
+                        Assign
+                      </button>
+                    </div>
+                    <ul
+                      aria-label="Tags for GitHub"
+                      class="tags-resource-tag-list"
+                      role="list"
+                    >
+                      <li
+                        class="tags-resource-tag"
+                      >
+                        <span
+                          aria-hidden="true"
+                          class="tags-resource-tag__color"
+                          style="background-color: var(--border);"
+                        />
+                        <span
+                          class="tags-resource-tag__name"
+                        >
+                          Work
+                        </span>
+                        <button
+                          aria-label="Remove Work from GitHub"
+                          class="tags-button tags-button--ghost"
+                          type="button"
+                        >
+                          ×
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "r1",
+      "tagIds": [
+-       "t1",
+        "t2",
+      ],
+    },
+  ]
+
+ ❯ src/pages/TagsPage.test.tsx:763:48
+    761|     await user.click(screen.getByRole('button', { name: 'Assign' }))
+    762| 
+    763|     await waitFor(() => expect(server.patches).toEqual([{ id: 'r1', ta…
+       |                                                ^
+    764|     const list = screen.getByRole('list', { name: 'Tags for GitHub' })
+    765|     await waitFor(() => {
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 14 skipped (17)
+   Start at  13:54:48
+   Duration  4.84s (transform 550ms, setup 126ms, collect 783ms, tests 3.14s, environment 459ms, prepare 87ms)
+

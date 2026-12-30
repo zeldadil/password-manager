@@ -12,6 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import type { FilterClause, IncludeRelation } from '../src/middleware/query-parse';
 import {
   parseIncludes,
@@ -335,6 +336,83 @@ describe('parseFilters', () => {
     // "contains:foo" as the value IS the literal search term "contains:foo".
     const result = parseFilters({ search: 'contains:foo' });
     expect(result.clauses[0]).toMatchObject({ field: 'search', operator: 'contains', value: 'contains:foo' });
+  });
+
+  // ── `tag` virtual field (t_6c134a63) ──────────────────────────────────────
+
+  const TAG_ID = '0b6e3f0a-2c1d-4e5f-8a9b-0c1d2e3f4a5b';
+
+  it('parses object-form filter[tag]=<id> WITHOUT requiring an operator prefix', () => {
+    const result = parseFilters({ tag: TAG_ID });
+    expect(result.clauses).toEqual([expect.objectContaining({ field: 'tag', operator: 'eq', value: TAG_ID })]);
+  });
+
+  it('parses array-form filter[]=tag:<id> the same way', () => {
+    const result = parseFilters([`tag:${TAG_ID}`]);
+    expect(result.clauses).toEqual([expect.objectContaining({ field: 'tag', operator: 'eq', value: TAG_ID })]);
+  });
+
+  // t_f6aa420f (architect decision, ADR-004 FilterTag): the tag VALUE is never
+  // trimmed, so a padded id reaches the route as-is and is refused there. The
+  // field name is still trimmed, like every other field.
+  it.each<[string, unknown, string]>([
+    ['array form, both sides', [` tag : ${TAG_ID} `], ` ${TAG_ID} `],
+    ['array form, trailing only', [`tag:${TAG_ID} `], `${TAG_ID} `],
+    ['array form, leading only', [`tag: ${TAG_ID}`], ` ${TAG_ID}`],
+    ['string form, both sides', `tag: ${TAG_ID} `, ` ${TAG_ID} `],
+    ['object form, both sides', { tag: ` ${TAG_ID} ` }, ` ${TAG_ID} `],
+    ['object form, tab', { tag: `${TAG_ID}\t` }, `${TAG_ID}\t`],
+  ])('keeps a whitespace-padded tag value verbatim (%s)', (_label, raw, expected) => {
+    const result = parseFilters(raw);
+    expect(result.clauses).toEqual([expect.objectContaining({ field: 'tag', operator: 'eq', value: expected })]);
+  });
+
+  it('keeps the un-trimmed clause text in `raw`', () => {
+    const result = parseFilters([`tag: ${TAG_ID} `]);
+    expect(result.clauses[0]!.raw).toBe(`tag: ${TAG_ID} `);
+  });
+
+  it('padding is still trimmed for search and operator fields (unchanged behaviour)', () => {
+    const result = parseFilters(['  search :  My Github  ', ' name : eq : Servers ']);
+    expect(result.clauses).toEqual([
+      expect.objectContaining({ field: 'search', operator: 'contains', value: 'My Github' }),
+      expect.objectContaining({ field: 'name', operator: 'eq', value: 'Servers' }),
+    ]);
+  });
+
+  it('KEEPS an empty tag value (value "") so the route can refuse it, instead of dropping the clause', () => {
+    const result = parseFilters(['tag:']);
+    expect(result.clauses).toEqual([expect.objectContaining({ field: 'tag', value: '' })]);
+  });
+
+  it('keeps a malformed tag value verbatim for the route to validate (no operator stripping)', () => {
+    const result = parseFilters(['tag:eq:not-a-uuid']);
+    expect(result.clauses).toEqual([expect.objectContaining({ field: 'tag', operator: 'eq', value: 'eq:not-a-uuid' })]);
+  });
+
+  it('keeps every repeated tag clause (the route decides what to do with several)', () => {
+    const result = parseFilters([`tag:${TAG_ID}`, 'tag:x']);
+    expect(result.clauses.map((c) => c.value)).toEqual([TAG_ID, 'x']);
+  });
+
+  // t_f6aa420f: packages/shared/src/query.ts is a source mirror of
+  // query-parse.ts with no test runner of its own. Pin that the filter parser
+  // (parseFilters + tryParseOneFilter, from its doc comment to EOF of the
+  // function) is byte-identical in both, so a fix in one cannot silently miss
+  // the other.
+  it('the packages/shared mirror carries the same filter parser, byte for byte', () => {
+    const section = (rel: string): string => {
+      const src = readFileSync(new URL(rel, import.meta.url), 'utf-8');
+      const start = src.indexOf('/** Parse the raw `filter` / `filter[]` query value');
+      const fnStart = src.indexOf('function tryParseOneFilter(');
+      const end = src.indexOf('\n}\n', fnStart);
+      expect(start, rel).toBeGreaterThan(-1);
+      expect(fnStart, rel).toBeGreaterThan(start);
+      return src.slice(start, end + 3);
+    };
+    const api = section('../src/middleware/query-parse.ts');
+    expect(api).toContain("return { field, operator: 'eq', value: rest, raw };");
+    expect(section('../../../../packages/shared/src/query.ts')).toBe(api);
   });
 });
 

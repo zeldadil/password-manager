@@ -1,0 +1,47 @@
+job 163328597908 run 52768937151 head_sha=0e43b7d60fa3740ff58c530b87efd745ded4d01b conclusion=failure
+  step: Set up job => success
+  step: Run actions/checkout@v4 => success
+  step: Run pnpm/action-setup@v4 => success
+  step: Run actions/setup-node@v4 => success
+  step: Install dependencies (frozen lockfile) => success
+  step: Cache Playwright browsers => success
+  step: Install Playwright browsers (Chromium, Firefox, WebKit) => success
+  step: E2E engine-matrix check — self-test => success
+  step: E2E tests => success
+  step: E2E per-engine verdict (Chromium, Firefox, WebKit) => failure
+  step: Upload Playwright HTML report + traces/screenshots => success
+  step: Post Cache Playwright browsers => skipped
+  step: Post Run actions/setup-node@v4 => skipped
+  step: Post Run pnpm/action-setup@v4 => success
+  step: Post Run actions/checkout@v4 => success
+  step: Complete job => success
+PASS C3 unexpected on web-firefox  M3 on web-firefox only
+PASS C4 flaky on chromium  M3 on chromium only
+PASS C8 skipped everywhere, no card id  M5 on the 3 web projects
+PASS C9 skipped everywhere with card id  PASS (control)
+PASS C9 skipped everywhere with card id in the annotation  PASS (control)
+31 passed, 0 failed
+  4 skipped
+  125 passed (4.2m)
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+##[notice]10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected
+PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+##[notice]10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+##[notice]10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected
+PASS web-chromium: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky
+##[notice]33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected
+PASS web-firefox: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky
+##[notice]33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected
+FAIL web-webkit: 33 tests, 26 passed, 5 expected-fail, 2 skipped, 0 unexpected, 0 flaky  M4_ENGINE_SKIP
+##[error]33 tests, 26 passed, 5 expected-fail, 2 skipped, 0 unexpected (M4_ENGINE_SKIP)
+  M4_ENGINE_SKIP web-webkit: web/vault.spec.ts  register  unlock  search  reveal  lock  unlock  reveal  skipped on web-webkit but runs on web-chromium, web-firefox; add an 'engine-limitation' annotation with the justification, or fix the test
+engine matrix: FAIL (1 project(s))
+PR check-run annotations (check-run 163328597908, Node-20 runner warning omitted):
+failure |  | Process completed with exit code 1.
+failure | e2e web-webkit: FAIL | 33 tests, 26 passed, 5 expected-fail, 2 skipped, 0 unexpected (M4_ENGINE_SKIP)
+notice | e2e web-firefox: PASS | 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected
+notice | e2e web-chromium: PASS | 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected
+notice | e2e webkit: PASS | 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected
+notice | e2e firefox: PASS | 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected
+notice | e2e chromium: PASS | 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected

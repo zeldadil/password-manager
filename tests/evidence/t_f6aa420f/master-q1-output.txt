@@ -1,0 +1,40 @@
+t_f6aa420f mutants — 2026-12-30T14:28:02Z — HEAD f08805f — t_f6aa420f-master-596733
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 1]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 57ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 2]: SURVIVED - exit 0 - Tests  122 passed (122)
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 3]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 14ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 4]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 16ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 5]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 20ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 6]: SURVIVED - exit 0 - Tests  122 passed (122)
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 7]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 15ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 8]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 17ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 9]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 15ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 10]: SURVIVED - exit 0 - Tests  122 passed (122)
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 11]: SURVIVED - exit 0 - Tests  122 passed (122)
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 12]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 15ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 13]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 18ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 14]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 15ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 15]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 16ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 16]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 15ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 17]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 15ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 18]: SURVIVED - exit 0 - Tests  122 passed (122)
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 19]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 14ms
+Q1 tag filter applied AFTER pagination (JS post-filter of the page) [run 20]: KILLED - exit 1 - Tests  1 failed | 121 passed (122)
+    × applies the tag filter before pagination 14ms
+
+TALLY Q1 tag filter applied AFTER pagination (JS post-filter of the page): 15/20 killed
+mutated files restored: OK
+unmutated control: exit 0 - Tests  122 passed (122)

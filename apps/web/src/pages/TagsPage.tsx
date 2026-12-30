@@ -1,9 +1,16 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSession } from '../auth/SessionProvider'
 import { useSessionRequest } from '../auth/useSessionRequest'
 import { tagApi, resourceTagApi, type Tag } from '../api/tags'
 import './TagsPage.css'
+
+/** The fields of a GET /api/v1/resources row this screen reads. */
+interface ResourceTagRow {
+  id: string
+  name: string
+  tagIds?: string[] | null
+}
 
 export default function TagsPage() {
   const { accessToken } = useSession()
@@ -41,7 +48,7 @@ export default function TagsPage() {
     refetchInterval: false,
   })
 
-  const tags: Tag[] = tagsEnvelope?.data ?? []
+  const tags: Tag[] = useMemo(() => tagsEnvelope?.data ?? [], [tagsEnvelope])
 
   const createMutation = useMutation({
     mutationFn: (input: { name: string; color: string | null }) => tagClient.create(input),
@@ -75,12 +82,26 @@ export default function TagsPage() {
   const resourceTagsMutation = useMutation({
     mutationFn: ({ resourceId, tagIds }: { resourceId: string; tagIds: string[] }) =>
       resourceTagClient.setTags(resourceId, tagIds),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['resources'] })
-      setPatchingResourceId(null)
-      setResourceTagInput('')
+    // PATCH replaces the whole tag set, so the next add/remove must never be
+    // built on a list from before this PATCH (t_f14e9e6c r2):
+    //  - on 200 the server holds exactly `tagIds`, so write that into every
+    //    cached resource list at once (also covers a refetch that fails);
+    //  - then wait for the refetch: returning its promise from onSettled keeps
+    //    the mutation pending, so Assign/Remove stay disabled until it lands.
+    onSuccess: (_response, { resourceId, tagIds }) => {
+      queryClient.setQueriesData<ResourceTagRow[]>({ queryKey: ['resources'] }, (rows) =>
+        Array.isArray(rows)
+          ? rows.map((r) => (r.id === resourceId ? { ...r, tagIds: [...tagIds] } : r))
+          : rows,
+      )
     },
-    onError: () => {
+    onSettled: async () => {
+      try {
+        // On error too: a 5xx or lost reply may still have been committed.
+        await queryClient.invalidateQueries({ queryKey: ['resources'] })
+      } catch {
+        // A failed refetch keeps the rows written above.
+      }
       setPatchingResourceId(null)
       setResourceTagInput('')
     },
@@ -109,17 +130,24 @@ export default function TagsPage() {
     [deleteMutation],
   )
 
-  const resources = (() => {
-    // VaultPage (FE-003c) keys its query as ['resources', trimmedSearch],
-    // so the idle key is ['resources', '']. Read everything under the
-    // ['resources'] prefix and use the most recent non-empty entry.
-    const entries = queryClient.getQueriesData({ queryKey: ['resources'] })
-    for (let i = entries.length - 1; i >= 0; i--) {
-      const [, raw] = entries[i]
-      if (Array.isArray(raw)) return raw as Array<{ id: string; name: string; tagIds: string[] }>
-    }
-    return []
-  })()
+  // The resource list is a subscribed query (t_f14e9e6c), not a one-off read
+  // of VaultPage's cache: invalidating ['resources'] after an assignment must
+  // refetch it while this screen is open. It shares VaultPage's idle key
+  // (['resources', ''], same GET /resources) so either page shows the other's
+  // cached rows at once and both stay in step.
+  const { data: resourceRows } = useQuery({
+    queryKey: ['resources', ''],
+    queryFn: async () => {
+      const body = await sessionRequest((c) => c.get<{ data: ResourceTagRow[] }>('/resources'))
+      return body.data
+    },
+    enabled: accessToken !== null,
+    refetchInterval: false,
+  })
+  const resources = useMemo(
+    () => (resourceRows ?? []).map((r) => ({ ...r, tagIds: r.tagIds ?? [] })),
+    [resourceRows],
+  )
 
   const toggleResourceExpand = useCallback((id: string) => {
     setExpandedResources((prev) => {
@@ -147,9 +175,13 @@ export default function TagsPage() {
         .map((n) => nameToId.get(n.toLowerCase()))
         .filter((id): id is string => id !== undefined)
       if (ids.length === 0) return
-      resourceTagsMutation.mutate({ resourceId, tagIds: ids })
+      // PATCH replaces the whole tag set, so "add" sends the tags the resource
+      // already has plus the new ones, without duplicates (t_f14e9e6c).
+      const current = resources.find((r) => r.id === resourceId)?.tagIds ?? []
+      const tagIds = [...new Set([...current, ...ids])]
+      resourceTagsMutation.mutate({ resourceId, tagIds })
     },
-    [resourceTagInput, tags, resourceTagsMutation],
+    [resourceTagInput, tags, resources, resourceTagsMutation],
   )
 
   const removeResourceTag = useCallback(

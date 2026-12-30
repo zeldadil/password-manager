@@ -1,0 +1,7 @@
+TRUST_PROXY unset: 20 reqs, each a different XFF -> 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200
+21st req, yet another XFF -> 429
+--- server output:
+[api] warning: TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP prelogin rate-limit bucket
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3997 (production)
+
+[api] SIGTERM received — closing server
