@@ -31,6 +31,7 @@ import { users, vaults } from '../schema';
 import { eq } from 'drizzle-orm';
 import { KDF_PARAMS } from '@password-manager/crypto';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { stripOnError } from './strip-proofs';
 import {
   validateRegisterBody,
   disallowedFieldError,
@@ -98,6 +99,10 @@ export function registerPlugin(server: FastifyInstance): void {
   server.post<{ Body: RegisterBody; Reply: RegisterResponse }>(
     '/auth/register',
     {
+      // AR-2 (t_85fbdb70): any error before (or after) the delete below —
+      // preValidation, `required` schema, handler validator — drops authProof
+      // from request.body before the error handler / onResponse run.
+      onError: stripOnError(['authProof']),
       // Reject password-shaped / unknown keys BEFORE schema validation, so the
       // error names the offending field even if other fields are also missing
       // (e.g. a legacy { masterPassword, email, username } body).

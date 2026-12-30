@@ -53,6 +53,7 @@ import { sessions, refreshTokens } from '../schema';
 import { signAccessToken, generateRefreshToken, hashRefreshToken, getJwtSecret } from './jwt';
 import { validateUnlockBody, disallowedUnlockFieldError, type UnlockValidationError } from './unlock-body';
 import { INVALID_CREDENTIALS, verifyAuthProofTx } from './verify-proof';
+import { stripOnError } from './strip-proofs';
 
 // The verification itself (A §3.2 steps 1–6) lives in verify-proof.ts since
 // BE-OPB-6 (t_b3c518e5), shared with POST /auth/change-password (B §1).
@@ -133,6 +134,10 @@ export function unlockPlugin(server: FastifyInstance): void {
   server.post<{ Body: UnlockBody; Reply: UnlockResponse }>(
     '/auth/unlock',
     {
+      // AR-2 (t_85fbdb70): any 400 (preValidation, `required` schema, or the
+      // handler's validator, all before the delete below) drops authProof from
+      // request.body before the error handler / onResponse run.
+      onError: stripOnError(['authProof']),
       // Reject password-shaped / unknown keys BEFORE schema validation, so a
       // legacy { masterPassword, email } body is named in the 400.
       preValidation: async (request) => {
