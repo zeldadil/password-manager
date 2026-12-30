@@ -53,13 +53,9 @@ test('tag create → assign (Tags screen)', async ({ page, ui, seed }) => {
 });
 
 test('the Tags screen shows a tag right after it is assigned', async ({ page, ui, seed }) => {
-  // KNOWN DEFECT: TagsPage reads its resource list from
-  // VaultPage's query cache. After an assignment it invalidates ['resources'], but
-  // that query is inactive while the Tags screen is open, so it is never
-  // refetched: the PATCH succeeds (asserted above) and the screen keeps showing
-  // "No tags assigned". test.fail() flips red once the defect is fixed.
-  test.fail(true, 't_f14e9e6c: TagsPage resource list is not refetched after an assignment');
-
+  // Regression guard for t_f14e9e6c: the Tags screen subscribes to the resource
+  // list, so the ['resources'] invalidation after an assignment refetches it
+  // while the screen is open (it used to keep showing "No tags assigned").
   const session = await seed.seedAccount();
   const tag = await seed.createTag(session, { name: syntheticName('tag') });
   const resource = await seed.createResource(session, { name: syntheticName('tagged') });
@@ -72,6 +68,39 @@ test('the Tags screen shows a tag right after it is assigned', async ({ page, ui
   await page.locator(`#assign-input-${resource.id}`).fill(tag.name);
   await page.getByRole('button', { name: 'Assign', exact: true }).click();
   await expect(page.getByRole('list', { name: `Tags for ${resource.name}` })).toContainText(tag.name);
+});
+
+test('adding a second tag keeps the first one', async ({ page, ui, seed }) => {
+  // t_f14e9e6c defect 2: PATCH /resources/:id replaces the whole tag set, so the
+  // "Add tags" field must send the tags already on the resource plus the new one.
+  const session = await seed.seedAccount();
+  const first = await seed.createTag(session, { name: syntheticName('first') });
+  const second = await seed.createTag(session, { name: syntheticName('second') });
+  const resource = await seed.createResource(session, { name: syntheticName('tagged'), tagIds: [first.id] });
+
+  await page.goto('/login');
+  await ui.signIn(page, session.account);
+  await expect(ui.vaultRow(page, resource.name)).toBeVisible();
+  await ui.navigateInApp(page, '/tags');
+  await page.getByRole('button', { name: new RegExp(`^${resource.name}`) }).click();
+  const tagList = page.getByRole('list', { name: `Tags for ${resource.name}` });
+  await expect(tagList).toContainText(first.name);
+
+  await test.step('add the second tag', async () => {
+    await page.locator(`#assign-input-${resource.id}`).fill(second.name);
+    const patch = page.waitForResponse(
+      (r) => r.request().method() === 'PATCH' && r.url().endsWith(`/api/v1/resources/${resource.id}`),
+    );
+    await page.getByRole('button', { name: 'Assign', exact: true }).click();
+    expect((await patch).status()).toBe(200);
+  });
+
+  await test.step('both tags are on the screen and on the server', async () => {
+    await expect(tagList).toContainText(second.name);
+    await expect(tagList).toContainText(first.name);
+    const tagIds = (await seed.readResource(session, resource.id)).resource?.tagIds ?? [];
+    expect([...tagIds].sort()).toEqual([first.id, second.id].sort());
+  });
 });
 
 test('the vault list shows the tags of a resource', async ({ page, ui, seed }) => {

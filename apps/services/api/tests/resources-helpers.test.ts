@@ -46,6 +46,10 @@ describe('t_6c134a63: parseTagFilter — filter[tag] validation', () => {
     ['version 1', '0b6e3f0a-2c1d-1e5f-8a9b-0c1d2e3f4a5b'],
     ['bad variant', '0b6e3f0a-2c1d-4e5f-7a9b-0c1d2e3f4a5b'],
     ['leading space', ` ${TAG_ID}`],
+    // t_f6aa420f: padding is never stripped (no trim, ADR-004 FilterTag).
+    ['trailing space', `${TAG_ID} `],
+    ['padded both sides', ` ${TAG_ID} `],
+    ['trailing newline', `${TAG_ID}\n`],
   ])('%s → 400 on /filter[tag]', (_label, value) => {
     expect(fieldOf(() => parseTagFilter([{ field: 'tag', value }]))).toEqual({ status: 400, field: TAG_FILTER_FIELD });
   });

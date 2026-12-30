@@ -549,7 +549,10 @@ components:
         filter[]=tag:<tagId>. Combines with filter[search] as AND.
         The value must be a canonical lowercase UUID v4, the form tag ids are
         serialized in; anything else, an empty value, or more than one tag
-        filter gives 400 with errors[0].field = "/filter[tag]". The message never
+        filter gives 400 with errors[0].field = "/filter[tag]". The value is
+        taken verbatim, never trimmed: an id with surrounding whitespace (e.g.
+        filter[tag]=%20<uuid>%20) is "anything else" and gives 400 too
+        (t_f6aa420f). filter[search], by contrast, trims its term. The message never
         echoes the submitted value.
         Scoped to the caller's own vault: a tag of another user, an unknown id and
         a soft-deleted tag all give the same 200 with an empty list, so the
@@ -819,7 +822,8 @@ paths:
         '400':
           description: |
             Malformed filter. errors[0].field names it: "/filter[tag]" when the tag
-            id is not a canonical lowercase UUID v4, is empty, or is repeated.
+            id is not a canonical lowercase UUID v4 (including one padded with
+            whitespace — the value is never trimmed), is empty, or is repeated.
           content:
             application/json:
               schema:

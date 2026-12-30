@@ -1,0 +1,9 @@
+R1 no cache write on success (only awaited refetch): KILLED — Tests  1 failed | 20 passed (21)
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps the assigned tag and the next add correct when the refetch fails 1250ms
+R2 refetch not awaited (cache write kept): KILLED — Tests  1 failed | 20 passed (21)
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps assign and remove locked until the refetched list has landed 312ms
+R3 neither (b61b7f1 behaviour): KILLED — Tests  4 failed | 17 passed (21)
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > a second add while the post-PATCH refetch is in flight keeps the first tag 350ms
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > a remove while the post-PATCH refetch is in flight keeps the just-added tag 329ms
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps assign and remove locked until the refetched list has landed 300ms
+    × TagsPage — no edit acts on a tag list from before the last PATCH (t_f14e9e6c r2) > keeps the assigned tag and the next add correct when the refetch fails 1244ms
