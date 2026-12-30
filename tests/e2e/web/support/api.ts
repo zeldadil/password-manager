@@ -76,11 +76,11 @@ function errorDetail(text: string): string {
 async function call<T>(
   method: string,
   path: string,
-  { body, token, expect = [200, 201] }: { body?: unknown; token?: string; expect?: number[] } = {},
+  { body, auth, expect = [200, 201] }: { body?: unknown; auth?: string; expect?: number[] } = {},
 ): Promise<{ status: number; json: T }> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['content-type'] = 'application/json';
-  if (token) headers.authorization = `Bearer ${token}`;
+  if (auth) headers.authorization = `Bearer ${auth}`;
   const res = await fetch(`${E2E_API_URL}${path}`, {
     method,
     headers,
@@ -169,7 +169,8 @@ export async function unlockAccount(account: SeededAccount): Promise<SeedSession
       vaultKeyIv: fromB64(json.vaultKeyIv),
       vaultKeyTag: fromB64(json.vaultKeyTag),
     });
-    return { account, accessToken: json.accessToken, vaultKey: unwrapped };
+    const { accessToken } = json;
+    return { account, accessToken, vaultKey: unwrapped };
   } finally {
     authProof.fill(0);
   }
@@ -226,7 +227,7 @@ export interface SeededResource extends ResourceDTO {
 }
 
 /**
- * Create a resource with an ADR-010 secret: client-generated UUID v4 id (§5),
+ * Create a resource with an ADR-010 encrypted secret — client-generated UUID v4 id (§5),
  * AES-256-GCM under the unwrapped vault key with the resource id as AAD (§4).
  */
 export async function createResource(session: SeedSession, input: SeedResourceInput): Promise<SeededResource> {
@@ -234,7 +235,7 @@ export async function createResource(session: SeedSession, input: SeedResourceIn
   const password = input.password ?? syntheticSecretPassword();
   const blob = await encryptResourceSecret(session.vaultKey, id, { v: 1, password });
   const { json } = await call<Envelope<ResourceDTO>>('POST', '/api/v1/resources', {
-    token: session.accessToken,
+    auth: session.accessToken,
     body: {
       id,
       name: input.name,
@@ -259,7 +260,7 @@ export async function updateResource(
   patch: { folderId?: string | null; tagIds?: string[]; name?: string },
 ): Promise<ResourceDTO> {
   const { json } = await call<Envelope<ResourceDTO>>('PATCH', `/api/v1/resources/${id}`, {
-    token: session.accessToken,
+    auth: session.accessToken,
     body: patch,
     expect: [200],
   });
@@ -273,7 +274,7 @@ export async function patchResourceStatus(
   patch: { name?: string },
 ): Promise<number> {
   const { status } = await call<unknown>('PATCH', `/api/v1/resources/${id}`, {
-    token: session.accessToken,
+    auth: session.accessToken,
     body: patch,
     expect: [200, 403, 404],
   });
@@ -286,7 +287,7 @@ export async function readResource(
   id: string,
 ): Promise<{ status: number; resource: ResourceDTO | null }> {
   const { status, json } = await call<Envelope<ResourceDTO> | null>('GET', `/api/v1/resources/${id}`, {
-    token: session.accessToken,
+    auth: session.accessToken,
     expect: [200, 403, 404],
   });
   return { status, resource: status === 200 && json ? json.body : null };
@@ -303,7 +304,7 @@ export async function createFolder(
   input: { name: string; permissionMask?: FolderDTO['permissionMask'] },
 ): Promise<FolderDTO> {
   const { json } = await call<Envelope<FolderDTO>>('POST', '/api/v1/folders', {
-    token: session.accessToken,
+    auth: session.accessToken,
     body: { name: input.name, permissionMask: input.permissionMask ?? null },
     expect: [201],
   });
@@ -317,7 +318,7 @@ export interface TagDTO {
 
 export async function listTags(session: SeedSession): Promise<TagDTO[]> {
   const { json } = await call<Envelope<{ data: TagDTO[] }>>('GET', '/api/v1/tags', {
-    token: session.accessToken,
+    auth: session.accessToken,
     expect: [200],
   });
   return json.body.data;
@@ -325,7 +326,7 @@ export async function listTags(session: SeedSession): Promise<TagDTO[]> {
 
 export async function createTag(session: SeedSession, input: { name: string }): Promise<TagDTO> {
   const { json } = await call<Envelope<TagDTO>>('POST', '/api/v1/tags', {
-    token: session.accessToken,
+    auth: session.accessToken,
     body: { name: input.name, color: null },
     expect: [201],
   });
@@ -335,7 +336,7 @@ export async function createTag(session: SeedSession, input: { name: string }): 
 /** `GET /api/v1/resources` with optional raw query string (e.g. `filter[search]=x`). */
 export async function listResources(session: SeedSession, query = ''): Promise<ResourceDTO[]> {
   const { json } = await call<Envelope<{ data: ResourceDTO[] }>>('GET', `/api/v1/resources${query ? `?${query}` : ''}`, {
-    token: session.accessToken,
+    auth: session.accessToken,
     expect: [200],
   });
   return json.body.data;

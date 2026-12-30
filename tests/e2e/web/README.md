@@ -21,14 +21,22 @@ Form-based create/edit and `generator → create` are on `t_30981437` (after FE-
 A test marked `test.fail()` asserts the **correct** behaviour and is expected to fail
 while the defect is open. It is reported as passed ("expected to fail"); once the defect
 is fixed it turns red, so the annotation must be removed in the fixing PR. Each one names
-its follow-up card on the QA-002a card.
+its follow-up card in the annotation.
 
-| Test | Defect on master |
-|---|---|
-| folders: the vault list shows the folder of a moved resource | `VaultPage` reads `folderName`; `GET /api/v1/resources` returns `folderId` only |
-| tags: the vault list shows the tags of a resource | `VaultPage` reads tag names (`tags`); the API returns `tagIds` only |
-| tags: the Tags screen shows a tag right after it is assigned | `TagsPage` reads resources from the vault's query cache; the inactive query is never refetched after the PATCH |
-| session-expiry: the auto-lock warning banner appears in the last minute | `AutoLockBanner` re-evaluates visibility only when `expiresAt` changes (no timer) |
+| Test | Defect on master | Card |
+|---|---|---|
+| folders: the vault list shows the folder of a moved resource | `VaultPage` reads `folderName`; `GET /api/v1/resources` returns `folderId` only | `t_af3091c3` |
+| tags: the vault list shows the tags of a resource | `VaultPage` reads tag names (`tags`); the API returns `tagIds` only | `t_af3091c3` |
+| tags: the Tags screen shows a tag right after it is assigned | `TagsPage` reads resources from the vault's query cache; the inactive query is never refetched after the PATCH | `t_f14e9e6c` |
+| session-expiry: the auto-lock warning banner appears in the last minute | `AutoLockBanner` re-evaluates visibility only when `expiresAt` changes (no timer) | `t_e74cfcda` |
+
+A `test.fail()` test only proves the defect if it fails at its last assertion. Its earlier
+steps (seed, sign in, navigate) are the same as in the passing tests, which catch any
+breakage there.
+
+The API-driven folder steps, the tag-filter `fixme` and the `navigateInApp` workaround
+come from features missing on master (folder UI, tag filter, shell navigation): scope gap
+card `t_f584f2cc`.
 
 ## Stack (`playwright.config.ts` → `webServer`)
 

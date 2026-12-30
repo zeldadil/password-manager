@@ -53,12 +53,12 @@ test('tag create → assign (Tags screen)', async ({ page, ui, seed }) => {
 });
 
 test('the Tags screen shows a tag right after it is assigned', async ({ page, ui, seed }) => {
-  // KNOWN DEFECT (see the QA-002a card): TagsPage reads its resource list from
+  // KNOWN DEFECT: TagsPage reads its resource list from
   // VaultPage's query cache. After an assignment it invalidates ['resources'], but
   // that query is inactive while the Tags screen is open, so it is never
   // refetched: the PATCH succeeds (asserted above) and the screen keeps showing
   // "No tags assigned". test.fail() flips red once the defect is fixed.
-  test.fail(true, 'TagsPage resource list is not refetched after an assignment');
+  test.fail(true, 't_f14e9e6c: TagsPage resource list is not refetched after an assignment');
 
   const session = await seed.seedAccount();
   const tag = await seed.createTag(session, { name: syntheticName('tag') });
@@ -75,10 +75,10 @@ test('the Tags screen shows a tag right after it is assigned', async ({ page, ui
 });
 
 test('the vault list shows the tags of a resource', async ({ page, ui, seed }) => {
-  // KNOWN DEFECT (see the QA-002a card): VaultPage reads `tags` (names) from each
+  // KNOWN DEFECT: VaultPage reads `tags` (names) from each
   // row, but GET /api/v1/resources returns `tagIds` only, so the Tags column is
   // always "—". test.fail() flips red once the defect is fixed.
-  test.fail(true, 'VaultPage expects tag names; the API returns tagIds only');
+  test.fail(true, 't_af3091c3: VaultPage expects tag names; the API returns tagIds only');
 
   const session = await seed.seedAccount();
   const tag = await seed.createTag(session, { name: syntheticName('tag') });
@@ -89,9 +89,8 @@ test('the vault list shows the tags of a resource', async ({ page, ui, seed }) =
   await expect(ui.vaultRow(page, resource.name).locator('td[data-th="Tags"]')).toContainText(tag.name);
 });
 
-test.fixme('filter the vault by tag', async () => {
+test.fixme('filter the vault by tag (t_f584f2cc)', async () => {
   // No tag filter exists on master: no UI control (sidebar TagsList gets no tags,
   // VaultPage has no tag filter) and no API filter (only `filter[search]`).
-  // Implement this step when the filter ships — see the follow-up card named on
-  // the QA-002a card.
+  // Implement this step when the filter ships (scope gap card t_f584f2cc).
 });

@@ -29,10 +29,11 @@ export interface SyntheticAccount {
 
 export function syntheticAccount(): SyntheticAccount {
   const id = uniqueSuffix();
+  const mp = syntheticMasterPassword();
   return {
     email: `e2e-user-${id}@example.test`,
     username: `e2e-user-${id}`,
-    masterPassword: syntheticMasterPassword(),
+    masterPassword: mp,
   };
 }
 
