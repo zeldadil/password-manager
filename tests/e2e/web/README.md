@@ -101,10 +101,9 @@ before each test, so tests never throttle each other.
 - Exception, `visual.spec.ts` only: the names, usernames, URIs, folder and tag shown on
   screen are fixed synthetic values (`VISUAL_FIXTURE`, reserved `.example.test` TLD, no
   secret), because random text changes text widths and so the layout under comparison.
-  The account and every password stay random and are never on screen. The vault list
-  order is normalised by name in that spec (`normalizeListOrder`): `GET /api/v1/resources`
-  has no `ORDER BY` and serves rows in the order of the random secret IVs, defect
-  `t_86bf8a0d`.
+  The account and every password stay random and are never on screen. The spec asserts
+  the vault list order the API now guarantees (name, case-insensitive, then id,
+  `t_86bf8a0d`). Before that fix, rows came in the order of the random secret IVs.
 
 ## Accessibility in the browser (`a11y-axe.spec.ts`, QA-002d)
 

@@ -101,24 +101,6 @@ async function snap(page: Page, name: string, mask: Locator[] = []): Promise<voi
   });
 }
 
-/**
- * GET /api/v1/resources has no ORDER BY: SQLite serves the rows through the unique
- * index (vault_id, secret_iv), i.e. in the order of the random IVs (query plan:
- * the `probe-list-query-plan` script in tests/evidence/t_0c22d797/). The on-screen order of the
- * vault list is therefore random per run. Defect t_86bf8a0d; until the API defines
- * an order, the list response is sorted by name here — the rows themselves are
- * untouched. Once the API sorts by name, this is a no-op.
- */
-async function normalizeListOrder(page: Page): Promise<void> {
-  await page.route(/\/api\/v1\/resources(\?.*)?$/, async (route) => {
-    if (route.request().method() !== 'GET') return route.fallback();
-    const response = await route.fetch();
-    const json = (await response.json()) as { body?: { data?: { name: string }[] } };
-    json.body?.data?.sort((a, b) => a.name.localeCompare(b.name, 'en'));
-    await route.fulfill({ response, json });
-  });
-}
-
 async function seedVisualVault(seed: typeof import('./support/api')): Promise<{ session: SeedSession; firstId: string }> {
   const session = await seed.seedAccount();
   const folder = await seed.createFolder(session, { name: VISUAL_FIXTURE.folder });
@@ -157,11 +139,11 @@ test.describe('visual regression — committed baselines', () => {
     test.setTimeout(180_000);
     const { session, firstId } = await seedVisualVault(seed);
     const first = VISUAL_FIXTURE.resources[0];
-    await normalizeListOrder(page);
     await page.goto('/login');
     await ui.signIn(page, session.account);
     await expect(page.locator('.vault-count')).toHaveText('3 resources');
-    await expect(page.locator('tr.vault-tr').first()).toContainText(first.name);
+    // The API lists by name (case-insensitive), then id (t_86bf8a0d): Alpha, Bravo, Charlie.
+    await expect(page.locator('tr.vault-tr')).toHaveText(VISUAL_FIXTURE.resources.map((r) => new RegExp(`^${r.name}`)));
     await expect(ui.vaultRow(page, first.name).locator('td[data-th="Folder"]')).toHaveText(VISUAL_FIXTURE.folder);
     await snap(page, 'vault-dark');
 

@@ -16,7 +16,7 @@ existed. The finding F2 from the FE-001k review (`t_cdd23d35`) still held.
 | # | Criterion | Where it is met | Evidence |
 |---|---|---|---|
 | 1 | axe against the **built** app, on the FE-001k routes | `tests/e2e/web/a11y-axe.spec.ts` + `support/axe.ts`, `@axe-core/playwright` 4.14.1 (axe-core 4.14.1), against the existing webServer (`vite build` + `vite preview`). FE-001k graded 8 screens + 2 guards; the route table now declares 11 screens + 2 guards, and **all 13** are graded. The case list is tied to `apps/web/src/routes.tsx` in both directions, so a new route fails the spec until it is graded. | `ci-pr220-f5ad4c8.txt` (27 graded states × 3 engines = 81 `A11Y` lines) |
-| 2 | `violations == []` on the full default set, **incl. `color-contrast` and `target-size`** | Default set with nothing disabled, plus `target-size`. axe 4.14 leaves `target-size` **out** of its default run: measured, it is absent from every result bucket unless enabled. The harness reads axe's registry in the page and fails if any rule enabled by default did not run. Both rules must be in `passes` with ≥ 1 node. `incomplete == []` is required too. | CI green on all 3 engines: `ci-pr220-f5ad4c8.txt`. Local Chromium + Firefox: `local-run-f5ad4c8-chromium-firefox.txt` (54 states, all clean) |
+| 2 | `violations == []` on the full default set, **incl. `color-contrast` and `target-size`** | Default set with nothing disabled, plus `target-size`. axe 4.14 leaves `target-size` **out** of its default run: measured, it is absent from every result bucket unless enabled. The harness reads axe's registry in the page and fails if any rule enabled by default did not run. Both rules must be in `passes` with ≥ 1 node. `incomplete == []` is required too. | CI green on all 3 engines: `ci-pr220-f5ad4c8.txt`. Local Chromium + Firefox: `local-run-final-chromium-firefox.txt` (54 states, all clean) |
 | 3 | Per-route counters (`violations`, `incomplete`) + a deliberate mutation that must fail | One `A11Y …` line per state (violations, incomplete, passes, node counts per rule, pinned findings, mutation results) and an `a11y-routes.json` attachment per test. On **every** state, two in-page mutations run through the same builder: (a) the app's `--foreground` token is pushed near the background and must fail `color-contrast` on real elements, (b) two adjacent 12 px buttons must fail `target-size`. Source-level mutations of the real stylesheets come on top (below). | `A11Y` lines in both files above; `source-mutations/summary.txt`; `ci-negative-control-pr222.txt` |
 | 4 | Visual regression of vault, forms and modals, **committed** baselines | `tests/e2e/web/visual.spec.ts`, 11 screens × 3 engines = 33 PNGs in `tests/e2e/web/visual.spec.ts-snapshots/`, all rendered **on the CI engine** by `.github/workflows/visual-baselines.yml`. `updateSnapshots: 'none'`: a missing or different PNG fails, and nothing is written on the fly. | CI green: `ci-pr220-f5ad4c8.txt`. Determinism and mutations: below |
 
@@ -77,10 +77,13 @@ Two sources of instability were found on CI and fixed:
     target. The pin **requires** the finding to be present, so the fixing PR must remove the
     entries (MS4 proves this).
   - No rule was disabled.
-- **`t_86bf8a0d` (backend, triage): `GET /api/v1/resources` has no `ORDER BY`.** SQLite serves
-  it through `uq_resources_vault_secret_iv`, so the vault list follows the random secret IVs
-  (`probe-list-query-plan.sh` → `probe-list-query-plan.txt`). The visual spec sorts the list
-  response by name until the API defines an order.
+- **`t_86bf8a0d` (backend): `GET /api/v1/resources` had no `ORDER BY`.** SQLite served it
+  through `uq_resources_vault_secret_iv`, so the vault list followed the random secret IVs
+  (`probe-list-query-plan.sh` → `probe-list-query-plan.txt`, measured on the pre-fix schema
+  and code). Until the fix, the visual spec sorted the list response by name. Backend fixed it
+  while this card was in progress (`f33ef63`, name `COLLATE NOCASE`, then id). The branch
+  merged that commit, the sorting helper was removed, and the visual spec now **asserts** the
+  order Alpha, Bravo, Charlie coming from the API.
 
 ## Not done / limits
 
@@ -101,4 +104,4 @@ Two sources of instability were found on CI and fixed:
 - `summarize-ci-log.sh`: condenses a CI e2e job log. `ci-pr220-f5ad4c8.txt` and
   `ci-negative-control-pr222.txt` are its output; each records the sha256 of the full job log
   it was built from.
-- `local-run-f5ad4c8-chromium-firefox.txt`: local run, `web-chromium` + `web-firefox`, 12/12.
+- `local-run-final-chromium-firefox.txt`: local run of both specs on the final branch (master `f33ef63` merged, ordering helper removed), `web-chromium` + `web-firefox`, 12/12, 54 states clean.

@@ -23,7 +23,7 @@ A11Y web-chromium dark /vault -> /vault (page) violations=0 incomplete=0 passes=
 
 A11Y web-chromium dark /resources/new -> /resources/new (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=27 target-size.nodes=17 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
-A11Y web-chromium dark /resources/:id -> /resources/9c1bbf2f-7084-46f5-9d6a-243d784952aa (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=28 target-size.nodes=17 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-chromium dark /resources/:id -> /resources/697f8313-6376-49cb-b594-df2d2be8cc72 (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=28 target-size.nodes=17 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
 A11Y web-chromium dark /folders -> /folders (page) violations=0 incomplete=0 passes=35 color-contrast.nodes=7 target-size.nodes=5 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
@@ -45,7 +45,7 @@ A11Y web-chromium light /vault -> /vault (page) violations=0 incomplete=0 passes
 
 A11Y web-chromium light /resources/new -> /resources/new (page) violations=0 incomplete=0 passes=41 color-contrast.nodes=27 target-size.nodes=16 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
-A11Y web-chromium light /resources/:id -> /resources/8788971a-0945-4340-a6f1-44f2493d00c6 (page) violations=0 incomplete=0 passes=41 color-contrast.nodes=28 target-size.nodes=16 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-chromium light /resources/:id -> /resources/06c586e1-1d33-464b-8cd8-5974fddcb495 (page) violations=0 incomplete=0 passes=41 color-contrast.nodes=28 target-size.nodes=16 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
 A11Y web-chromium light /folders -> /folders (page) violations=0 incomplete=0 passes=35 color-contrast.nodes=7 target-size.nodes=5 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
@@ -65,8 +65,8 @@ A11Y web-chromium light /login -> /login (after Lock) violations=0 incomplete=0 
 
 A11Y web-chromium light /register -> /register (after Lock) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
-[5/12] [web-chromium]  tests/e2e/web/visual.spec.ts:142:7  visual regression  committed baselines  pre-auth forms: login, register, unlock
-[6/12] [web-chromium]  tests/e2e/web/visual.spec.ts:156:7  visual regression  committed baselines  vault, detail modal and the authenticated forms
+[5/12] [web-chromium]  tests/e2e/web/visual.spec.ts:124:7  visual regression  committed baselines  pre-auth forms: login, register, unlock
+[6/12] [web-chromium]  tests/e2e/web/visual.spec.ts:138:7  visual regression  committed baselines  vault, detail modal and the authenticated forms
 [7/12] [web-firefox]  tests/e2e/web/a11y-axe.spec.ts:63:7  route coverage  the browser sweep is tied to the route table  every declared path is graded, and nothing undeclared is
 [8/12] [web-firefox]  tests/e2e/web/a11y-axe.spec.ts:81:7  axe-core in the browser  full default rule set + target-size  pre-auth routes and guards (dark theme)
 [web-firefox]  tests/e2e/web/a11y-axe.spec.ts:81:7  axe-core in the browser  full default rule set + target-size  pre-auth routes and guards (dark theme)
@@ -86,7 +86,7 @@ A11Y web-firefox dark /vault -> /vault (page) violations=0 incomplete=0 passes=4
 
 A11Y web-firefox dark /resources/new -> /resources/new (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=27 target-size.nodes=17 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
-A11Y web-firefox dark /resources/:id -> /resources/0743bcf9-21de-4a52-a307-4a5b6007ff3c (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=28 target-size.nodes=17 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-firefox dark /resources/:id -> /resources/72b12e3d-1b23-4953-93f6-5fb7ff732da5 (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=28 target-size.nodes=17 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
 A11Y web-firefox dark /folders -> /folders (page) violations=0 incomplete=0 passes=35 color-contrast.nodes=7 target-size.nodes=5 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
@@ -108,7 +108,7 @@ A11Y web-firefox light /vault -> /vault (page) violations=0 incomplete=0 passes=
 
 A11Y web-firefox light /resources/new -> /resources/new (page) violations=0 incomplete=0 passes=41 color-contrast.nodes=27 target-size.nodes=16 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
-A11Y web-firefox light /resources/:id -> /resources/f7a3d45c-dc8e-45a8-99d9-db80832e12a0 (page) violations=0 incomplete=0 passes=41 color-contrast.nodes=28 target-size.nodes=16 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-firefox light /resources/:id -> /resources/ab563a0a-194c-41ac-b665-74eb39c85881 (page) violations=0 incomplete=0 passes=41 color-contrast.nodes=28 target-size.nodes=16 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
 A11Y web-firefox light /folders -> /folders (page) violations=0 incomplete=0 passes=35 color-contrast.nodes=7 target-size.nodes=5 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
@@ -128,6 +128,6 @@ A11Y web-firefox light /login -> /login (after Lock) violations=0 incomplete=0 p
 
 A11Y web-firefox light /register -> /register (after Lock) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
 
-[11/12] [web-firefox]  tests/e2e/web/visual.spec.ts:142:7  visual regression  committed baselines  pre-auth forms: login, register, unlock
-[12/12] [web-firefox]  tests/e2e/web/visual.spec.ts:156:7  visual regression  committed baselines  vault, detail modal and the authenticated forms
+[11/12] [web-firefox]  tests/e2e/web/visual.spec.ts:124:7  visual regression  committed baselines  pre-auth forms: login, register, unlock
+[12/12] [web-firefox]  tests/e2e/web/visual.spec.ts:138:7  visual regression  committed baselines  vault, detail modal and the authenticated forms
   12 passed (3.0m)
