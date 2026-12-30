@@ -2,6 +2,11 @@
  *
  * Verifies the tag management UI: create form, tag grid, resource-tag
  * assignment expand/collapse and assign/remove flows.
+ *
+ * Every test talks to a stateful fake API routed by URL and method (not by
+ * call order): a POST/DELETE/PATCH changes what the next GET returns, so a
+ * test can tell "the screen re-read the server" from "the screen kept a stale
+ * copy" (t_f14e9e6c). The query cache starts empty, as in a real session.
  */
 
 import { render, screen, waitFor } from '@testing-library/react'
@@ -16,8 +21,7 @@ import { FAKE_WRAPPED_FIELDS, withPrelogin } from '../auth/testPmV1'
 
 // pm-v1 login (FE-OPB-1): the login form now runs prelogin → derivation →
 // unlock. Derivation is faked here (real crypto: pmV1.test.ts + integration),
-// and withPrelogin() answers /auth/prelogin so the per-test fetch sequences
-// below are unchanged.
+// and withPrelogin() answers /auth/prelogin.
 vi.mock('@password-manager/crypto/client', async (importOriginal) =>
   (await import('../auth/testPmV1')).mockCryptoClient(await importOriginal<object>()),
 )
@@ -56,7 +60,19 @@ const loginOk = {
   }),
 } as unknown as Response
 
-function tagsEnvelope(tags: Array<{ id: string; name: string; color?: string | null }>) {
+interface FakeTag {
+  id: string
+  name: string
+  color?: string | null
+}
+
+interface FakeResource {
+  id: string
+  name: string
+  tagIds: string[]
+}
+
+function envelope(action: string, body: unknown): Response {
   return {
     ok: true,
     json: async () => ({
@@ -64,74 +80,114 @@ function tagsEnvelope(tags: Array<{ id: string; name: string; color?: string | n
         id: 'h1',
         status: 'success',
         servertime: new Date().toISOString(),
-        action: 'ListTags',
+        action,
         code: 200,
       },
-      body: {
-        data: tags.map((t) => ({
-          ...t,
-          vaultId: 'v1',
-          color: t.color ?? null,
-          createdAt: '2026-01-01T00:00:00.000Z',
-          updatedAt: '2026-01-01T00:00:00.000Z',
-          deleted: false,
-        })),
-        pagination: { page: 1, perPage: 20 },
-      },
+      body,
     }),
   } as unknown as Response
+}
+
+function tagDto(t: FakeTag) {
+  return {
+    ...t,
+    vaultId: 'v1',
+    color: t.color ?? null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    deleted: false,
+  }
 }
 
 type FetchStub = ReturnType<typeof vi.fn>
 
-function mockResources(rows: { id: string; name: string; tagIds?: string[] }[]) {
-  return {
-    ok: true,
-    json: async () => ({
-      header: {
-        id: 'h1',
-        status: 'success',
-        servertime: new Date().toISOString(),
-        action: 'ListResources',
-        code: 200,
-      },
-      body: { data: rows, pagination: { page: 1, perPage: 20 } },
-    }),
-  } as unknown as Response
+interface ServerOptions {
+  /** Answer GET /tags with this instead of the tag list (error/pending cases). */
+  tagsResponse?: () => Response
+  /** Answer POST /tags with this instead of creating the tag. */
+  createResponse?: () => Response
 }
 
-function renderApp(stub: FetchStub, initialPath = '/login') {
-  const qc = makeQueryClient()
-  const wrapped = wrapRoutes(routes, qc)
-  const router = createMemoryRouter(wrapped, { initialEntries: [initialPath] })
-  render(<RouterProvider router={router} />)
+/**
+ * A stateful fake API. `tags` and `resources` are live: POST/DELETE /tags and
+ * PATCH /resources/:id change them, and GETs return their current state.
+ * `patches` records every PATCH body in order.
+ */
+function statefulServer(
+  initialTags: FakeTag[],
+  initialResources: FakeResource[],
+  options: ServerOptions = {},
+) {
+  const tags = initialTags.map((t) => ({ ...t }))
+  const resources = initialResources.map((r) => ({ ...r, tagIds: [...r.tagIds] }))
+  const patches: Array<{ id: string; tagIds: string[] }> = []
+  const stub = vi.fn((url: string, init?: RequestInit) => {
+    const method = init?.method ?? 'GET'
+    if (url.startsWith('/auth/')) return Promise.resolve(loginOk)
 
-  return {
-    stub,
-    router,
-    login: async () => {
-      const user = userEvent.setup()
-      await user.type(screen.getByLabelText('Email'), 'user@example.test')
-      await user.type(screen.getByLabelText('Master password'), 'password')
-      await user.click(screen.getByRole('button', { name: 'Sign in' }))
-      await screen.findByRole('heading', { name: 'Vault', level: 1 })
-      await Promise.resolve()
-      router.navigate('/tags')
-      // Wait for the page to reach a terminal state: either the create form
-      // ("Create tag" heading) or the error state ("Failed to load tags").
-      // Loading state is transient — keep waiting until one of the terminal
-      // states appears.
-      await waitFor(
-        () => {
-          const createForm = screen.queryByRole('heading', { name: 'Create tag' })
-          const error = screen.queryByText(/failed to load tags/i)
-          if (createForm || error) return
-          throw new Error('TagsPage did not reach a terminal state')
-        },
-        { timeout: 5000 },
+    const tagMatch = /^\/api\/v1\/tags\/([^/?]+)$/.exec(url)
+    if (tagMatch && method === 'DELETE') {
+      const index = tags.findIndex((t) => t.id === tagMatch[1])
+      const [removed] = tags.splice(index, 1)
+      for (const r of resources) r.tagIds = r.tagIds.filter((id) => id !== removed.id)
+      return Promise.resolve(envelope('DeleteTag', { data: tagDto(removed) }))
+    }
+    if (url.startsWith('/api/v1/tags') && method === 'POST') {
+      if (options.createResponse) return Promise.resolve(options.createResponse())
+      const body = JSON.parse(String(init?.body)) as { name: string; color: string | null }
+      const created = { id: `t${tags.length + 1}-new`, name: body.name, color: body.color }
+      tags.push(created)
+      return Promise.resolve(envelope('CreateTag', { data: tagDto(created) }))
+    }
+    if (url.startsWith('/api/v1/tags')) {
+      if (options.tagsResponse) return Promise.resolve(options.tagsResponse())
+      return Promise.resolve(
+        envelope('ListTags', { data: tags.map(tagDto), pagination: { page: 1, perPage: 20 } }),
       )
-    },
-  }
+    }
+
+    const resourceMatch = /^\/api\/v1\/resources\/([^/?]+)$/.exec(url)
+    if (resourceMatch && method === 'PATCH') {
+      const body = JSON.parse(String(init?.body)) as { tagIds: string[] }
+      const row = resources.find((r) => r.id === resourceMatch[1])!
+      row.tagIds = [...body.tagIds]
+      patches.push({ id: row.id, tagIds: [...body.tagIds] })
+      return Promise.resolve(envelope('PatchResource', { data: { ...row } }))
+    }
+    if (url.startsWith('/api/v1/resources') && method === 'GET') {
+      return Promise.resolve(
+        envelope('ListResources', {
+          data: resources.map((r) => ({ ...r, tagIds: [...r.tagIds] })),
+          pagination: { page: 1, perPage: 20 },
+        }),
+      )
+    }
+    return Promise.reject(new Error(`unexpected request ${method} ${url}`))
+  })
+  return { stub, tags, resources, patches }
+}
+
+/** Sign in, then reach /tags by client-side navigation (as the app does). */
+async function signInAndNavigate(stub: FetchStub) {
+  vi.stubGlobal('fetch', withPrelogin(stub))
+  const router = createMemoryRouter(wrapRoutes(routes, makeQueryClient()), {
+    initialEntries: ['/login'],
+  })
+  render(<RouterProvider router={router} />)
+  const user = userEvent.setup()
+  await user.type(screen.getByLabelText('Email'), 'user@example.test')
+  await user.type(screen.getByLabelText('Master password'), 'password')
+  await user.click(screen.getByRole('button', { name: 'Sign in' }))
+  await screen.findByRole('heading', { name: 'Vault', level: 1 })
+  router.navigate('/tags')
+  return user
+}
+
+/** signInAndNavigate, then wait until the screen has loaded its tags. */
+async function openTagsScreen(stub: FetchStub) {
+  const user = await signInAndNavigate(stub)
+  await screen.findByRole('heading', { name: 'Create tag' })
+  return user
 }
 
 describe('TagsPage', () => {
@@ -140,14 +196,7 @@ describe('TagsPage', () => {
   })
 
   it('renders the heading and create form', async () => {
-    const stub = vi.fn()
-    stub.mockResolvedValueOnce(loginOk)
-    stub.mockResolvedValueOnce(mockResources([]))
-    stub.mockResolvedValueOnce(tagsEnvelope([]))
-    vi.stubGlobal('fetch', withPrelogin(stub))
-
-    const { login } = renderApp(stub)
-    await login()
+    await openTagsScreen(statefulServer([], []).stub)
 
     expect(screen.getByRole('heading', { name: 'Tags', level: 1 })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Create tag' })).toBeTruthy()
@@ -156,37 +205,27 @@ describe('TagsPage', () => {
   })
 
   it('renders the tag list section with count', async () => {
-    const stub = vi.fn()
-    stub.mockResolvedValueOnce(loginOk)
-    stub.mockResolvedValueOnce(mockResources([]))
-    stub.mockResolvedValueOnce(
-      tagsEnvelope([
+    const server = statefulServer(
+      [
         { id: 't1', name: 'Work' },
         { id: 't2', name: 'Personal' },
-      ]),
+      ],
+      [],
     )
-    vi.stubGlobal('fetch', withPrelogin(stub))
-
-    const { login } = renderApp(stub)
-    await login()
+    await openTagsScreen(server.stub)
 
     expect(await screen.findByText(/tags \(2\)/i)).toBeTruthy()
   })
 
   it('renders each tag as a card with name and delete button', async () => {
-    const stub = vi.fn()
-    stub.mockResolvedValueOnce(loginOk)
-    stub.mockResolvedValueOnce(mockResources([]))
-    stub.mockResolvedValueOnce(
-      tagsEnvelope([
+    const server = statefulServer(
+      [
         { id: 't1', name: 'Work', color: '#3b82f6' },
         { id: 't2', name: 'Personal', color: '#10b981' },
-      ]),
+      ],
+      [],
     )
-    vi.stubGlobal('fetch', withPrelogin(stub))
-
-    const { login } = renderApp(stub)
-    await login()
+    await openTagsScreen(server.stub)
 
     expect(screen.getByText('Work')).toBeTruthy()
     expect(screen.getByText('Personal')).toBeTruthy()
@@ -195,111 +234,52 @@ describe('TagsPage', () => {
   })
 
   it('creates a tag and clears the form on success', async () => {
-    const stub = vi.fn()
-    stub.mockResolvedValueOnce(loginOk)
-    stub.mockResolvedValueOnce(mockResources([]))
-    stub
-      .mockResolvedValueOnce(tagsEnvelope([]))
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          header: {
-            id: 'h1',
-            status: 'success',
-            servertime: new Date().toISOString(),
-            action: 'CreateTag',
-            code: 200,
-          },
-          body: {
-            data: {
-              id: 'new',
-              name: 'NewTag',
-              color: '#ff0000',
-              vaultId: 'v1',
-              createdAt: '2026-01-01T00:00:00.000Z',
-              updatedAt: '2026-01-01T00:00:00.000Z',
-              deleted: false,
-            },
-          },
-        }),
-      } as unknown as Response)
-      .mockResolvedValueOnce(tagsEnvelope([{ id: 'new', name: 'NewTag', color: '#ff0000' }]))
-    vi.stubGlobal('fetch', withPrelogin(stub))
-
-    const { login } = renderApp(stub)
-    await login()
+    const server = statefulServer([], [])
+    const user = await openTagsScreen(server.stub)
 
     const nameInput = screen.getByLabelText(/name/i) as HTMLInputElement
-    const colorInput = screen.getByLabelText(/color/i) as HTMLInputElement
-    const createBtn = screen.getByRole('button', { name: /create tag/i })
-
-    await userEvent.type(nameInput, 'NewTag')
-    await userEvent.type(colorInput, '#ff0000')
-    await userEvent.click(createBtn)
+    await user.type(nameInput, 'NewTag')
+    await user.click(screen.getByRole('button', { name: /create tag/i }))
 
     await waitFor(() => expect(screen.getByText('NewTag')).toBeTruthy())
     expect(nameInput.value).toBe('')
+    expect(server.tags.map((t) => t.name)).toEqual(['NewTag'])
   })
 
   it('shows a form error when creating with an empty name', async () => {
-    const stub = vi.fn()
-    stub.mockResolvedValueOnce(loginOk)
-    stub.mockResolvedValueOnce(mockResources([]))
-    stub.mockResolvedValueOnce(tagsEnvelope([]))
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    const user = await openTagsScreen(statefulServer([], []).stub)
 
-    const { login } = renderApp(stub)
-    await login()
-
-    const createBtn = screen.getByRole('button', { name: /create tag/i })
-    await userEvent.click(createBtn)
+    await user.click(screen.getByRole('button', { name: /create tag/i }))
 
     expect(await screen.findByText(/tag name is required/i)).toBeTruthy()
   })
 
   it('shows a form error on API failure', async () => {
-    const stub = vi.fn()
-    stub.mockResolvedValueOnce(loginOk)
-    stub.mockResolvedValueOnce(mockResources([]))
-    stub.mockResolvedValueOnce(tagsEnvelope([]))
-    stub.mockResolvedValueOnce({
-      ok: false,
-      status: 400,
-      json: async () => ({ message: 'Name already exists' }),
-    } as unknown as Response)
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    const server = statefulServer([], [], {
+      createResponse: () =>
+        ({
+          ok: false,
+          status: 400,
+          json: async () => ({ message: 'Name already exists' }),
+        }) as unknown as Response,
+    })
+    const user = await openTagsScreen(server.stub)
 
-    const { login } = renderApp(stub)
-    await login()
-
-    const nameInput = screen.getByLabelText(/name/i) as HTMLInputElement
-    const colorInput = screen.getByLabelText(/color/i) as HTMLInputElement
-    await userEvent.type(nameInput, 'Work')
-    await userEvent.type(colorInput, '#3b82f6')
-    await userEvent.click(screen.getByRole('button', { name: /create tag/i }))
+    await user.type(screen.getByLabelText(/name/i), 'Work')
+    await user.click(screen.getByRole('button', { name: /create tag/i }))
 
     expect(await screen.findByText(/request failed with status 400/i)).toBeTruthy()
   })
 
   it('deletes a tag on confirm', async () => {
-    const stub = vi.fn()
-    stub.mockResolvedValueOnce(loginOk)
-    stub.mockResolvedValueOnce(mockResources([]))
-    stub
-      .mockResolvedValueOnce(tagsEnvelope([{ id: 't1', name: 'Work' }]))
-      .mockResolvedValueOnce(tagsEnvelope([]))
-    vi.stubGlobal('fetch', withPrelogin(stub))
+    const server = statefulServer([{ id: 't1', name: 'Work' }], [])
+    const user = await openTagsScreen(server.stub)
 
-    const { login } = renderApp(stub)
-    await login()
-
-    const deleteBtn = screen.getByRole('button', { name: /delete tag work/i })
     vi.spyOn(window, 'confirm').mockReturnValue(true)
-
-    await userEvent.click(deleteBtn)
+    await user.click(screen.getByRole('button', { name: /delete tag work/i }))
 
     await waitFor(() => expect(screen.queryByText('Work')).toBeNull())
-    expect(stub).toHaveBeenCalledWith(
+    expect(server.stub).toHaveBeenCalledWith(
       expect.stringContaining('/tags/t1'),
       expect.objectContaining({ method: 'DELETE' }),
     )
@@ -310,31 +290,12 @@ describe('TagsPage', () => {
     const pending = new Promise<undefined>((resolve) => {
       pendingResolve = () => resolve(undefined)
     })
-    const stub = vi.fn()
-    stub.mockResolvedValueOnce(loginOk)
-    stub.mockResolvedValueOnce(mockResources([]))
-    stub.mockResolvedValueOnce({
-      ok: true,
-      json: () => pending,
-    } as unknown as Response)
-    vi.stubGlobal('fetch', withPrelogin(stub))
-
-    const qc = makeQueryClient()
-    const wrapped = wrapRoutes(routes, qc)
-    const router = createMemoryRouter(wrapped, { initialEntries: ['/login'] })
-    render(<RouterProvider router={router} />)
-
-    // Login without waiting for TagsPage to settle — the tags query is
-    // intentionally pending, so the page will show a loading state.
-    const user = userEvent.setup()
-    await user.type(screen.getByLabelText('Email'), 'user@example.test')
-    await user.type(screen.getByLabelText('Master password'), 'password')
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    await screen.findByRole('heading', { name: 'Vault', level: 1 })
-    await Promise.resolve()
-    router.navigate('/tags')
-    await Promise.resolve()
-    await Promise.resolve()
+    const server = statefulServer([], [], {
+      tagsResponse: () => ({ ok: true, json: () => pending }) as unknown as Response,
+    })
+    // The tags query is intentionally pending, so the page shows its loading
+    // state instead of the create form.
+    await signInAndNavigate(server.stub)
 
     await screen.findByText('Loading tags…')
     expect(screen.queryByRole('heading', { name: /create tag/i })).toBeNull()
@@ -344,18 +305,15 @@ describe('TagsPage', () => {
   })
 
   it('shows an error state when the tags API fails', async () => {
-    const stub = vi.fn()
-    stub.mockResolvedValueOnce(loginOk)
-    stub.mockResolvedValueOnce(mockResources([]))
-    stub.mockResolvedValueOnce({
-      ok: false,
-      status: 500,
-      json: async () => ({ message: 'Server error' }),
-    } as unknown as Response)
-    vi.stubGlobal('fetch', withPrelogin(stub))
-
-    const { login } = renderApp(stub)
-    await login()
+    const server = statefulServer([], [], {
+      tagsResponse: () =>
+        ({
+          ok: false,
+          status: 500,
+          json: async () => ({ message: 'Server error' }),
+        }) as unknown as Response,
+    })
+    await signInAndNavigate(server.stub)
 
     expect(await screen.findByText(/failed to load tags/i)).toBeTruthy()
   })
@@ -366,58 +324,8 @@ describe('TagsPage — resource tag assignment', () => {
     vi.stubGlobal('fetch', undefined)
   })
 
-  function renderWithResources(
-    tags: Array<{ id: string; name: string; color?: string | null }>,
-    resources: Array<{ id: string; name: string; tagIds: string[] }>,
-  ) {
-    const qc = makeQueryClient()
-    qc.setQueryData(['resources'], resources)
-    const wrapped = wrapRoutes(routes, qc)
-    const router = createMemoryRouter(wrapped, { initialEntries: ['/login'] })
-    // Answer by URL, not by call order: /vault now also reads GET /tags to
-    // name the tags of its rows (t_af3091c3), before /tags reads it again.
-    const stub = vi.fn((url: string) =>
-      Promise.resolve(
-        url.startsWith('/auth/')
-          ? loginOk
-          : url.startsWith('/api/v1/tags')
-            ? tagsEnvelope(tags)
-            : mockResources(resources),
-      ),
-    )
-    vi.stubGlobal('fetch', withPrelogin(stub))
-    render(<RouterProvider router={router} />)
-
-    return {
-      stub,
-      router,
-      login: async () => {
-        const user = userEvent.setup()
-        await user.type(screen.getByLabelText('Email'), 'user@example.test')
-        await user.type(screen.getByLabelText('Master password'), 'password')
-        await user.click(screen.getByRole('button', { name: 'Sign in' }))
-        await screen.findByRole('heading', { name: 'Vault', level: 1 })
-        await Promise.resolve()
-        router.navigate('/tags')
-        // Wait for the page to reach a terminal state: either the create form
-        // ("Create tag" heading) or the error state ("Failed to load tags").
-        // Loading state is transient — keep waiting until one of the terminal
-        // states appears.
-        await waitFor(
-          () => {
-            const createForm = screen.queryByRole('heading', { name: 'Create tag' })
-            const error = screen.queryByText(/failed to load tags/i)
-            if (createForm || error) return
-            throw new Error('TagsPage did not reach a terminal state')
-          },
-          { timeout: 5000 },
-        )
-      },
-    }
-  }
-
   it('renders resource items with current tags', async () => {
-    const { login } = renderWithResources(
+    const server = statefulServer(
       [
         { id: 't1', name: 'Work' },
         { id: 't2', name: 'Personal' },
@@ -427,103 +335,44 @@ describe('TagsPage — resource tag assignment', () => {
         { id: 'r2', name: 'Internal', tagIds: [] },
       ],
     )
-    await login()
+    const user = await openTagsScreen(server.stub)
 
-    expect(screen.getByText('GitHub')).toBeTruthy()
+    expect(await screen.findByText('GitHub')).toBeTruthy()
     expect(screen.getByText('Internal')).toBeTruthy()
     expect(screen.getByText('Work')).toBeTruthy()
-    const internalHeader = screen.getByRole('button', { name: /internal/i })
-    await userEvent.click(internalHeader)
+    await user.click(screen.getByRole('button', { name: /internal/i }))
     expect(screen.getByText('No tags assigned')).toBeTruthy()
   })
 
   it('expands a resource to show tag assignment controls', async () => {
-    const { login } = renderWithResources(
+    const server = statefulServer(
       [{ id: 't1', name: 'Work' }],
       [{ id: 'r1', name: 'GitHub', tagIds: [] }],
     )
-    await login()
+    const user = await openTagsScreen(server.stub)
 
-    const header = screen.getByRole('button', { name: /github/i })
-    await userEvent.click(header)
+    await user.click(await screen.findByRole('button', { name: /github/i }))
 
     expect(screen.getByLabelText(/add tags by name/i)).toBeTruthy()
     expect(screen.getByRole('button', { name: /assign/i })).toBeTruthy()
   })
 
   it('assigns tags to a resource by name', async () => {
-    const stub: FetchStub = vi.fn()
-    stub
-      .mockResolvedValueOnce(loginOk)
-      .mockResolvedValueOnce(mockResources([{ id: 'r1', name: 'GitHub', tagIds: [] }]))
-      .mockResolvedValueOnce(
-        tagsEnvelope([
-          { id: 't1', name: 'Work' },
-          { id: 't2', name: 'Personal' },
-        ]),
-      )
-      // 4th: tag search inside handleAssign searches all tags via GET /tags.
-      .mockResolvedValueOnce(
-        tagsEnvelope([
-          { id: 't1', name: 'Work' },
-          { id: 't2', name: 'Personal' },
-        ]),
-      )
-      // 5th: PATCH /resources/r1 with the matched tag id.
-      .mockResolvedValueOnce(
-        tagsEnvelope([
-          { id: 't1', name: 'Work' },
-          { id: 't2', name: 'Personal' },
-        ]),
-      )
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          header: {
-            id: 'h1',
-            status: 'success',
-            servertime: new Date().toISOString(),
-            action: 'PatchResource',
-            code: 200,
-          },
-          body: {
-            data: { id: 'r1', name: 'GitHub', tagIds: ['t1'], created: '2026-01-01T00:00:00.000Z' },
-          },
-        }),
-      } as unknown as Response)
-    vi.stubGlobal('fetch', withPrelogin(stub))
-
-    const qc = makeQueryClient()
-    qc.setQueryData(['resources'], [{ id: 'r1', name: 'GitHub', tagIds: [] }])
-    const wrapped = wrapRoutes(routes, qc)
-    const router = createMemoryRouter(wrapped, { initialEntries: ['/login'] })
-    render(<RouterProvider router={router} />)
-
-    await userEvent.setup().type(screen.getByLabelText('Email'), 'user@example.test')
-    await userEvent.setup().type(screen.getByLabelText('Master password'), 'password')
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Sign in' }))
-    await screen.findByRole('heading', { name: 'Vault', level: 1 })
-    await Promise.resolve()
-    router.navigate('/tags')
-    await waitFor(
-      () => {
-        const createForm = screen.queryByRole('heading', { name: 'Create tag' })
-        const error = screen.queryByText(/failed to load tags/i)
-        if (createForm || error) return
-        throw new Error('TagsPage did not reach a terminal state')
-      },
-      { timeout: 5000 },
+    const server = statefulServer(
+      [
+        { id: 't1', name: 'Work' },
+        { id: 't2', name: 'Personal' },
+      ],
+      [{ id: 'r1', name: 'GitHub', tagIds: [] }],
     )
+    const user = await openTagsScreen(server.stub)
 
-    const header = screen.getByRole('button', { name: /github/i })
-    await userEvent.click(header)
-
-    const assignInput = screen.getByLabelText(/add tags by name/i) as HTMLInputElement
-    await userEvent.type(assignInput, 'Work')
-    await userEvent.click(screen.getByRole('button', { name: /assign/i }))
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    await user.type(screen.getByLabelText(/add tags by name/i), 'Work')
+    await user.click(screen.getByRole('button', { name: /assign/i }))
 
     await waitFor(() =>
-      expect(stub).toHaveBeenCalledWith(
+      expect(server.stub).toHaveBeenCalledWith(
         expect.stringContaining('/resources/r1'),
         expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ tagIds: ['t1'] }) }),
       ),
@@ -531,145 +380,100 @@ describe('TagsPage — resource tag assignment', () => {
   })
 
   it('removes a tag from a resource', async () => {
-    const stub: FetchStub = vi.fn()
-    stub
-      .mockResolvedValueOnce(loginOk)
-      .mockResolvedValueOnce(mockResources([{ id: 'r1', name: 'GitHub', tagIds: ['t1', 't2'] }]))
-      .mockResolvedValueOnce(
-        tagsEnvelope([
-          { id: 't1', name: 'Work' },
-          { id: 't2', name: 'Personal' },
-        ]),
-      )
-      // 4th: tag search inside handleRemoveTagSearch finds both tags via GET /tags.
-      .mockResolvedValueOnce(
-        tagsEnvelope([
-          { id: 't1', name: 'Work' },
-          { id: 't2', name: 'Personal' },
-        ]),
-      )
-      // 5th: PATCH /resources/r1 removing t1, keeping t2.
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          header: {
-            id: 'h1',
-            status: 'success',
-            servertime: new Date().toISOString(),
-            action: 'PatchResource',
-            code: 200,
-          },
-          body: {
-            data: { id: 'r1', name: 'GitHub', tagIds: ['t2'], created: '2026-01-01T00:00:00.000Z' },
-          },
-        }),
-      } as unknown as Response)
-    vi.stubGlobal('fetch', withPrelogin(stub))
-
-    const qc = makeQueryClient()
-    qc.setQueryData(['resources'], [{ id: 'r1', name: 'GitHub', tagIds: ['t1', 't2'] }])
-    const wrapped = wrapRoutes(routes, qc)
-    const router = createMemoryRouter(wrapped, { initialEntries: ['/login'] })
-    render(<RouterProvider router={router} />)
-
-    await userEvent.setup().type(screen.getByLabelText('Email'), 'user@example.test')
-    await userEvent.setup().type(screen.getByLabelText('Master password'), 'password')
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Sign in' }))
-    await screen.findByRole('heading', { name: 'Vault', level: 1 })
-    await Promise.resolve()
-    router.navigate('/tags')
-    await waitFor(
-      () => {
-        const createForm = screen.queryByRole('heading', { name: 'Create tag' })
-        const error = screen.queryByText(/failed to load tags/i)
-        if (createForm || error) return
-        throw new Error('TagsPage did not reach a terminal state')
-      },
-      { timeout: 5000 },
+    const server = statefulServer(
+      [
+        { id: 't1', name: 'Work' },
+        { id: 't2', name: 'Personal' },
+      ],
+      [{ id: 'r1', name: 'GitHub', tagIds: ['t1', 't2'] }],
     )
+    const user = await openTagsScreen(server.stub)
 
-    const header = screen.getByRole('button', { name: /github/i })
-    await userEvent.click(header)
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    await user.click(screen.getByRole('button', { name: /remove work from github/i }))
 
-    const removeBtn = screen.getByRole('button', { name: /remove work from github/i })
-    await userEvent.click(removeBtn)
-
+    await waitFor(() => expect(server.patches).toEqual([{ id: 'r1', tagIds: ['t2'] }]))
+    // …and the screen re-reads the resource: Work is gone, Personal stays.
     await waitFor(() =>
-      expect(stub).toHaveBeenCalledWith(
-        expect.stringContaining('/resources/r1'),
-        expect.objectContaining({
-          method: 'PATCH',
-          body: JSON.stringify({ tagIds: ['t2'] }),
-        }),
-      ),
+      expect(screen.queryByRole('button', { name: /remove work from github/i })).toBeNull(),
     )
+    expect(screen.getByRole('button', { name: /remove personal from github/i })).toBeTruthy()
   })
 
   it('clears the assign input after a successful assign', async () => {
-    const stub: FetchStub = vi.fn()
-    stub
-      .mockResolvedValueOnce(loginOk)
-      .mockResolvedValueOnce(mockResources([{ id: 'r1', name: 'GitHub', tagIds: [] }]))
-      .mockResolvedValueOnce(
-        tagsEnvelope([
-          { id: 't1', name: 'Work' },
-          { id: 't2', name: 'Personal' },
-        ]),
-      )
-      // 4th: tag search inside handleAssign searches all tags via GET /tags.
-      .mockResolvedValueOnce(
-        tagsEnvelope([
-          { id: 't1', name: 'Work' },
-          { id: 't2', name: 'Personal' },
-        ]),
-      )
-      // 5th: PATCH /resources/r1 with the matched tag id.
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          header: {
-            id: 'h1',
-            status: 'success',
-            servertime: new Date().toISOString(),
-            action: 'PatchResource',
-            code: 200,
-          },
-          body: {
-            data: { id: 'r1', name: 'GitHub', tagIds: ['t1'], created: '2026-01-01T00:00:00.000Z' },
-          },
-        }),
-      } as unknown as Response)
-    vi.stubGlobal('fetch', withPrelogin(stub))
-
-    const qc = makeQueryClient()
-    qc.setQueryData(['resources'], [{ id: 'r1', name: 'GitHub', tagIds: [] }])
-    const wrapped = wrapRoutes(routes, qc)
-    const router = createMemoryRouter(wrapped, { initialEntries: ['/login'] })
-    render(<RouterProvider router={router} />)
-
-    await userEvent.setup().type(screen.getByLabelText('Email'), 'user@example.test')
-    await userEvent.setup().type(screen.getByLabelText('Master password'), 'password')
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Sign in' }))
-    await screen.findByRole('heading', { name: 'Vault', level: 1 })
-    await Promise.resolve()
-    router.navigate('/tags')
-    await waitFor(
-      () => {
-        const createForm = screen.queryByRole('heading', { name: 'Create tag' })
-        const error = screen.queryByText(/failed to load tags/i)
-        if (createForm || error) return
-        throw new Error('TagsPage did not reach a terminal state')
-      },
-      { timeout: 5000 },
+    const server = statefulServer(
+      [{ id: 't1', name: 'Work' }],
+      [{ id: 'r1', name: 'GitHub', tagIds: [] }],
     )
+    const user = await openTagsScreen(server.stub)
 
-    const header = screen.getByRole('button', { name: /github/i })
-    await userEvent.click(header)
-
+    await user.click(await screen.findByRole('button', { name: /github/i }))
     const assignInput = screen.getByLabelText(/add tags by name/i) as HTMLInputElement
-    await userEvent.type(assignInput, 'Work')
-    await userEvent.click(screen.getByRole('button', { name: /assign/i }))
+    await user.type(assignInput, 'Work')
+    await user.click(screen.getByRole('button', { name: /assign/i }))
 
     await waitFor(() => expect(assignInput.value).toBe(''))
+  })
+})
+
+describe('TagsPage — assignments reflect the server (t_f14e9e6c)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', undefined)
+  })
+
+  it('shows an assigned tag without leaving the screen', async () => {
+    const server = statefulServer(
+      [{ id: 't1', name: 'Work' }],
+      [{ id: 'r1', name: 'GitHub', tagIds: [] }],
+    )
+    const user = await openTagsScreen(server.stub)
+
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    expect(screen.getByText('No tags assigned')).toBeTruthy()
+    await user.type(screen.getByLabelText(/add tags by name/i), 'Work')
+    await user.click(screen.getByRole('button', { name: 'Assign' }))
+
+    const list = screen.getByRole('list', { name: 'Tags for GitHub' })
+    await waitFor(() => expect(list.textContent).toContain('Work'))
+    expect(screen.queryByText('No tags assigned')).toBeNull()
+  })
+
+  it('adding a tag keeps the tags already on the resource', async () => {
+    const server = statefulServer(
+      [
+        { id: 't1', name: 'Work' },
+        { id: 't2', name: 'Personal' },
+      ],
+      [{ id: 'r1', name: 'GitHub', tagIds: ['t1'] }],
+    )
+    const user = await openTagsScreen(server.stub)
+
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    await user.type(screen.getByLabelText(/add tags by name/i), 'Personal')
+    await user.click(screen.getByRole('button', { name: 'Assign' }))
+
+    await waitFor(() => expect(server.patches).toEqual([{ id: 'r1', tagIds: ['t1', 't2'] }]))
+    const list = screen.getByRole('list', { name: 'Tags for GitHub' })
+    await waitFor(() => {
+      expect(list.textContent).toContain('Work')
+      expect(list.textContent).toContain('Personal')
+    })
+  })
+
+  it('does not send a tag the resource already has twice', async () => {
+    const server = statefulServer(
+      [
+        { id: 't1', name: 'Work' },
+        { id: 't2', name: 'Personal' },
+      ],
+      [{ id: 'r1', name: 'GitHub', tagIds: ['t1'] }],
+    )
+    const user = await openTagsScreen(server.stub)
+
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    await user.type(screen.getByLabelText(/add tags by name/i), 'work, Personal')
+    await user.click(screen.getByRole('button', { name: 'Assign' }))
+
+    await waitFor(() => expect(server.patches).toEqual([{ id: 'r1', tagIds: ['t1', 't2'] }]))
   })
 })
