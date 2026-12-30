@@ -1,0 +1,15 @@
+=== Q1 change-password ignores lockout (clock +16 min) ===
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t85fb-src-211756/auth/change-password.ts	2026-12-30 10:37:02.794152292 +0000
++++ src/auth/change-password.ts	2026-12-30 10:37:02.797152309 +0000
+@@ -119,7 +119,7 @@
+   try {
+     return db.transaction((tx) => {
+       // 1. Old proof, exactly as unlock (zeroes oldAuthProof).
+-      const outcome = verifyAuthProofTx(tx, identifier, oldAuthProof, nowMs);
++      const outcome = verifyAuthProofTx(tx, identifier, oldAuthProof, nowMs + 16 * 60 * 1000);
+       if (!outcome.ok) return { ok: false } as const;
+       const { user } = outcome;
+ 
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+=== src restored: identical to backup ===

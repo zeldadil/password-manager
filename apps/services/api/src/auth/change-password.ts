@@ -53,6 +53,7 @@ import { db } from '../db';
 import { users } from '../schema';
 import { SERVER_SALT_BYTES } from './register';
 import { INVALID_CREDENTIALS, verifyAuthProofTx } from './verify-proof';
+import { stripOnError } from './strip-proofs';
 import {
   disallowedChangePasswordFieldError,
   validateChangePasswordBody,
@@ -158,6 +159,10 @@ export function changePasswordPlugin(server: FastifyInstance): void {
   server.post<{ Body: ChangePasswordBody; Reply: ChangePasswordResponse }>(
     '/auth/change-password',
     {
+      // AR-2 (t_85fbdb70): a 400 raised before the handler's own delete (the
+      // preValidation hook below, the `required` schema) must not leave the
+      // proofs on request.body for the error handler / onResponse.
+      onError: stripOnError(['oldAuthProof', 'newAuthProof']),
       // Reject password-shaped / unknown keys BEFORE schema validation, so a
       // body carrying a master password is named in the 400.
       preValidation: async (request) => {
@@ -197,7 +202,9 @@ export function changePasswordPlugin(server: FastifyInstance): void {
     async (request: FastifyRequest<{ Body: ChangePasswordBody }>, reply: FastifyReply) => {
       const result = validateChangePasswordBody(request.body);
       // AR-2: nothing later in the request lifecycle sees the wire copies of
-      // the proofs — not even on a 400.
+      // the proofs. This covers the handler's paths (200, 401, handler-raised
+      // 400); a 400 raised before the handler runs is covered by the onError
+      // hook above.
       const body = request.body as Partial<ChangePasswordBody>;
       delete body.oldAuthProof;
       delete body.newAuthProof;

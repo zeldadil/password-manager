@@ -20,6 +20,9 @@ export interface TestServer {
 export async function createTestServer(
   prefix: string,
   opts: CreateServerOptions = { logger: false },
+  /** Runs after createServer() and BEFORE ready(): root hooks added here are
+   * inherited by every route plugin (e.g. an onResponse probe). */
+  beforeReady?: (server: ReturnType<typeof createServer>) => void,
 ): Promise<TestServer> {
   const dir = mkdtempSync(join(tmpdir(), prefix));
   const dbPath = join(dir, 'test.db');
@@ -35,6 +38,7 @@ export async function createTestServer(
   setTestDbOverride(db);
 
   const server = createServer(opts);
+  beforeReady?.(server);
   await server.ready();
 
   return {
