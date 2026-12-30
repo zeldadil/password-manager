@@ -489,10 +489,16 @@ pnpm --filter @password-manager/web preview      # second terminal for the next 
 curl -sI http://localhost:4173/login | grep -i content-security-policy   # no output today
 ```
 
-Until `t_8e08359a` lands, only the E2E spec `tests/e2e/web/security-csp.spec.ts`
-applies the policy, by adding the header itself with `page.route` (see
-[tests/e2e/web/README.md](../../tests/e2e/web/README.md)). When it lands, the
-`curl` line above prints the header, and this section will be updated.
+No local server sends the SEC-001 policy yet. The E2E spec
+`tests/e2e/web/security-csp.spec.ts` adds a `Content-Security-Policy` header
+itself with `page.route`, but it uses two shorter test strings (`script-src` and
+`object-src` only, with and without `'wasm-unsafe-eval'`), written before
+SEC-001 Vector 3 was updated by `t_c1c9b52e` (PR #215). It does not serve
+the full SEC-001 policy, so a green run of that spec does not prove the full
+policy works (see
+[tests/e2e/web/README.md](../../tests/e2e/web/README.md)). When `t_8e08359a`
+lands, the `curl` line above prints the header, and this section will be
+updated.
 
 **How to see a violation.** V1 has no report endpoint: a refused script, style or
 WebAssembly compile is visible in the browser only.
