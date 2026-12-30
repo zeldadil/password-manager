@@ -12,6 +12,10 @@
  *  AC3 negative control: the mutants script in tests/evidence/t_6c134a63/
  *      disables the filter (and each other guard) and shows this file goes red.
  *
+ * t_f6aa420f: the "before pagination" spec no longer depends on the DB scan
+ * order (dedicated vault split into two disjoint tags), and a whitespace-padded
+ * tag id gives 400 (no trim — architect decision on ADR-004 FilterTag).
+ *
  * AR-4: synthetic data only — opaque random base64 "ciphertexts".
  */
 
@@ -175,13 +179,64 @@ describe('t_6c134a63: GET /api/v1/resources?filter[tag]=<tagId>', () => {
     it('a soft-deleted tag gives an empty list', async () => {
       expect(await listIds(tokenA, `${TAG_KEY}=${tagDeleted}`)).toEqual([]);
     });
+  });
 
-    it('applies the tag filter before pagination', async () => {
-      const page1 = await listIds(tokenA, `${TAG_KEY}=${tagWork}&per_page=1&page=1`);
-      const page2 = await listIds(tokenA, `${TAG_KEY}=${tagWork}&per_page=1&page=2`);
-      const page3 = await listIds(tokenA, `${TAG_KEY}=${tagWork}&per_page=1&page=3`);
-      expect(sorted(...page1, ...page2)).toEqual(sorted(ids.workGit, ids.workMail));
-      expect(page3).toEqual([]);
+  // ── AC1: filter before pagination (t_f6aa420f: scan-order independent) ────
+  // The list query has no ORDER BY, so page contents follow the DB scan order
+  // of random resource ids. A "filter AFTER pagination" bug (page k = row k of
+  // the UNFILTERED vault scan, kept only if it carries the tag) passes a
+  // per_page=1 walk over tag X only when X's rows happen to come first in that
+  // scan. This vault is split into two DISJOINT tags, P (2 rows) and Q (3
+  // rows), covering every resource: the walk must pass for both, which would
+  // need the same scan to start with P's rows AND with Q's rows — impossible.
+  // So the spec fails under that bug whatever the row order (proof: the
+  // mutants script in tests/evidence/t_f6aa420f/, Q1 run 10 times).
+
+  describe('filter[tag] is applied before pagination (dedicated vault, disjoint tags)', () => {
+    let tokenC = '';
+    let tagP = '';
+    let tagQ = '';
+    const setP: string[] = [];
+    const setQ: string[] = [];
+
+    beforeAll(async () => {
+      tokenC = await registerAndUnlock('c');
+      tagP = await createTag(tokenC, 'p');
+      tagQ = await createTag(tokenC, 'q');
+      for (const n of ['P one', 'P two']) setP.push(await createResource(tokenC, n, [tagP]));
+      for (const n of ['Q one', 'Q two', 'Q three']) setQ.push(await createResource(tokenC, n, [tagQ]));
+    });
+
+    const page = (tag: string, perPage: number, p: number) =>
+      listIds(tokenC, `${TAG_KEY}=${tag}&per_page=${perPage}&page=${p}`);
+
+    it('sanity: the two tags partition the whole vault', async () => {
+      expect(await listIds(tokenC, '')).toEqual(sorted(...setP, ...setQ));
+    });
+
+    it.each([
+      ['P', 2],
+      ['Q', 3],
+    ] as const)('per_page=1: tag %s fills pages 1..%i with one row each, then an empty page', async (which, n) => {
+      const tag = which === 'P' ? tagP : tagQ;
+      const expected = which === 'P' ? setP : setQ;
+      const seen: string[] = [];
+      for (let p = 1; p <= n; p++) {
+        const ids = await page(tag, 1, p);
+        expect(ids, `page ${p}`).toHaveLength(1);
+        seen.push(...ids);
+      }
+      expect(sorted(...seen)).toEqual(sorted(...expected));
+      expect(await page(tag, 1, n + 1)).toEqual([]);
+    });
+
+    it('per_page=2: tag Q gives 2 rows, then its last row, then an empty page', async () => {
+      const p1 = await page(tagQ, 2, 1);
+      const p2 = await page(tagQ, 2, 2);
+      expect(p1).toHaveLength(2);
+      expect(p2).toHaveLength(1);
+      expect(sorted(...p1, ...p2)).toEqual(sorted(...setQ));
+      expect(await page(tagQ, 2, 3)).toEqual([]);
     });
   });
 
@@ -251,6 +306,34 @@ describe('t_6c134a63: GET /api/v1/resources?filter[tag]=<tagId>', () => {
       const errors = (res.json() as ErrorBody).body.errors;
       expect(errors).toHaveLength(1);
       expect(errors[0]!.field).toBe('/filter[tag]');
+    });
+
+    // t_f6aa420f (architect decision): the tag id is NOT trimmed. A real tag id
+    // of the caller with surrounding whitespace is "anything else" for ADR-004
+    // FilterTag → 400, never the filtered list a trim would give.
+    it.each<[string, (id: string) => string]>([
+      ['%20<uuid>%20 (bracket form)', (id) => `${TAG_KEY}=${encodeURIComponent(` ${id} `)}`],
+      ['<uuid>%20 (trailing only)', (id) => `${TAG_KEY}=${id}%20`],
+      ['%20<uuid> (leading only)', (id) => `${TAG_KEY}=%20${id}`],
+      ['+<uuid>+ (form-encoded spaces)', (id) => `${TAG_KEY}=+${id}+`],
+      ['<uuid>%09 (tab)', (id) => `${TAG_KEY}=${id}%09`],
+      ['array form tag:%20<uuid>%20', (id) => `${ARRAY_KEY}=${encodeURIComponent(`tag: ${id} `)}`],
+    ])('a padded tag id is refused: %s → 400 on /filter[tag]', async (_label, query) => {
+      const res = await list(tokenA, query(tagWork));
+      expect(res.statusCode).toBe(400);
+      const errors = (res.json() as ErrorBody).body.errors;
+      expect(errors).toHaveLength(1);
+      expect(errors[0]!.field).toBe('/filter[tag]');
+    });
+
+    it('positive control: the same tag id unpadded gives the filtered list', async () => {
+      expect(await listIds(tokenA, `${TAG_KEY}=${tagWork}`)).toEqual(sorted(ids.workGit, ids.workMail));
+    });
+
+    it('filter[search] is unchanged: a padded search term is still trimmed', async () => {
+      const plain = await listIds(tokenA, `${SEARCH_KEY}=git`);
+      expect(plain.length).toBeGreaterThan(0);
+      expect(await listIds(tokenA, `${SEARCH_KEY}=${encodeURIComponent('  git  ')}`)).toEqual(plain);
     });
 
     it('array form filter[]=tag:<bad> → 400 on /filter[tag] too', async () => {
@@ -325,6 +408,9 @@ describe('t_6c134a63: GET /api/v1/resources?filter[tag]=<tagId>', () => {
       const pattern = new RegExp(tagParam!.schema.pattern!);
       expect(pattern.test(tagWork)).toBe(true);
       expect(pattern.test(tagWork.toUpperCase())).toBe(false);
+      // t_f6aa420f: the documented contract says padding is not trimmed.
+      expect(pattern.test(` ${tagWork} `)).toBe(false);
+      expect((tagParam as unknown as { description: string }).description).toMatch(/never trimmed/);
     });
   });
 });
