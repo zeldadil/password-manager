@@ -1,0 +1,37 @@
+
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_be545e32/repo/apps/web
+
+ ❯ src/auth/sessionExtend.test.tsx (4 tests | 1 failed) 361ms
+   ✓ SessionProvider.extend() — single-flight > two concurrent 401s share ONE POST /auth/refresh and both replay with the new token 85ms
+   ✓ SessionProvider.extend() — single-flight > a 401 that arrives after the refresh completed uses the rotated refresh token, not the revoked one 157ms
+   × SessionProvider.extend() — keeps the unlock context (t_be545e32) > rotates the tokens but keeps the same account (identifier + wrapped vault key) and vault key 30ms
+     → expected null to be CryptoKey { type: 'secret', extractable: false, algorithm: { name: 'AES-GCM', length: 256 }, usages: [ 'encrypt', 'decrypt' ] } // Object.is equality
+   ✓ SessionProvider.extend() — no refresh token > calls expire(): /login with replace and an empty session 87ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/sessionExtend.test.tsx > SessionProvider.extend() — keeps the unlock context (t_be545e32) > rotates the tokens but keeps the same account (identifier + wrapped vault key) and vault key
+AssertionError: expected null to be CryptoKey { type: 'secret', extractable: false, algorithm: { name: 'AES-GCM', length: 256 }, usages: [ 'encrypt', 'decrypt' ] } // Object.is equality
+
+[32m- Expected:[39m 
+CryptoKey {}
+
+[31m+ Received:[39m 
+null
+
+ ❯ src/auth/sessionExtend.test.tsx:229:28
+    227|     expect(after.account?.wrappedVaultKey).toEqual(expectedAccount?.wr…
+    228|     expect(after.account).toBe(start.account)
+    229|     expect(after.vaultKey).toBe(vaultKey)
+       |                            ^
+    230|     expect(router.state.location.pathname).toBe('/screen')
+    231|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  21:22:15
+   Duration  1.97s (transform 222ms, setup 210ms, collect 252ms, tests 361ms, environment 583ms, prepare 133ms)
+
