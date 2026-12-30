@@ -15,6 +15,10 @@ definitions and margins: `tests/e2e/web/README.md` → "Performance budgets".
 | #227 | 52808300095 | 163463414669 | f5c1314 | vault load + control red on 3 engines (`t_fc019d5c`); search + search control green |
 | #227 | 52810898596 | 163472264435 | fb83c60 | same |
 | #227 | 52814501466 | 163484542697 | 0181500 | same, with the median assertion |
+| #227 | 52825124668 | 163520606603 | b0173f5 | updated on master `9399399` (includes `t_fc019d5c`, no spike): the 4 tests green on the 3 engines. Vault load of 100 rows, worst sample: Chromium 179.6, Firefox 167, WebKit 203 ms. Search median: 16.5 / 14 / 18 ms, 1 request per burst. Debounce window max (recorded, option A): 314.3 / 325 / 310 ms. Log sha256 `5d5e741b8d8ffaca26c7acdda52a44683c96db5a2bc6360e55a5901c2191440c` |
+
+The last row is the run on master after `t_fc019d5c`. It is not part of `dispersion.txt`, which keeps the
+8 runs above; its figures are read from the `QA-PERF` lines of that job log.
 
 The job logs come from `gh api repos/zeldadil/password-manager/actions/jobs/<job>/logs`. Their
 sha256 digests are listed at the top of `dispersion.txt`. That file is generated from those logs
