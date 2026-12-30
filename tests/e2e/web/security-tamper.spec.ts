@@ -204,6 +204,38 @@ async function expectSessionStillWorks(page: Page, control: SeededResource) {
 // ─── Tests ──────────────────────────────────────────────────────────────────
 
 test.describe('tampered ciphertext', () => {
+  test('positive control: the leak checks catch the key and the plaintext in each encoding', async ({ page }) => {
+    // Without this, "no needle found" below could just mean the needles never match.
+    const obs = await observePage(page);
+    await page.goto('/login');
+    const key = new Uint8Array(32).map((_, i) => (i * 37 + 11) & 0xff);
+    const plaintext = `test-secret-${Buffer.from(key).toString('hex').slice(0, 32)}`;
+    const leaks = {
+      hex: Buffer.from(key).toString('hex').slice(10, 40),
+      base64: Buffer.from(key).toString('base64').slice(3, 25),
+      base64url: Buffer.from(key).toString('base64url').slice(20, 40),
+      plaintextPart: plaintext.slice(15, 30),
+    };
+    await page.evaluate((l) => {
+      console.log(`partial ${l.hex}`);
+      document.body.dataset.leak = l.base64url;
+      const p = document.createElement('p');
+      p.textContent = `${l.base64} / ${l.plaintextPart}`;
+      document.body.appendChild(p);
+    }, leaks);
+    await expect.poll(() => obs.console.length).toBeGreaterThan(0);
+    const consoleText = obs.console.map((m) => m.text).join('\n');
+    const surface = await pageSurface(page);
+    const keyNeedles = byteNeedles('control key', key);
+    expect(() => expectNoNeedle('console', consoleText, keyNeedles)).toThrow(/control key \(hex/);
+    expect(() => expectNoNeedle('page', surface, keyNeedles)).toThrow(/control key \(base64/);
+    expect(() => expectNoNeedle('page', surface, keyNeedles.filter((n) => n.label.includes('base64url')))).toThrow(
+      /base64url/,
+    );
+    expect(() => expectNoNeedle('page', surface, textNeedles('control plaintext', plaintext))).toThrow(/window/);
+    expect('Error: decryption failed\n    at decrypt (app.js:1:2345)').toMatch(TECHNICAL_TRACE);
+  });
+
   test('premise: no ciphertext, key or plaintext is persisted in Web Storage or IndexedDB', async ({ page, ui, seed }) => {
     const obs = await observePage(page);
     const scenario = await seedScenario(seed);

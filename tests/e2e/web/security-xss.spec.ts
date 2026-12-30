@@ -33,7 +33,7 @@
 
 import type { Page } from '@playwright/test';
 import { test, expect } from './support/fixtures';
-import { expectNoXss, observePage, type PageObservations } from './support/security';
+import { expectNoXss, observePage, xssScan, type PageObservations } from './support/security';
 import { syntheticAccount, uniqueSuffix } from './support/synthetic';
 
 // ─── Payloads ───────────────────────────────────────────────────────────────
@@ -139,6 +139,27 @@ async function checkEditForm(page: Page, obs: PageObservations, r: XssResource, 
 // ─── Tests ──────────────────────────────────────────────────────────────────
 
 test.describe('XSS in resource fields', () => {
+  test('positive control: a payload parsed as HTML is detected (marker, handler, execution)', async ({ page }) => {
+    // Without this, a clean scan below could just mean the detector is blind.
+    const obs = await observePage(page);
+    await page.goto('/login');
+    await expect(page.locator('#masterPassword')).toBeVisible();
+    await checkPage(page, obs, 'login screen before injection');
+    const p = payload('control');
+    await page.evaluate((html) => {
+      const sink = document.createElement('div');
+      sink.innerHTML = html; // the sink the app must never use for user data
+      document.body.appendChild(sink);
+    }, p);
+    await expect.poll(() => obs.xssHits.length, { message: 'the img onerror / svg onload payload executes' }).toBeGreaterThan(0);
+    const scan = await xssScan(page);
+    expect(scan.markerElements.length, 'parsed payload tags are found by their marker').toBeGreaterThanOrEqual(3);
+    expect(scan.handlerAttributes.length, 'injected on* attributes are found').toBeGreaterThanOrEqual(2);
+    expect(scan.javascriptUrls, 'the javascript: link is found').toEqual(['a[href]']);
+    await expect(expectNoXss(page, obs, 'control')).rejects.toThrow();
+    expect(() => expectNoPayloadRequest(obs)).toThrow();
+  });
+
   test('payloads typed into the form are stored and rendered as text, never executed', async ({ page, ui, seed }) => {
     const obs = await observePage(page);
     const account = syntheticAccount();

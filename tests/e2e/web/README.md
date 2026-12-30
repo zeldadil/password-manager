@@ -20,7 +20,7 @@ harness the other QA-002 cards build on (`t_6adb0178` is the base card).
 
 The security specs (`t_ee1e9be0`) use `support/security.ts` (page observations, leak needles,
 XSS DOM scan). Each of their assertions has a mutation that must turn it red, kept with the
-evidence in `tests/evidence/t_ee1e9be0/` (`make-mutations.py`, `run-mutations.sh`).
+evidence in `tests/evidence/t_ee1e9be0/` (patch generator and runner script there).
 The resource model has no custom fields on master; the ADR-010 payload's extra keys (where they
 would live) are seeded with payloads and are never rendered.
 
