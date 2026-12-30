@@ -151,3 +151,9 @@ export const round = (n: number): number => Math.round(n * 10) / 10;
 export function lastOf<T>(values: readonly T[]): T | undefined {
   return values[values.length - 1];
 }
+
+export function median(values: readonly number[]): number {
+  const s = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
