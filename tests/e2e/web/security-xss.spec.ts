@@ -16,7 +16,8 @@
  * password (rendered by Reveal) — through the form (UI entry) and through the
  * API (stored injection, e.g. written by another client) — plus a tag name and a
  * folder name, which the form renders next to the resource. The search box is
- * covered too: the vault echoes the search term ("matching “…”").
+ * covered too: the vault echoes the search term ("matching “…”"). So is the
+ * notice of a rolled-back optimistic edit (FE-003i), which names the resource.
  *
  * Custom fields: the resource model on master has none (ADR-004 Resource, the
  * form, the detail modal). The only slot is the ADR-010 §6 payload, which keeps
@@ -205,6 +206,29 @@ test.describe('XSS in resource fields', () => {
 
     await test.step('edit form', async () => {
       await checkEditForm(page, obs, r);
+    });
+
+    await test.step('rolled-back edit: the notice naming the resource renders it as text (FE-003i)', async () => {
+      // The PATCH is refused with a 400, so the optimistic edit is rolled back and
+      // /vault shows a notice built from the resource name (optimisticEdit.ts).
+      const newUsername = payload('form-username-edit');
+      const resourceUrl = (url: URL) => /^\/api\/v1\/resources\/[0-9a-f-]{36}$/.test(url.pathname);
+      await page.route(resourceUrl, (route) =>
+        route.request().method() === 'PATCH'
+          ? route.fulfill({ status: 400, json: { header: { status: 'error', message: 'rejected' }, body: null } })
+          : route.fallback(),
+      );
+      await page.getByRole('textbox', { name: 'Username', exact: true }).fill(newUsername);
+      await page.getByRole('button', { name: 'Save changes' }).click();
+      await expect(page).toHaveURL(/\/vault$/);
+      const notice = page.locator('.vault-save-notice');
+      await expect(notice.locator('p')).toHaveText(`The server rejected the changes to “${r.name}”. Nothing was saved.`);
+      await expect(notice.getByRole('link', { name: `Edit ${r.name} again`, exact: true })).toBeVisible();
+      // Rolled back: the row shows the stored username again, literally.
+      const row = page.locator('tr.vault-tr').filter({ has: page.getByRole('link', { name: `Open ${r.name}`, exact: true }) });
+      await expect(row.locator('td[data-th="Username"]')).toHaveText(r.username);
+      await checkPage(page, obs, 'vault with a rolled-back edit notice');
+      await page.unroute(resourceUrl);
     });
 
     await obs.settle();
