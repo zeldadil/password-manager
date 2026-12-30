@@ -88,6 +88,11 @@ Transcripts: `local-spec20.txt`, `local-loop.txt`, `ci-52850478005-e2e-qa-loop.t
 suite summary of the e2e job log; full log sha256 `66e0450d5d265dfb38ece8244cf7fc2163019f35bd3529c214534c16cb4f6ecf`),
 `local-nc-a.txt`, `local-nc-b.txt`. Local runs: Node 22, Playwright 1.63.0, Chromium build 1243, ports 3390/3391/4390.
 
+These runs were recorded on `3e8192b` (fix on master `5b25edf`). Master then moved to `66b4cf0` (`t_2a31a1f1` button
+theme tokens, `t_be545e32`) and was merged into the branch with no conflict; on the merged head the loop was run again
+(`local-merged-loop.txt`: 20 × dark, 20 × light, `red=0`) and the full `a11y-axe.spec.ts` once on web-chromium (4 passed,
+27 A11Y records, all `violations=0 incomplete=0`). The PR's own CI run covers the three engines on the final head.
+
 ## Reproduce
 
 ```sh
