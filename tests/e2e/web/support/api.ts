@@ -25,6 +25,7 @@ import { randomUUID } from 'node:crypto';
 // aborts under Node. This test-only hook hands it the pinned WASM bytes instead.
 import './argon2-node';
 import {
+  decryptResourceSecret,
   deriveClientKeys,
   encryptResourceSecret,
   unwrapVaultKey,
@@ -291,6 +292,41 @@ export async function readResource(
     expect: [200, 403, 404],
   });
   return { status, resource: status === 200 && json ? json.body : null };
+}
+
+/** The stored record of a resource, secret triple included (GET /api/v1/resources/:id). */
+export interface StoredResourceDTO extends ResourceDTO {
+  description: string | null;
+  type: string;
+  secretCiphertext: string;
+  secretIv: string;
+  secretTag: string;
+}
+
+/**
+ * Read a resource back through the API and decrypt its secret on the test side
+ * with the ADR-010 primitives (`decryptResourceSecret`, AAD = resource id) under
+ * the session's own vault key (QA-002a.2, t_30981437). This is independent of
+ * the browser: it proves what the Web UI actually stored, not what it displays.
+ * Throws `decryption failed` if the stored blob is not a valid ADR-010 record
+ * for this id under this key.
+ */
+export async function readResourceSecret(
+  session: SeedSession,
+  id: string,
+): Promise<{ resource: StoredResourceDTO; plaintext: string }> {
+  const { json } = await call<Envelope<StoredResourceDTO>>('GET', `/api/v1/resources/${id}`, {
+    auth: session.accessToken,
+    expect: [200],
+  });
+  const resource = json.body;
+  const payload = await decryptResourceSecret(session.vaultKey, id, {
+    ciphertext: resource.secretCiphertext,
+    iv: resource.secretIv,
+    tag: resource.secretTag,
+  });
+  const plaintext = payload.password;
+  return { resource, plaintext };
 }
 
 export interface FolderDTO {

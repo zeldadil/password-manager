@@ -1,0 +1,32 @@
+=== M1 create read-back inverted (line 144) ===
+-    expect(stored.plaintext).toBe(created.pw);
++    expect(stored.plaintext).not.toBe(created.pw);
+    Error: expect(received).not.toBe(expected) // Object.is equality
+    Expected: not "<synthetic per-run value redacted>"
+    test-results/resource-form-register-→-u-71b1d-lock-→-unlock-→-view-secret-web-chromium/test-failed-1.png
+  1 failed
+  2 passed (17.0s)
+exit=1
+=== M2 empty-password field message inverted (line 260) ===
+-    await expect(pwField).toHaveAccessibleDescription('Enter a password, or generate one.');
++    await expect(pwField).not.toHaveAccessibleDescription('Enter a password, or generate one.');
+    Error: expect(locator).not.toHaveAccessibleDescription(expected) failed
+    Expected: not "<synthetic per-run value redacted>"
+    Received: "<synthetic per-run value redacted>"
+    test-results/resource-form-create-an-em-249ef-n-the-field-nothing-is-sent-web-chromium/test-failed-1.png
+  1 failed
+  2 passed (24.7s)
+exit=1
+=== M3 generator Reveal inverted (line 343) ===
+-    await expect(secret).toHaveText(generated);
++    await expect(secret).not.toHaveText(generated);
+    Error: expect(locator).not.toHaveText(expected) failed
+    Expected: not "<synthetic per-run value redacted>"
+    Received: "<synthetic per-run value redacted>"
+    test-results/resource-form-generator-→--e46b6-with-the-generated-password-web-chromium/test-failed-1.png
+  1 failed
+  2 passed (24.5s)
+exit=1
+=== baseline (unmutated) ===
+  3 passed (19.5s)
+exit=0

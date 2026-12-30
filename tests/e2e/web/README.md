@@ -13,8 +13,14 @@ harness the other QA-002 cards build on (`t_6adb0178` is the base card).
 | `tags.spec.ts` | tag create → assign → filter | create and assign in the UI (Tags screen), assignment checked through the API; **filter is a `test.fixme`**: no tag filter exists yet (UI or API) |
 | `rate-limit.spec.ts` | 5 wrong master passwords → lockout → unlock after the cooldown | all UI; the server-side lockout is also checked through the API |
 | `session-expiry.spec.ts` | idle past the auto-lock timeout → next request ends the session → unlock restores the vault | all UI |
+| `resource-form.spec.ts` | register → unlock → **create (form)** → search → **edit** (metadata only, then a new password) → lock → unlock → view secret; create with an empty password refused on the field, nothing sent; generator (embedded in the form) → create with the generated password | all UI; one resource seeded through the API (search exclusion); every stored secret is also read back through the API and decrypted on the test side (`seed.readResourceSecret`, ADR-010) |
 
-Form-based create/edit and `generator → create` are on `t_30981437` (after FE-003e).
+`resource-form.spec.ts` (`t_30981437`, after FE-003e) checks each secret the form stores twice: by
+Reveal after a fresh unlock (browser-side decryption) and by `seed.readResourceSecret`, which
+reads the record through the API and decrypts it under the session's own vault key, independent
+of the browser. The generator journey uses the panel embedded in the form; the standalone
+`/generator` screen has no path into the form (its "Fill form" is disabled by design, FE-003f),
+which the spec also asserts.
 
 ### Known defects pinned with `test.fail()`
 

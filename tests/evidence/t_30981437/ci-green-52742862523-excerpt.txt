@@ -1,0 +1,11 @@
+    34 [web-chromium]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret (4.4s)
+    35 [web-chromium]  tests/e2e/web/resource-form.spec.ts:234:5  create: an empty password is refused with a message on the field, nothing is sent (1.8s)
+    36 [web-chromium]  tests/e2e/web/resource-form.spec.ts:282:5  generator  create resource with the generated password (2.5s)
+    47 [web-firefox]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret (4.3s)
+    48 [web-firefox]  tests/e2e/web/resource-form.spec.ts:234:5  create: an empty password is refused with a message on the field, nothing is sent (1.8s)
+    49 [web-firefox]  tests/e2e/web/resource-form.spec.ts:282:5  generator  create resource with the generated password (2.5s)
+    60 [web-webkit]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret (5.8s)
+    61 [web-webkit]  tests/e2e/web/resource-form.spec.ts:234:5  create: an empty password is refused with a message on the field, nothing is sent (2.1s)
+    62 [web-webkit]  tests/e2e/web/resource-form.spec.ts:282:5  generator  create resource with the generated password (2.9s)
+  3 skipped
+  66 passed (3.0m)
