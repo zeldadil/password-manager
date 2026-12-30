@@ -20,6 +20,8 @@ import {
 import {
   deriveFakePreloginParams,
   normalizeIdentifier,
+  pickIdentifiedUser,
+  MAX_IDENTIFIER_LENGTH,
   FAKE_SALT_PREFIX,
   FAKE_SECRET_PREFIX,
   PRELOGIN_RATE_LIMIT,
@@ -102,8 +104,47 @@ describe('BE-OPB-4: normalizeIdentifier (A §3.1.1: lowercased and trimmed)', ()
     ['  user@example.test\t\n', 'user@example.test'],
     ['  MixedCase  ', 'mixedcase'],
     ['inner space@example.test', 'inner space@example.test'],
+    // t_b14f6627: no Unicode normalization on top (A §3.1.1). U+FB01 is kept
+    // (NFKC would fold it to "fi"); e + U+0301 stays decomposed (NFC would
+    // compose it to U+00E9).
+    ['  \uFB01Le@Example.TEST ', '\uFB01le@example.test'],
+    ['Jose\u0301@example.test', 'jose\u0301@example.test'],
   ])('%j → %j', (input, expected) => {
     expect(normalizeIdentifier(input)).toBe(expected);
+  });
+
+  it('t_b14f6627: the result is exactly trim().toLowerCase(), never an NFC/NFKC form', () => {
+    const cases: Array<[string, 'NFC' | 'NFKC']> = [
+      ['\uFB01le@example.test', 'NFKC'],
+      ['jose\u0301@example.test', 'NFC'],
+      ['jose\u0301@example.test', 'NFKC'],
+    ];
+    for (const [input, form] of cases) {
+      const got = normalizeIdentifier(input);
+      expect(got).toBe(input.trim().toLowerCase());
+      expect(got, `${form} must not be applied`).not.toBe(input.trim().toLowerCase().normalize(form));
+    }
+  });
+});
+
+describe('t_b14f6627: MAX_IDENTIFIER_LENGTH', () => {
+  it('is 320 (anti-abuse bound shared by prelogin, unlock and change-password)', () => {
+    expect(MAX_IDENTIFIER_LENGTH).toBe(320);
+  });
+});
+
+describe('t_b14f6627: pickIdentifiedUser — the email match wins (A §3.2 step 1)', () => {
+  const victim = { id: 'victim', email: 'vic@example.test', username: 'victim' };
+  const squatter = { id: 'squatter', email: 'atk@example.test', username: 'vic@example.test' };
+
+  it('returns the email owner whatever the row order', () => {
+    expect(pickIdentifiedUser([victim, squatter], 'vic@example.test')).toBe(victim);
+    expect(pickIdentifiedUser([squatter, victim], 'vic@example.test')).toBe(victim);
+  });
+
+  it('falls back to the single username match; undefined when nothing matched', () => {
+    expect(pickIdentifiedUser([victim], 'victim')).toBe(victim);
+    expect(pickIdentifiedUser([], 'nobody@example.test')).toBeUndefined();
   });
 });
 
