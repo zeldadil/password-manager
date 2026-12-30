@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/auth/SessionProvider.tsx b/apps/web/src/auth/SessionProvider.tsx
+index d295be1..fc8d550 100644
+--- a/apps/web/src/auth/SessionProvider.tsx
++++ b/apps/web/src/auth/SessionProvider.tsx
+@@ -164,7 +164,7 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
+         expiresAt: Date.now() + expiresInSeconds * 1000,
+         active: true,
+         vaultKey: vaultKey ?? prev.vaultKey,
+-        account: account ?? prev.account,
++        account: account ?? null,
+       }))
+     },
+     [],
