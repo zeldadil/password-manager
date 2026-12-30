@@ -23,8 +23,11 @@ The unit tests passed because their mocks carried `folderName`/`tags`.
   the overlay set `folderId`/`tagIds` but the cells read `folderName`/`tags`.
 - Tags are listed in the resource's own `tagIds` order.
 - An id with no name never shows "—", because "—" means "none":
-  - while the lookup is in flight, the cell shows "Loading…" (one per Tags cell);
-  - if the lookup fails, or the id is not in the list, the cell shows "Unknown folder" / "Unknown tag".
+  - while the lookup is in flight, the cell shows "Loading…" (one per Tags cell on the first load).
+    Since r2 this also holds during a background refetch over cached data (`isFetching`), e.g. the
+    staleTime-0 re-read on a return visit: a new id shows "Loading…", known ids keep their names;
+  - once no fetch is running, if the lookup failed or the id is not in the list, the cell shows
+    "Unknown folder" / "Unknown tag".
   Both are muted and italic (`.vault-unresolved-cell`, `.vault-tag--unresolved`). The list itself stays usable.
 - E2E: removed the two `test.fail()` annotations (folders.spec.ts and tags.spec.ts, "the vault list
   shows …") and their two rows in `tests/e2e/web/README.md` › Known defects.
@@ -75,3 +78,47 @@ call.
 | M4 tags sorted instead of the resource's order | KILLED (1) |
 | M5 lookups ignore the optimistic overlay | KILLED (1) |
 | M6 unresolved folder shown as "—" | KILLED (2) |
+
+## Round 2 — QA r1 (comment 1442) changes
+
+1. **"Unknown" during a background refetch.** `useNameLookup().nameOf` now shows the loading label
+   while `query.isPending || query.isFetching`, not `isPending` alone. `isPending` is false once the
+   query has cached data, so a staleTime-0 refetch on a return visit labelled a valid new folder/tag
+   "Unknown …". New test "says "Loading…", not "Unknown", for a new id while a background refetch
+   runs": the cache holds lookups without the new ids, both refetches are held; Folder reads
+   "Loading…", Tags read `['old', 'Loading…']`, no "Unknown"; once released, `NewFolder` and
+   `['old', 'new']`, unstyled.
+2. **staleTime 0 pinned.** New test "shows a folder or tag renamed elsewhere on the next visit to
+   /vault": a query client with the app's defaults (`DEFAULT_STALE_TIME_MS` 30 s, from
+   `src/queryClient.ts`), /vault shows `Personal`/`urgent`, the names change server-side, navigate to
+   /generator and back, the cells read `Home`/`later`. The old suite's test client had staleTime 0 by
+   default, which is why removing the lookups' own `staleTime: 0` changed nothing there (QA Q2).
+3. Non-blocking QA Q3/Q9/Q10, pinned because cheap: the loading test now has two tags and expects a
+   single "Loading…"; the loading and failure tests assert `.vault-unresolved-cell` /
+   `.vault-tag--unresolved`.
+
+Test helpers: `renderAppWithLogin(stub, qc?)` takes an optional query client and returns the router;
+`routedFetch` lookups may be a Promise the test resolves.
+
+### Runs (local, r2)
+
+| Command | Result |
+|---|---|
+| `cd apps/web && npx vitest run` | 53 files / 722 tests passed (2 new) |
+| `pnpm typecheck` (root) | exit 0 |
+| `pnpm lint` (root) | exit 0, 0 errors |
+| `cd apps/web && pnpm test:a11y` | 24/24 passed |
+| `pnpm test:integration:web` | 7 files / 35 tests passed |
+| `npx prettier --check` on the two changed source files | clean |
+| Playwright E2E | not re-run locally in r2 (unit-only change to the label rule); see the CI e2e job on the r2 head |
+
+### Mutation probes (r2; `VaultPage.tsx`, run against `VaultPage.test.tsx` + `TagsPage.test.tsx`)
+
+| Mutant | Result |
+|---|---|
+| R1 `loading = isPending` (the r1 code) | KILLED (1: background-refetch test) |
+| R2 `staleTime: 0` removed (QA Q2) | KILLED (2: rename-on-next-visit, background-refetch) |
+| R3 single Tags-cell "Loading…" removed (QA Q3) | KILLED (1) |
+| R4 unresolved tag not styled (QA Q9) | KILLED (1) |
+| R5 unresolved folder not styled (QA Q10) | KILLED (2) |
+| R6 `loading = isFetching` only | SURVIVED — equivalent here: an enabled query with no data is fetching from its first render; they differ only when the network is paused (offline), where `isPending` keeps "Loading…" instead of "Unknown" |

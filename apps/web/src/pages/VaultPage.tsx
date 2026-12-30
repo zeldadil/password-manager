@@ -58,14 +58,19 @@ function useNameLookup(path: '/folders' | '/tags', needed: boolean, enabled: boo
     () => new Map((query.data ?? []).map((item) => [item.id, item.name])),
     [query.data],
   )
+  // A fetch is in flight: the first load (isPending) or a background refetch
+  // over cached data (isFetching) — e.g. the staleTime-0 re-read on a return
+  // visit, which may bring a folder/tag created since. "Unknown …" is kept for
+  // an id that is still unnamed once no fetch is running (failed or absent).
+  const loading = query.isPending || query.isFetching
   /** The name of `id`, or the label to show while it cannot be named. */
   const nameOf = useCallback(
     (id: string, unknown: string): { text: string; known: boolean } => {
       const name = names.get(id)
       if (name !== undefined) return { text: name, known: true }
-      return { text: query.isPending ? LOADING_LABEL : unknown, known: false }
+      return { text: loading ? LOADING_LABEL : unknown, known: false }
     },
-    [names, query.isPending],
+    [names, loading],
   )
   return { nameOf, isPending: query.isPending }
 }

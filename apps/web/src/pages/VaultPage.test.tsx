@@ -16,6 +16,7 @@ import { SessionProvider } from '../auth/SessionProvider'
 import { routes } from '../routes'
 import { FAKE_WRAPPED_FIELDS, withPrelogin } from '../auth/testPmV1'
 import { useResourceSaveStore } from '../stores/resourceSaveStore'
+import { DEFAULT_GC_TIME_MS, DEFAULT_STALE_TIME_MS } from '../queryClient'
 
 // pm-v1 login (FE-OPB-1): the login form now runs prelogin → derivation →
 // unlock. Derivation is faked here (real crypto: pmV1.test.ts + integration),
@@ -69,8 +70,10 @@ const loginOk = {
  *  callers can chain additional `.mockResolvedValueOnce` / `.mockRejectedValueOnce`
  *  for refresh / retry flows, plus a `login` helper that types credentials,
  *  submits, and waits for navigation to /vault. */
-function renderAppWithLogin(stub: FetchStub): { stub: FetchStub; login: () => Promise<void> } {
-  const qc = makeQueryClient()
+function renderAppWithLogin(
+  stub: FetchStub,
+  qc: QueryClient = makeQueryClient(),
+): { stub: FetchStub; login: () => Promise<void>; router: ReturnType<typeof createMemoryRouter> } {
   const wrapped = wrapRoutes(routes, qc)
   const router = createMemoryRouter(wrapped, { initialEntries: ['/login'] })
   render(<RouterProvider router={router} />)
@@ -88,7 +91,7 @@ function renderAppWithLogin(stub: FetchStub): { stub: FetchStub; login: () => Pr
     await Promise.resolve()
   }
 
-  return { stub, login }
+  return { stub, login, router }
 }
 
 describe('vaultColumns', () => {
@@ -134,8 +137,8 @@ function mockError(status = 500): Response {
   } as unknown as Response
 }
 
-/** A list answer, or a failure, or a reply that never comes. */
-type Lookup = readonly unknown[] | 'error' | 'pending'
+/** A list answer, or a failure, or a reply that never comes, or one held until the test resolves it. */
+type Lookup = readonly unknown[] | 'error' | 'pending' | Promise<readonly unknown[]>
 
 function listBody(data: readonly unknown[], action: string): Response {
   return {
@@ -170,6 +173,7 @@ function routedFetch(opts: {
     const value = typeof lookup === 'function' ? lookup(page) : (lookup ?? [])
     if (value === 'error') return Promise.resolve(mockError())
     if (value === 'pending') return new Promise<Response>(() => {})
+    if (value instanceof Promise) return value.then((data) => listBody(data, 'List'))
     return Promise.resolve(listBody(value, 'List'))
   }
   return vi.fn((url: string) => {
@@ -710,7 +714,7 @@ describe('VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3
   it('says the names are loading while the lookups are in flight, never "—"', async () => {
     const stub = routedFetch({
       resources: [
-        { id: 'r1', name: 'Mail', username: '', uri: '', folderId: 'f-1', tagIds: ['t-1'] },
+        { id: 'r1', name: 'Mail', username: '', uri: '', folderId: 'f-1', tagIds: ['t-1', 't-2'] },
       ],
       folders: 'pending',
       tags: 'pending',
@@ -721,7 +725,10 @@ describe('VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3
 
     const mail = await rowOf('Mail')
     expect(cell(mail, 'Folder')).toHaveTextContent(/^Loading…$/)
+    // Two tags, one label: the cell says it once, not once per tag.
     expect(cell(mail, 'Tags')).toHaveTextContent(/^Loading…$/)
+    expect(cell(mail, 'Folder').querySelector('.vault-unresolved-cell')).not.toBeNull()
+    expect(cell(mail, 'Tags').querySelector('.vault-unresolved-cell')).not.toBeNull()
   })
 
   it('keeps the list usable and says "Unknown" when the lookups fail, never "—"', async () => {
@@ -753,6 +760,13 @@ describe('VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3
           .map((li) => li.textContent),
       ).toEqual(['Unknown tag', 'Unknown tag']),
     )
+    // Unresolved names are styled apart (muted, italic) from real names.
+    expect(cell(mail, 'Folder').querySelector('.vault-unresolved-cell')).toHaveTextContent(
+      'Unknown folder',
+    )
+    for (const li of within(cell(mail, 'Tags')).getAllByRole('listitem')) {
+      expect(li).toHaveClass('vault-tag--unresolved')
+    }
     expect(screen.queryByText('Failed to load resources.')).toBeNull()
   })
 
@@ -778,5 +792,128 @@ describe('VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3
     const edited = await rowOf('Mail')
     await waitFor(() => expect(cell(edited, 'Folder')).toHaveTextContent(/^Work$/))
     await waitFor(() => expect(cell(edited, 'Tags')).toHaveTextContent(/^urgent$/))
+  })
+
+  /** A query client with the app's own caching defaults (src/queryClient.ts). */
+  function appLikeQueryClient(): QueryClient {
+    return new QueryClient({
+      defaultOptions: {
+        queries: {
+          staleTime: DEFAULT_STALE_TIME_MS,
+          gcTime: DEFAULT_GC_TIME_MS,
+          retry: false,
+          refetchOnWindowFocus: false,
+        },
+      },
+    })
+  }
+
+  function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
+    let resolve!: (value: T) => void
+    const promise = new Promise<T>((r) => {
+      resolve = r
+    })
+    return { promise, resolve }
+  }
+
+  it('says "Loading…", not "Unknown", for a new id while a background refetch runs', async () => {
+    // State an earlier /vault visit leaves in the cache: the lookups know only
+    // the old folder and tag. The resource has since moved into a new folder
+    // and got a new tag, so the return visit refetches (staleTime 0) on top of
+    // the cached lists — isPending is false, isFetching is true.
+    const qc = appLikeQueryClient()
+    qc.setQueryData(['vault-lookup', '/folders'], [{ id: 'f-old', name: 'OldFolder' }])
+    qc.setQueryData(['vault-lookup', '/tags'], [{ id: 't-old', name: 'old' }])
+    const folders = deferred<readonly unknown[]>()
+    const tags = deferred<readonly unknown[]>()
+    const stub = routedFetch({
+      resources: [
+        {
+          id: 'r1',
+          name: 'Mail',
+          username: '',
+          uri: '',
+          folderId: 'f-new',
+          tagIds: ['t-old', 't-new'],
+        },
+      ],
+      folders: folders.promise,
+      tags: tags.promise,
+    })
+    vi.stubGlobal('fetch', withPrelogin(stub))
+    const { login } = renderAppWithLogin(stub, qc)
+    await login()
+
+    const mail = await rowOf('Mail')
+    await waitFor(() =>
+      expect(calledPaths(stub).some((p) => p.startsWith('/api/v1/folders'))).toBe(true),
+    )
+    expect(cell(mail, 'Folder')).toHaveTextContent(/^Loading…$/)
+    expect(
+      within(cell(mail, 'Tags'))
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['old', 'Loading…'])
+    expect(mail).not.toHaveTextContent('Unknown')
+
+    await act(async () => {
+      folders.resolve([
+        { id: 'f-old', name: 'OldFolder', parentId: null },
+        { id: 'f-new', name: 'NewFolder', parentId: null },
+      ])
+      tags.resolve([
+        { id: 't-old', name: 'old' },
+        { id: 't-new', name: 'new' },
+      ])
+    })
+    await waitFor(() => expect(cell(mail, 'Folder')).toHaveTextContent(/^NewFolder$/))
+    expect(cell(mail, 'Folder').querySelector('.vault-unresolved-cell')).toBeNull()
+    await waitFor(() =>
+      expect(
+        within(cell(mail, 'Tags'))
+          .getAllByRole('listitem')
+          .map((li) => li.textContent),
+      ).toEqual(['old', 'new']),
+    )
+    for (const li of within(cell(mail, 'Tags')).getAllByRole('listitem')) {
+      expect(li).not.toHaveClass('vault-tag--unresolved')
+    }
+  })
+
+  it('shows a folder or tag renamed elsewhere on the next visit to /vault', async () => {
+    // Nothing invalidates the lookups when /folders or /tags renames an item;
+    // the lookups' own staleTime 0 is what re-reads them on the next visit,
+    // even within the app's default 30 s freshness window.
+    let folderName = 'Personal'
+    let tagName = 'urgent'
+    const stub = routedFetch({
+      resources: [
+        { id: 'r1', name: 'Mail', username: '', uri: '', folderId: 'f-1', tagIds: ['t-1'] },
+      ],
+      folders: () => [{ id: 'f-1', name: folderName, parentId: null }],
+      tags: () => [{ id: 't-1', name: tagName }],
+    })
+    vi.stubGlobal('fetch', withPrelogin(stub))
+    const { login, router } = renderAppWithLogin(stub, appLikeQueryClient())
+    await login()
+
+    const mail = await rowOf('Mail')
+    await waitFor(() => expect(cell(mail, 'Folder')).toHaveTextContent(/^Personal$/))
+    await waitFor(() => expect(cell(mail, 'Tags')).toHaveTextContent(/^urgent$/))
+
+    // Renamed on their own screens; leave /vault and come back.
+    folderName = 'Home'
+    tagName = 'later'
+    await act(async () => {
+      await router.navigate('/generator')
+    })
+    await screen.findByRole('heading', { name: 'Generator', level: 1 })
+    await act(async () => {
+      await router.navigate('/vault')
+    })
+
+    const back = await rowOf('Mail')
+    await waitFor(() => expect(cell(back, 'Folder')).toHaveTextContent(/^Home$/))
+    await waitFor(() => expect(cell(back, 'Tags')).toHaveTextContent(/^later$/))
   })
 })
