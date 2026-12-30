@@ -1,0 +1,76 @@
+
+ RUN  v5.0.1 <scratch>/rv1/apps/services/api
+
+  tests/client-ip.unit.test.ts (62 tests | 2 failed) 35ms
+    t_61eb3e4a AC1: parseTrustProxy (C 11) (44)
+      refuses "203.0.113.10, ::/0" (catch-all /0 range) 7ms
+      the catch-all error names the offending entry 1ms
+  tests/auth/prelogin-trust-proxy.test.ts (30 tests | 1 failed) 3800ms
+    t_61eb3e4a AC1: TRUST_PROXY is validated at startup (9)
+      TRUST_PROXY="203.0.113.10,10.0.0.0/0"  createServer() refuses to start 67ms
+
+ Failed Tests 3 
+
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > refuses "203.0.113.10, ::/0" (catch-all /0 range)
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+  tests/client-ip.unit.test.ts:66:40
+     64|     ['203.0.113.10, ::/0'],
+     65|   ])('refuses %j (catch-all /0 range)', (raw) => {
+     66|     expect(() => parseTrustProxy(raw)).toThrow(/^TRUST_PROXY must not 
+       |                                        ^
+     67|   });
+     68|
+
+[1/3]
+
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > the catch-all error names the offending entry
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+  tests/client-ip.unit.test.ts:70:62
+     68|
+     69|   it('the catch-all error names the offending entry', () => {
+     70|     expect(() => parseTrustProxy('203.0.113.10,10.0.0.0/0')).toThrow("
+       |                                                              ^
+     71|   });
+     72|
+
+[2/3]
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC1: TRUST_PROXY is validated at startup > TRUST_PROXY="203.0.113.10,10.0.0.0/0"  createServer() refuses to start
+AssertionError: expected [Function] to throw error matching /TRUST_PROXY must not contain a catch-/ but got 'invalid range on address: 10.0.0.0/0'
+
+- Expected:
+/TRUST_PROXY must not contain a catch-all range/
+
++ Received:
+"invalid range on address: 10.0.0.0/0"
+
+  tests/auth/prelogin-trust-proxy.test.ts:107:53
+    105|     for (const env of ['production', 'test', 'development']) {
+    106|       process.env.NODE_ENV = env;
+    107|       expect(() => createServer({ logger: false })).toThrow(message);
+       |                                                     ^
+    108|     }
+    109|   });
+
+[3/3]
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 89 passed (92)
+   Start at  13:11:10
+   Duration  5.20s (tests 78%, import 13%, transform 8%)
+

@@ -1,0 +1,4 @@
+
+> @password-manager/api@0.1.0 typecheck /home/sap/.hermes/profiles/qa/cache/scratch/t57/rv1/apps/services/api
+> tsc --noEmit
+

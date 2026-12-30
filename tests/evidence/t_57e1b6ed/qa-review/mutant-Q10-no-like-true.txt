@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 <scratch>/rv1/apps/services/api
+
+
+ Test Files  2 passed (2)
+      Tests  92 passed (92)
+   Start at  13:11:39
+   Duration  5.57s (tests 77%, import 12%, transform 10%)
+

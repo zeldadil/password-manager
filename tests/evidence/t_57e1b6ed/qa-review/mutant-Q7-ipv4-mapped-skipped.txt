@@ -1,0 +1,34 @@
+
+ RUN  v5.0.1 <scratch>/rv1/apps/services/api
+
+  tests/client-ip.unit.test.ts (62 tests | 1 failed) 33ms
+    t_61eb3e4a AC1: parseTrustProxy (C 11) (44)
+      refuses "::ffff:192.0.2.1/0" (catch-all /0 range) 7ms
+
+ Failed Tests 1 
+
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > refuses "::ffff:192.0.2.1/0" (catch-all /0 range)
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+  tests/client-ip.unit.test.ts:66:40
+     64|     ['203.0.113.10, ::/0'],
+     65|   ])('refuses %j (catch-all /0 range)', (raw) => {
+     66|     expect(() => parseTrustProxy(raw)).toThrow(/^TRUST_PROXY must not 
+       |                                        ^
+     67|   });
+     68|
+
+[1/1]
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 91 passed (92)
+   Start at  13:11:21
+   Duration  5.08s (tests 79%, import 12%, transform 8%)
+

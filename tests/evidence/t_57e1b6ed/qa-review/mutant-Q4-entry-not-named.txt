@@ -1,0 +1,67 @@
+
+ RUN  v5.0.1 <scratch>/rv1/apps/services/api
+
+  tests/client-ip.unit.test.ts (62 tests | 10 failed) 43ms
+    t_61eb3e4a AC1: parseTrustProxy (C 11) (44)
+      refuses "0.0.0.0/0" (catch-all /0 range) 7ms
+      refuses "::/0" (catch-all /0 range) 1ms
+      refuses "10.0.0.0/0" (catch-all /0 range) 1ms
+      refuses "2001:db8::/0" (catch-all /0 range) 1ms
+      refuses "::ffff:192.0.2.1/0" (catch-all /0 range) 1ms
+      refuses "10.0.0.0/00" (catch-all /0 range) 1ms
+      refuses "::/000" (catch-all /0 range) 1ms
+      refuses " 0.0.0.0/0 " (catch-all /0 range) 1ms
+      refuses "203.0.113.10, ::/0" (catch-all /0 range) 1ms
+      the catch-all error names the offending entry 5ms
+
+ Failed Tests 10 
+
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > refuses "0.0.0.0/0" (catch-all /0 range)
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > refuses "::/0" (catch-all /0 range)
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > refuses "10.0.0.0/0" (catch-all /0 range)
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > refuses "2001:db8::/0" (catch-all /0 range)
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > refuses "::ffff:192.0.2.1/0" (catch-all /0 range)
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > refuses "10.0.0.0/00" (catch-all /0 range)
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > refuses "::/000" (catch-all /0 range)
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > refuses " 0.0.0.0/0 " (catch-all /0 range)
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > refuses "203.0.113.10, ::/0" (catch-all /0 range)
+AssertionError: expected [Function] to throw error matching /^TRUST_PROXY must not contain a /0+'\) but got 'TRUST_PROXY must not contain a catch-'
+
+- Expected:
+/^TRUST_PROXY must not contain a catch-all range \('.+\/0+'\)/
+
++ Received:
+"TRUST_PROXY must not contain a catch-all range: a /0 prefix matches every address, so it would trust X-Forwarded-For from any client, like 'true'. List the IP addresses or CIDR ranges of the reverse proxies instead"
+
+  tests/client-ip.unit.test.ts:66:40
+     64|     ['203.0.113.10, ::/0'],
+     65|   ])('refuses %j (catch-all /0 range)', (raw) => {
+     66|     expect(() => parseTrustProxy(raw)).toThrow(/^TRUST_PROXY must not 
+       |                                        ^
+     67|   });
+     68|
+
+[1/10]
+
+ FAIL  tests/client-ip.unit.test.ts > t_61eb3e4a AC1: parseTrustProxy (C 11) > the catch-all error names the offending entry
+AssertionError: expected [Function] to throw error including '(\'10.0.0.0/0\')' but got 'TRUST_PROXY must not contain a catch-'
+
+Expected: "('10.0.0.0/0')"
+Received: "TRUST_PROXY must not contain a catch-all range: a /0 prefix matches every address, so it would trust X-Forwarded-For from any client, like 'true'. List the IP addresses or CIDR ranges of the reverse proxies instead"
+
+  tests/client-ip.unit.test.ts:70:62
+     68|
+     69|   it('the catch-all error names the offending entry', () => {
+     70|     expect(() => parseTrustProxy('203.0.113.10,10.0.0.0/0')).toThrow("
+       |                                                              ^
+     71|   });
+     72|
+
+[2/10]
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  10 failed | 82 passed (92)
+   Start at  13:11:03
+   Duration  5.53s (tests 77%, import 12%, transform 10%)
+
