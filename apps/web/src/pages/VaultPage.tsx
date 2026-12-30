@@ -5,6 +5,7 @@ import { useSession } from '../auth/SessionProvider'
 import { useThemeStore } from '../stores/themeStore'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useSessionRequest } from '../auth/useSessionRequest'
+import ResourceDetailModal from '../components/ResourceDetailModal'
 import './VaultPage.css'
 
 /** Debounce delay (ms) for the search bar (FE-003c) — long enough to
@@ -96,6 +97,12 @@ export default function VaultPage() {
 
   const handleClearSearch = useCallback(() => {
     setSearchInput('')
+  }, [])
+
+  // Resource detail modal (FE-003d): id of the open resource, null when closed.
+  const [detailId, setDetailId] = useState<string | null>(null)
+  const handleCloseDetail = useCallback(() => {
+    setDetailId(null)
   }, [])
 
   const isSearching = trimmedSearch.length > 0
@@ -232,6 +239,15 @@ export default function VaultPage() {
                     )}
                   </td>
                   <td className="vault-td vault-td-actions" data-th="Actions">
+                    <button
+                      type="button"
+                      className="vault-action-button"
+                      onClick={() => setDetailId(row.id)}
+                      aria-label={`View ${row.name}`}
+                      aria-haspopup="dialog"
+                    >
+                      View
+                    </button>{' '}
                     <Link
                       to={`/resources/${row.id}`}
                       className="vault-action-link"
@@ -246,6 +262,10 @@ export default function VaultPage() {
           </table>
         </div>
       )}
+
+      {detailId !== null ? (
+        <ResourceDetailModal resourceId={detailId} onClose={handleCloseDetail} />
+      ) : null}
     </div>
   )
 }

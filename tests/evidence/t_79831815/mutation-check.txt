@@ -1,0 +1,26 @@
+N1 no stillValid(key) before copyText (Copy password race): KILLED — Tests  2 failed | 23 passed (25)
+    × ResourceDetailModal — secret lifetime (security gate) > Copy password: a lock during the decryption puts nothing on the clipboard
+    × ResourceDetailModal — secret lifetime (security gate) > Copy password: closing the modal during the decryption puts nothing on the clipboard
+M1 plaintext kept after lock: KILLED — Tests  1 failed | 24 passed (25)
+    × ResourceDetailModal — secret lifetime (security gate) > drops the revealed plaintext when the session locks
+M2 late decryption accepted after lock: KILLED — Tests  3 failed | 22 passed (25)
+    × ResourceDetailModal — secret lifetime (security gate) > discards a decryption that completes after the session locked
+    × ResourceDetailModal — secret lifetime (security gate) > Copy password: a lock during the decryption puts nothing on the clipboard
+    × ResourceDetailModal — secret lifetime (security gate) > Copy password: closing the modal during the decryption puts nothing on the clipboard
+M3 secret triple cached by the metadata query: KILLED — Tests  1 failed | 24 passed (25)
+    × ResourceDetailModal — metadata > never keeps the secret triple in the query cache
+M4 Reveal reuses cached data instead of fetching: KILLED — Tests  13 failed | 12 passed (25)
+    × ResourceDetailModal — Reveal > fetches the resource again and decrypts the secret client-side
+    × ResourceDetailModal — Reveal > Hide drops the plaintext from the document again
+    × ResourceDetailModal — Reveal > a failed fetch on Reveal shows a load error, not a decryption error
+    × ResourceDetailModal — copy buttons > copies the password without ever showing it
+    × ResourceDetailModal — copy buttons > copies an already revealed password without a new request
+M5 raw crypto error shown instead of the generic message: KILLED — Tests  3 failed | 22 passed (25)
+    × ResourceDetailModal — Reveal > a ciphertext bound to another resource fails with the generic error and no plaintext
+    × ResourceDetailModal — Reveal > a tampered tag fails with the generic error
+    × ResourceDetailModal — copy buttons > a decryption failure on Copy password copies nothing
+M6 revealed value translatable: KILLED — Tests  1 failed | 24 passed (25)
+    × ResourceDetailModal — secret lifetime (security gate) > marks the revealed password as not translatable
+M7 no focus trap: KILLED — Tests  1 failed | 24 passed (25)
+    × ResourceDetailModal — dialog behaviour and accessibility > keeps Tab focus inside the dialog
+ALL PROBES KILLED
