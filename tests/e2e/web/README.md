@@ -143,8 +143,12 @@ like a `test.fail()` pin.
 
 | Engine / theme | Rule | Target | Card |
 |---|---|---|---|
-| `web-webkit` / dark | `color-contrast` | `.app-header__theme-toggle` (no CSS rule, WebKit default button) | `t_2a31a1f1` |
-| `web-webkit` / dark | `color-contrast` | `.generator-actions > button:nth-child(1)` ("Regenerate", no CSS rule, 1.81:1) | `t_2a31a1f1` |
+| — | — | none pinned | — |
+
+The two WebKit dark-theme `color-contrast` pins of `t_2a31a1f1` (`.app-header__theme-toggle`
+and the generator's "Regenerate", both unstyled buttons drawn in WebKit's default colours) were
+removed by its fix. The unit contract `apps/web/src/buttonStyles.contract.test.ts` now fails
+on any `<button>` whose classes have no base rule setting `color` and a background.
 
 ## Visual regression (`visual.spec.ts`, QA-002d)
 
