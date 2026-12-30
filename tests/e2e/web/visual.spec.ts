@@ -23,8 +23,8 @@
  *     entropy line (random by design).
  *   - Fixed viewport, locale and timezone; animations disabled and caret hidden by
  *     toHaveScreenshot; web fonts awaited.
- *   - Comparison is strict (Playwright defaults: per-pixel threshold 0.2, no pixel
- *     budget), so a real change of colour, spacing or text shows up.
+ *   - Comparison: per-pixel threshold 0.05 (VISUAL_THRESHOLD, see there), no pixel
+ *     budget, so a real change of colour, spacing or text shows up.
  */
 
 import type { Locator, Page } from '@playwright/test';
@@ -36,6 +36,12 @@ test.use({
   locale: 'en-US',
   timezoneId: 'UTC',
   colorScheme: 'dark',
+  // Firefox shares :visited history across browser contexts of one browser, so a
+  // link the earlier specs visited (e.g. "Create an account" → /register) rendered
+  // in the visited colour in the full run and not in the baseline run (measured on
+  // CI run 52781759310: form-login, 383 px). Visited styling is switched off for this
+  // file; a different launch option also gives the file its own browser.
+  launchOptions: { firefoxUserPrefs: { 'layout.css.visited_links_enabled': false } },
 });
 
 /** Fixed display values (AR-4: synthetic, reserved TLD, never a real vault entry). */
@@ -63,10 +69,22 @@ async function settle(page: Page): Promise<void> {
   });
 }
 
+/**
+ * Per-pixel colour tolerance (pixelmatch YIQ distance, 0..1). Playwright's default
+ * 0.2 is too lax for this palette: measured, moving the dark `--muted-foreground`
+ * token from #7d8590 to #4d545c (contrast on #0d1117 ≈5.1:1 → ≈2.5:1, computed)
+ * left every screenshot "equal" at 0.2. 0.05 catches that shift, while CI-to-CI rendering noise
+ * (measured: ≤ 2 pixels with a channel delta ≤ 3 between two baseline renders) stays
+ * far below it.
+ */
+const VISUAL_THRESHOLD = 0.05;
+
 async function snap(page: Page, name: string, mask: Locator[] = []): Promise<void> {
   await settle(page);
   // Soft: one run reports every screen that differs, not only the first one.
-  await expect.soft(page).toHaveScreenshot(`${name}.png`, { mask, animations: 'disabled', caret: 'hide' });
+  await expect
+    .soft(page)
+    .toHaveScreenshot(`${name}.png`, { mask, animations: 'disabled', caret: 'hide', threshold: VISUAL_THRESHOLD });
 }
 
 /**
