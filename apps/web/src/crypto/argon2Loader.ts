@@ -16,6 +16,12 @@
  * (`tests/e2e/argon2id-conformance.spec.ts`, "lib" build). No crypto is changed
  * here: this only decides where two static assets are loaded from.
  *
+ * Failure reporting (t_3e3fbc0f): argon2-browser never rejects when its module
+ * cannot be prepared (see ./argon2Readiness.ts), so these hooks report every
+ * failure they can see: the `.wasm` fetch failing, the glue script failing to
+ * load, and Emscripten's `Module.onAbort`, which the glue calls when compiling or
+ * instantiating the WASM fails (e.g. a CSP without 'wasm-unsafe-eval').
+ *
  * A hook that is already installed is left alone. Under Vitest the Node setup
  * file (`packages/crypto/tests/setup/argon2-browser-node.ts`) installs its own
  * `loadArgon2WasmModule`, and lib/argon2.js takes its Node path there.
@@ -23,10 +29,29 @@
 
 import argon2WasmUrl from 'argon2-browser/dist/argon2.wasm?url'
 import argon2GlueUrl from 'argon2-browser/dist/argon2.js?url'
+import { reportArgon2Unavailable } from './argon2Readiness'
+
+/** The part of the Emscripten `Module` object lib/argon2.js puts on the global. */
+export interface EmscriptenModuleConfig {
+  onAbort?: (what: unknown) => void
+}
 
 export interface Argon2Hooks {
   loadArgon2WasmBinary?: () => Promise<Uint8Array>
   loadArgon2WasmModule?: () => Promise<unknown>
+  /** Set by lib/argon2.js right before it calls `loadArgon2WasmModule()`. */
+  Module?: EmscriptenModuleConfig
+}
+
+/** Make Emscripten's abort (WASM compile / instantiate failure) reject the derivation. */
+function watchForAbort(target: Argon2Hooks): void {
+  const config = target.Module
+  if (!config || typeof config !== 'object') return
+  const previous = config.onAbort
+  config.onAbort = (what) => {
+    reportArgon2Unavailable()
+    previous?.(what)
+  }
 }
 
 export interface Argon2LoaderDeps {
@@ -46,15 +71,22 @@ export function installArgon2BrowserLoader(
 ): void {
   if (!target.loadArgon2WasmBinary) {
     target.loadArgon2WasmBinary = async () => {
-      const res = await deps.fetch(ARGON2_ASSET_URLS.wasm)
-      if (!res.ok) throw new Error('argon2: failed to load the WASM binary')
-      return new Uint8Array(await res.arrayBuffer())
+      try {
+        const res = await deps.fetch(ARGON2_ASSET_URLS.wasm)
+        if (!res.ok) throw new Error('argon2: failed to load the WASM binary')
+        return new Uint8Array(await res.arrayBuffer())
+      } catch (error) {
+        // lib/argon2.js caches the rejected load: no later attempt can succeed.
+        reportArgon2Unavailable()
+        throw error
+      }
     }
   }
 
   if (!target.loadArgon2WasmModule) {
     let loading: Promise<unknown> | null = null
     target.loadArgon2WasmModule = () => {
+      watchForAbort(target)
       // lib/argon2.js caches its module, so this runs once per page; the guard
       // also keeps a retry from injecting the script twice.
       loading ??= new Promise<unknown>((resolve, reject) => {
@@ -65,6 +97,8 @@ export function installArgon2BrowserLoader(
         script.onerror = () => {
           loading = null
           script.remove()
+          // lib/argon2.js ignores this rejection and keeps waiting for postRun.
+          reportArgon2Unavailable()
           reject(new Error('argon2: failed to load the WASM module'))
         }
         deps.document.head.appendChild(script)

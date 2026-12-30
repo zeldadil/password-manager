@@ -38,6 +38,7 @@ import {
   wrapVaultKey,
 } from '@password-manager/crypto/client'
 import { KDF_PARAMS } from '@password-manager/crypto/kdf-params'
+import { guardArgon2, isArgon2Unavailable } from '../crypto/argon2Readiness'
 
 // ─── Errors ─────────────────────────────────────────────────────────────────
 
@@ -61,6 +62,11 @@ export type AuthErrorKind =
   | 'conflict' // 409 from /auth/register (email or username taken)
   | 'bad-request' // 400
   | 'network' // fetch rejected
+  // The key derivation could not run: the Argon2id WASM module failed to load
+  // or compile (CSP, network, old browser), or did not settle within the
+  // guard's bound (t_3e3fbc0f). Raised before the register / unlock / change
+  // request is sent.
+  | 'crypto-unavailable'
   | 'protocol' // malformed reply, unexpected KDF params, unwrap failure
   | 'server' // any other status
 
@@ -76,6 +82,13 @@ export class AuthError extends Error {
     this.status = status
   }
 }
+
+/**
+ * The one message every form shows for `crypto-unavailable`: generic and
+ * non-technical (no library, WASM or CSP detail).
+ */
+export const CRYPTO_UNAVAILABLE_MESSAGE =
+  'Could not prepare encryption in this browser. Reload the page and try again.'
 
 function errorForStatus(status: number): AuthError {
   if (status === 401) return new AuthError('invalid-credentials', status)
@@ -140,6 +153,34 @@ async function enterPhase(phase: AuthPhase, onPhase?: (phase: AuthPhase) => void
   if (!onPhase) return
   onPhase(phase)
   if (phase === 'deriving') await nextPaint()
+}
+
+type ClientKeys = Awaited<ReturnType<typeof deriveClientKeys>>
+
+/**
+ * `deriveClientKeys` behind the Argon2id guard (t_3e3fbc0f). argon2-browser
+ * never settles when its WASM module cannot be prepared; the guard turns that
+ * into a rejection, and any derivation failure becomes
+ * AuthError('crypto-unavailable'), so the forms leave their busy state with a
+ * generic message. A result that arrives after the guard gave up is wiped.
+ */
+async function deriveKeys(
+  masterPassword: string,
+  salt: Uint8Array,
+  verifierSecret: Uint8Array,
+): Promise<ClientKeys> {
+  try {
+    return await guardArgon2(() => deriveClientKeys(masterPassword, salt, verifierSecret), {
+      onLateResult: (late) => late.authProof.fill(0),
+    })
+  } catch {
+    throw new AuthError('crypto-unavailable')
+  }
+}
+
+/** Fail before any request when the module is already known to be unusable. */
+function assertCryptoAvailable(): void {
+  if (isArgon2Unavailable()) throw new AuthError('crypto-unavailable')
 }
 
 function sameKdfParams(value: unknown): boolean {
@@ -226,7 +267,7 @@ export async function buildRegisterBody(
   const verifierSecret = randomBytes(PM_V1_SIZES.verifierSecret)
 
   await enterPhase('deriving', onPhase)
-  const { vaultKey, authProof } = await deriveClientKeys(input.masterPassword, salt, verifierSecret)
+  const { vaultKey, authProof } = await deriveKeys(input.masterPassword, salt, verifierSecret)
   try {
     // Architect decision 1 (t_2d3834a5): the vault key is 32 RANDOM bytes drawn
     // once, at registration — it is not derived from the password. Zero the
@@ -340,6 +381,7 @@ export async function unlockAccount(
   options: AuthOptions = {},
 ): Promise<UnlockResult> {
   const fetchImpl = options.fetch ?? defaultFetch
+  assertCryptoAvailable()
 
   // Step 1 — prelogin (A §3.1).
   options.onPhase?.('prelogin')
@@ -347,7 +389,7 @@ export async function unlockAccount(
 
   // Client-side derivation (A §1).
   await enterPhase('deriving', options.onPhase)
-  const keys = await deriveClientKeys(masterPassword, salt, verifierSecret)
+  const keys = await deriveKeys(masterPassword, salt, verifierSecret)
 
   // Step 2 — prove (A §3.2).
   options.onPhase?.('unlocking')
@@ -446,6 +488,7 @@ export async function changeMasterPassword(
 ): Promise<void> {
   const fetchImpl = options.fetch ?? defaultFetch
   const { identifier, wrappedVaultKey } = input.account
+  assertCryptoAvailable()
 
   // Current salt + verifierSecret (A §3.1). The salt stays the same (B §2).
   options.onPhase?.('prelogin')
@@ -454,13 +497,13 @@ export async function changeMasterPassword(
 
   await enterPhase('deriving', options.onPhase)
   // B §1: old keys from the OLD password — oldAuthProof + old vaultKey.
-  const oldKeys = await deriveClientKeys(input.oldMasterPassword, salt, verifierSecret)
-  let newKeys: Awaited<ReturnType<typeof deriveClientKeys>> | undefined
+  const oldKeys = await deriveKeys(input.oldMasterPassword, salt, verifierSecret)
+  let newKeys: ClientKeys | undefined
   try {
     // B §3: a NEW verifierSecret (32 B CSPRNG); new keys from the NEW password,
     // same salt and KDF_PARAMS (B §2, C §5).
     const newVerifierSecret = randomBytes(PM_V1_SIZES.verifierSecret)
-    newKeys = await deriveClientKeys(input.newMasterPassword, salt, newVerifierSecret)
+    newKeys = await deriveKeys(input.newMasterPassword, salt, newVerifierSecret)
 
     // B §2 (architect decision, t_a2cc6e9c): move the wrapped vault key from the
     // old vaultKey to the new one. A wrong old password fails here, on the
