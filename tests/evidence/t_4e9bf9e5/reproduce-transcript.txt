@@ -1,0 +1,56 @@
+report.json sha256: 6527795ca1156b940d5e9b85314d0d4e6fd1b7d81875fca3d19841c7c5782e2f
+removed 33 test(s) of project web-webkit
+before checker sha256: 328fb87cbe60c4a93acda75f9eb25bc812488e2147bd1294a93a20988e8408fa
+after  checker sha256: 720a84c3496632ec2d6958b631ca90bbf915265d5e04618666e6883b3eb51667
+
+===== before: real report, web-webkit removed (M2 detail lines elided, counted below)
+exit=1
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+FAIL web-chromium: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky — M4_ENGINE_SKIP
+FAIL web-firefox: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky — M4_ENGINE_SKIP
+FAIL web-webkit: 0 tests, 0 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky — M2_TEST_SET_DIVERGES, M1_PROJECT_MISSING
+  M4_ENGINE_SKIP web-chromium: web/tags.spec.ts › filter the vault by tag (t_f584f2cc) — skipped on web-chromium but runs on ; add an 'engine-limitation' annotation with the justification, or fix the test
+  M4_ENGINE_SKIP web-firefox: web/tags.spec.ts › filter the vault by tag (t_f584f2cc) — skipped on web-firefox but runs on ; add an 'engine-limitation' annotation with the justification, or fix the test
+  M1_PROJECT_MISSING web-webkit: web-webkit: no test in the report (engine not run or filtered out)
+engine matrix: FAIL (3 project(s))
+M2 detail lines: 33
+
+===== before: real report, unmodified
+engine matrix: PASS (6 projects)
+
+===== before: self-test (with the C15 cases)
+exit=1
+FAIL C15 web-webkit absent + skipped with card id on the present engines → web-webkit FAIL, web-chromium/web-firefox PASS
+FAIL C15 web-webkit absent → web-webkit named only by M1/M2
+FAIL C15 single-spec shape, same scenario → same verdicts
+FAIL C15 test missing on web-webkit + skipped with card id elsewhere → M2 on web-webkit only
+FAIL C15 web-webkit absent + skipped on the present engines WITHOUT card id → M5 (not M4) on web-chromium/web-firefox
+PASS C15 web-webkit absent + skipped on web-chromium only → M4 on web-chromium, web-firefox PASS
+32 passed, 5 failed
+
+===== after: real report, web-webkit removed (M2 detail lines elided, counted below)
+exit=1
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-chromium: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky
+PASS web-firefox: 33 tests, 27 passed, 5 expected-fail, 1 skipped, 0 unexpected, 0 flaky
+FAIL web-webkit: 0 tests, 0 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky — M2_TEST_SET_DIVERGES, M1_PROJECT_MISSING
+  M1_PROJECT_MISSING web-webkit: web-webkit: no test in the report (engine not run or filtered out)
+engine matrix: FAIL (1 project(s))
+M2 detail lines: 33
+
+===== after: real report, unmodified
+engine matrix: PASS (6 projects)
+
+===== after: self-test (with the C15 cases)
+exit=0
+PASS C15 web-webkit absent + skipped with card id on the present engines → web-webkit FAIL, web-chromium/web-firefox PASS
+PASS C15 web-webkit absent → web-webkit named only by M1/M2
+PASS C15 single-spec shape, same scenario → same verdicts
+PASS C15 test missing on web-webkit + skipped with card id elsewhere → M2 on web-webkit only
+PASS C15 web-webkit absent + skipped on the present engines WITHOUT card id → M5 (not M4) on web-chromium/web-firefox
+PASS C15 web-webkit absent + skipped on web-chromium only → M4 on web-chromium, web-firefox PASS
+37 passed, 0 failed
