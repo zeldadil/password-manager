@@ -16,6 +16,7 @@ import { AuthError, changeMasterPassword, registerAccount, unlockAccount } from 
 import { FAKE_DERIVED_VAULT_KEY, FAKE_PRELOGIN_BODY, FAKE_WRAPPED_FIELDS } from './testPmV1'
 import {
   ARGON2_GUARD_TIMEOUT_MS,
+  reportArgon2Ready,
   reportArgon2Unavailable,
   resetArgon2ReadinessForTests,
 } from '../crypto/argon2Readiness'
@@ -200,5 +201,40 @@ describe('pm-v1 — Argon2id WASM failure rejects instead of hanging', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(lateProof.every((b) => b === 0)).toBe(true)
     expect(urls).toEqual(['/auth/prelogin'])
+  })
+})
+
+describe('pm-v1 — a ready module never times a derivation out (t_7dda17d1)', () => {
+  /** Unlock whose derivation takes `ms` of (fake) time; returns the URLs sent and the outcome. */
+  async function unlockWithDerivationOf(ms: number) {
+    let deliver!: (keys: { vaultKey: CryptoKey; authProof: Uint8Array }) => void
+    vi.mocked(deriveClientKeys).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          deliver = resolve
+        }),
+    )
+    const { urls, fetchImpl } = recordingFetch()
+    const outcome = unlockAccount(EMAIL, MASTER_PW, { fetch: fetchImpl }).catch((e: unknown) => e)
+    await vi.advanceTimersByTimeAsync(ms)
+    deliver({ vaultKey: FAKE_DERIVED_VAULT_KEY, authProof: new Uint8Array(32).fill(5) })
+    await vi.advanceTimersByTimeAsync(0)
+    return { urls, error: await outcome }
+  }
+
+  it('unlock: a derivation longer than the bound on a ready module still sends /auth/unlock', async () => {
+    vi.useFakeTimers()
+    reportArgon2Ready()
+    const { urls, error } = await unlockWithDerivationOf(ARGON2_GUARD_TIMEOUT_MS * 3)
+    expect(urls).toEqual(['/auth/prelogin', '/auth/unlock'])
+    // The stub answers /auth/unlock with a 500: the derivation was not the failure.
+    expect((error as AuthError).kind).not.toBe('crypto-unavailable')
+  })
+
+  it('negative control: the same derivation before the module is ready is cut off', async () => {
+    vi.useFakeTimers()
+    const { urls, error } = await unlockWithDerivationOf(ARGON2_GUARD_TIMEOUT_MS * 3)
+    expect(urls).toEqual(['/auth/prelogin'])
+    expect((error as AuthError).kind).toBe('crypto-unavailable')
   })
 })

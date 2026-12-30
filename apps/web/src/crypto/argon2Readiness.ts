@@ -17,17 +17,27 @@
  *     script's `error` event, or a failed fetch of the `.wasm` binary. The state
  *     is STICKY for the page: the library has cached a promise that will never
  *     settle (or a rejected one), so only a reload can recover.
+ *   - `reportArgon2Ready()` is called when the module is running: by the
+ *     loader from Emscripten's `Module.postRun` (just before lib/argon2.js
+ *     resumes the pending hash), and by `guardArgon2` itself after any
+ *     derivation that produced a result (the fallback when the loader hook is
+ *     not ours, e.g. the Node test setup). Readiness is sticky for the page:
+ *     lib/argon2.js keeps the started module for every later hash.
  *   - `guardArgon2(work)` runs one derivation and rejects with
  *     `Argon2UnavailableError` as soon as a failure is reported, or after
- *     `ARGON2_GUARD_TIMEOUT_MS` if the work has not settled by then (a failure
- *     mode nothing reports). The timeout is NOT sticky: a slow network may still
- *     deliver the module, and the next attempt then succeeds.
+ *     `ARGON2_GUARD_TIMEOUT_MS` if the module is still not ready by then (a
+ *     failure mode nothing reports). The timeout is NOT sticky: a slow network
+ *     may still deliver the module, and the next attempt then succeeds.
  *
- * Timing note: once the module is ready, Argon2id runs synchronously on the main
- * thread inside one task, and its result reaches the caller through microtasks.
- * A timer cannot fire during that task and runs only after those microtasks, so
- * the bound never cuts a derivation short; it only counts time spent fetching,
- * compiling and instantiating the module.
+ * Timing note (t_7dda17d1, architect decision): the bound covers ONLY module
+ * preparation (fetching, compiling, instantiating and starting the WASM), never
+ * the derivation itself. It is not armed once the module is ready, and a
+ * pending guard's bound is cleared the moment readiness is reported, so
+ * Argon2id (64 MiB, t=3) and the WebCrypto HKDF/HMAC steps that follow run
+ * unbounded, however slow the device. This matters: Argon2id blocks the main
+ * thread, a timer that fell due meanwhile runs on the next task, and in Firefox
+ * the WebCrypto steps resolve on later tasks, so an armed bound did cut warm
+ * derivations short there (QA timing probe on t_3e3fbc0f, bound set to 300 ms).
  *
  * No secret passes through this module. The error message is fixed.
  */
@@ -41,14 +51,17 @@ export class Argon2UnavailableError extends Error {
 }
 
 /**
- * Upper bound for one derivation to settle (module fetch + compile + start-up;
- * see the timing note above). The first derivation normally completes in a few
- * seconds.
+ * Upper bound for the module to become ready (fetch + compile + start-up; see
+ * the timing note above). It never applies to the derivation itself. Start-up
+ * normally takes well under a second.
  */
 export const ARGON2_GUARD_TIMEOUT_MS = 30_000
 
 let failure: Argon2UnavailableError | null = null
+let ready = false
 const waiters = new Set<(error: Argon2UnavailableError) => void>()
+/** Stops the bound of each pending guard; emptied when the module becomes ready. */
+const boundStoppers = new Set<() => void>()
 
 /** Record that the WASM module cannot be used in this page; rejects every pending guard. */
 export function reportArgon2Unavailable(): void {
@@ -64,6 +77,24 @@ export function isArgon2Unavailable(): boolean {
   return failure !== null
 }
 
+/**
+ * Record that the WASM module is running. From now on no derivation is bounded
+ * in time, and the bound of every pending guard is stopped. A reported failure
+ * still rejects pending and later guards.
+ */
+export function reportArgon2Ready(): void {
+  if (ready) return
+  ready = true
+  const stoppers = [...boundStoppers]
+  boundStoppers.clear()
+  for (const stop of stoppers) stop()
+}
+
+/** True once the module was seen running in this page. */
+export function isArgon2Ready(): boolean {
+  return ready
+}
+
 export interface GuardOptions<T> {
   /** Defaults to ARGON2_GUARD_TIMEOUT_MS. */
   timeoutMs?: number
@@ -76,9 +107,9 @@ export interface GuardOptions<T> {
 
 /**
  * Run `work` (one Argon2id-based derivation) and settle with it, unless the
- * module is reported unavailable or the bound elapses first. When a failure was
- * already reported, `work` is not started at all: the library would only hand
- * back its cached, never-settling promise.
+ * module is reported unavailable, or the bound elapses while the module is
+ * still not ready. When a failure was already reported, `work` is not started
+ * at all: the library would only hand back its cached, never-settling promise.
  */
 export function guardArgon2<T>(work: () => Promise<T>, options: GuardOptions<T> = {}): Promise<T> {
   if (failure) return Promise.reject(failure)
@@ -86,9 +117,15 @@ export function guardArgon2<T>(work: () => Promise<T>, options: GuardOptions<T> 
 
   return new Promise<T>((resolve, reject) => {
     let settled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const stopBound = () => {
+      clearTimeout(timer)
+      timer = undefined
+      boundStoppers.delete(stopBound)
+    }
     const finish = () => {
       settled = true
-      clearTimeout(timer)
+      stopBound()
       waiters.delete(onFailure)
     }
     const onFailure = (error: Argon2UnavailableError) => {
@@ -96,7 +133,10 @@ export function guardArgon2<T>(work: () => Promise<T>, options: GuardOptions<T> 
       finish()
       reject(error)
     }
-    const timer = setTimeout(() => onFailure(new Argon2UnavailableError()), timeoutMs)
+    if (!ready) {
+      timer = setTimeout(() => onFailure(new Argon2UnavailableError()), timeoutMs)
+      boundStoppers.add(stopBound)
+    }
     waiters.add(onFailure)
 
     let running: Promise<T>
@@ -109,6 +149,8 @@ export function guardArgon2<T>(work: () => Promise<T>, options: GuardOptions<T> 
     }
     running.then(
       (value) => {
+        // A result proves the module runs (fallback when postRun is not hooked).
+        reportArgon2Ready()
         if (settled) {
           options.onLateResult?.(value)
           return
@@ -125,8 +167,10 @@ export function guardArgon2<T>(work: () => Promise<T>, options: GuardOptions<T> 
   })
 }
 
-/** Test-only: forget a reported failure (the real state lives for the page). */
+/** Test-only: forget a reported failure and readiness (the real state lives for the page). */
 export function resetArgon2ReadinessForTests(): void {
   failure = null
+  ready = false
   waiters.clear()
+  boundStoppers.clear()
 }
