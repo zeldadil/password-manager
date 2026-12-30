@@ -1,0 +1,217 @@
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3210 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4210/
+
+Running 15 tests using 1 worker
+
+  ✓   1 [web-chromium] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy (628ms)
+  ✓   2 [web-chromium] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation (611ms)
+  ✓   3 [web-chromium] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported (625ms)
+QA-OBSERVED web-chromium {"registered":true,"violations":[],"cspConsoleLines":0}
+  ✓   4 [web-chromium] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') (1.4s)
+  ✓   5 [web-chromium] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation (3.6s)
+  ✓   6 [web-firefox] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy (2.4s)
+  ✓   7 [web-firefox] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation (862ms)
+  ✓   8 [web-firefox] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported (906ms)
+QA-OBSERVED web-firefox {"registered":true,"violations":[],"cspConsoleLines":0}
+  ✓   9 [web-firefox] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') (1.8s)
+  ✓  10 [web-firefox] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation (3.8s)
+  ✘  11 [web-webkit] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy (20ms)
+  ✘  12 [web-webkit] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation (23ms)
+  ✘  13 [web-webkit] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported (20ms)
+  ✘  14 [web-webkit] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') (21ms)
+  ✘  15 [web-webkit] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation (24ms)
+
+
+  1) [web-webkit] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy 
+
+    Error: browserType.launch: 
+    ╔══════════════════════════════════════════════════════╗
+    ║ Host system is missing dependencies to run browsers. ║
+    ║ Missing libraries:                                   ║
+    ║     libgtk-4.so.1                                    ║
+    ║     libgraphene-1.0.so.0                             ║
+    ║     libevent-2.1.so.7                                ║
+    ║     libgstallocators-1.0.so.0                        ║
+    ║     libgstapp-1.0.so.0                               ║
+    ║     libgstpbutils-1.0.so.0                           ║
+    ║     libgstaudio-1.0.so.0                             ║
+    ║     libgsttag-1.0.so.0                               ║
+    ║     libgstvideo-1.0.so.0                             ║
+    ║     libgstgl-1.0.so.0                                ║
+    ║     libgstcodecparsers-1.0.so.0                      ║
+    ║     libgstfft-1.0.so.0                               ║
+    ║     libavif.so.16                                    ║
+    ║     libharfbuzz-icu.so.0                             ║
+    ║     libwayland-server.so.0                           ║
+    ║     libmanette-0.2.so.0                              ║
+    ║     libenchant-2.so.2                                ║
+    ║     libhyphen.so.0                                   ║
+    ║     libsecret-1.so.0                                 ║
+    ╚══════════════════════════════════════════════════════╝
+
+    Error Context: test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-webkit/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-97ba5-web-policy-and-no-meta-copy-web-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [web-webkit] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation 
+
+    Error: browserType.launch: 
+    ╔══════════════════════════════════════════════════════╗
+    ║ Host system is missing dependencies to run browsers. ║
+    ║ Missing libraries:                                   ║
+    ║     libgtk-4.so.1                                    ║
+    ║     libgraphene-1.0.so.0                             ║
+    ║     libevent-2.1.so.7                                ║
+    ║     libgstallocators-1.0.so.0                        ║
+    ║     libgstapp-1.0.so.0                               ║
+    ║     libgstpbutils-1.0.so.0                           ║
+    ║     libgstaudio-1.0.so.0                             ║
+    ║     libgsttag-1.0.so.0                               ║
+    ║     libgstvideo-1.0.so.0                             ║
+    ║     libgstgl-1.0.so.0                                ║
+    ║     libgstcodecparsers-1.0.so.0                      ║
+    ║     libgstfft-1.0.so.0                               ║
+    ║     libavif.so.16                                    ║
+    ║     libharfbuzz-icu.so.0                             ║
+    ║     libwayland-server.so.0                           ║
+    ║     libmanette-0.2.so.0                              ║
+    ║     libenchant-2.so.2                                ║
+    ║     libhyphen.so.0                                   ║
+    ║     libsecret-1.so.0                                 ║
+    ╚══════════════════════════════════════════════════════╝
+
+    Error Context: test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-webkit/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-d5346-ate-inline-script-violation-web-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [web-webkit] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported 
+
+    Error: browserType.launch: 
+    ╔══════════════════════════════════════════════════════╗
+    ║ Host system is missing dependencies to run browsers. ║
+    ║ Missing libraries:                                   ║
+    ║     libgtk-4.so.1                                    ║
+    ║     libgraphene-1.0.so.0                             ║
+    ║     libevent-2.1.so.7                                ║
+    ║     libgstallocators-1.0.so.0                        ║
+    ║     libgstapp-1.0.so.0                               ║
+    ║     libgstpbutils-1.0.so.0                           ║
+    ║     libgstaudio-1.0.so.0                             ║
+    ║     libgsttag-1.0.so.0                               ║
+    ║     libgstvideo-1.0.so.0                             ║
+    ║     libgstgl-1.0.so.0                                ║
+    ║     libgstcodecparsers-1.0.so.0                      ║
+    ║     libgstfft-1.0.so.0                               ║
+    ║     libavif.so.16                                    ║
+    ║     libharfbuzz-icu.so.0                             ║
+    ║     libwayland-server.so.0                           ║
+    ║     libmanette-0.2.so.0                              ║
+    ║     libenchant-2.so.2                                ║
+    ║     libhyphen.so.0                                   ║
+    ║     libsecret-1.so.0                                 ║
+    ╚══════════════════════════════════════════════════════╝
+
+    Error Context: test-results/security-csp-Content-Secur-31e5f-ion-is-blocked-and-reported-web-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-31e5f-ion-is-blocked-and-reported-web-webkit/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-31e5f-ion-is-blocked-and-reported-web-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [web-webkit] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') 
+
+    Error: browserType.launch: 
+    ╔══════════════════════════════════════════════════════╗
+    ║ Host system is missing dependencies to run browsers. ║
+    ║ Missing libraries:                                   ║
+    ║     libgtk-4.so.1                                    ║
+    ║     libgraphene-1.0.so.0                             ║
+    ║     libevent-2.1.so.7                                ║
+    ║     libgstallocators-1.0.so.0                        ║
+    ║     libgstapp-1.0.so.0                               ║
+    ║     libgstpbutils-1.0.so.0                           ║
+    ║     libgstaudio-1.0.so.0                             ║
+    ║     libgsttag-1.0.so.0                               ║
+    ║     libgstvideo-1.0.so.0                             ║
+    ║     libgstgl-1.0.so.0                                ║
+    ║     libgstcodecparsers-1.0.so.0                      ║
+    ║     libgstfft-1.0.so.0                               ║
+    ║     libavif.so.16                                    ║
+    ║     libharfbuzz-icu.so.0                             ║
+    ║     libwayland-server.so.0                           ║
+    ║     libmanette-0.2.so.0                              ║
+    ║     libenchant-2.so.2                                ║
+    ║     libhyphen.so.0                                   ║
+    ║     libsecret-1.so.0                                 ║
+    ╚══════════════════════════════════════════════════════╝
+
+    Error Context: test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-webkit/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-67a40-erivation-wasm-unsafe-eval--web-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [web-webkit] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation 
+
+    Error: browserType.launch: 
+    ╔══════════════════════════════════════════════════════╗
+    ║ Host system is missing dependencies to run browsers. ║
+    ║ Missing libraries:                                   ║
+    ║     libgtk-4.so.1                                    ║
+    ║     libgraphene-1.0.so.0                             ║
+    ║     libevent-2.1.so.7                                ║
+    ║     libgstallocators-1.0.so.0                        ║
+    ║     libgstapp-1.0.so.0                               ║
+    ║     libgstpbutils-1.0.so.0                           ║
+    ║     libgstaudio-1.0.so.0                             ║
+    ║     libgsttag-1.0.so.0                               ║
+    ║     libgstvideo-1.0.so.0                             ║
+    ║     libgstgl-1.0.so.0                                ║
+    ║     libgstcodecparsers-1.0.so.0                      ║
+    ║     libgstfft-1.0.so.0                               ║
+    ║     libavif.so.16                                    ║
+    ║     libharfbuzz-icu.so.0                             ║
+    ║     libwayland-server.so.0                           ║
+    ║     libmanette-0.2.so.0                              ║
+    ║     libenchant-2.so.2                                ║
+    ║     libhyphen.so.0                                   ║
+    ║     libsecret-1.so.0                                 ║
+    ╚══════════════════════════════════════════════════════╝
+
+    Error Context: test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-webkit/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-csp-Content-Secur-74fe4-journey-raises-no-violation-web-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    [web-webkit] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy 
+    [web-webkit] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation 
+    [web-webkit] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported 
+    [web-webkit] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') 
+    [web-webkit] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation 
+  10 passed (28.2s)

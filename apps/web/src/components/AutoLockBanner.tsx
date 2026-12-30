@@ -4,6 +4,14 @@
  * Shows a countdown when the active session is ≤60 s from expiry. The
  * "Extend session" button calls POST /auth/refresh and re-arms the countdown.
  *
+ * Visibility and the countdown are both derived from the wall clock: a 1 s
+ * interval re-reads `Date.now()` against `expiresAt` for the whole life of the
+ * session, so the banner appears on its own when the session enters the last
+ * 60 s (t_e74cfcda — visibility used to be evaluated only when `expiresAt`
+ * changed, so a session unlocked with 15 min left never showed it). Reading the
+ * clock on every tick, rather than accumulating elapsed time, also keeps the
+ * countdown right after the tab was throttled in the background.
+ *
  * Tokens are held in the AuthContext (in-memory only — SEC-001).
  */
 
@@ -11,74 +19,53 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import { useSession } from '../auth/SessionProvider'
 
 export interface AutoLockBannerProps {
-  /** Called when the banner first becomes visible. */
+  /** Called each time the banner becomes visible. */
   onShow?: () => void
   /** Label for the extend button. */
   extendLabel?: string
 }
 
 const WARN_SECONDS = 60
+const TICK_MS = 1000
+
+/** Whole seconds left before `expiresAt` (rounded up, never negative). */
+function secondsUntil(expiresAt: number | null): number {
+  if (!expiresAt) return 0
+  return Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000))
+}
 
 export default function AutoLockBanner({
   onShow,
   extendLabel = 'Extend session',
 }: AutoLockBannerProps) {
   const { expiresAt, extend } = useSession()
-  const [secondsLeft, setSecondsLeft] = useState(0)
-  const [visible, setVisible] = useState(false)
+  const [secondsLeft, setSecondsLeft] = useState(() => secondsUntil(expiresAt))
   const [extending, setExtending] = useState(false)
   const [extended, setExtended] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const rafRef = useRef<number | null>(null)
-  const lastTsRef = useRef<number>(0)
 
-  // Visibility: show when a session is active AND ≤60 s remain.
+  // Re-read the clock as soon as the expiry changes (login, extend), then once
+  // per second for as long as a session exists.
   useEffect(() => {
-    if (!expiresAt) {
-      setVisible(false)
-      return
-    }
-    const remaining = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000))
-    const shouldShow = remaining > 0 && remaining <= WARN_SECONDS
-    if (shouldShow && !visible) onShow?.()
-    setVisible(shouldShow)
-    setSecondsLeft(remaining)
-  }, [expiresAt, visible, onShow])
-
-  // Smooth countdown tick.
-  useEffect(() => {
-    if (!visible || secondsLeft <= 0) return
-    lastTsRef.current = performance.now()
-    const tick = () => {
-      const elapsed = (performance.now() - lastTsRef.current) / 1000
-      lastTsRef.current = performance.now()
-      setSecondsLeft((prev) => {
-        const next = prev - elapsed
-        if (next <= 0) {
-          if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
-          return 0
-        }
-        return next
-      })
-      rafRef.current = requestAnimationFrame(tick)
-    }
-    rafRef.current = requestAnimationFrame(tick)
-    return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
-    }
-  }, [visible, secondsLeft])
-
-  // Re-sync when the session expiry changes (e.g. after extend) while visible.
-  useEffect(() => {
-    if (!visible || !expiresAt) return
-    const remaining = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000))
-    if (remaining > 0 && remaining <= WARN_SECONDS) {
-      setSecondsLeft(remaining)
-    } else if (remaining <= 0) {
-      setSecondsLeft(0)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setSecondsLeft(secondsUntil(expiresAt))
+    if (!expiresAt) return
+    const id = setInterval(() => setSecondsLeft(secondsUntil(expiresAt)), TICK_MS)
+    return () => clearInterval(id)
   }, [expiresAt])
+
+  const visible = expiresAt !== null && secondsLeft > 0 && secondsLeft <= WARN_SECONDS
+
+  // Each hidden → visible transition is a new warning: start it with a fresh
+  // "Extend session" button (not the previous warning's "Session extended" or
+  // error) and fire onShow once — not on every tick.
+  const onShowRef = useRef(onShow)
+  onShowRef.current = onShow
+  useEffect(() => {
+    if (!visible) return
+    setExtended(false)
+    setError(null)
+    onShowRef.current?.()
+  }, [visible])
 
   const handleExtend = useCallback(async () => {
     setExtending(true)
@@ -86,9 +73,9 @@ export default function AutoLockBanner({
     try {
       await extend()
       setExtended(true)
-      // Let the expiresAt-sync effect (lines 68-77) re-derive visibility and
-      // secondsLeft from the new expiry. After a successful extend the session
-      // may be far enough from the warning window that the banner should hide.
+      // The new expiresAt re-runs the ticker effect, which re-derives
+      // secondsLeft — and so visibility — from the new expiry; a successful
+      // extend normally moves the session out of the warning window.
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to extend session')
     } finally {
@@ -96,10 +83,10 @@ export default function AutoLockBanner({
     }
   }, [extend])
 
-  if (!visible || secondsLeft <= 0) return null
+  if (!visible) return null
 
   const m = Math.floor(secondsLeft / 60)
-  const s = Math.floor(secondsLeft % 60)
+  const s = secondsLeft % 60
   const timeStr = `${m}:${s.toString().padStart(2, '0')}`
 
   return (

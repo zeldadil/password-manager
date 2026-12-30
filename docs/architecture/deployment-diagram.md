@@ -226,8 +226,10 @@ The repository has no proxy configuration (see [Open questions](#open-questions)
 header and its scope, not a configuration file for one proxy product. When a deployment guide exists, it must copy the
 value above from SEC-001, not write a new one.
 
-**Outside production:** `vite preview` (the built bundle, which the E2E suite runs) is meant to send the same header;
-that is card `t_8e08359a` (frontend, todo on 2026-12-30), and on `master` today `apps/web/vite.config.ts` sends no CSP.
+**Outside production:** `vite preview` (the built bundle, which the E2E suite runs) sends the same header on every
+response, documents included: `preview.headers` in `apps/web/vite.config.ts`, with the constant
+`WEB_CONTENT_SECURITY_POLICY` from `apps/web/csp.ts` as the value (card `t_8e08359a`, PR #226). That constant is the code
+copy of the SEC-001 policy; the reverse proxy must send the same value.
 The Vite **dev** server does not send the policy, by decision: it injects an inline React Refresh script and inline
 `<style>` elements that the policy forbids. See [the setup guide](../development/setup.md#75-content-security-policy-in-local-runs)
 §7.5.
@@ -285,5 +287,6 @@ Code and documents read on `master` at `312fc0c`:
 - ADR-008 Part C §8 and §11, ADR-002 §3, ADR-005 §3 and §7, PROJECT_BRIEF.md (database decision)
 - Kanban: decision `t_801ef085` (ADR-008 C §11, PR #197), implementation card `t_61eb3e4a` (status todo when this page
   was written)
-- For the CSP section, on `master` at `f6a5aa3`: SEC-001 Vector 3 (decision `t_c1c9b52e`, PR #215),
-  `apps/web/vite.config.ts` and `apps/web/index.html` (no CSP header or `<meta>`), and card `t_8e08359a` (status todo)
+- For the CSP section, on `master` at `f6a5aa3`: SEC-001 Vector 3 (decision `t_c1c9b52e`, PR #215) and
+  `apps/web/index.html` (no CSP `<meta>`). For "Outside production", on `master` at `e5be7ad`: `apps/web/csp.ts`,
+  `apps/web/vite.config.ts` (`preview.headers`) and card `t_8e08359a` (PR #226, merged)

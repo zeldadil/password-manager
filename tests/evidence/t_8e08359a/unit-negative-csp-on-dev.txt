@@ -1,0 +1,53 @@
+
+ RUN  v3.2.7 <repo>/apps/web
+
+ ❯ csp.test.ts (7 tests | 2 failed) 203ms
+   ✓ WEB_CONTENT_SECURITY_POLICY (SEC-001 Vector 3, t_c1c9b52e) > is exactly the policy decided in SEC-001 1ms
+   ✓ WEB_CONTENT_SECURITY_POLICY (SEC-001 Vector 3, t_c1c9b52e) > allows WebAssembly compilation only: 'wasm-unsafe-eval', never 'unsafe-eval' nor 'unsafe-inline' 2ms
+   ✓ WEB_CONTENT_SECURITY_POLICY (SEC-001 Vector 3, t_c1c9b52e) > locks down plugins, base URI, framing and form targets; no report endpoint 1ms
+   ✓ WEB_CONTENT_SECURITY_POLICY (SEC-001 Vector 3, t_c1c9b52e) > is sent as an enforcing header, not Report-Only 0ms
+   ✓ vite.config.ts headers > vite preview sends the shared policy constant 0ms
+   × vite.config.ts headers > the dev server does NOT send it (React Refresh preamble and injected <style> are inline) 8ms
+     → expected [ 'content-security-policy' ] to not include 'content-security-policy'
+   × vite dev server (real HTTP response) > serves the document without a Content-Security-Policy header 76ms
+     → expected 'default-src \'self\'; script-src \'se…' to be null
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  csp.test.ts > vite.config.ts headers > the dev server does NOT send it (React Refresh preamble and injected <style> are inline)
+AssertionError: expected [ 'content-security-policy' ] to not include 'content-security-policy'
+ ❯ csp.test.ts:75:53
+     73|     // vite preview falls back to server.headers only when preview.hea…
+     74|     // unset, so the dev server must stay CSP-free on its own.
+     75|     expect(headerNames(config.server?.headers)).not.toContain('content…
+       |                                                     ^
+     76|     expect(headerNames(config.server?.headers)).not.toContain('content…
+     77|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  csp.test.ts > vite dev server (real HTTP response) > serves the document without a Content-Security-Policy header
+AssertionError: expected 'default-src \'self\'; script-src \'se…' to be null
+
+- Expected: 
+null
+
++ Received: 
+"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+
+ ❯ csp.test.ts:103:56
+    101|     const res = await fetch(`${origin}/login`, { headers: { accept: 't…
+    102|     expect(res.status).toBe(200)
+    103|     expect(res.headers.get('content-security-policy')).toBeNull()
+       |                                                        ^
+    104|   })
+    105| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  17:04:40
+   Duration  843ms (transform 88ms, setup 125ms, collect 184ms, tests 203ms, environment 0ms, prepare 82ms)
+

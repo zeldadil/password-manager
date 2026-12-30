@@ -26,6 +26,7 @@ import {
   createResource,
   isResourceId,
   listAll,
+  listAllPages,
   prepareResourceUpdate,
   toCreateBody,
   updateResource,
@@ -197,6 +198,51 @@ describe('listAll', () => {
   it('accepts a bare array body (defensive)', async () => {
     const { client } = fakeClient([() => [{ id: 'a' }]])
     expect(await listAll<{ id: string }>(client, '/folders')).toEqual([{ id: 'a' }])
+  })
+})
+
+describe('listAllPages (t_fc019d5c)', () => {
+  const page = (n: number, prefix: string) =>
+    Array.from({ length: n }, (_, i) => ({ id: `${prefix}${i}` }))
+
+  it('reads past the first page and says the list is complete after a short page', async () => {
+    const { client, calls } = fakeClient([
+      () => ({ data: page(100, 'a'), pagination: { page: 1, perPage: 100 } }),
+      () => ({ data: page(100, 'b'), pagination: { page: 2, perPage: 100 } }),
+      () => ({ data: page(0, 'c'), pagination: { page: 3, perPage: 100 } }),
+    ])
+    const result = await listAllPages<{ id: string }>(client, '/resources')
+    expect(result.items).toHaveLength(200)
+    expect(result.complete).toBe(true)
+    expect(calls.map((c) => c.path)).toEqual([
+      '/resources?page=1&per_page=100',
+      '/resources?page=2&per_page=100',
+      '/resources?page=3&per_page=100',
+    ])
+  })
+
+  it('appends page/per_page with & to a path that already has a query (search)', async () => {
+    const { client, calls } = fakeClient([
+      () => ({ data: page(100, 'a') }),
+      () => ({ data: page(3, 'b') }),
+    ])
+    const result = await listAllPages<{ id: string }>(client, '/resources?filter[search]=git')
+    expect(result).toEqual({ items: [...page(100, 'a'), ...page(3, 'b')], complete: true })
+    expect(calls.map((c) => c.path)).toEqual([
+      '/resources?filter[search]=git&page=1&per_page=100',
+      '/resources?filter[search]=git&page=2&per_page=100',
+    ])
+  })
+
+  it('says the list is NOT complete when it stops at the page cap on a full page', async () => {
+    const { client, calls } = fakeClient([
+      () => ({ data: page(100, 'a') }),
+      () => ({ data: page(100, 'b') }),
+    ])
+    const result = await listAllPages<{ id: string }>(client, '/resources', { maxPages: 2 })
+    expect(result.items).toHaveLength(200)
+    expect(result.complete).toBe(false)
+    expect(calls).toHaveLength(2)
   })
 })
 

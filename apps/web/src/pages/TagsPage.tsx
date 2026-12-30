@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSession } from '../auth/SessionProvider'
 import { useSessionRequest } from '../auth/useSessionRequest'
 import { tagApi, resourceTagApi, type Tag } from '../api/tags'
+import { listAllPages, type ListPagesResult } from '../api/resources'
 import './TagsPage.css'
 
 /** The fields of a GET /api/v1/resources row this screen reads. */
@@ -89,10 +90,18 @@ export default function TagsPage() {
     //  - then wait for the refetch: returning its promise from onSettled keeps
     //    the mutation pending, so Assign/Remove stay disabled until it lands.
     onSuccess: (_response, { resourceId, tagIds }) => {
-      queryClient.setQueriesData<ResourceTagRow[]>({ queryKey: ['resources'] }, (rows) =>
-        Array.isArray(rows)
-          ? rows.map((r) => (r.id === resourceId ? { ...r, tagIds: [...tagIds] } : r))
-          : rows,
+      // Cached lists are ListPagesResult (listAllPages, t_fc019d5c).
+      queryClient.setQueriesData<ListPagesResult<ResourceTagRow>>(
+        { queryKey: ['resources'] },
+        (list) =>
+          list && Array.isArray(list.items)
+            ? {
+                ...list,
+                items: list.items.map((r) =>
+                  r.id === resourceId ? { ...r, tagIds: [...tagIds] } : r,
+                ),
+              }
+            : list,
       )
     },
     onSettled: async () => {
@@ -134,19 +143,18 @@ export default function TagsPage() {
   // of VaultPage's cache: invalidating ['resources'] after an assignment must
   // refetch it while this screen is open. It shares VaultPage's idle key
   // (['resources', ''], same GET /resources) so either page shows the other's
-  // cached rows at once and both stay in step.
-  const { data: resourceRows } = useQuery({
+  // cached rows at once and both stay in step. Same queryFn shape too: every
+  // page of GET /resources (t_fc019d5c), so neither page can put a one-page
+  // list into the shared cache.
+  const { data: resourceList } = useQuery({
     queryKey: ['resources', ''],
-    queryFn: async () => {
-      const body = await sessionRequest((c) => c.get<{ data: ResourceTagRow[] }>('/resources'))
-      return body.data
-    },
+    queryFn: () => sessionRequest((c) => listAllPages<ResourceTagRow>(c, '/resources')),
     enabled: accessToken !== null,
     refetchInterval: false,
   })
   const resources = useMemo(
-    () => (resourceRows ?? []).map((r) => ({ ...r, tagIds: r.tagIds ?? [] })),
-    [resourceRows],
+    () => (resourceList?.items ?? []).map((r) => ({ ...r, tagIds: r.tagIds ?? [] })),
+    [resourceList],
   )
 
   const toggleResourceExpand = useCallback((id: string) => {

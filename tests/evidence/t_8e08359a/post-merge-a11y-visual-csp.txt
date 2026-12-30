@@ -1,0 +1,1888 @@
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3210 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4210/
+
+Running 22 tests using 1 worker
+
+  ✓   1 [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:63:7 › route coverage — the browser sweep is tied to the route table › every declared path is graded, and nothing undeclared is (31ms)
+A11Y web-chromium dark /login -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /register -> /register (page) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /unlock -> /unlock (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=6 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark / -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /no/such/route -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+  ✘   2 [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:81:7 › axe-core in the browser — full default rule set + target-size › pre-auth routes and guards (dark theme) (11.8s)
+A11Y web-chromium dark /vault -> /vault (page) violations=0 incomplete=0 passes=45 color-contrast.nodes=29 target-size.nodes=14 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /resources/new -> /resources/new (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=27 target-size.nodes=17 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /resources/:id -> /resources/c0c967d9-8e68-48d8-beee-7cec2f33d838 (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=28 target-size.nodes=17 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /folders -> /folders (page) violations=0 incomplete=0 passes=35 color-contrast.nodes=7 target-size.nodes=5 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /tags -> /tags (page) violations=0 incomplete=0 passes=42 color-contrast.nodes=21 target-size.nodes=12 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /settings -> /settings (page) violations=0 incomplete=0 passes=37 color-contrast.nodes=8 target-size.nodes=6 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /settings/change-password -> /settings/change-password (page) violations=0 incomplete=0 passes=39 color-contrast.nodes=14 target-size.nodes=5 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /generator -> /generator (page) violations=0 incomplete=0 passes=38 color-contrast.nodes=23 target-size.nodes=15 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /vault -> /vault (detail modal, password revealed) violations=0 incomplete=0 passes=48 color-contrast.nodes=49 target-size.nodes=19 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium dark /vault -> /vault (account disclosure open) violations=0 incomplete=0 passes=45 color-contrast.nodes=31 target-size.nodes=16 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+  ✘   3 [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:97:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open modal and open disclosure (dark theme) (28.9s)
+A11Y web-chromium light /vault -> /vault (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=23 target-size.nodes=11 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium light /resources/new -> /resources/new (page) violations=0 incomplete=0 passes=41 color-contrast.nodes=27 target-size.nodes=16 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium light /resources/:id -> /resources/59101207-64b2-47e5-b1f6-9a42a2d48a48 (page) violations=0 incomplete=0 passes=41 color-contrast.nodes=28 target-size.nodes=16 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium light /folders -> /folders (page) violations=0 incomplete=0 passes=35 color-contrast.nodes=7 target-size.nodes=5 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium light /tags -> /tags (page) violations=0 incomplete=0 passes=42 color-contrast.nodes=18 target-size.nodes=10 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium light /settings -> /settings (page) violations=0 incomplete=0 passes=37 color-contrast.nodes=8 target-size.nodes=6 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium light /settings/change-password -> /settings/change-password (page) violations=0 incomplete=0 passes=39 color-contrast.nodes=14 target-size.nodes=5 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium light /generator -> /generator (page) violations=0 incomplete=0 passes=38 color-contrast.nodes=23 target-size.nodes=15 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium light /vault -> /vault (detail modal) violations=0 incomplete=0 passes=47 color-contrast.nodes=41 target-size.nodes=16 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium light /unlock -> /unlock (after Lock) violations=0 incomplete=0 passes=36 color-contrast.nodes=6 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium light /login -> /login (after Lock) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-chromium light /register -> /register (after Lock) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+  ✘   4 [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:145:7 › axe-core in the browser — full default rule set + target-size › light theme: authenticated routes, modal, then the pre-auth screens after Lock (33.0s)
+  ✓   5 [web-chromium] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy (713ms)
+  ✓   6 [web-chromium] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation (628ms)
+  ✓   7 [web-chromium] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported (635ms)
+QA-OBSERVED web-chromium {"registered":true,"violations":[],"cspConsoleLines":0}
+  ✓   8 [web-chromium] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') (1.4s)
+  ✓   9 [web-chromium] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation (4.5s)
+  ✓  10 [web-chromium] › tests/e2e/web/visual.spec.ts:124:7 › visual regression — committed baselines › pre-auth forms: login, register, unlock (1.3s)
+  ✓  11 [web-chromium] › tests/e2e/web/visual.spec.ts:138:7 › visual regression — committed baselines › vault, detail modal and the authenticated forms (5.0s)
+  ✓  12 [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:63:7 › route coverage — the browser sweep is tied to the route table › every declared path is graded, and nothing undeclared is (29ms)
+A11Y web-firefox dark /login -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /register -> /register (page) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /unlock -> /unlock (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=6 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark / -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /no/such/route -> /login (page) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+  ✘  13 [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:81:7 › axe-core in the browser — full default rule set + target-size › pre-auth routes and guards (dark theme) (18.7s)
+A11Y web-firefox dark /vault -> /vault (page) violations=0 incomplete=0 passes=45 color-contrast.nodes=29 target-size.nodes=14 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /resources/new -> /resources/new (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=27 target-size.nodes=17 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /resources/:id -> /resources/e4678a9c-bc26-45b3-8be4-c64f2b57544f (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=28 target-size.nodes=17 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /folders -> /folders (page) violations=0 incomplete=0 passes=35 color-contrast.nodes=7 target-size.nodes=5 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /tags -> /tags (page) violations=0 incomplete=0 passes=42 color-contrast.nodes=21 target-size.nodes=12 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /settings -> /settings (page) violations=0 incomplete=0 passes=37 color-contrast.nodes=8 target-size.nodes=6 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /settings/change-password -> /settings/change-password (page) violations=0 incomplete=0 passes=39 color-contrast.nodes=14 target-size.nodes=5 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /generator -> /generator (page) violations=0 incomplete=0 passes=38 color-contrast.nodes=23 target-size.nodes=15 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /vault -> /vault (detail modal, password revealed) violations=0 incomplete=0 passes=48 color-contrast.nodes=49 target-size.nodes=19 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox dark /vault -> /vault (account disclosure open) violations=0 incomplete=0 passes=45 color-contrast.nodes=31 target-size.nodes=16 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+  ✘  14 [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:97:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open modal and open disclosure (dark theme) (45.7s)
+A11Y web-firefox light /vault -> /vault (page) violations=0 incomplete=0 passes=43 color-contrast.nodes=23 target-size.nodes=11 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox light /resources/new -> /resources/new (page) violations=0 incomplete=0 passes=41 color-contrast.nodes=27 target-size.nodes=16 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox light /resources/:id -> /resources/1baf13c8-78bc-4174-8faf-b31e7580e188 (page) violations=0 incomplete=0 passes=41 color-contrast.nodes=28 target-size.nodes=16 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox light /folders -> /folders (page) violations=0 incomplete=0 passes=35 color-contrast.nodes=7 target-size.nodes=5 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox light /tags -> /tags (page) violations=0 incomplete=0 passes=42 color-contrast.nodes=18 target-size.nodes=10 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox light /settings -> /settings (page) violations=0 incomplete=0 passes=37 color-contrast.nodes=8 target-size.nodes=6 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox light /settings/change-password -> /settings/change-password (page) violations=0 incomplete=0 passes=39 color-contrast.nodes=14 target-size.nodes=5 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox light /generator -> /generator (page) violations=0 incomplete=0 passes=38 color-contrast.nodes=23 target-size.nodes=15 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox light /vault -> /vault (detail modal) violations=0 incomplete=0 passes=47 color-contrast.nodes=41 target-size.nodes=16 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox light /unlock -> /unlock (after Lock) violations=0 incomplete=0 passes=36 color-contrast.nodes=6 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox light /login -> /login (after Lock) violations=0 incomplete=0 passes=36 color-contrast.nodes=7 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+A11Y web-firefox light /register -> /register (after Lock) violations=0 incomplete=0 passes=37 color-contrast.nodes=11 target-size.nodes=1 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+  ✘  15 [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:145:7 › axe-core in the browser — full default rule set + target-size › light theme: authenticated routes, modal, then the pre-auth screens after Lock (46.0s)
+  ✓  16 [web-firefox] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy (2.6s)
+  ✓  17 [web-firefox] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation (882ms)
+  ✓  18 [web-firefox] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported (900ms)
+QA-OBSERVED web-firefox {"registered":true,"violations":[],"cspConsoleLines":0}
+  ✓  19 [web-firefox] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') (1.6s)
+  ✓  20 [web-firefox] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation (3.9s)
+  ✓  21 [web-firefox] › tests/e2e/web/visual.spec.ts:124:7 › visual regression — committed baselines › pre-auth forms: login, register, unlock (2.9s)
+  ✓  22 [web-firefox] › tests/e2e/web/visual.spec.ts:138:7 › visual regression — committed baselines › vault, detail modal and the authenticated forms (5.3s)
+
+
+  1) [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:81:7 › axe-core in the browser — full default rule set + target-size › pre-auth routes and guards (dark theme) 
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /login [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:90:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /register [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:90:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /unlock [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:90:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on / [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:90:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /no/such/route [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:90:9
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-5.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-6.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-8.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-7.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-9.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-10.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #11: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-11.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #12: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-12.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #13: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-13.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #14: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-14.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #15: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-15.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #16: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-3.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #17: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-2.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #18: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/video-4.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/error-context.md
+
+    attachment #20: trace (application/zip) ────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:97:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open modal and open disclosure (dark theme) 
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /vault [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/new [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/:id [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /folders [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /tags [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /settings [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /settings/change-password [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /generator [dark] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /vault [dark, detail modal, password revealed] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:133:7
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /vault [dark, account disclosure open] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:139:7
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-2.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-3.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-4.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-5.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-6.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-7.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #11: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-8.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #12: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-9.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #13: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-10.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #14: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-11.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #15: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-12.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #16: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-13.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #17: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-14.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #18: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-15.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #19: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-16.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #20: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-17.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #21: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-18.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #22: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-19.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #23: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-20.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #24: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-21.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #25: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-22.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #26: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-23.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #27: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-24.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #28: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-25.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #29: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-26.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #30: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-27.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #31: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-28.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #32: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-29.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #33: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/video-30.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/error-context.md
+
+    attachment #35: trace (application/zip) ────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:145:7 › axe-core in the browser — full default rule set + target-size › light theme: authenticated routes, modal, then the pre-auth screens after Lock 
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /vault [light] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/new [light] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/:id [light] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /folders [light] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /tags [light] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /settings [light] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /settings/change-password [light] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /generator [light] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /vault [light, detail modal] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:173:7
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /unlock [light, after Lock] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:181:7
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /login [light, after Lock] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:186:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /register [light, after Lock] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:186:9
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-2.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-5.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-3.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-6.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-7.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-9.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-10.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #11: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #12: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-8.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #13: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-11.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #14: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-13.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #15: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-12.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #16: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-14.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #17: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-15.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #18: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-16.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #19: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-17.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #20: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-18.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #21: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-19.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #22: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-20.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #23: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-21.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #24: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-22.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #25: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-23.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #26: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-24.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #27: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-25.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #28: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-26.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #29: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-27.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #30: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-28.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #31: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-29.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #32: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-30.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #33: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-31.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #34: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-32.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #35: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-33.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #36: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-34.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #37: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-35.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #38: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-36.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #39: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/video-4.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/error-context.md
+
+    attachment #41: trace (application/zip) ────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:81:7 › axe-core in the browser — full default rule set + target-size › pre-auth routes and guards (dark theme) 
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /login [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:90:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /register [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:90:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /unlock [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:90:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on / [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:90:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /no/such/route [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:90:9
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-2.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-3.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-5.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-7.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-8.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-6.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #11: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-9.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #12: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-10.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #13: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-11.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #14: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-13.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #15: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-12.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #16: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-14.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #17: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-15.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #18: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/video-4.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/error-context.md
+
+    attachment #20: trace (application/zip) ────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/a11y-axe-axe-core-in-the-b-19359-utes-and-guards-dark-theme--web-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:97:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open modal and open disclosure (dark theme) 
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /vault [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/new [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/:id [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /folders [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /tags [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /settings [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /settings/change-password [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /generator [dark] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:124:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /vault [dark, detail modal, password revealed] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:133:7
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /vault [dark, account disclosure open] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:139:7
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-3.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-2.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-4.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-6.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-7.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-8.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-9.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-5.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #11: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-11.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #12: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-12.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #13: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-13.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #14: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-14.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #15: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-15.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #16: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-16.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #17: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-17.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #18: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-19.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #19: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-18.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #20: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #21: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-20.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #22: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-22.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #23: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-23.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #24: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-24.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #25: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-21.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #26: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-25.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #27: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-26.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #28: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-28.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #29: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-27.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #30: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-29.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #31: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-30.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #32: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-10.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #33: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/error-context.md
+
+    attachment #35: trace (application/zip) ────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/a11y-axe-axe-core-in-the-b-da7df-open-disclosure-dark-theme--web-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:145:7 › axe-core in the browser — full default rule set + target-size › light theme: authenticated routes, modal, then the pre-auth screens after Lock 
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /vault [light] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/new [light] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/:id [light] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /folders [light] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /tags [light] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /settings [light] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /settings/change-password [light] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /generator [light] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:167:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /vault [light, detail modal] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:173:7
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /unlock [light, after Lock] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:181:7
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /login [light, after Lock] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:186:9
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /register [light, after Lock] on web-firefox
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:350
+
+      348 |   }
+      349 |   for (const m of MUTATIONS) {
+    > 350 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      351 |   }
+      352 |   return record;
+      353 | }
+        at gradeRoute (<repo>/tests/e2e/web/support/axe.ts:350:102)
+        at <repo>/tests/e2e/web/a11y-axe.spec.ts:186:9
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-2.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-5.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-6.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-7.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-8.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-9.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-10.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #11: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-11.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #12: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-4.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #13: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-13.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #14: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-14.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #15: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-15.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #16: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-16.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #17: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-12.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #18: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-17.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #19: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #20: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-3.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #21: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-19.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #22: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-20.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #23: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-18.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #24: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-22.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #25: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-23.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #26: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-24.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #27: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-25.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #28: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-26.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #29: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-27.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #30: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-28.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #31: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-29.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #32: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-30.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #33: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-31.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #34: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-32.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #35: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-33.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #36: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-34.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #37: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-35.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #38: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-21.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #39: video (video/webm) ─────────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/video-36.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/error-context.md
+
+    attachment #41: trace (application/zip) ────────────────────────────────────────────────────────
+    test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/a11y-axe-axe-core-in-the-b-3a9fe-pre-auth-screens-after-Lock-web-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:81:7 › axe-core in the browser — full default rule set + target-size › pre-auth routes and guards (dark theme) 
+    [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:97:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open modal and open disclosure (dark theme) 
+    [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:145:7 › axe-core in the browser — full default rule set + target-size › light theme: authenticated routes, modal, then the pre-auth screens after Lock 
+    [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:81:7 › axe-core in the browser — full default rule set + target-size › pre-auth routes and guards (dark theme) 
+    [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:97:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open modal and open disclosure (dark theme) 
+    [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:145:7 › axe-core in the browser — full default rule set + target-size › light theme: authenticated routes, modal, then the pre-auth screens after Lock 
+  16 passed (4.3m)

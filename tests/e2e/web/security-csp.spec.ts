@@ -1,42 +1,36 @@
 /**
- * Security E2E 3 — Content Security Policy (QA-002b, t_ee1e9be0, criterion 3).
+ * Security E2E 3 — Content Security Policy (QA-002b, t_ee1e9be0, criterion 3;
+ * served policy: t_8e08359a).
  *
  * Criterion: CSP violations are reported — a deliberate violation is reported,
  * and the nominal journey raises none.
  *
- * Reference policy: SEC-001 V3 control and NEGATIVE_TEST_CHECKLIST ORG-15,
- * `script-src 'self'; object-src 'none'` (no inline script, no eval).
- *
- * State on master (found by this spec):
- *   - the served app has NO policy at all: no Content-Security-Policy header
- *     (vite preview, the API, no proxy config in the repo) and no
- *     `<meta http-equiv>` in apps/web/index.html (deployment diagram, open
- *     question 4);
- *   - the SEC-001 policy as written blocks the Argon2id WebAssembly module
- *     (`wasm-eval`, script-src), so register and unlock never complete under it:
- *     it needs `'wasm-unsafe-eval'` (ADR-009 already notes the CSP dependency).
+ * Policy: SEC-001 Vector 3 (decision t_c1c9b52e), the constant
+ * WEB_CONTENT_SECURITY_POLICY in apps/web/csp.ts:
+ *   default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self';
+ *   img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none';
+ *   form-action 'self'; frame-ancestors 'none'
+ * It is sent as a response header by `vite preview` (preview.headers in
+ * apps/web/vite.config.ts) — the built bundle this suite runs — and by the
+ * production reverse proxy. Not by the Vite dev server (inline React Refresh
+ * preamble), and never as a `<meta>` copy.
  *
  * Tests
- *   1. the served app ships a policy                       — test.fail (defect)
- *   2. the served app blocks + reports a deliberate violation — test.fail (defect)
- *   3. positive control: with the SEC-001 policy applied the way a proxy would
- *      (response header on the document), deliberate violations ARE blocked and
- *      DO arrive as `securitypolicyviolation` events. Without this, "no
- *      violation" in 4/5 would prove nothing.
- *   4. the bundle is compatible with the SEC-001 policy as written — test.fail
- *      (defect: wasm-eval blocked at the first key derivation). The test records
- *      what each engine observed (`QA-OBSERVED`): Chromium and Firefox raise a
- *      `script-src:wasm-eval` violation; WebKit blocks the module too but raises
- *      NO securitypolicyviolation event (console line only) — an engine gap to
- *      weigh in the reporting decision on t_c1c9b52e.
- *   5. under the candidate policy (SEC-001 + 'wasm-unsafe-eval' in script-src),
- *      the nominal journey (register → unlock → create through the form → reveal
- *      → lock → unlock) raises no violation and no CSP console message. It is a
- *      CANDIDATE for the policy decision, not a shipped protection: nothing here
- *      relaxes a policy the app serves.
+ *   1. every app document is served with exactly that policy, no meta copy.
+ *   2. the served app blocks + reports a deliberate inline-script violation.
+ *   3. positive control: with the SEC-001 reference policy (`script-src 'self';
+ *      object-src 'none'`) injected the way a proxy would add it, deliberate
+ *      violations ARE blocked and DO arrive as `securitypolicyviolation` events.
+ *      Without this, "no violation" in 4/5 would prove nothing.
+ *   4. the bundle is compatible with the served policy: the first key derivation
+ *      (Argon2id WASM, needs 'wasm-unsafe-eval') completes with no violation.
+ *   5. under the served policy, the nominal journey (register → unlock → create
+ *      through the form → reveal → lock → unlock) raises no violation and no CSP
+ *      console message.
  *
- * A `test.fail()` test asserts the correct behaviour and turns red once the
- * defect is fixed; the fixing PR removes the annotation (README, Known defects).
+ * Tests 1, 2, 4 and 5 also assert that the documents they load carry the served
+ * policy, so they turn red if preview.headers stops sending it (negative control,
+ * t_8e08359a).
  *
  * Mutations that must turn this spec red: tests/evidence/t_ee1e9be0/mutations/.
  */
@@ -45,14 +39,36 @@ import type { Page } from '@playwright/test';
 import { test, expect, DERIVATION_TIMEOUT_MS } from './support/fixtures';
 import { observePage, type PageObservations } from './support/security';
 import { syntheticAccount, syntheticName, syntheticSecretPassword } from './support/synthetic';
+import { WEB_CONTENT_SECURITY_POLICY } from '../../../apps/web/csp';
 
-/** SEC-001 V3 / ORG-15 reference policy, as written. */
+/** SEC-001 V3 / ORG-15 reference policy (positive control only, test 3). */
 const SEC001_POLICY = "script-src 'self'; object-src 'none'";
-/** SEC-001 + the one source the Argon2id WASM needs (candidate for the policy decision). */
-const CANDIDATE_POLICY = "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'";
 
-const DEFECT_NO_CSP = 'Defect t_c1c9b52e: no CSP is served by the web app (tests/e2e/web/README.md, Known defects)';
-const DEFECT_WASM = "Defect t_c1c9b52e: the SEC-001 policy as written blocks the Argon2id WASM (needs 'wasm-unsafe-eval')";
+/** Every app document the router serves (vite preview's SPA fallback included). */
+const APP_DOCUMENTS = ['/', '/login', '/register', '/unlock', '/vault'];
+
+type DocumentPolicy = { url: string; policy: string | null };
+
+/**
+ * Records the Content-Security-Policy header of every document response the page
+ * receives (`null` when absent), so a test can prove it ran under the served policy.
+ */
+function trackDocumentPolicies(page: Page): DocumentPolicy[] {
+  const seen: DocumentPolicy[] = [];
+  page.on('response', (response) => {
+    if (response.request().resourceType() !== 'document') return;
+    seen.push({ url: new URL(response.url()).pathname, policy: response.headers()['content-security-policy'] ?? null });
+  });
+  return seen;
+}
+
+/** At least one document was loaded, and every one carried exactly the served policy. */
+function expectServedPolicy(seen: DocumentPolicy[]): void {
+  expect(seen.length, 'at least one document was loaded').toBeGreaterThan(0);
+  for (const doc of seen) {
+    expect(doc.policy, `${doc.url} is served with the SEC-001 web policy`).toBe(WEB_CONTENT_SECURITY_POLICY);
+  }
+}
 
 /** Serve every HTML document with `policy` as a response header (what a proxy would add). */
 async function servePolicy(page: Page, policy: string): Promise<void> {
@@ -103,25 +119,30 @@ function cspConsoleLines(obs: PageObservations): string[] {
 }
 
 test.describe('Content Security Policy', () => {
-  test('the served app ships a CSP with script-src self and object-src none (SEC-001)', async ({ page }) => {
-    test.fail(true, DEFECT_NO_CSP);
-    const response = await page.goto('/login');
-    const header = (await response?.allHeaders())?.['content-security-policy'] ?? '';
-    const meta = await page.evaluate(
-      () => document.querySelector('meta[http-equiv="Content-Security-Policy" i]')?.getAttribute('content') ?? '',
-    );
-    const policy = `${header};${meta}`;
-    const scriptSrc = /(?:^|;)\s*script-src\s+([^;]*)/i.exec(policy)?.[1] ?? '';
-    expect(scriptSrc, 'script-src is set').not.toBe('');
-    expect(scriptSrc).toContain("'self'");
-    expect(scriptSrc).not.toMatch(/'unsafe-inline'|'unsafe-eval'|\*/);
-    expect(policy).toMatch(/(?:^|;)\s*object-src\s+'none'/i);
+  test('every app document is served with the SEC-001 web policy, and no meta copy', async ({ page }) => {
+    for (const path of APP_DOCUMENTS) {
+      const response = await page.goto(path);
+      const header = (await response?.allHeaders())?.['content-security-policy'] ?? '';
+      expect(header, `${path}: Content-Security-Policy header`).toBe(WEB_CONTENT_SECURITY_POLICY);
+      const meta = await page.evaluate(
+        () => document.querySelector('meta[http-equiv="Content-Security-Policy" i]')?.getAttribute('content') ?? '',
+      );
+      expect(meta, `${path}: no <meta> copy of the policy`).toBe('');
+      const scriptSrc = /(?:^|;)\s*script-src\s+([^;]*)/i.exec(header)?.[1] ?? '';
+      expect(scriptSrc).toContain("'self'");
+      expect(scriptSrc).toContain("'wasm-unsafe-eval'");
+      expect(scriptSrc).not.toMatch(/'unsafe-inline'|'unsafe-eval'|\*/);
+      expect(header).toMatch(/(?:^|;)\s*object-src\s+'none'/i);
+    }
   });
 
   test('the served app blocks and reports a deliberate inline-script violation', async ({ page }) => {
-    test.fail(true, DEFECT_NO_CSP);
+    const docs = trackDocumentPolicies(page);
     const obs = await observePage(page);
     await page.goto('/login');
+    await expect(page.locator('#masterPassword')).toBeVisible();
+    expectServedPolicy(docs);
+    expect(obs.cspViolations, 'loading the login screen raises no violation').toEqual([]);
     await expectBlockedAndReported(page, obs);
   });
 
@@ -134,12 +155,11 @@ test.describe('Content Security Policy', () => {
     await expectBlockedAndReported(page, obs);
   });
 
-  test('the bundle is compatible with the SEC-001 policy as written (first key derivation)', async ({ page }) => {
-    test.fail(true, DEFECT_WASM);
-    // Bounded so the pin always ends on an assertion, never on the test timeout.
+  test("the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval')", async ({ page }) => {
+    // Bounded so the test always ends on an assertion, never on the test timeout.
     test.setTimeout(DERIVATION_TIMEOUT_MS + 30_000);
+    const docs = trackDocumentPolicies(page);
     const obs = await observePage(page);
-    await servePolicy(page, SEC001_POLICY);
     const account = syntheticAccount();
     await page.goto('/register');
     await page.getByLabel('Email').fill(account.email);
@@ -162,16 +182,17 @@ test.describe('Content Security Policy', () => {
     expect(observed.violations, 'no violation during the Argon2id derivation').toEqual([]);
     expect(observed.cspConsoleLines, 'no CSP refusal in the console').toBe(0);
     expect(observed.registered, 'registration completes under the policy').toBe(true);
+    expectServedPolicy(docs);
   });
 
-  test("under the candidate policy (SEC-001 + 'wasm-unsafe-eval') the nominal journey raises no violation", async ({
+  test('under the served policy the nominal journey raises no violation', async ({
     page,
     ui,
     seed,
   }) => {
     test.setTimeout(240_000);
+    const docs = trackDocumentPolicies(page);
     const obs = await observePage(page);
-    await servePolicy(page, CANDIDATE_POLICY);
     const account = syntheticAccount();
     const name = syntheticName('csp');
     const pw = syntheticSecretPassword();
@@ -206,6 +227,7 @@ test.describe('Content Security Policy', () => {
     expect((await seed.listResources(api)).map((r) => r.name)).toContain(name);
 
     await obs.settle();
+    expectServedPolicy(docs);
     expect(obs.cspViolations, 'no securitypolicyviolation on the nominal journey').toEqual([]);
     expect(cspConsoleLines(obs), 'no CSP message in the console').toEqual([]);
     expect(obs.pageErrors).toEqual([]);
