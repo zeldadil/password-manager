@@ -50,6 +50,27 @@ export const DERIVATION_TIMEOUT_MS = 60_000;
 
 // ─── UI helpers ─────────────────────────────────────────────────────────────
 
+/** The shell's primary navigation, in order: accessible name → route (t_8654c4d8). */
+export const SHELL_NAV = {
+  Vault: '/vault',
+  Folders: '/folders',
+  Tags: '/tags',
+  Generator: '/generator',
+  Settings: '/settings',
+} as const;
+export type ShellNavLink = keyof typeof SHELL_NAV;
+
+export type ShellRoute =
+  | (typeof SHELL_NAV)[ShellNavLink]
+  | '/resources/new'
+  | '/resources/:id'
+  | '/settings/change-password';
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Marker set on `window` before a navigation; a document load would erase it. */
+const NO_RELOAD_MARKER = '__pmNoReloadMarker';
+
 export interface Ui {
   /** Fill and submit the registration form; resolves on the /login "Account created" notice. */
   register(page: Page, account: SyntheticAccount): Promise<void>;
@@ -58,9 +79,23 @@ export interface Ui {
   /** Submit the master-password form without waiting for the outcome. */
   submitMasterPassword(page: Page, email: string, masterPassword: string): Promise<void>;
   /**
-   * Client-side navigation inside the SPA. A `page.goto` reloads the document and
-   * drops the in-memory session (SEC-001: tokens and vault key are never
-   * persisted), so authenticated screens must be reached without a reload.
+   * Click a link of the shell's primary navigation (sidebar, t_8654c4d8) and wait
+   * for its screen. Fails if the link is missing, if the click loaded a new
+   * document (the in-memory session would be gone, SEC-001), or if the link does
+   * not become the current page (`aria-current="page"`).
+   */
+  openFromNav(page: Page, name: ShellNavLink): Promise<void>;
+  /**
+   * Reach an authenticated screen the way a user does: primary nav link, then the
+   * in-page link for sub-screens (`/resources/new` from the vault's "New
+   * resource", `/resources/:id` from the vault row, `/settings/change-password`
+   * from Settings). `resourceName` is required for `/resources/:id`.
+   */
+  openShellRoute(page: Page, route: ShellRoute, resourceName?: string): Promise<void>;
+  /**
+   * Client-side navigation by `history.pushState`, for the pre-auth screens only
+   * (`/login`, `/register` after Lock): the unlock screen links to neither. Every
+   * authenticated screen is reached through `openFromNav` / `openShellRoute`.
    */
   navigateInApp(page: Page, path: string): Promise<void>;
   /** Locator of the vault table row for a resource name. */
@@ -89,6 +124,52 @@ const ui: Ui = {
     await ui.submitMasterPassword(page, account.email, account.masterPassword);
     await expect(page).toHaveURL(/\/vault$/, { timeout: DERIVATION_TIMEOUT_MS });
     await expect(page.getByRole('heading', { level: 1, name: 'Vault' })).toBeVisible();
+  },
+
+  async openFromNav(page, name) {
+    const path = SHELL_NAV[name];
+    const link = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name, exact: true });
+    const marker = await page.evaluate((key) => {
+      const value = `${Date.now()}-${Math.random()}`;
+      (window as unknown as Record<string, string>)[key] = value;
+      return value;
+    }, NO_RELOAD_MARKER);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${escapeRegExp(path)}$`));
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // Same document: the marker survived, so the in-memory session did too.
+    expect(
+      await page.evaluate((key) => (window as unknown as Record<string, string>)[key], NO_RELOAD_MARKER),
+      `the ${name} link loaded a new document`,
+    ).toBe(marker);
+  },
+
+  async openShellRoute(page, route, resourceName) {
+    switch (route) {
+      case '/resources/new':
+        await ui.openFromNav(page, 'Vault');
+        await page.getByRole('link', { name: 'New resource', exact: true }).click();
+        await expect(page).toHaveURL(/\/resources\/new$/);
+        break;
+      case '/resources/:id':
+        if (!resourceName) throw new Error('openShellRoute(/resources/:id) needs the resource name');
+        await ui.openFromNav(page, 'Vault');
+        await page.getByRole('link', { name: `Open ${resourceName}`, exact: true }).click();
+        await expect(page).toHaveURL(/\/resources\/[^/]+$/);
+        break;
+      case '/settings/change-password':
+        await ui.openFromNav(page, 'Settings');
+        await page.getByRole('link', { name: 'Change master password', exact: true }).click();
+        await expect(page).toHaveURL(/\/settings\/change-password$/);
+        break;
+      default: {
+        const entry = (Object.entries(SHELL_NAV) as [ShellNavLink, string][]).find(([, p]) => p === route);
+        if (!entry) throw new Error(`no shell link for ${route}`);
+        await ui.openFromNav(page, entry[0]);
+      }
+    }
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   },
 
   async navigateInApp(page, path) {

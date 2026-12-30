@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import type { ReactElement } from 'react'
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import AppShell from './AppShell'
 import FolderTree from './FolderTree'
@@ -140,8 +141,11 @@ describe('AppShell — shell contract', () => {
 })
 
 describe('Sidebar — labelled sections', () => {
+  // The sidebar carries the primary NavLinks (t_8654c4d8), which need a router.
+  const renderSidebar = (ui: ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>)
+
   it('labels each section by its heading', () => {
-    render(<Sidebar folders={folders} tags={tags} />)
+    renderSidebar(<Sidebar folders={folders} tags={tags} />)
 
     const foldersNav = screen.getByRole('navigation', { name: 'Folders' })
     const tagsNav = screen.getByRole('navigation', { name: 'Tags' })
@@ -159,18 +163,19 @@ describe('Sidebar — labelled sections', () => {
   })
 
   it('renders empty sections without stray lists', () => {
-    render(<Sidebar />)
+    renderSidebar(<Sidebar />)
 
     expect(screen.getByRole('heading', { name: 'Folders' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Tags' })).toBeTruthy()
     // FolderTree returns null when there are no folders, TagsList too for no tags.
-    const sidebar = screen.getByRole('complementary')
-    const uls = sidebar.querySelectorAll('ul')
-    expect(uls).toHaveLength(0)
+    // (The primary nav above them keeps its own list of links.)
+    for (const name of ['Folders', 'Tags']) {
+      expect(screen.getByRole('navigation', { name }).querySelectorAll('ul')).toHaveLength(0)
+    }
   })
 
   it('renders expand toggle for folders with children and spacer for leaves', () => {
-    render(<Sidebar folders={folders} tags={tags} />)
+    renderSidebar(<Sidebar folders={folders} tags={tags} />)
     expect(screen.getByRole('button', { name: /expand work/i })).toBeTruthy()
     // Personal has no children → leaf → spacer, no toggle
     const personalRow = screen.getByText('Personal').closest('.folder-tree__row') as HTMLElement

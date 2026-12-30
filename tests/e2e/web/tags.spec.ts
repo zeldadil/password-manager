@@ -24,7 +24,7 @@ test('tag create → assign (Tags screen)', async ({ page, ui, seed }) => {
   await page.goto('/login');
   await ui.signIn(page, session.account);
   await expect(page.locator('.vault-count')).toHaveText('2 resources');
-  await ui.navigateInApp(page, '/tags');
+  await ui.openFromNav(page, 'Tags');
   await expect(page.getByRole('heading', { level: 1, name: 'Tags' })).toBeVisible();
 
   await test.step('create a tag', async () => {
@@ -63,7 +63,7 @@ test('the Tags screen shows a tag right after it is assigned', async ({ page, ui
   await page.goto('/login');
   await ui.signIn(page, session.account);
   await expect(ui.vaultRow(page, resource.name)).toBeVisible();
-  await ui.navigateInApp(page, '/tags');
+  await ui.openFromNav(page, 'Tags');
   await page.getByRole('button', { name: new RegExp(`^${resource.name}`) }).click();
   await page.locator(`#assign-input-${resource.id}`).fill(tag.name);
   await page.getByRole('button', { name: 'Assign', exact: true }).click();
@@ -81,7 +81,7 @@ test('adding a second tag keeps the first one', async ({ page, ui, seed }) => {
   await page.goto('/login');
   await ui.signIn(page, session.account);
   await expect(ui.vaultRow(page, resource.name)).toBeVisible();
-  await ui.navigateInApp(page, '/tags');
+  await ui.openFromNav(page, 'Tags');
   await page.getByRole('button', { name: new RegExp(`^${resource.name}`) }).click();
   const tagList = page.getByRole('list', { name: `Tags for ${resource.name}` });
   await expect(tagList).toContainText(first.name);

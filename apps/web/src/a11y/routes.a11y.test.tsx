@@ -1,5 +1,5 @@
 import axe from 'axe-core'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider, matchPath, type RouteObject } from 'react-router'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
@@ -268,7 +268,7 @@ describe('axe-core — zero violations on every route', () => {
   it('grades the shell with the user disclosure open as well', async () => {
     renderAt('/vault')
     fireEvent.click(screen.getByRole('button', { name: 'Account' }))
-    expect(screen.getByRole('link', { name: 'Settings' })).toBeTruthy()
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Settings' })).toBeTruthy()
 
     const results = await runAxe()
 

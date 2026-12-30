@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -147,7 +147,7 @@ describe('App — route transitions (integration)', () => {
     renderAt('/vault')
 
     await user.click(screen.getByRole('button', { name: 'Account' }))
-    await user.click(screen.getByRole('link', { name: 'Settings' }))
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Settings' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy()
   })
@@ -167,7 +167,7 @@ describe('App — route transitions (integration)', () => {
 
     // Vault -> Settings
     await user.click(screen.getByRole('button', { name: 'Account' }))
-    await user.click(screen.getByRole('link', { name: 'Settings' }))
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Settings' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy()
 
     // Settings -> Vault
@@ -295,7 +295,7 @@ describe('App — auth redirect: fail-closed to /login (integration)', () => {
     expect(document.title).toBe('Vault · Password Manager')
 
     await user.click(screen.getByRole('button', { name: 'Account' }))
-    await user.click(screen.getByRole('link', { name: 'Settings' }))
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Settings' }))
 
     expect(document.title).toBe('Settings · Password Manager')
   })
@@ -344,7 +344,7 @@ describe('App — layout responsiveness (integration)', () => {
     expect(screen.getByRole('banner')).toBeTruthy()
     expect(screen.getByRole('complementary')).toBeTruthy()
     expect(screen.getByRole('main')).toBeTruthy()
-    expect(screen.getByText('Vault')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Vault' })).toBeTruthy()
   })
 
   it('renders the sidebar sections at the default viewport', () => {
