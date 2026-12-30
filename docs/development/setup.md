@@ -11,7 +11,7 @@ with a database, and with the tests passing.
   | Section | Latest verification | What was run |
   |---|---|---|
   | §1 Prerequisites, §2 Clone and install | `c587a89`, 2026-12-29 | System-wide Node 22.23.4 in `/usr/bin`, non-root user, `PATH=/usr/bin:/bin`, empty `HOME`, cold pnpm store: `corepack enable` and `npm install -g pnpm@9.12.0` fail with `EACCES`; each of the three rootless pnpm routes gives pnpm 9.12.0 and a working `pnpm install` (better-sqlite3 compiled by node-gyp); the same install with no C++ compiler fails. The first-call prompts of routes 1 and 3, and their non-interactive forms, were captured on a real terminal (pseudo-terminal) on 2026-12-29. The nvm route (`nvm use`): `b8e2c3d`, 2026-12-29. |
-  | §3 Environment variables | `dd7ec14`, 2026-10-10 | Table and `.env.local` loading. Later checks: the `JWT_SECRET` pitfall at `e607256`, and the `PRELOGIN_FAKE_KEY` row and pitfalls at `8433f69`, both 2026-12-29. The `TRUST_PROXY` row and pitfalls at `af4e63c`, 2026-12-30: every refused value in the pitfalls (exit 1 in `development`, `production`, and `true` in `test`), the production warning when unset or empty, and the per-IP prelogin limit behind a listed proxy (IPv4, IPv4-mapped, and IPv6 /64). |
+  | §3 Environment variables | `dd7ec14`, 2026-10-10 | Table and `.env.local` loading. Later checks: the `JWT_SECRET` pitfall at `e607256`, and the `PRELOGIN_FAKE_KEY` row and pitfalls at `8433f69`, both 2026-12-29. The `TRUST_PROXY` row and pitfalls at `af4e63c`, 2026-12-30, and the `/0` refusal at `cc354be`, 2026-12-30: every refused value in the pitfalls (exit 1 in `development`, `production`, and `true` in `test`), the production warning when unset or empty, and the per-IP prelogin limit behind a listed proxy (IPv4, IPv4-mapped, and IPv6 /64). |
   | §4 Database, §5 Migrations, §6 Seed data | `c587a89`, 2026-12-29 | `migrate` twice, the table list, `rm dev.db` then `migrate`, `migrate:generate` on an unchanged tree, no `db:seed` script. |
   | §7.1 Everything at once | `b8e2c3d`, 2026-12-29 | `pnpm dev`, API `/health` 200, Web UI `/` 200. |
   | §7.2 One app at a time | `dd7ec14`, 2026-10-10 | `pnpm --filter` dev commands for each app. |
@@ -270,13 +270,15 @@ answered `/health` on port 3101.
 - `TRUST_PROXY` format: list only IP addresses (`127.0.0.1`, `fd00::1`) or CIDR
   ranges (`10.0.0.0/8`, `fd00::/8`), separated by commas. The value `true`, a hop
   count (`1`, `2`…), a keyword such as `loopback`, a dotted netmask
-  (`10.0.0.0/255.0.0.0`), an empty entry (`127.0.0.1,`) and any other value that is
+  (`10.0.0.0/255.0.0.0`), an empty entry (`127.0.0.1,`), a catch-all range with a
+  `/0` prefix (`0.0.0.0/0`, `::/0`, even inside a list), and any other value that is
   not an IP address or CIDR range are refused **in every environment**, with exit
-  code 1. The message names the problem. Two examples (verified):
+  code 1. The message names the problem. Three examples (verified):
 
   ```text
   [api] startup refused: TRUST_PROXY must not be a hop count ('1'): a client that reaches the API directly could forge its address. List the IP addresses or CIDR ranges of the reverse proxies instead
   [api] startup refused: TRUST_PROXY contains an invalid entry ('loopback'): expected an IP address or a CIDR range (address/prefix)
+  [api] startup refused: TRUST_PROXY must not contain a catch-all range ('0.0.0.0/0'): a /0 prefix matches every address, so it would trust X-Forwarded-For from any client, like 'true'. List the IP addresses or CIDR ranges of the reverse proxies instead
   ```
 
   An empty value (`TRUST_PROXY=`, as in `.env.example`) is the same as unset.
