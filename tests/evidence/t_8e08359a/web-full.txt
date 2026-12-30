@@ -1,0 +1,173 @@
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3210 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4210/
+
+Running 76 tests using 1 worker
+
+  ✓   1 [web-chromium] › tests/e2e/web/argon2-unavailable.spec.ts:59:9 › Argon2id WASM unavailable (compile refused) › register shows a generic error, re-enables the form and sends nothing (1.1s)
+  ✓   2 [web-chromium] › tests/e2e/web/argon2-unavailable.spec.ts:81:9 › Argon2id WASM unavailable (compile refused) › unlock shows a generic error, re-enables the form and never sends /auth/unlock (1.9s)
+  ✓   3 [web-chromium] › tests/e2e/web/argon2-unavailable.spec.ts:59:9 › Argon2id WASM unavailable (fetch failed) › register shows a generic error, re-enables the form and sends nothing (886ms)
+  ✓   4 [web-chromium] › tests/e2e/web/argon2-unavailable.spec.ts:81:9 › Argon2id WASM unavailable (fetch failed) › unlock shows a generic error, re-enables the form and never sends /auth/unlock (1.7s)
+  ✓   5 [web-chromium] › tests/e2e/web/folders.spec.ts:21:5 › folder create → move resource in → permission mask applied (5.1s)
+  ✓   6 [web-chromium] › tests/e2e/web/folders.spec.ts:61:5 › the vault list shows the folder of a moved resource (3.3s)
+  ✓   7 [web-chromium] › tests/e2e/web/rate-limit.spec.ts:25:5 › wrong password → lockout → unlock after the cooldown (7.1s)
+  ✓   8 [web-chromium] › tests/e2e/web/resource-form.spec.ts:81:5 › register → unlock → create (form) → search → edit → lock → unlock → view secret (7.2s)
+  ✓   9 [web-chromium] › tests/e2e/web/resource-form.spec.ts:234:5 › create: an empty password is refused with a message on the field, nothing is sent (3.5s)
+  ✓  10 [web-chromium] › tests/e2e/web/resource-form.spec.ts:282:5 › generator → create resource with the generated password (4.9s)
+  ✓  11 [web-chromium] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy (1.1s)
+  ✓  12 [web-chromium] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation (963ms)
+  ✓  13 [web-chromium] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported (958ms)
+QA-OBSERVED web-chromium {"registered":true,"violations":[],"cspConsoleLines":0}
+  ✓  14 [web-chromium] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') (1.6s)
+  ✓  15 [web-chromium] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation (5.4s)
+  ✓  16 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:207:7 › tampered ciphertext › positive control: the leak checks catch the key and the plaintext in each encoding (545ms)
+  ✓  17 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:239:7 › tampered ciphertext › premise: no ciphertext, key or plaintext is persisted in Web Storage or IndexedDB (3.4s)
+  ✓  18 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › at-rest: one ciphertext bit flipped (first byte) → generic error, no trace, no crash, no leak (3.6s)
+  ✓  19 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › at-rest: one ciphertext bit flipped (last byte) → generic error, no trace, no crash, no leak (3.3s)
+  ✓  20 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › at-rest: one tag bit flipped → generic error, no trace, no crash, no leak (3.3s)
+  ✓  21 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › at-rest: one IV bit flipped → generic error, no trace, no crash, no leak (3.2s)
+  ✓  22 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › at-rest: ciphertext truncated by one byte → generic error, no trace, no crash, no leak (3.1s)
+  ✓  23 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › in-transit: another resource's ciphertext (AAD swap, ADR-010 §4) → generic error, no trace, no crash, no leak (3.5s)
+  ✓  24 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › in-transit: ciphertext not base64 → generic error, no trace, no crash, no leak (3.6s)
+  ✓  25 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › in-transit: IV of the wrong size → generic error, no trace, no crash, no leak (3.7s)
+  ✓  26 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › in-transit: empty ciphertext → generic error, no trace, no crash, no leak (3.0s)
+  ✓  27 [web-chromium] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › in-transit: secret fields missing or null → generic error, no trace, no crash, no leak (3.0s)
+  ✘  28 [web-chromium] › tests/e2e/web/security-xss.spec.ts:143:7 › XSS in resource fields › positive control: a payload parsed as HTML is detected (marker, handler, execution) (5.6s)
+  ✓  29 [web-chromium] › tests/e2e/web/security-xss.spec.ts:164:7 › XSS in resource fields › payloads typed into the form are stored and rendered as text, never executed (4.7s)
+  ✓  30 [web-chromium] › tests/e2e/web/security-xss.spec.ts:238:7 › XSS in resource fields › payloads stored through the API (another client) render as text in every screen (3.0s)
+  ✓  31 [web-chromium] › tests/e2e/web/session-expiry.spec.ts:25:5 › idle past the auto-lock timeout → next request ends the session → unlock restores the vault (4.1s)
+  ✘  32 [web-chromium] › tests/e2e/web/session-expiry.spec.ts:72:5 › the auto-lock warning banner appears in the last minute of the session (7.7s)
+  ✓  33 [web-chromium] › tests/e2e/web/tags.spec.ts:18:5 › tag create → assign (Tags screen) (2.7s)
+  ✓  34 [web-chromium] › tests/e2e/web/tags.spec.ts:55:5 › the Tags screen shows a tag right after it is assigned (2.5s)
+  ✓  35 [web-chromium] › tests/e2e/web/tags.spec.ts:73:5 › adding a second tag keeps the first one (2.6s)
+  ✓  36 [web-chromium] › tests/e2e/web/tags.spec.ts:106:5 › the vault list shows the tags of a resource (2.4s)
+  -  37 [web-chromium] › tests/e2e/web/tags.spec.ts:118:6 › filter the vault by tag (t_f584f2cc)
+  ✓  38 [web-chromium] › tests/e2e/web/vault.spec.ts:17:5 › register → unlock → search → reveal → lock → unlock → reveal (6.0s)
+  ✓  39 [web-firefox] › tests/e2e/web/argon2-unavailable.spec.ts:59:9 › Argon2id WASM unavailable (compile refused) › register shows a generic error, re-enables the form and sends nothing (2.4s)
+  ✓  40 [web-firefox] › tests/e2e/web/argon2-unavailable.spec.ts:81:9 › Argon2id WASM unavailable (compile refused) › unlock shows a generic error, re-enables the form and never sends /auth/unlock (1.7s)
+  ✓  41 [web-firefox] › tests/e2e/web/argon2-unavailable.spec.ts:59:9 › Argon2id WASM unavailable (fetch failed) › register shows a generic error, re-enables the form and sends nothing (1.0s)
+  ✓  42 [web-firefox] › tests/e2e/web/argon2-unavailable.spec.ts:81:9 › Argon2id WASM unavailable (fetch failed) › unlock shows a generic error, re-enables the form and never sends /auth/unlock (1.5s)
+  ✓  43 [web-firefox] › tests/e2e/web/folders.spec.ts:21:5 › folder create → move resource in → permission mask applied (3.9s)
+  ✓  44 [web-firefox] › tests/e2e/web/folders.spec.ts:61:5 › the vault list shows the folder of a moved resource (2.5s)
+  ✓  45 [web-firefox] › tests/e2e/web/rate-limit.spec.ts:25:5 › wrong password → lockout → unlock after the cooldown (5.1s)
+  ✓  46 [web-firefox] › tests/e2e/web/resource-form.spec.ts:81:5 › register → unlock → create (form) → search → edit → lock → unlock → view secret (6.0s)
+  ✓  47 [web-firefox] › tests/e2e/web/resource-form.spec.ts:234:5 › create: an empty password is refused with a message on the field, nothing is sent (2.9s)
+  ✓  48 [web-firefox] › tests/e2e/web/resource-form.spec.ts:282:5 › generator → create resource with the generated password (4.8s)
+  ✓  49 [web-firefox] › tests/e2e/web/security-csp.spec.ts:122:7 › Content Security Policy › every app document is served with the SEC-001 web policy, and no meta copy (1.2s)
+  ✓  50 [web-firefox] › tests/e2e/web/security-csp.spec.ts:139:7 › Content Security Policy › the served app blocks and reports a deliberate inline-script violation (892ms)
+  ✓  51 [web-firefox] › tests/e2e/web/security-csp.spec.ts:149:7 › Content Security Policy › positive control: under the SEC-001 policy a deliberate violation is blocked and reported (856ms)
+QA-OBSERVED web-firefox {"registered":true,"violations":[],"cspConsoleLines":0}
+  ✓  52 [web-firefox] › tests/e2e/web/security-csp.spec.ts:158:7 › Content Security Policy › the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval') (1.6s)
+  ✓  53 [web-firefox] › tests/e2e/web/security-csp.spec.ts:188:7 › Content Security Policy › under the served policy the nominal journey raises no violation (3.7s)
+  ✓  54 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:207:7 › tampered ciphertext › positive control: the leak checks catch the key and the plaintext in each encoding (625ms)
+  ✓  55 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:239:7 › tampered ciphertext › premise: no ciphertext, key or plaintext is persisted in Web Storage or IndexedDB (2.8s)
+  ✓  56 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › at-rest: one ciphertext bit flipped (first byte) → generic error, no trace, no crash, no leak (3.4s)
+  ✓  57 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › at-rest: one ciphertext bit flipped (last byte) → generic error, no trace, no crash, no leak (3.3s)
+  ✓  58 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › at-rest: one tag bit flipped → generic error, no trace, no crash, no leak (4.2s)
+  ✓  59 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › at-rest: one IV bit flipped → generic error, no trace, no crash, no leak (3.3s)
+  ✓  60 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › at-rest: ciphertext truncated by one byte → generic error, no trace, no crash, no leak (3.3s)
+  ✓  61 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › in-transit: another resource's ciphertext (AAD swap, ADR-010 §4) → generic error, no trace, no crash, no leak (3.6s)
+  ✓  62 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › in-transit: ciphertext not base64 → generic error, no trace, no crash, no leak (3.4s)
+  ✓  63 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › in-transit: IV of the wrong size → generic error, no trace, no crash, no leak (3.5s)
+  ✓  64 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › in-transit: empty ciphertext → generic error, no trace, no crash, no leak (3.2s)
+  ✓  65 [web-firefox] › tests/e2e/web/security-tamper.spec.ts:267:9 › tampered ciphertext › in-transit: secret fields missing or null → generic error, no trace, no crash, no leak (3.3s)
+  ✘  66 [web-firefox] › tests/e2e/web/security-xss.spec.ts:143:7 › XSS in resource fields › positive control: a payload parsed as HTML is detected (marker, handler, execution) (5.5s)
+  ✓  67 [web-firefox] › tests/e2e/web/security-xss.spec.ts:164:7 › XSS in resource fields › payloads typed into the form are stored and rendered as text, never executed (6.5s)
+  ✓  68 [web-firefox] › tests/e2e/web/security-xss.spec.ts:238:7 › XSS in resource fields › payloads stored through the API (another client) render as text in every screen (3.4s)
+  ✓  69 [web-firefox] › tests/e2e/web/session-expiry.spec.ts:25:5 › idle past the auto-lock timeout → next request ends the session → unlock restores the vault (4.1s)
+  ✘  70 [web-firefox] › tests/e2e/web/session-expiry.spec.ts:72:5 › the auto-lock warning banner appears in the last minute of the session (7.5s)
+  ✓  71 [web-firefox] › tests/e2e/web/tags.spec.ts:18:5 › tag create → assign (Tags screen) (3.0s)
+  ✓  72 [web-firefox] › tests/e2e/web/tags.spec.ts:55:5 › the Tags screen shows a tag right after it is assigned (2.8s)
+  ✓  73 [web-firefox] › tests/e2e/web/tags.spec.ts:73:5 › adding a second tag keeps the first one (2.9s)
+  ✓  74 [web-firefox] › tests/e2e/web/tags.spec.ts:106:5 › the vault list shows the tags of a resource (2.5s)
+  -  75 [web-firefox] › tests/e2e/web/tags.spec.ts:118:6 › filter the vault by tag (t_f584f2cc)
+  ✓  76 [web-firefox] › tests/e2e/web/vault.spec.ts:17:5 › register → unlock → search → reveal → lock → unlock → reveal (5.4s)
+
+
+  1) [web-chromium] › tests/e2e/web/security-xss.spec.ts:143:7 › XSS in resource fields › positive control: a payload parsed as HTML is detected (marker, handler, execution) 
+
+    Error: the img onerror / svg onload payload executes
+
+    the img onerror / svg onload payload executes
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      153 |       document.body.appendChild(sink);
+      154 |     }, p);
+    > 155 |     await expect.poll(() => obs.xssHits.length, { message: 'the img onerror / svg onload payload executes' }).toBeGreaterThan(0);
+          |                                                                                                               ^
+      156 |     const scan = await xssScan(page);
+      157 |     expect(scan.markerElements.length, 'parsed payload tags are found by their marker').toBeGreaterThanOrEqual(3);
+      158 |     expect(scan.handlerAttributes.length, 'injected on* attributes are found').toBeGreaterThanOrEqual(2);
+        at <repo>/tests/e2e/web/security-xss.spec.ts:155:111
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/security-xss-XSS-in-resour-95bd2-d-marker-handler-execution--web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/security-xss-XSS-in-resour-95bd2-d-marker-handler-execution--web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/security-xss-XSS-in-resour-95bd2-d-marker-handler-execution--web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-xss-XSS-in-resour-95bd2-d-marker-handler-execution--web-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-xss-XSS-in-resour-95bd2-d-marker-handler-execution--web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [web-firefox] › tests/e2e/web/security-xss.spec.ts:143:7 › XSS in resource fields › positive control: a payload parsed as HTML is detected (marker, handler, execution) 
+
+    Error: the img onerror / svg onload payload executes
+
+    the img onerror / svg onload payload executes
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      153 |       document.body.appendChild(sink);
+      154 |     }, p);
+    > 155 |     await expect.poll(() => obs.xssHits.length, { message: 'the img onerror / svg onload payload executes' }).toBeGreaterThan(0);
+          |                                                                                                               ^
+      156 |     const scan = await xssScan(page);
+      157 |     expect(scan.markerElements.length, 'parsed payload tags are found by their marker').toBeGreaterThanOrEqual(3);
+      158 |     expect(scan.handlerAttributes.length, 'injected on* attributes are found').toBeGreaterThanOrEqual(2);
+        at <repo>/tests/e2e/web/security-xss.spec.ts:155:111
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/security-xss-XSS-in-resour-95bd2-d-marker-handler-execution--web-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/security-xss-XSS-in-resour-95bd2-d-marker-handler-execution--web-firefox/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/security-xss-XSS-in-resour-95bd2-d-marker-handler-execution--web-firefox/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-xss-XSS-in-resour-95bd2-d-marker-handler-execution--web-firefox/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/security-xss-XSS-in-resour-95bd2-d-marker-handler-execution--web-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [web-chromium] › tests/e2e/web/security-xss.spec.ts:143:7 › XSS in resource fields › positive control: a payload parsed as HTML is detected (marker, handler, execution) 
+    [web-firefox] › tests/e2e/web/security-xss.spec.ts:143:7 › XSS in resource fields › positive control: a payload parsed as HTML is detected (marker, handler, execution) 
+  2 skipped
+  72 passed (4.3m)

@@ -1,0 +1,8 @@
+   ✓ changeMasterPassword — failures (AC3) > a reply lost AFTER the server committed the change is an UNKNOWN outcome; the change did happen  1986ms
+   ✓ changeMasterPassword — failures (AC3) > a 504 after the request was sent is an UNKNOWN outcome (a proxy can answer after a commit)  1334ms
+
+ Test Files  56 passed (56)
+      Tests  777 passed (777)
+   Start at  16:58:43
+   Duration  72.52s (transform 2.19s, setup 9.90s, collect 12.44s, tests 117.92s, environment 34.07s, prepare 8.00s)
+

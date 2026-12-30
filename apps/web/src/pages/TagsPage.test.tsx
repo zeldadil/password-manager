@@ -155,10 +155,16 @@ function statefulServer(
       return Promise.resolve(envelope('PatchResource', { data: { ...row } }))
     }
     if (url.startsWith('/api/v1/resources') && method === 'GET') {
+      // Paginated like the real API: limit/offset, per_page default 20, max 100.
+      const params = new URL(url, 'http://app.example.test').searchParams
+      const page = Math.max(1, Number(params.get('page') ?? '1'))
+      const perPage = Math.min(100, Math.max(1, Number(params.get('per_page') ?? '20')))
       return Promise.resolve(
         envelope('ListResources', {
-          data: resources.map((r) => ({ ...r, tagIds: [...r.tagIds] })),
-          pagination: { page: 1, perPage: 20 },
+          data: resources
+            .slice((page - 1) * perPage, page * perPage)
+            .map((r) => ({ ...r, tagIds: [...r.tagIds] })),
+          pagination: { page, perPage },
         }),
       )
     }
@@ -342,6 +348,19 @@ describe('TagsPage — resource tag assignment', () => {
     expect(screen.getByText('Work')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: /internal/i }))
     expect(screen.getByText('No tags assigned')).toBeTruthy()
+  })
+
+  it('lists resources beyond the first API page (t_fc019d5c)', async () => {
+    const many = Array.from({ length: 120 }, (_, i) => ({
+      id: `r${i + 1}`,
+      name: `Account ${String(i + 1).padStart(3, '0')}`,
+      tagIds: [],
+    }))
+    await openTagsScreen(statefulServer([{ id: 't1', name: 'Work' }], many).stub)
+
+    // Row 120 sits on API page 2 of 100 (page 7 of the API default 20).
+    expect(await screen.findByText('Account 120')).toBeTruthy()
+    expect(screen.getByText('Account 001')).toBeTruthy()
   })
 
   it('expands a resource to show tag assignment controls', async () => {

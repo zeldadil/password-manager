@@ -18,6 +18,8 @@
   },
   "include": [
     "vite.config.ts",
+    "csp.ts",
+    "csp.test.ts",
     "dev-proxy.ts",
     "dev-proxy.test.ts",
     "vitest.config.ts",

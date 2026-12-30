@@ -228,21 +228,32 @@ export interface Mutation {
  * M-contrast: the app's own text token is set to a colour close to the page
  * background — real elements styled by the real stylesheet must then fail
  * `color-contrast` (≈1.4:1 in dark mode, ≈1.5:1 in light mode).
+ *
+ * The rule is added as a constructed stylesheet (`adoptedStyleSheets`, CSSOM),
+ * not an inline `<style>` element: the served CSP (`style-src 'self'`, SEC-001
+ * V3, t_8e08359a) blocks inline `<style>`, which would make the mutation a no-op.
  */
 export const contrastMutation: Mutation = {
   name: 'theme token --foreground set near the background',
   rule: 'color-contrast',
   apply: async (page) => {
     await page.evaluate(() => {
-      const style = document.createElement('style');
-      style.id = 'qa-mutation-contrast';
-      style.textContent =
-        ":root { --foreground: #30363d !important; } :root[data-theme='light'] { --foreground: #e6e8eb !important; }";
-      document.head.append(style);
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(
+        ":root { --foreground: #30363d !important; } :root[data-theme='light'] { --foreground: #e6e8eb !important; }",
+      );
+      (window as unknown as { __qaMutationContrast?: CSSStyleSheet }).__qaMutationContrast = sheet;
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     });
   },
   undo: async (page) => {
-    await page.evaluate(() => document.getElementById('qa-mutation-contrast')?.remove());
+    await page.evaluate(() => {
+      const w = window as unknown as { __qaMutationContrast?: CSSStyleSheet };
+      const sheet = w.__qaMutationContrast;
+      if (!sheet) return;
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet);
+      delete w.__qaMutationContrast;
+    });
   },
 };
 
