@@ -1,0 +1,242 @@
+# Deployment diagram (pm-v1)
+
+This page shows where the parts of the password manager run, which network zones they sit in, and where TLS starts
+and ends. It covers the browser extension (client), the web app (static files), the backend API (a Node process), the
+database, and external services.
+
+- **Verified against:** `master` at `312fc0c` (2026-12-30), by reading the code listed in [Sources](#sources).
+- **Normative references:** [ADR-008](../../architecture/adr/ADR-008-auth-protocol-pm-v1.md) Part C §11 (client IP
+  behind a reverse proxy, `TRUST_PROXY`), [ADR-002](../../architecture/adr/ADR-002-overall-architecture.md) §3 (the
+  three runtime units), [ADR-005](../../architecture/adr/ADR-005-extension-bridge-protocol.md) §3 and §7 (extension
+  origin and transport, status Proposed, not implemented).
+- **Related pages:** the [component diagram](component-diagram.md) shows what is inside each unit. The
+  [data flow diagram](data-flow-diagram.md) shows what data crosses each boundary.
+
+If this page and an ADR disagree, the ADR wins. If this page and the code disagree, the code is the current state:
+report the gap so the page can be fixed.
+
+## What the repository decides, and what it does not
+
+The repository has **no deployment configuration**: no Dockerfile, no Compose file, no reverse proxy configuration, no
+TLS certificate setup, and no deployment pipeline (the CI only builds and tests). The production topology on this page
+is therefore a **reference topology**. Each part of it is either fixed by code and ADRs, or marked as an open
+question. This page does not choose a proxy product, a host layout or a certificate process. Those are open decisions
+for `architect` (see [Open questions](#open-questions)).
+
+| Fact | Source | State on `master` |
+|---|---|---|
+| The API speaks plain HTTP only. Fastify is created without TLS options, so the API cannot end TLS itself. | `apps/services/api/src/server.ts`, `src/index.ts` | Implemented |
+| The API binds `HOST`:`PORT`, default `127.0.0.1:3000` (loopback only). | `apps/services/api/src/config.ts` | Implemented |
+| The web app calls the API with relative URLs (`/auth/*`, `/api/v1/*`). So in production one origin must serve both the static files and the API paths: a reverse proxy. | `apps/web/dev-proxy.ts` (header comment), `apps/web/src/api/client.ts` | Implemented (client side) |
+| The API serves no static files. The web app build (`vite build`, output `apps/web/dist`) must be served by something else. | `apps/services/api/package.json` (no static plugin), `apps/web/package.json` | Implemented |
+| A reverse proxy in front of the API is the production case. The API trusts `X-Forwarded-For` only from the proxy addresses listed in `TRUST_PROXY`. | ADR-008 C §11 | **Decided, not implemented.** Card `t_61eb3e4a` (backend, todo). Today `trustProxy` is off and `request.ip` is the socket peer. |
+| The database is one SQLite file opened in the API process by `better-sqlite3`. There is no database server and no network hop. | `apps/services/api/src/db.ts` | Implemented |
+| PostgreSQL is the production database target. | PROJECT_BRIEF.md, README.md | **Planned** |
+| The Firefox extension calls the API directly over HTTPS from its background worker. The manifest scaffold asks for the host permission `https://api.example.test/*`. | ADR-002 §3.3, ADR-005 §7, `apps/browser-firefox/manifest.json` | **Planned.** Only the manifest exists. |
+| Secrets come from the environment: `JWT_SECRET` and `PRELOGIN_FAKE_KEY`. Both are required when `NODE_ENV=production`. | `apps/services/api/src/auth/jwt.ts`, `src/auth/prelogin-key.ts`, README.md | Implemented |
+
+## How to read the diagrams
+
+- **Solid** boxes and arrows exist on `master`, or follow directly from code on `master`.
+- **Dashed** boxes and arrows are **planned** (decided in an ADR or a card, code not written yet), or are an **open
+  question** (written as "open" in the label).
+- **Zones** are drawn as outlined groups and named Z1 to Z5 (see [Network zones](#network-zones)).
+- **TLS** is marked with a lock word in the arrow label: "HTTPS" means TLS on that hop, "HTTP" means no TLS.
+- Host names and IP addresses are synthetic (`*.example.test`, RFC 5737 documentation ranges).
+
+## Production reference topology
+
+```mermaid
+flowchart LR
+  subgraph Z1["Z1: user device (untrusted network side)"]
+    tab["Firefox tab<br/>web app (apps/web)<br/>origin https://vault.example.test"]
+    ext["Firefox extension<br/>apps/browser-firefox, MV3<br/>background worker (planned)"]
+  end
+
+  subgraph Z2["Z2: public network (untrusted)"]
+    net(("Internet / LAN"))
+  end
+
+  subgraph HOST["Server host (reference layout: one host)"]
+    subgraph Z3["Z3: edge, the only exposed listener"]
+      rp["Reverse proxy<br/>TLS ENDS HERE (port 443)<br/>serves apps/web/dist as static files<br/>forwards /auth/* and /api/v1/* only<br/>appends client IP to X-Forwarded-For<br/>product and config: open"]
+      cert[["TLS certificate + private key<br/>issuance and renewal: open"]]
+    end
+
+    subgraph Z4["Z4: application, loopback only"]
+      api["Backend API<br/>Node 22 + Fastify 5<br/>HTTP on 127.0.0.1:3000<br/>env: NODE_ENV=production,<br/>JWT_SECRET, PRELOGIN_FAKE_KEY,<br/>TRUST_PROXY (planned)"]
+    end
+
+    subgraph Z5["Z5: data at rest, local disk"]
+      db[("SQLite file<br/>DATABASE_URL<br/>better-sqlite3, in-process")]
+    end
+  end
+
+  pg[("PostgreSQL<br/>production target (planned)<br/>placement and TLS: open")]
+
+  tab -->|"HTTPS: GET / (static files)<br/>POST /auth/*, /api/v1/*"| net
+  ext -.->|"HTTPS: /auth/*, /api/v1/*<br/>own JWT session (planned)"| net
+  ext -.->|"postMessage bridge<br/>in the browser, no network (planned)"| tab
+  net -->|"HTTPS, TCP 443"| rp
+  cert --- rp
+  rp -->|"HTTP, no TLS<br/>loopback 127.0.0.1:3000"| api
+  api -->|"file I/O, no network"| db
+  api -.->|"SQL over the network (planned)"| pg
+
+  classDef planned stroke-dasharray: 5 5
+  classDef tlsend fill:#fff3cd,stroke:#b7950b,color:#000
+  class ext,pg planned
+  class rp tlsend
+```
+
+Why the layout looks like this:
+
+- **TLS has one termination point: the reverse proxy.** The API has no TLS listener, so TLS cannot reach it. The
+  proxy is the only component that holds a certificate and a private key.
+- **The proxy reaches the API over plain HTTP on loopback.** With the API default `HOST=127.0.0.1`, only a process on
+  the same host can connect, so the unencrypted hop never leaves the machine. This is why the reference layout puts
+  the proxy and the API on one host. Running them on two hosts needs `HOST` set to a non-loopback address, and the
+  proxy-to-API hop then crosses a network in clear: that layout is an open question, not a supported one.
+- **The API is never exposed directly in production.** ADR-008 C §11 describes direct exposure (`TRUST_PROXY` unset)
+  as the development case, and asks the API to log a warning when it runs in production without `TRUST_PROXY`.
+- **What TLS protects.** Resource secrets and the wrapped vault key are already AES-256-GCM ciphertext when they leave
+  the browser, so their confidentiality does not depend on TLS. TLS protects `authProof`, the access and refresh
+  tokens, and the plaintext metadata (names, usernames, URIs). See the
+  [data flow diagram](data-flow-diagram.md#encryption-zones).
+
+## TLS termination points
+
+| Hop | Protocol | TLS | Where TLS ends | State |
+|---|---|---|---|---|
+| Browser tab → reverse proxy | HTTPS | Yes | Reverse proxy (Z3) | Reference topology. No proxy config in the repo. |
+| Extension background worker → reverse proxy | HTTPS | Yes | Reverse proxy (Z3), under the API host name of the manifest | **Planned.** Host name: see [Open questions](#open-questions). |
+| Reverse proxy → API | HTTP | **No** | Not applicable: plain HTTP on loopback | Follows from code (no TLS in Fastify, default bind `127.0.0.1`). |
+| API → SQLite | File I/O | Not applicable | No network hop | Implemented |
+| API → PostgreSQL | SQL over TCP | Open | Open | **Planned** |
+| Extension ↔ web app | `postMessage` | Not applicable | Inside the browser, origin-checked (ADR-005 §3) | **Planned** |
+| Development: browser → Vite → API | HTTP | **No** | No TLS anywhere | Implemented (see below) |
+
+## Request path through the reverse proxy
+
+How one request crosses the zones, and how the API should learn the real client address. Steps marked "planned" depend
+on card `t_61eb3e4a` (ADR-008 C §11).
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Browser (Z1)<br/>client 203.0.113.7
+  participant P as Reverse proxy (Z3)<br/>TLS ends here
+  participant A as Backend API (Z4)<br/>127.0.0.1:3000
+  participant D as SQLite file (Z5)
+
+  B->>P: HTTPS POST /auth/prelogin (TLS session with the proxy)
+  Note over P: TLS ends. Path matches /auth/*, so forward.<br/>Static paths are served by the proxy itself.
+  P->>A: HTTP POST /auth/prelogin<br/>X-Forwarded-For: 203.0.113.7<br/>socket peer = 127.0.0.1
+  alt Today (master): trustProxy off
+    Note over A: request.ip = 127.0.0.1 (the proxy).<br/>Every client shares one prelogin bucket (20 per minute).
+  else Planned (t_61eb3e4a): TRUST_PROXY=127.0.0.1
+    Note over A: request.ip = rightmost X-Forwarded-For entry<br/>not in TRUST_PROXY = 203.0.113.7.<br/>Leftmost (client-written) entries are never used.<br/>IPv4-mapped IPv6 is keyed as IPv4, native IPv6 by /64.
+  end
+  A->>D: read salt, kdfParams, verifierSecret
+  D-->>A: row
+  A-->>P: HTTP 200 (JSON)
+  P-->>B: HTTPS 200 (JSON)
+```
+
+The proxy must **add** the address of its TCP peer to `X-Forwarded-For`, not trust or rewrite what the client sent.
+`TRUST_PROXY` must list exactly the proxy's own address as the API sees it (here `127.0.0.1`). ADR-008 C §11 forbids
+the value `true` and hop counts: with them, any client that reaches the API directly could choose its own address.
+
+## Development topology (implemented)
+
+Under `pnpm dev`, the Vite dev server plays the role of the reverse proxy. Nothing uses TLS. Every listener is on
+loopback by default. This is the setup that [the setup guide](../development/setup.md) §7.3 describes.
+
+```mermaid
+flowchart LR
+  subgraph DEV["Developer machine, loopback only"]
+    tab["Firefox tab<br/>http://localhost:5173"]
+    vite["Vite dev server :5173<br/>serves the SPA from source<br/>proxies ^/auth/ and ^/api/v1/<br/>apps/web/dev-proxy.ts"]
+    api["Backend API<br/>HTTP 127.0.0.1:3000<br/>NODE_ENV=development"]
+    db[("SQLite file<br/>./dev.db")]
+  end
+
+  tab -->|"HTTP, no TLS"| vite
+  vite -->|"HTTP, no TLS<br/>API_PROXY_TARGET, else http://HOST:PORT,<br/>else http://127.0.0.1:3000"| api
+  api -->|"file I/O"| db
+```
+
+In development the API accepts a missing `JWT_SECRET` (built-in fallback) and a missing `PRELOGIN_FAKE_KEY` (random
+key per process, with a warning). In production both are required, and the API refuses to start without
+`PRELOGIN_FAKE_KEY`.
+
+## Network zones
+
+| Zone | What runs there | Inbound traffic allowed | Trust |
+|---|---|---|---|
+| Z1: user device | Firefox: the web app tab; the extension (planned). The master password, derived keys and the unwrapped vault key live here, in memory only. | None from the network: the browser starts every connection. | Trusted by the user. Untrusted by the server, which checks every request. |
+| Z2: public network | Internet or LAN between the device and the server | Not applicable | Untrusted. Everything crossing it is HTTPS. |
+| Z3: edge | Reverse proxy, TLS certificate and key, the built static files of the web app | HTTPS on TCP 443 from Z2 only. The only listener exposed beyond the host. | Holds the TLS private key, so a compromise exposes tokens and plaintext metadata in transit, but not resource secrets (already encrypted). |
+| Z4: application | Backend API, one Node process. `JWT_SECRET` and `PRELOGIN_FAKE_KEY` in its environment. | HTTP on `127.0.0.1:3000` from the reverse proxy only (loopback). | Holds no vault key and runs no key derivation (ADR-008 C §8). |
+| Z5: data at rest | SQLite file on the host's local disk (planned: PostgreSQL) | None: the file is opened by the API process. | Nothing secret in plaintext; see the [data flow diagram](data-flow-diagram.md#trust-boundaries). The file is the whole vault store. |
+
+## Runtime units
+
+| Unit | Artifact | How it runs | Listens on | Configuration |
+|---|---|---|---|---|
+| Web app | `apps/web/dist` from `pnpm --filter ./apps/web build` (`tsc -b && vite build`) | Static files served by the reverse proxy. The Argon2id WASM ships as a bundled asset, not from a CDN. | Through the proxy only | None at runtime: relative API URLs. |
+| Backend API | `apps/services/api` | `pnpm --filter @password-manager/api start` (`tsx src/index.ts`). Stops cleanly on `SIGTERM`. Migrations: `pnpm migrate`. No container image exists. | `HOST`:`PORT`, default `127.0.0.1:3000`, HTTP | `NODE_ENV`, `HOST`, `PORT`, `DATABASE_URL`, `AUTO_LOCK_TIMEOUT_MS`, `JWT_SECRET`, `PRELOGIN_FAKE_KEY`; `TRUST_PROXY` planned (`t_61eb3e4a`). Variable names only: never put a value in a file under version control. |
+| Database | SQLite file | Opened by the API with `PRAGMA foreign_keys = ON` | No listener | `DATABASE_URL` (a file path, default `./dev.db`) |
+| Reverse proxy | Not in the repository | Open | TCP 443 (HTTPS) | Open. Must forward only `/auth/*` and `/api/v1/*` to the API, and must append to `X-Forwarded-For`. |
+| Browser extension | `apps/browser-firefox` (manifest only) | Installed in Firefox. Distribution channel: open. | No listener | Web app origin fixed at build time (ADR-005 §3.1); API host permission in the manifest. |
+
+## External services
+
+**None at runtime on `master`.** The API makes no outbound calls: no e-mail, no telemetry, no third-party API. The web
+app loads no script, font or WASM from a third-party host. The only external link in the web app is a plain hyperlink
+to the EFF wordlist page in the password generator, opened only when the user clicks it.
+
+Outside runtime: GitHub hosts the repository and runs CI. It is not part of a deployment. How the extension will be
+distributed (signed add-on or self-distributed file) is not decided.
+
+## Open questions
+
+These gaps came up while drawing the topology. They are architecture or operations decisions, so this page does not
+settle them. They are raised to `architect` on the card.
+
+1. **Reverse proxy and TLS certificates are not specified.** No ADR names the proxy, the certificate source (public CA,
+   internal CA, self-signed for a LAN-only install) or renewal. The page draws only what the code forces: TLS ends
+   before the API, at the proxy.
+2. **Proxy and API on one host or two.** The API defaults to loopback, which makes the single-host layout the only one
+   where the proxy-to-API hop stays off the network. If two hosts must be supported, decide whether that hop needs TLS
+   (the API has no TLS option today) or a private network only.
+3. **The extension's API host name.** The web app uses one origin for the SPA and the API. The extension manifest
+   scaffold asks for `https://api.example.test/*`, a different host, and ADR-005 §7 calls the extension-to-API
+   transport "cross-origin". Decide whether the API gets its own host name on the proxy, or the extension uses the web
+   app origin. A separate host name also raises the question of CORS, which the API does not configure.
+4. **Security headers are not set anywhere.** Neither the API nor any repository file sets HSTS, a
+   Content-Security-Policy for the web app, or other response headers. In the reference topology the proxy would set
+   them, but no document says which.
+5. **PostgreSQL placement.** When the production database moves to PostgreSQL, decide whether it runs on the same host
+   or another, and whether the API-to-database hop uses TLS.
+6. **Production build and process model.** The API `start` script runs TypeScript through `tsx`. The built output does
+   not match `"main"` in `package.json` (known issue, card `t_f8a5c949`). There is no container image or service unit.
+   A deployment guide (the `docs/ops` guide mentioned in decision `t_801ef085`) does not exist yet.
+7. **Backup of the SQLite file.** The file holds every user's wrapped vault key and resource ciphertext. No backup or
+   restore procedure is documented.
+
+## Sources
+
+Code and documents read on `master` at `312fc0c`:
+
+- `apps/services/api/src/server.ts`, `apps/services/api/src/index.ts`, `apps/services/api/src/config.ts`,
+  `apps/services/api/src/db.ts`, `apps/services/api/src/migrate.ts`, `apps/services/api/src/auth/prelogin.ts`,
+  `apps/services/api/src/auth/jwt.ts`, `apps/services/api/package.json`
+- `apps/web/dev-proxy.ts`, `apps/web/vite.config.ts`, `apps/web/index.html`, `apps/web/package.json`,
+  `apps/web/src/api/client.ts`
+- `apps/browser-firefox/manifest.json`
+- `.env.example`, `.github/workflows/ci.yml`, `README.md` (environment variables, prerequisites),
+  `docs/development/setup.md` §7.3 and §7.4
+- ADR-008 Part C §8 and §11, ADR-002 §3, ADR-005 §3 and §7, PROJECT_BRIEF.md (database decision)
+- Kanban: decision `t_801ef085` (ADR-008 C §11, PR #197), implementation card `t_61eb3e4a` (status todo when this page
+  was written)
