@@ -23,9 +23,9 @@ by hand.
 
 ## Local runs (qa host; WebKit cannot launch on it)
 
-- `run-local-disp.log`: draft-#228 branch (listAll spike, 15 samples), `--repeat-each=3`,
+- `run-local-disp.txt`: draft-#228 branch (listAll spike, 15 samples), `--repeat-each=3`,
   web-chromium + web-firefox, 12/12 passed.
-- `run-local-search.log`: the spec as proposed, search only, `--repeat-each=4`, 8/8 passed.
+- `run-local-search.txt`: the spec as proposed, search only, `--repeat-each=4`, 8/8 passed.
 
 Both logs are committed next to this file (synthetic data only: run-unique names, no secret
 is printed). Their digests are also in `dispersion.txt`.
@@ -38,7 +38,7 @@ for pair in 228-run1:163454060952 228-run2:163463446842 228-run3:163472334240 22
             227-run1:163454000652 227-run2:163463414669 227-run3:163472264435 227-run4:163484542697; do
   gh api "repos/zeldadil/password-manager/actions/jobs/${pair#*:}/logs" > "ci-${pair%%:*}.log"
 done
-cd - && cp tests/evidence/t_c02b7770/run-local-*.log /tmp/qa-perf/
+cd - && cp tests/evidence/t_c02b7770/run-local-*.txt /tmp/qa-perf/
 bash tests/evidence/t_c02b7770/regen-dispersion.sh /tmp/qa-perf
 git diff --exit-code tests/evidence/t_c02b7770/dispersion.txt   # identical while GitHub serves the same logs
 ```

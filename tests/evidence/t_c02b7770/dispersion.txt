@@ -9,8 +9,8 @@ b66a23ce9f07beda82dcccbc1c9290d2edb24ccc6371a32a006a03ae42771ed6  ci-228-run1.lo
 52a9b383bf65b119b1d0809f3dc2e7afa607f3b9a3ea28aba30f341b4021d7e0  ci-228-run2.log
 1527f6e3001875b04e19b14f84d0688d025b8b8f18332a7bbc4d62648eb569b9  ci-228-run3.log
 6005afd5ed9a7b8dff958f74d9da3ac9afbb686de7d2a9f4495513b3f99aa3b2  ci-228-run4.log
-0ec251b445dc6972c7b57302cf76d2889cc705f7c674c23bfb8e6acfaa6cd9bd  run-local-disp.log
-c9bfddfb33c7d1b625918ea2e2ea4a896e9134e926a030a195ba3a5cd6380bac  run-local-search.log
+0ec251b445dc6972c7b57302cf76d2889cc705f7c674c23bfb8e6acfaa6cd9bd  run-local-disp.txt
+c9bfddfb33c7d1b625918ea2e2ea4a896e9134e926a030a195ba3a5cd6380bac  run-local-search.txt
 
 ## CI, draft PR #228 (listAll spike, 15 samples/engine/run) — vault load, runs 1-4
 runs(lines)=24
