@@ -15,6 +15,8 @@ export interface SidebarProps {
   onRenameFolderConfirm?: (folderId: string, newName: string) => void
   /** Called when user requests deleting a folder. */
   onDeleteFolder?: (folderId: string) => void
+  /** Why the last folder action failed (announced under the tree), or null. */
+  folderError?: string | null
 }
 
 export default function Sidebar({
@@ -26,6 +28,7 @@ export default function Sidebar({
   onAddSubfolder,
   onRenameFolderConfirm,
   onDeleteFolder,
+  folderError,
 }: SidebarProps) {
   return (
     <aside className="app-sidebar" aria-label="Vault navigation">
@@ -42,6 +45,11 @@ export default function Sidebar({
           onRenameConfirm={onRenameFolderConfirm}
           onDelete={onDeleteFolder}
         />
+        {folderError ? (
+          <p className="app-sidebar__error" role="alert">
+            {folderError}
+          </p>
+        ) : null}
       </nav>
 
       <nav className="app-sidebar__section" aria-labelledby="app-sidebar__tags-heading">

@@ -289,7 +289,8 @@ export default function FolderTree({
 
   const handleAddSubfolder = useCallback(() => {
     if (!contextMenu) return
-    setCreateDialog({ parentId: contextMenu.folder.parentId })
+    // "Create subfolder": the new folder goes UNDER the right-clicked one.
+    setCreateDialog({ parentId: contextMenu.folder.id })
     setCreateName('New folder')
     setContextMenu(null)
   }, [contextMenu])

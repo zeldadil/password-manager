@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   listFolders,
+  folderPaths,
   createFolder,
   updateFolder,
   deleteFolder,
@@ -107,6 +108,34 @@ describe('folders.ts — toFolderNode', () => {
   })
 })
 
+describe('folders.ts — folderPaths', () => {
+  it('labels each folder with its tree path, sorted by path', () => {
+    const list = [
+      sampleFolder({ id: 'w', name: 'Work', parentId: null }),
+      sampleFolder({ id: 'i', name: 'Infra', parentId: 'w' }),
+      sampleFolder({ id: 'h', name: 'Home', parentId: null }),
+    ]
+    expect(folderPaths(list)).toEqual([
+      { id: 'h', label: 'Home' },
+      { id: 'w', label: 'Work' },
+      { id: 'i', label: 'Work / Infra' },
+    ])
+  })
+
+  it('negative: a parent cycle or a missing parent ends the path instead of looping', () => {
+    const list = [
+      sampleFolder({ id: 'a', name: 'A', parentId: 'b' }),
+      sampleFolder({ id: 'b', name: 'B', parentId: 'a' }),
+      sampleFolder({ id: 'o', name: 'Orphan', parentId: 'gone' }),
+    ]
+    expect(folderPaths(list)).toEqual([
+      { id: 'b', label: 'A / B' },
+      { id: 'a', label: 'B / A' },
+      { id: 'o', label: 'Orphan' },
+    ])
+  })
+})
+
 describe('folders.ts — listFolders', () => {
   it('fetches /folders and returns the unwrapped body', async () => {
     const client = buildClient(
@@ -121,6 +150,32 @@ describe('folders.ts — listFolders', () => {
     expect(result).toHaveLength(2)
     expect(result[0].name).toBe('Work')
     expect(result[1].name).toBe('Personal')
+  })
+
+  // t_37fc5ece: the real GET /folders answers `{ data, pagination }`, 20 per
+  // page by default — the folder screens need every folder, not page one.
+  it('reads the paginated `{ data, pagination }` body, every page at the maximum size', async () => {
+    const urls: string[] = []
+    const page1 = Array.from({ length: 100 }, (_, i) =>
+      sampleFolder({ id: `folder-${i}`, name: `F${i}` }),
+    )
+    const page2 = [sampleFolder({ id: 'folder-last', name: 'Last' })]
+    const client = buildClient(
+      makeFetch((url) => {
+        urls.push(String(url))
+        const page = new URL(String(url)).searchParams.get('page')
+        return jsonResponse(
+          envelope({ data: page === '1' ? page1 : page2, pagination: { page, perPage: 100 } }),
+        )
+      }),
+    )
+    const result = await listFolders(client)
+    expect(result).toHaveLength(101)
+    expect(result[100].name).toBe('Last')
+    expect(urls).toEqual([
+      `${BASE_URL}/folders?page=1&per_page=100`,
+      `${BASE_URL}/folders?page=2&per_page=100`,
+    ])
   })
 
   it('propagates a backend error as ApiError', async () => {

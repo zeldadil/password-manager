@@ -71,7 +71,9 @@ describe('VaultPage — resource detail modal', () => {
     const fetchStub = vi.fn(async (input: string) =>
       input.startsWith('/api/v1/resources/')
         ? ok(resource)
-        : ok({ data: [resource], pagination: { page: 1, perPage: 20 } }),
+        : input.startsWith('/api/v1/folders')
+          ? ok({ data: [], pagination: { page: 1, perPage: 100 } }) // sidebar tree (t_37fc5ece)
+          : ok({ data: [resource], pagination: { page: 1, perPage: 20 } }),
     )
     vi.stubGlobal('fetch', fetchStub)
 
@@ -98,7 +100,10 @@ describe('VaultPage — resource detail modal', () => {
 
     await user.click(within(dialog).getByRole('button', { name: 'Reveal password' }))
     expect(await within(dialog).findByText(PLAIN_PW)).toBeInTheDocument()
-    expect(fetchStub.mock.calls.map((c) => c[0])).toEqual([
+    // The vault's own requests (the sidebar's folder read is not in scope here).
+    expect(
+      fetchStub.mock.calls.map((c) => c[0]).filter((url) => !url.startsWith('/api/v1/folders')),
+    ).toEqual([
       '/api/v1/resources?page=1&per_page=100',
       `/api/v1/resources/${RESOURCE_ID}`,
       `/api/v1/resources/${RESOURCE_ID}`,
