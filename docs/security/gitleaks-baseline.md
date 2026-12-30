@@ -469,6 +469,43 @@ f38587f42f32319f965d80b4040a4f406b731014:tests/evidence/t_cb30e3ef/evidence-run.
 
 </details>
 
+### G8 — E2E seeding client: property names and function calls, no literal value (11 fingerprints)
+
+`t_6adb0178` (PR #202). The first commit of the E2E web harness
+(`d1ab859`) matched the repo's `generic-api-key` rule on source expressions
+only, never on a value: a `token` option set to the seeding session's access
+token property (9 lines), an `accessToken` field copied from the unlock
+response (1 line), a doc comment where the word "secret" was followed by a
+colon and prose (1 line), and the `masterPassword` field set to a call of the
+synthetic factory in `tests/fixtures/crypto.ts` (1 line). They are property
+accesses, a function call and prose (the lines are paraphrased here on purpose:
+quoting them verbatim would match the rule again). The next commit of the same
+PR renames the option and rewrites the lines, so no later commit carries the
+pattern. These commit-scoped fingerprints cover the first commit only.
+
+| rule | file | fingerprints |
+|---|---|---|
+| `generic-api-key` | `tests/e2e/web/support/api.ts` | 10 |
+| `generic-api-key` | `tests/e2e/web/support/synthetic.ts` | 1 |
+
+<details><summary>fingerprints</summary>
+
+```text
+d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/synthetic.ts:generic-api-key:35
+d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-api-key:172
+d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-api-key:229
+d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-api-key:237
+d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-api-key:262
+d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-api-key:276
+d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-api-key:289
+d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-api-key:306
+d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-api-key:320
+d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-api-key:328
+d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-api-key:338
+```
+
+</details>
+
 ## Maintenance
 
 * **A new finding on a PR or push** (`secret-scan` red): if it is a real
