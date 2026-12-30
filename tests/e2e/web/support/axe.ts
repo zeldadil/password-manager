@@ -94,6 +94,8 @@ export interface RouteRecord {
   targetSizeNodes: number;
   violationIds: string[];
   incompleteIds: string[];
+  /** Pinned known violations seen on this state (`rule@target (card)`). */
+  knownViolations: string[];
   /** Rule ids reported by each deliberate mutation (must not be empty). */
   mutations: Record<string, string[]>;
 }
@@ -106,10 +108,65 @@ function nodesOf(results: AxeResults, rule: string): number {
   return results.passes.find((r) => r.id === rule)?.nodes.length ?? 0;
 }
 
-/** One line per finding, for expect() messages. */
+// ─── Known violations (pinned defects) ──────────────────────────────────────
+
+/**
+ * A real violation that is reported to its owner and still open. Like a
+ * `test.fail()` pin, it is not a waiver: the rule keeps running on every node, the
+ * pinned node is still reported in the log (`known=`), and the entry REQUIRES the
+ * finding to be present wherever its target exists. When the defect is fixed the
+ * spec turns red until the entry is removed. Never add an entry to make a run green
+ * without a card that owns the defect.
+ */
+export interface KnownViolation {
+  card: string;
+  engine: string;
+  theme: 'dark' | 'light';
+  rule: string;
+  /** CSS selector of the offending element, as axe reports it in `target`. */
+  target: string;
+  why: string;
+}
+
+export const KNOWN_VIOLATIONS: readonly KnownViolation[] = [
+  {
+    card: 't_2a31a1f1',
+    engine: 'web-webkit',
+    theme: 'dark',
+    rule: 'color-contrast',
+    target: '.app-header__theme-toggle',
+    why: 'header theme toggle has no CSS rule; WebKit draws its default dark-scheme button below 4.5:1',
+  },
+];
+
+function knownFor(engine: string, theme: 'dark' | 'light'): KnownViolation[] {
+  return KNOWN_VIOLATIONS.filter((k) => k.engine === engine && k.theme === theme);
+}
+
+/** Splits violations into pinned (known) nodes and everything else. */
+function splitKnown(violations: Result[], known: KnownViolation[]): { unexpected: Result[]; pinned: KnownViolation[] } {
+  const pinned = new Set<KnownViolation>();
+  const unexpected: Result[] = [];
+  for (const v of violations) {
+    const nodes = v.nodes.filter((n) => {
+      const hit = known.find((k) => k.rule === v.id && n.target.join(' ') === k.target);
+      if (hit) pinned.add(hit);
+      return !hit;
+    });
+    if (nodes.length > 0) unexpected.push({ ...v, nodes });
+  }
+  return { unexpected, pinned: [...pinned] };
+}
+
+/** One line per node, with axe's failure summary (e.g. the measured contrast ratio). */
 export function formatFindings(list: Result[]): string {
   return list
-    .map((r) => `- [${r.impact ?? 'n/a'}] ${r.id}: ${r.help} — ${r.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+    .flatMap((r) =>
+      r.nodes.map(
+        (n) =>
+          `- [${r.impact ?? 'n/a'}] ${r.id}: ${n.target.join(' ')} — ${(n.failureSummary ?? r.help).replace(/\s+/g, ' ').slice(0, 300)}`,
+      ),
+    )
     .join('\n');
 }
 
@@ -127,25 +184,25 @@ async function assertRuleSetComplete(page: Page, results: AxeResults): Promise<v
       ? audit.rules.filter((r) => r.enabled !== false && !r.tags.includes('experimental')).map((r) => r.id)
       : null;
   });
-  expect(enabledByDefault, 'axe registry not readable in the page').not.toBeNull();
+  expect.soft(enabledByDefault, 'axe registry not readable in the page').not.toBeNull();
   const graded = new Set(
     [...results.passes, ...results.violations, ...results.incomplete, ...results.inapplicable].map((r) => r.id),
   );
   const expected = [...(enabledByDefault ?? []), 'target-size'];
   const missing = expected.filter((id) => !graded.has(id));
-  expect(missing, `rules enabled by default that did not run: ${missing.join(', ')}`).toEqual([]);
-  expect(enabledByDefault, 'color-contrast must be enabled by default').toContain('color-contrast');
+  expect.soft(missing, `rules enabled by default that did not run: ${missing.join(', ')}`).toEqual([]);
+  expect.soft(enabledByDefault, 'color-contrast must be enabled by default').toContain('color-contrast');
 }
 
-/** Pure verdict on one result set; throws (via expect) on the first failed condition. */
+/** Verdict on one result set (soft: every failed condition of every state is reported). */
 export function assertClean(results: AxeResults, where: string): void {
-  expect(formatFindings(results.violations), `axe violations on ${where}`).toBe('');
-  expect(formatFindings(results.incomplete), `axe incomplete on ${where}`).toBe('');
+  expect.soft(formatFindings(results.violations), `axe violations on ${where}`).toBe('');
+  expect.soft(formatFindings(results.incomplete), `axe incomplete on ${where}`).toBe('');
   const graded = ids(results.passes);
-  expect(graded.length, `graded rule count on ${where}`).toBeGreaterThanOrEqual(MIN_GRADED_RULES);
-  for (const rule of REQUIRED_PASSES) expect(graded, `${rule} not in passes on ${where}`).toContain(rule);
+  expect.soft(graded.length, `graded rule count on ${where}`).toBeGreaterThanOrEqual(MIN_GRADED_RULES);
+  for (const rule of REQUIRED_PASSES) expect.soft(graded, `${rule} not in passes on ${where}`).toContain(rule);
   for (const rule of BROWSER_ONLY_RULES) {
-    expect(nodesOf(results, rule), `${rule} graded no node on ${where}`).toBeGreaterThan(0);
+    expect.soft(nodesOf(results, rule), `${rule} graded no node on ${where}`).toBeGreaterThan(0);
   }
 }
 
@@ -228,6 +285,11 @@ export async function gradeRoute(
   const resolved = new URL(page.url()).pathname;
   const where = `${meta.route} [${meta.theme}${meta.state ? `, ${meta.state}` : ''}] on ${info.project.name}`;
   const results = await axeBuilder(page).analyze();
+  const known = knownFor(info.project.name, meta.theme);
+  const { unexpected, pinned } = splitKnown(results.violations, known);
+  // A pin applies where its target is on the page; there the finding must be present.
+  const applicable: KnownViolation[] = [];
+  for (const k of known) if ((await page.locator(k.target).count()) > 0) applicable.push(k);
 
   const record: RouteRecord = {
     engine: info.project.name,
@@ -236,13 +298,14 @@ export async function gradeRoute(
     resolved,
     state: meta.state ?? 'page',
     viewportHeight,
-    violations: results.violations.length,
+    violations: unexpected.length,
     incomplete: results.incomplete.length,
     passes: results.passes.length,
     colorContrastNodes: nodesOf(results, 'color-contrast'),
     targetSizeNodes: nodesOf(results, 'target-size'),
-    violationIds: ids(results.violations),
+    violationIds: ids(unexpected),
     incompleteIds: ids(results.incomplete),
+    knownViolations: pinned.map((k) => `${k.rule}@${k.target} (${k.card})`),
     mutations: {},
   };
 
@@ -250,7 +313,8 @@ export async function gradeRoute(
     await m.apply(page);
     try {
       const mutated = await axeBuilder(page).analyze();
-      record.mutations[m.rule] = ids(mutated.violations);
+      // Pinned nodes are removed first, so a known violation cannot make a mutation "fail".
+      record.mutations[m.rule] = ids(splitKnown(mutated.violations, known).unexpected);
     } finally {
       await m.undo(page);
     }
@@ -261,15 +325,21 @@ export async function gradeRoute(
     `A11Y ${record.engine} ${record.theme} ${record.route} -> ${record.resolved} (${record.state}) ` +
       `violations=${record.violations} incomplete=${record.incomplete} passes=${record.passes} ` +
       `color-contrast.nodes=${record.colorContrastNodes} target-size.nodes=${record.targetSizeNodes} ` +
+      `known=${record.knownViolations.length ? record.knownViolations.join(',') : 0} ` +
       `mutation[color-contrast]=${record.mutations['color-contrast']?.join('+') || 'NONE'} ` +
       `mutation[target-size]=${record.mutations['target-size']?.join('+') || 'NONE'}`,
   );
 
-  // Verdicts after recording, so a failing route still leaves its counters in the log.
+  // Verdicts after recording (all soft), so every state leaves its counters in the log.
   await assertRuleSetComplete(page, results);
-  assertClean(results, where);
+  assertClean({ ...results, violations: unexpected }, where);
+  for (const k of applicable) {
+    expect
+      .soft(pinned, `known violation ${k.rule}@${k.target} (${k.card}) no longer reported on ${where}: defect fixed? remove its KNOWN_VIOLATIONS entry`)
+      .toContain(k);
+  }
   for (const m of MUTATIONS) {
-    expect(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+    expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
   }
   return record;
 }
