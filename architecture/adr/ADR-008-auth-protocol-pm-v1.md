@@ -75,9 +75,10 @@ false positive on the word "secret" followed by a separator.
     up by one `identifier` that may be an email or a username, so the two namespaces must never overlap. A username
     must not contain `@`; registration rejects one with 400 on `/username`. Email and username are trimmed before
     validation and storage, and both are stored in lowercase, as the username already is today. The lookup is
-    unchanged: A §3.1.1 trims and lowercases the whole identifier, so it finds what registration stored. An email longer than 254 characters is rejected with 400 on `/email`. `vaultKeyEncrypted` is exactly
-    32 bytes after decoding, the size of the random vault key (A §2.1). Existing development accounts that break
-    these rules are test data and are not migrated.
+    unchanged: A §3.1.1 trims and lowercases the whole identifier, so it finds what registration stored. An email
+    longer than 254 characters is rejected with 400 on `/email`. `vaultKeyEncrypted` is exactly 32 bytes after
+    decoding, the size of the random vault key (A §2.1). Existing development accounts that break these rules are
+    test data and are not migrated.
 
 ## Part A — Unified protocol: registration, two-step unlock, storage, leak statement, rate limiting
 
