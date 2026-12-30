@@ -1,0 +1,53 @@
+=== dev TRUST_PROXY=true -> exit 1
+[api] startup refused: TRUST_PROXY must not be 'true': that would trust X-Forwarded-For from any client. List the IP addresses or CIDR ranges of the reverse proxies instead
+=== prod TRUST_PROXY=true -> exit 1
+[api] startup refused: TRUST_PROXY must not be 'true': that would trust X-Forwarded-For from any client. List the IP addresses or CIDR ranges of the reverse proxies instead
+=== dev TRUST_PROXY=1 -> exit 1
+[api] startup refused: TRUST_PROXY must not be a hop count ('1'): a client that reaches the API directly could forge its address. List the IP addresses or CIDR ranges of the reverse proxies instead
+=== prod TRUST_PROXY=1 -> exit 1
+[api] startup refused: TRUST_PROXY must not be a hop count ('1'): a client that reaches the API directly could forge its address. List the IP addresses or CIDR ranges of the reverse proxies instead
+=== dev TRUST_PROXY=2 -> exit 1
+[api] startup refused: TRUST_PROXY must not be a hop count ('2'): a client that reaches the API directly could forge its address. List the IP addresses or CIDR ranges of the reverse proxies instead
+=== prod TRUST_PROXY=2 -> exit 1
+[api] startup refused: TRUST_PROXY must not be a hop count ('2'): a client that reaches the API directly could forge its address. List the IP addresses or CIDR ranges of the reverse proxies instead
+=== dev TRUST_PROXY=loopback -> exit 1
+[api] startup refused: TRUST_PROXY contains an invalid entry ('loopback'): expected an IP address or a CIDR range (address/prefix)
+=== prod TRUST_PROXY=loopback -> exit 1
+[api] startup refused: TRUST_PROXY contains an invalid entry ('loopback'): expected an IP address or a CIDR range (address/prefix)
+=== dev TRUST_PROXY=10.0.0.0/255.0.0.0 -> exit 1
+[api] startup refused: TRUST_PROXY contains an invalid entry ('10.0.0.0/255.0.0.0'): expected an IP address or a CIDR range (address/prefix)
+=== prod TRUST_PROXY=10.0.0.0/255.0.0.0 -> exit 1
+[api] startup refused: TRUST_PROXY contains an invalid entry ('10.0.0.0/255.0.0.0'): expected an IP address or a CIDR range (address/prefix)
+=== dev TRUST_PROXY=127.0.0.1, -> exit 1
+[api] startup refused: TRUST_PROXY contains an empty entry: use a comma-separated list of IP addresses or CIDR ranges
+=== prod TRUST_PROXY=127.0.0.1, -> exit 1
+[api] startup refused: TRUST_PROXY contains an empty entry: use a comma-separated list of IP addresses or CIDR ranges
+=== dev TRUST_PROXY=127.0.0.1,,10.0.0.1 -> exit 1
+[api] startup refused: TRUST_PROXY contains an empty entry: use a comma-separated list of IP addresses or CIDR ranges
+=== prod TRUST_PROXY=127.0.0.1,,10.0.0.1 -> exit 1
+[api] startup refused: TRUST_PROXY contains an empty entry: use a comma-separated list of IP addresses or CIDR ranges
+=== dev TRUST_PROXY=proxy.example.test -> exit 1
+[api] startup refused: TRUST_PROXY contains an invalid entry ('proxy.example.test'): expected an IP address or a CIDR range (address/prefix)
+=== prod TRUST_PROXY=proxy.example.test -> exit 1
+[api] startup refused: TRUST_PROXY contains an invalid entry ('proxy.example.test'): expected an IP address or a CIDR range (address/prefix)
+=== dev TRUST_PROXY=10.0.0.0/33 -> exit 1
+[api] startup refused: TRUST_PROXY contains an invalid entry ('10.0.0.0/33'): expected an IP address or a CIDR range (address/prefix)
+=== prod TRUST_PROXY=10.0.0.0/33 -> exit 1
+[api] startup refused: TRUST_PROXY contains an invalid entry ('10.0.0.0/33'): expected an IP address or a CIDR range (address/prefix)
+=== test TRUST_PROXY=true -> exit 1
+[api] startup refused: TRUST_PROXY must not be 'true': that would trust X-Forwarded-For from any client. List the IP addresses or CIDR ranges of the reverse proxies instead
+=== prod unset (124 = timeout, i.e. still running) -> exit 124
+[api] warning: TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP prelogin rate-limit bucket
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3999 (production)
+[api] SIGTERM received — closing server
+=== prod empty -> exit 124
+[api] warning: TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP prelogin rate-limit bucket
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3999 (production)
+[api] SIGTERM received — closing server
+=== prod valid list -> exit 124
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3999 (production)
+[api] SIGTERM received — closing server
+=== dev unset -> exit 124
+{"level":40,"time":1798635326350,"pid":440065,"hostname":"ai-server","msg":"PRELOGIN_FAKE_KEY is not set: using a random per-process key (allowed outside production only)"}
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3999 (development)
+[api] SIGTERM received — closing server
