@@ -63,16 +63,19 @@ false positive on the word "secret" followed by a separator.
     keys on the real client address, not on the socket peer. The API reads an optional setting `TRUST_PROXY`:
     a comma-separated list of the IP addresses or CIDR ranges of the reverse proxies in front of it. Unset or empty
     means no proxy is trusted and `X-Forwarded-For` is ignored (direct exposure, development). Otherwise the list
-    is passed to Fastify `trustProxy`, so `request.ip` is the first address not owned by a listed proxy. The value
-    `true` and hop counts are not accepted: they would let any client that reaches the API directly pick its own
-    address with a forged header. IPv6 clients are keyed by their /64 prefix, so rotating addresses inside one
-    allocation does not reset the bucket. In production with `TRUST_PROXY` unset, the API logs one warning at
+    is passed to Fastify `trustProxy`, so `request.ip` is the first address not owned by a listed proxy, counted
+    from the right of `X-Forwarded-For` (the nearest hop first); the leftmost entries are client-controlled and are
+    never used. The value `true` and hop counts are not accepted: they would let any client that reaches the API
+    directly pick its own address with a forged header. Bucket key: an IPv4-mapped IPv6 address (`::ffff:0:0/96`,
+    which Node reports for IPv4 clients on a dual-stack socket) is first converted to its IPv4 form, and an IPv4
+    address is keyed as is. Only native IPv6 addresses are keyed by their /64 prefix, so rotating addresses inside
+    one allocation does not reset the bucket. In production with `TRUST_PROXY` unset, the API logs one warning at
     startup, because every client behind an untrusted proxy would share one bucket.
 12. **Identifier hygiene at registration (clarifies A §2.1 and A §3.2, decision t_81f9fca6).** A §3.2 looks a user
     up by one `identifier` that may be an email or a username, so the two namespaces must never overlap. A username
     must not contain `@`; registration rejects one with 400 on `/username`. Email and username are trimmed before
-    validation and storage, and the email is stored in lowercase, so the lookup of A §3.2 finds what registration
-    stored. An email longer than 254 characters is rejected with 400 on `/email`. `vaultKeyEncrypted` is exactly
+    validation and storage, and both are stored in lowercase, as the username already is today. The lookup is
+    unchanged: A §3.1.1 trims and lowercases the whole identifier, so it finds what registration stored. An email longer than 254 characters is rejected with 400 on `/email`. `vaultKeyEncrypted` is exactly
     32 bytes after decoding, the size of the random vault key (A §2.1). Existing development accounts that break
     these rules are test data and are not migrated.
 
