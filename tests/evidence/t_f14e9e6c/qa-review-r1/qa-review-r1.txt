@@ -1,0 +1,57 @@
+QA review r1 - t_f14e9e6c / PR #216 (head b61b7f1463087d2ec12cd5bfe6cf24acf8c97142)
+Reviewer: qa, run 2527. Verdict: fail (changes requested).
+
+Tree under test: origin/master a74918444e206b864fc0ddc92146ec394ea5987c + merge of PR head
+= ecc710700b3b7b321f06966e593daa978c852a14 (local merge, clean). node v22.23.5, pnpm 9.12.0.
+
+1. Re-run of the handoff claims (all reproduced)
+- pnpm install --frozen-lockfile: exit 0
+- apps/web vitest src/pages/TagsPage.test.tsx: 17 passed (17)
+- apps/web vitest (full): 53 files / 725 passed
+- pnpm typecheck: exit 0 ; pnpm lint: exit 0
+- CI run 52765905233: event pull_request, headSha b61b7f1..., conclusion success, all 10 jobs success.
+  e2e job 163318435975 log (sha256 1f274250ff36f49321769b48fe77055539c820e4c04910ed24a97398924399cb):
+  129 passed, 3 skipped; tags.spec.ts:55 "shows a tag right after it is assigned" and
+  tags.spec.ts:73 "adding a second tag keeps the first one" passed on web-chromium, web-firefox, web-webkit.
+  unit job 163318427493 log shows src/pages/TagsPage.test.tsx executed (apps/web test:unit).
+
+2. Mutation check of the new unit specs (TagsPage.tsx, one mutant at a time, restored, git status clean)
+- M1 resource query enabled:false (old read-only-cache behaviour): KILLED (3 failed: removes a tag,
+  shows an assigned tag without leaving the screen, adding a tag keeps the tags)
+- M2 tagIds = ids (old replace behaviour): KILLED (adding a tag keeps the tags already on the resource)
+- M3 drop Set dedupe: KILLED (does not send a tag the resource already has twice)
+- M4 queryKey ['tags-screen-resources'] (outside invalidated prefix): KILLED (3 failed)
+- M5 no invalidateQueries after PATCH: KILLED (3 failed)
+- M6 `resources` removed from handleResourceTagAssign deps: SURVIVED (17 passed). Effect only shows when
+  the list changes after the last keystroke - i.e. inside the window of finding 3.
+
+3. DEFECT - "add" still drops existing tags when the second add happens before the refetch lands
+resourceTagsMutation.onSuccess fires invalidateQueries(['resources']) without awaiting it, then clears
+the input. The mutation stops being pending immediately, so the input and Assign button are enabled
+again while `resources` still holds the pre-PATCH tagIds. handleResourceTagAssign builds
+current(stale) + new and PATCHes it; PATCH replaces the whole set.
+Probe (qa-probe-tail.tsx, appended to the PR's own TagsPage.test.tsx, filtered -t QA-PROBE): resource r1
+with no tags; assign "Work"; hold every GET /api/v1/resources issued after the PATCH; type "Personal",
+click Assign; release.
+  (a) PR #216 code:
+    refetch held 300ms after 1st PATCH: input.disabled=false value='' button='Assign'
+    second add sent during the window
+    patches=[{"id":"r1","tagIds":["t1"]},{"id":"r1","tagIds":["t2"]}]
+    server final tagIds=["t2"]          <- "Work" silently dropped
+  (b) spike, reproduction only (onSuccess: async () => { await queryClient.invalidateQueries(...) ...}):
+    refetch held 300ms: input.disabled=true value='Work' button='Assigning...'
+    second add impossible during the window (controls disabled)
+    patches=[{"id":"r1","tagIds":["t1"]},{"id":"r1","tagIds":["t1","t2"]}]
+    server final tagIds=["t1","t2"]
+    full TagsPage suite under the spike: 17 passed (17)
+The same window affects the remove buttons (disabled only on isPending; removeResourceTag filters the
+stale tagIds), so remove right after an add re-sends the pre-add set and drops the just-added tag.
+Window length = one GET /resources round trip; on a slow link that is long enough for a user.
+
+Required: keep the assign/remove controls locked (or compute from fresh data, e.g. the PATCH response
+written into the cache) until the post-PATCH resource list has landed, and add a spec that holds the
+refetch and asserts the second add sends both ids (the probe above is a ready starting point; it must
+go red on b61b7f1). Any approach is fine as long as that spec pins it.
+
+Not blocking, noted: shared key ['resources',''] with VaultPage is safe - both queryFns GET /resources
+and return body.data raw; TagsPage normalises tagIds in useMemo, not in the cache.

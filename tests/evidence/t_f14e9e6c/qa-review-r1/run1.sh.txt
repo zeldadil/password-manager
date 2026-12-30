@@ -1,0 +1,11 @@
+cd /home/sap/.hermes/profiles/qa/cache/scratch/f14/rv1
+echo "node $(node --version) pnpm $(pnpm --version) head $(git rev-parse HEAD)"
+pnpm install --frozen-lockfile > ../install.txt 2>&1; echo "install exit $?"
+cd apps/web
+npx vitest run src/pages/TagsPage.test.tsx > ../../../unit-tags.txt 2>&1; echo "tags unit exit $?"
+tail -6 ../../../unit-tags.txt
+npx vitest run > ../../../unit-web.txt 2>&1; echo "web unit exit $?"
+grep -E "Test Files|Tests " ../../../unit-web.txt
+cd ../..
+pnpm typecheck > ../typecheck.txt 2>&1; echo "typecheck exit $?"
+pnpm lint > ../lint.txt 2>&1; echo "lint exit $?"

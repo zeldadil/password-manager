@@ -1,0 +1,9 @@
+import sys, pathlib
+# usage: mutate.py file old new  (asserts exactly one match)
+p = pathlib.Path(sys.argv[1]); old = sys.argv[2]; new = sys.argv[3]
+s = p.read_text()
+n = s.count(old)
+if n != 1:
+    print(f"SED DID NOT APPLY: {n} matches for {old!r}"); sys.exit(3)
+p.write_text(s.replace(old, new))
+print("applied")

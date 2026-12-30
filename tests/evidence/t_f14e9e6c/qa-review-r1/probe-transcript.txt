@@ -1,0 +1,20 @@
+c81d6fe8178809573b85b2aa23cf5351dc811541d9d7ea5a99c0a3ee7cc48802  /home/sap/.hermes/profiles/qa/cache/scratch/f14/probe-tail.tsx
+=== (a) PR #216 code as merged onto master
+ Test Files  1 passed (1)
+      Tests  1 passed | 17 skipped (18)
+QA-PROBE refetch held 300ms after 1st PATCH: input.disabled=false value='' button='Assign' disabled=true
+QA-PROBE second add sent during the window
+QA-PROBE patches=[{"id":"r1","tagIds":["t1"]},{"id":"r1","tagIds":["t2"]}]
+QA-PROBE server final tagIds=["t2"]
+=== (b) SPIKE (not proposed as patch text, reproduction only): onSuccess returns invalidateQueries promise
+applied
+ Test Files  1 passed (1)
+      Tests  1 passed | 17 skipped (18)
+QA-PROBE refetch held 300ms after 1st PATCH: input.disabled=true value='Work' button='Assigning…' disabled=true
+QA-PROBE second add impossible during the window (controls disabled)
+QA-PROBE patches=[{"id":"r1","tagIds":["t1"]},{"id":"r1","tagIds":["t1","t2"]}]
+QA-PROBE server final tagIds=["t1","t2"]
+=== (b2) spike: full TagsPage suite still green?
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+=== done

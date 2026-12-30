@@ -1,0 +1,45 @@
+#!/bin/bash
+# Mutation + probe harness for t_f14e9e6c review (QA). Run from scratch dir.
+S=/home/sap/.hermes/profiles/qa/cache/scratch/f14
+R=$S/rv1
+F=apps/web/src/pages/TagsPage.tsx
+cd $R
+cp $F $S/TagsPage.orig.tsx
+echo "head $(git rev-parse HEAD) (origin/master a749184 + PR #216 b61b7f1)"
+run_unit() {
+  ( cd apps/web && npx vitest run src/pages/TagsPage.test.tsx 2>&1 ) > $S/mut-$1.txt
+  sed -E 's/\x1b\[[0-9;]*m//g' $S/mut-$1.txt | grep -E "^ +(Tests|Test Files) |✗|×|FAIL " | grep -v "^ *$" | head -12
+}
+mut() {
+  id=$1; old=$2; new=$3; desc=$4
+  echo "=== $id: $desc"
+  cp $S/TagsPage.orig.tsx $F
+  python3 $S/mutate.py $F "$old" "$new" || return
+  run_unit $id
+  cp $S/TagsPage.orig.tsx $F
+}
+mut M1 "enabled: accessToken !== null,
+    refetchInterval: false,
+  })
+  const resources" "enabled: false,
+    refetchInterval: false,
+  })
+  const resources" "resource query never active (back to read-only cache)"
+mut M2 "const tagIds = [...new Set([...current, ...ids])]" "const tagIds = ids" "drop union with existing tags (old replace behaviour)"
+mut M3 "const tagIds = [...new Set([...current, ...ids])]" "const tagIds = [...current, ...ids]" "drop dedupe"
+mut M4 "queryKey: ['resources', '']," "queryKey: ['tags-screen-resources']," "key outside the invalidated ['resources'] prefix"
+mut M5 "queryClient.invalidateQueries({ queryKey: ['resources'] })
+      setPatchingResourceId(null)" "setPatchingResourceId(null)" "no invalidation after PATCH"
+mut M6 "[resourceTagInput, tags, resources, resourceTagsMutation]," "[resourceTagInput, tags, resourceTagsMutation]," "stale closure: resources missing from deps"
+echo "=== restore check"
+cp $S/TagsPage.orig.tsx $F
+git status --porcelain -- apps/web/src
+echo "=== PROBE on fixed code"
+cat apps/web/src/pages/TagsPage.test.tsx $S/probe-tail.tsx > apps/web/src/pages/qa.probe.test.tsx
+: > $S/probe-out.txt
+( cd apps/web && QA_PROBE_OUT=$S/probe-out.txt npx vitest run src/pages/qa.probe.test.tsx -t 'QA-PROBE' 2>&1 ) > $S/probe-run.txt
+sed -E 's/\x1b\[[0-9;]*m//g' $S/probe-run.txt | grep -E "^ +(Tests|Test Files) "
+cat $S/probe-out.txt
+mv apps/web/src/pages/qa.probe.test.tsx $S/qa.probe.test.tsx.used
+git status --porcelain
+echo "=== done"

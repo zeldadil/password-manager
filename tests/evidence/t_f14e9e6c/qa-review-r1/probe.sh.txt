@@ -1,0 +1,30 @@
+#!/bin/bash
+# Probe the stale window on (a) PR code, (b) spike: onSuccess returns the invalidation promise.
+S=/home/sap/.hermes/profiles/qa/cache/scratch/f14
+R=$S/rv1
+F=apps/web/src/pages/TagsPage.tsx
+cd $R
+cp $F $S/TagsPage.orig.tsx
+sha256sum $S/probe-tail.tsx
+probe() {
+  cat apps/web/src/pages/TagsPage.test.tsx $S/probe-tail.tsx > apps/web/src/pages/qa.probe.test.tsx
+  : > $S/probe-out-$1.txt
+  ( cd apps/web && QA_PROBE_OUT=$S/probe-out-$1.txt npx vitest run src/pages/qa.probe.test.tsx -t 'QA-PROBE' 2>&1 ) > $S/probe-run-$1.txt
+  sed -E 's/\x1b\[[0-9;]*m//g' $S/probe-run-$1.txt | grep -E "^ +(Tests|Test Files) |AssertionError|Error:" | head -5
+  cat $S/probe-out-$1.txt
+  mv apps/web/src/pages/qa.probe.test.tsx $S/qa.probe.test.tsx.used
+}
+echo "=== (a) PR #216 code as merged onto master"
+probe pr
+echo "=== (b) SPIKE (not proposed as patch text, reproduction only): onSuccess returns invalidateQueries promise"
+python3 $S/mutate.py $F "onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['resources'] })
+      setPatchingResourceId(null)" "onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['resources'] })
+      setPatchingResourceId(null)"
+probe spike
+echo "=== (b2) spike: full TagsPage suite still green?"
+( cd apps/web && npx vitest run src/pages/TagsPage.test.tsx 2>&1 ) | sed -E 's/\x1b\[[0-9;]*m//g' | grep -E "^ +(Tests|Test Files) "
+cp $S/TagsPage.orig.tsx $F
+git status --porcelain
+echo "=== done"

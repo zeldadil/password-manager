@@ -1,0 +1,76 @@
+head ecc710700b3b7b321f06966e593daa978c852a14 (origin/master a749184 + PR #216 b61b7f1)
+=== M1: resource query never active (back to read-only cache)
+applied
+   × TagsPage — resource tag assignment > removes a tag from a resource 1244ms
+                          ×
+                          ×
+   × TagsPage — assignments reflect the server (t_f14e9e6c) > shows an assigned tag without leaving the screen 1255ms
+   × TagsPage — assignments reflect the server (t_f14e9e6c) > adding a tag keeps the tags already on the resource 1275ms
+     → expected 'Work×' to contain 'Personal'
+                          ×
+ FAIL  src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > removes a tag from a resource
+                          ×
+                          ×
+  ×
+ FAIL  src/pages/TagsPage.test.tsx > TagsPage — assignments reflect the server (t_f14e9e6c) > shows an assigned tag without leaving the screen
+=== M2: drop union with existing tags (old replace behaviour)
+applied
+   × TagsPage — assignments reflect the server (t_f14e9e6c) > adding a tag keeps the tags already on the resource 1269ms
+                          ×
+ FAIL  src/pages/TagsPage.test.tsx > TagsPage — assignments reflect the server (t_f14e9e6c) > adding a tag keeps the tags already on the resource
+                          ×
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+=== M3: drop dedupe
+applied
+   × TagsPage — assignments reflect the server (t_f14e9e6c) > does not send a tag the resource already has twice 1329ms
+                          ×
+                          ×
+                          ×
+ FAIL  src/pages/TagsPage.test.tsx > TagsPage — assignments reflect the server (t_f14e9e6c) > does not send a tag the resource already has twice
+                          ×
+                          ×
+                          ×
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+=== M4: key outside the invalidated ['resources'] prefix
+applied
+   × TagsPage — resource tag assignment > removes a tag from a resource 1236ms
+                          ×
+                          ×
+   × TagsPage — assignments reflect the server (t_f14e9e6c) > shows an assigned tag without leaving the screen 1282ms
+   × TagsPage — assignments reflect the server (t_f14e9e6c) > adding a tag keeps the tags already on the resource 1294ms
+     → expected 'Work×' to contain 'Personal'
+                          ×
+ FAIL  src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > removes a tag from a resource
+                          ×
+                          ×
+  ×
+ FAIL  src/pages/TagsPage.test.tsx > TagsPage — assignments reflect the server (t_f14e9e6c) > shows an assigned tag without leaving the screen
+=== M5: no invalidation after PATCH
+applied
+   × TagsPage — resource tag assignment > removes a tag from a resource 1251ms
+                          ×
+                          ×
+   × TagsPage — assignments reflect the server (t_f14e9e6c) > shows an assigned tag without leaving the screen 1264ms
+   × TagsPage — assignments reflect the server (t_f14e9e6c) > adding a tag keeps the tags already on the resource 1306ms
+     → expected 'Work×' to contain 'Personal'
+                          ×
+ FAIL  src/pages/TagsPage.test.tsx > TagsPage — resource tag assignment > removes a tag from a resource
+                          ×
+                          ×
+  ×
+ FAIL  src/pages/TagsPage.test.tsx > TagsPage — assignments reflect the server (t_f14e9e6c) > shows an assigned tag without leaving the screen
+=== M6: stale closure: resources missing from deps
+applied
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+=== restore check
+=== PROBE on fixed code
+ Test Files  1 passed (1)
+      Tests  1 passed | 17 skipped (18)
+QA-PROBE after 1st PATCH (refetch held): input.disabled=false value=''
+QA-PROBE assign button disabled=false
+QA-PROBE patches=[{"id":"r1","tagIds":["t1"]},{"id":"r1","tagIds":["t2"]}]
+QA-PROBE server final tagIds=["t2"]
+=== done

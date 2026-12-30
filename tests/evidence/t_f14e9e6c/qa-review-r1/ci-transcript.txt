@@ -1,0 +1,10 @@
+{"conclusion":"success","event":"pull_request","headSha":"b61b7f1463087d2ec12cd5bfe6cf24acf8c97142","jobs":[{"conclusion":"success","databaseId":163318102253,"name":"sast"},{"conclusion":"success","databaseId":163318102687,"name":"docs-lint"},{"conclusion":"success","databaseId":163318102717,"name":"secret-scan"},{"conclusion":"success","databaseId":163318103031,"name":"install-lockfile"},{"conclusion":"success","databaseId":163318427493,"name":"unit"},{"conclusion":"success","databaseId":163318427536,"name":"lint-typecheck"},{"conclusion":"success","databaseId":163318427590,"name":"build"},{"conclusion":"success","databaseId":163318427613,"name":"dependency-audit"},{"conclusion":"success","databaseId":163318427624,"name":"integration"},{"conclusion":"success","databaseId":163318435975,"name":"e2e"}]}
+1f274250ff36f49321769b48fe77055539c820e4c04910ed24a97398924399cb  e2e-job.txt
+  ✓   60 [web-chromium] › tests/e2e/web/tags.spec.ts:55:5 › the Tags screen shows a tag right after it is assigned (1.5s)
+  ✓   61 [web-chromium] › tests/e2e/web/tags.spec.ts:73:5 › adding a second tag keeps the first one (1.5s)
+  ✓   94 [web-firefox] › tests/e2e/web/tags.spec.ts:55:5 › the Tags screen shows a tag right after it is assigned (2.1s)
+  ✓   95 [web-firefox] › tests/e2e/web/tags.spec.ts:73:5 › adding a second tag keeps the first one (1.7s)
+  ✓  128 [web-webkit] › tests/e2e/web/tags.spec.ts:55:5 › the Tags screen shows a tag right after it is assigned (1.9s)
+  ✓  129 [web-webkit] › tests/e2e/web/tags.spec.ts:73:5 › adding a second tag keeps the first one (1.9s)
+2026-12-30T14:10:11.8385355Z   3 skipped
+2026-12-30T14:10:11.8386034Z   129 passed (4.1m)
