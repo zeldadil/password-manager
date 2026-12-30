@@ -1,0 +1,116 @@
+# t_b14f6627 mutation run — 2026-12-30T09:54:51Z — base 39c1e8f
+## Q9 — pickIdentifiedUser returns the LAST row (QA Q9)
+-  return rows.find((row) => row.email === identifier) ?? rows[0];
++  return rows[rows.length - 1];
+     × attacker first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key 232ms
+     × victim first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key 223ms
+     × attacker first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only 44ms
+     × victim first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only 235ms
+     × attacker first: prelogin(victim email) returns the victim record, not the squatter 182ms
+     × victim first: prelogin(victim email) returns the victim record, not the squatter 31ms
+     × returns the email owner whatever the row order 11ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/prelogin-unit.test.ts > t_b14f6627: pickIdentifiedUser — the email match wins (A §3.2 step 1) > returns the email owner whatever the row order
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: an email match wins over a username match (A §3.2 step 1) > attacker first: prelogin(victim email) returns the victim record, not the squatter
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: an email match wins over a username match (A §3.2 step 1) > victim first: prelogin(victim email) returns the victim record, not the squatter
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > attacker first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > victim first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > attacker first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > victim first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only
+      Tests  7 failed | 118 passed (125)
+=> KILLED (vitest exit 1)
+
+## Q9b — pickIdentifiedUser drops the email precedence (first row)
+-  return rows.find((row) => row.email === identifier) ?? rows[0];
++  return rows[0];
+     × returns the email owner whatever the row order 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/prelogin-unit.test.ts > t_b14f6627: pickIdentifiedUser — the email match wins (A §3.2 step 1) > returns the email owner whatever the row order
+      Tests  1 failed | 124 passed (125)
+=> KILLED (vitest exit 1)
+
+## Q9-prelogin — prelogin findUser bypasses pickIdentifiedUser (last row)
+-  return pickIdentifiedUser(rows, identifier);
++  return rows[rows.length - 1];
+     × attacker first: prelogin(victim email) returns the victim record, not the squatter 39ms
+     × victim first: prelogin(victim email) returns the victim record, not the squatter 237ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: an email match wins over a username match (A §3.2 step 1) > attacker first: prelogin(victim email) returns the victim record, not the squatter
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: an email match wins over a username match (A §3.2 step 1) > victim first: prelogin(victim email) returns the victim record, not the squatter
+      Tests  2 failed | 123 passed (125)
+=> KILLED (vitest exit 1)
+
+## Q9-unlock — unlock verify-proof bypasses pickIdentifiedUser (last row)
+-  const user = pickIdentifiedUser(rows, identifier);
++  const user = rows[rows.length - 1];
+     × attacker first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key 238ms
+     × victim first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key 38ms
+     × attacker first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only 220ms
+     × victim first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only 38ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > attacker first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > victim first: unlock(victim email, victim proof) → 200 with the victim wrapped vault key
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > attacker first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter > victim first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only
+      Tests  4 failed | 121 passed (125)
+=> KILLED (vitest exit 1)
+
+## Q14 — MAX_IDENTIFIER_LENGTH = 254 (QA Q14)
+-export const MAX_IDENTIFIER_LENGTH = 320;
++export const MAX_IDENTIFIER_LENGTH = 254;
+     × 320 characters → 200 with the fake parameters of that identifier 9ms
+     × 320 characters plus surrounding whitespace → 200 (the length is checked after trimming) 1ms
+     × is 320 (anti-abuse bound shared by prelogin, unlock and change-password) 11ms
+     × t_b14f6627: literal boundary — 320 characters accepted, 321 refused on /identifier 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/prelogin-unit.test.ts > t_b14f6627: MAX_IDENTIFIER_LENGTH > is 320 (anti-abuse bound shared by prelogin, unlock and change-password)
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: identifier length boundary is 320 characters > 320 characters → 200 with the fake parameters of that identifier
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: identifier length boundary is 320 characters > 320 characters plus surrounding whitespace → 200 (the length is checked after trimming)
+ FAIL  tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > t_b14f6627: literal boundary — 320 characters accepted, 321 refused on /identifier
+      Tests  4 failed | 121 passed (125)
+=> KILLED (vitest exit 1)
+
+## Q14b — MAX_IDENTIFIER_LENGTH = 321 (off by one, upward)
+-export const MAX_IDENTIFIER_LENGTH = 320;
++export const MAX_IDENTIFIER_LENGTH = 321;
+     × 321 characters → ADR-004 400 naming the identifier, no parameters 12ms
+     × is 320 (anti-abuse bound shared by prelogin, unlock and change-password) 7ms
+     × t_b14f6627: literal boundary — 320 characters accepted, 321 refused on /identifier 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/prelogin-unit.test.ts > t_b14f6627: MAX_IDENTIFIER_LENGTH > is 320 (anti-abuse bound shared by prelogin, unlock and change-password)
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: identifier length boundary is 320 characters > 321 characters → ADR-004 400 naming the identifier, no parameters
+ FAIL  tests/auth/unlock-body.unit.test.ts > validateUnlockBody (A §3.2) > t_b14f6627: literal boundary — 320 characters accepted, 321 refused on /identifier
+      Tests  3 failed | 122 passed (125)
+=> KILLED (vitest exit 1)
+
+## Q10 — normalizeIdentifier adds NFKC (QA Q10)
+-  return identifier.trim().toLowerCase();
++  return identifier.trim().toLowerCase().normalize('NFKC');
+     × U+FB01 ligature (NFKC-sensitive): fake values = HMAC over the lowercased + trimmed identifier 12ms
+     × e + U+0301 combining acute (NFC-sensitive): fake values = HMAC over the lowercased + trimmed identifier 3ms
+     × "  ﬁLe@Example.TEST " → "ﬁle@example.test" 8ms
+     × "José@example.test" → "josé@example.test" 1ms
+     × t_b14f6627: the result is exactly trim().toLowerCase(), never an NFC/NFKC form 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/prelogin-unit.test.ts > BE-OPB-4: normalizeIdentifier (A §3.1.1: lowercased and trimmed) > "  ﬁLe@Example.TEST " → "ﬁle@example.test"
+ FAIL  tests/auth/prelogin-unit.test.ts > BE-OPB-4: normalizeIdentifier (A §3.1.1: lowercased and trimmed) > "José@example.test" → "josé@example.test"
+ FAIL  tests/auth/prelogin-unit.test.ts > BE-OPB-4: normalizeIdentifier (A §3.1.1: lowercased and trimmed) > t_b14f6627: the result is exactly trim().toLowerCase(), never an NFC/NFKC form
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: the identifier is lowercased and trimmed ONLY (A §3.1.1) > U+FB01 ligature (NFKC-sensitive): fake values = HMAC over the lowercased + trimmed identifier
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: the identifier is lowercased and trimmed ONLY (A §3.1.1) > e + U+0301 combining acute (NFC-sensitive): fake values = HMAC over the lowercased + trimmed identifier
+      Tests  5 failed | 120 passed (125)
+=> KILLED (vitest exit 1)
+
+## Q10b — normalizeIdentifier adds NFC
+-  return identifier.trim().toLowerCase();
++  return identifier.normalize('NFC').trim().toLowerCase();
+     × e + U+0301 combining acute (NFC-sensitive): fake values = HMAC over the lowercased + trimmed identifier 15ms
+     × "José@example.test" → "josé@example.test" 7ms
+     × t_b14f6627: the result is exactly trim().toLowerCase(), never an NFC/NFKC form 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/prelogin-unit.test.ts > BE-OPB-4: normalizeIdentifier (A §3.1.1: lowercased and trimmed) > "José@example.test" → "josé@example.test"
+ FAIL  tests/auth/prelogin-unit.test.ts > BE-OPB-4: normalizeIdentifier (A §3.1.1: lowercased and trimmed) > t_b14f6627: the result is exactly trim().toLowerCase(), never an NFC/NFKC form
+ FAIL  tests/auth/prelogin.test.ts > t_b14f6627: the identifier is lowercased and trimmed ONLY (A §3.1.1) > e + U+0301 combining acute (NFC-sensitive): fake values = HMAC over the lowercased + trimmed identifier
+      Tests  3 failed | 122 passed (125)
+=> KILLED (vitest exit 1)
+
+src restored: identical to backup
