@@ -181,7 +181,11 @@ export default function RegisterPage() {
           </p>
         ) : null}
 
-        <button type="submit" className="register-button" disabled={isSubmitDisabled}>
+        <button
+          type="submit"
+          className="form-button form-button--primary register-button"
+          disabled={isSubmitDisabled}
+        >
           {loading ? (isDeriving ? 'Deriving key...' : 'Creating account...') : 'Create account'}
         </button>
 

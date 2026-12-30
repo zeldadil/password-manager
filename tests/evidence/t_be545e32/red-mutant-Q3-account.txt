@@ -1,0 +1,44 @@
+
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_be545e32/repo/apps/web
+
+ ❯ src/auth/sessionExtend.test.tsx (4 tests | 1 failed) 563ms
+   ✓ SessionProvider.extend() — single-flight > two concurrent 401s share ONE POST /auth/refresh and both replay with the new token 103ms
+   ✓ SessionProvider.extend() — single-flight > a 401 that arrives after the refresh completed uses the rotated refresh token, not the revoked one 163ms
+   × SessionProvider.extend() — keeps the unlock context (t_be545e32) > rotates the tokens but keeps the same account (identifier + wrapped vault key) and vault key 81ms
+     → expected null to deeply equal { …(2) }
+   ✓ SessionProvider.extend() — no refresh token > calls expire(): /login with replace and an empty session 213ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/sessionExtend.test.tsx > SessionProvider.extend() — keeps the unlock context (t_be545e32) > rotates the tokens but keeps the same account (identifier + wrapped vault key) and vault key
+AssertionError: expected null to deeply equal { …(2) }
+
+[32m- Expected:[39m 
+{
+  "identifier": "test-user@example.test",
+  "wrappedVaultKey": {
+    "vaultKeyEncrypted": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=",
+    "vaultKeyIv": "BAQEBAQEBAQEBAQE",
+    "vaultKeyTag": "BQUFBQUFBQUFBQUFBQUFBQ==",
+  },
+}
+
+[31m+ Received:[39m 
+null
+
+ ❯ src/auth/sessionExtend.test.tsx:225:27
+    223|     expect(after.active).toBe(true)
+    224|     // ...and the unlock context survived it, unchanged.
+    225|     expect(after.account).toEqual(expectedAccount)
+       |                           ^
+    226|     expect(after.account?.identifier).toBe('test-user@example.test')
+    227|     expect(after.account?.wrappedVaultKey).toEqual(expectedAccount?.wr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  21:22:03
+   Duration  2.52s (transform 265ms, setup 238ms, collect 359ms, tests 563ms, environment 733ms, prepare 178ms)
+

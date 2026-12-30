@@ -237,12 +237,12 @@ export function PasswordGeneratorPanel({ onFill }: PasswordGeneratorPanelProps) 
       </p>
 
       <div className="generator-actions">
-        <button type="button" onClick={regenerate} disabled={!valid}>
+        <button type="button" className="form-button" onClick={regenerate} disabled={!valid}>
           Regenerate
         </button>
         <button
           type="button"
-          className="generator-fill"
+          className="form-button generator-fill"
           onClick={() => onFill?.(value)}
           disabled={!onFill || !valid || value === ''}
         >

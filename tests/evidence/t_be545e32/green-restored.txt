@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_be545e32/repo/apps/web
+
+ ✓ src/auth/sessionExtend.test.tsx (4 tests) 347ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  21:22:25
+   Duration  1.77s (transform 172ms, setup 156ms, collect 205ms, tests 347ms, environment 549ms, prepare 146ms)
+

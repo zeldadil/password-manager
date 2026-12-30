@@ -321,7 +321,7 @@ export default function MasterPasswordForm({ variant }: MasterPasswordFormProps)
             {isNetworkError && !isRateLimited && (
               <button
                 type="button"
-                className={`${p}-retry-button`}
+                className={`form-button ${p}-retry-button`}
                 onClick={handleRetry}
                 disabled={loading}
               >
@@ -341,7 +341,11 @@ export default function MasterPasswordForm({ variant }: MasterPasswordFormProps)
           </div>
         ) : null}
 
-        <button type="submit" className={`${p}-button`} disabled={isSubmitDisabled}>
+        <button
+          type="submit"
+          className={`form-button form-button--primary ${p}-button`}
+          disabled={isSubmitDisabled}
+        >
           {loading ? (isDeriving ? 'Deriving key...' : text.busy) : text.submit}
         </button>
 

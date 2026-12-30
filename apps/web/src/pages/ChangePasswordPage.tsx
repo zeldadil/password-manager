@@ -246,7 +246,11 @@ export default function ChangePasswordPage() {
           </p>
         ) : null}
 
-        <button type="submit" className="change-password-button" disabled={isSubmitDisabled}>
+        <button
+          type="submit"
+          className="form-button form-button--primary change-password-button"
+          disabled={isSubmitDisabled}
+        >
           {loading ? (isDeriving ? 'Deriving keys...' : 'Changing...') : 'Change master password'}
         </button>
       </form>
