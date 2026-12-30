@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useSession } from '../auth/SessionProvider'
 import { useLock } from '../auth/useLock'
-import { AuthError, changeMasterPassword, type AuthPhase } from '../auth/pmV1'
+import {
+  AuthError,
+  CRYPTO_UNAVAILABLE_MESSAGE,
+  changeMasterPassword,
+  type AuthPhase,
+} from '../auth/pmV1'
 
 /**
  * Master-password change on pm-v1 (FE-OPB-2, t_a2cc6e9c; ADR-008 B §1–§5, C §6).
@@ -44,6 +49,7 @@ export const CHANGE_PASSWORD_MESSAGES = Object.freeze({
   network: 'Network error — please try again.',
   failed: 'The master password could not be changed. Please try again.',
   deriving: 'Deriving your encryption keys… This can take a few seconds.',
+  cryptoUnavailable: CRYPTO_UNAVAILABLE_MESSAGE,
   noAccount: 'To change your master password, lock the vault and unlock it again first.',
 })
 
@@ -59,6 +65,8 @@ function messageFor(err: unknown): string {
       return CHANGE_PASSWORD_MESSAGES.throttled
     case 'network':
       return CHANGE_PASSWORD_MESSAGES.network
+    case 'crypto-unavailable':
+      return CHANGE_PASSWORD_MESSAGES.cryptoUnavailable
     default:
       return CHANGE_PASSWORD_MESSAGES.failed
   }

@@ -32,6 +32,8 @@ import {
 import { createQueryClient } from '../queryClient'
 import { formatViolations, runAxe } from '../a11y/axe'
 import { CHANGE_PASSWORD_MESSAGES } from './ChangePasswordPage'
+import { resetArgon2ReadinessForTests } from '../crypto/argon2Readiness'
+import { wasmCompileFailure } from '../crypto/testArgon2Failure'
 
 vi.mock('@password-manager/crypto/client', async (importOriginal) =>
   (await import('../auth/testPmV1')).mockCryptoClient(await importOriginal<object>()),
@@ -125,6 +127,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+  resetArgon2ReadinessForTests()
 })
 
 describe('ChangePasswordPage — form and accessibility', () => {
@@ -341,6 +344,27 @@ describe('ChangePasswordPage — failures (AC3)', () => {
     await user.click(screen.getByRole('button', { name: 'Change master password' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(CHANGE_PASSWORD_MESSAGES.mismatch)
     expect(authCalls(calls)).toEqual([])
+  })
+
+  it('an Argon2id WASM compile failure shows a generic error, re-enables the form and sends no change request (t_3e3fbc0f)', async () => {
+    const user = userEvent.setup()
+    const calls = stubFetch(okReply)
+    vi.mocked(deriveClientKeys).mockImplementationOnce(() => wasmCompileFailure())
+    renderPage()
+
+    await fill(user)
+    await user.click(screen.getByRole('button', { name: 'Change master password' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      CHANGE_PASSWORD_MESSAGES.cryptoUnavailable,
+    )
+    expect(screen.queryByText(CHANGE_PASSWORD_MESSAGES.deriving)).toBeNull()
+    expect(screen.getByLabelText('Current master password')).toBeEnabled()
+    expect(screen.getByLabelText('Current master password')).toHaveValue('')
+    expect(document.body.textContent).not.toMatch(/wasm|CompileError|argon2/i)
+    expect(authCalls(calls).map((c) => c.url)).toEqual(['/auth/prelogin'])
+    // Not a wrong password: the session is kept and no attempt is counted.
+    expect(probe.session?.active).toBe(true)
   })
 
   it('without an unlock context in the session, explains how to proceed and shows no form', () => {
