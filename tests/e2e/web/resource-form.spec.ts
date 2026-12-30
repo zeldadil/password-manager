@@ -287,11 +287,11 @@ test('generator → create resource with the generated password', async ({ page,
   await ui.signIn(page, session.account);
 
   await test.step('the standalone generator screen has no way into the form (Fill form disabled, FE-003f)', async () => {
-    await ui.navigateInApp(page, '/generator');
+    await ui.openFromNav(page, 'Generator');
     await expect(page.getByRole('heading', { level: 1, name: 'Generator' })).toBeVisible();
     await expect(page.getByLabel('Generated password')).not.toHaveValue('');
     await expect(page.getByRole('button', { name: 'Fill form' })).toBeDisabled();
-    await ui.navigateInApp(page, '/vault');
+    await ui.openFromNav(page, 'Vault');
     await expect(page.getByRole('heading', { level: 1, name: 'Vault' })).toBeVisible();
   });
 

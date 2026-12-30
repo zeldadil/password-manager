@@ -285,11 +285,11 @@ test.describe('XSS in resource fields', () => {
     });
 
     await test.step('Tags screen', async () => {
-      // No shell link to /tags on master (t_f584f2cc): client-side navigation.
-      await ui.navigateInApp(page, '/tags');
+      // Through the shell's primary nav (t_8654c4d8): no reload, the session stays.
+      await ui.openFromNav(page, 'Tags');
       await expect(page.locator('.tags-card__name').filter({ hasText: `xss-tag-` })).toHaveText(tagName);
       await checkPage(page, obs, 'tags screen');
-      await ui.navigateInApp(page, '/vault');
+      await ui.openFromNav(page, 'Vault');
       await expect(page.getByRole('heading', { level: 1, name: 'Vault' })).toBeVisible();
     });
 
