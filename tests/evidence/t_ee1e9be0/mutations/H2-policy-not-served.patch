@@ -1,0 +1,13 @@
+diff --git a/tests/e2e/web/security-csp.spec.ts b/tests/e2e/web/security-csp.spec.ts
+index 838e765..f31dc18 100644
+--- a/tests/e2e/web/security-csp.spec.ts
++++ b/tests/e2e/web/security-csp.spec.ts
+@@ -59,7 +59,7 @@ async function servePolicy(page: Page, policy: string): Promise<void> {
+   await page.route('**/*', async (route) => {
+     if (route.request().resourceType() !== 'document') return route.fallback();
+     const response = await route.fetch();
+-    await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': policy } });
++    await route.fulfill({ response, headers: { ...response.headers() } });
+   });
+ }
+ 

@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/pages/VaultPage.tsx b/apps/web/src/pages/VaultPage.tsx
+index 69d9128..1553102 100644
+--- a/apps/web/src/pages/VaultPage.tsx
++++ b/apps/web/src/pages/VaultPage.tsx
+@@ -231,7 +231,7 @@ export default function VaultPage() {
+                       className="vault-name-link"
+                       aria-label={`Open ${row.name}`}
+                     >
+-                      {row.name}
++                      <span dangerouslySetInnerHTML={{ __html: row.name }} />
+                     </Link>
+                     {row.pendingSave ? <span className="vault-saving">Saving…</span> : null}
+                   </td>

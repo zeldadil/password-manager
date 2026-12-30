@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/components/ResourceDetailModal.tsx b/apps/web/src/components/ResourceDetailModal.tsx
+index 05409e4..d8fe062 100644
+--- a/apps/web/src/components/ResourceDetailModal.tsx
++++ b/apps/web/src/components/ResourceDetailModal.tsx
+@@ -175,6 +175,7 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
+         })
+         return payload.password
+       } catch {
++        console.debug('blob', dto.secretCiphertext)
+         // ADR-010 §7: one generic error, whatever the cause.
+         throw new SecretError('decrypt')
+       }

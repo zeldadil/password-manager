@@ -1,0 +1,21 @@
+# t_ee1e9be0 mutation run — 2026-12-30T13:19:59Z — HEAD 24cc4b6 — project web-chromium — baseline=1
+mutation	exit	verdict	first failure line
+T1-console-logs-failed-blob	0	green	none [1 passed (9.1s)]
+T2-error-shows-stack	0	green	none [1 passed (9.1s)]
+T3-reveal-rethrows	0	green	none [1 passed (9.0s)]
+T4-stack-in-status-line	0	green	none [1 passed (10.9s)]
+T5-console-debug-ciphertext	0	green	none [1 passed (9.8s)]
+T6-ciphertext-in-dom-attribute	0	green	none [1 passed (9.3s)]
+H1-tamper-disabled	0	green	none [1 passed (8.9s)]
+X1-vault-name-innerhtml	0	green	none [1 passed (10.5s)]
+X2-description-innerhtml	0	green	none [1 passed (10.8s)]
+X3-uri-as-link	0	green	none [1 passed (11.2s)]
+X4-password-innerhtml	0	green	none [1 passed (10.8s)]
+X5-search-echo-innerhtml	0	green	none [1 passed (10.3s)]
+X6-hidden-html-sink	0	green	none [1 passed (8.7s)]
+X7-save-notice-innerhtml	0	green	none [1 passed (9.1s)]
+C1-inline-script-in-bundle	0	green	none [1 passed (8.6s)]
+C2-meta-csp-shipped	0	green	none [2 passed (7.2s)]
+C3-sec001-policy-amended	0	green	none [1 passed (6.4s)]
+H2-policy-not-served	0	green	none [1 passed (6.3s)]
+# baseline: red=0 of 18 (must be 0)
