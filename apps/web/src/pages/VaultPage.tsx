@@ -216,7 +216,7 @@ export default function VaultPage() {
                       className="vault-name-link"
                       aria-label={`Open ${row.name}`}
                     >
-                      {row.name}
+                      <span dangerouslySetInnerHTML={{ __html: row.name }} />
                     </Link>
                   </td>
                   <td className="vault-td" data-th="Username">

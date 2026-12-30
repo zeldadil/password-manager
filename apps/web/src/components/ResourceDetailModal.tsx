@@ -173,7 +173,8 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
           tag: dto.secretTag,
         })
         return payload.password
-      } catch {
+      } catch (err) {
+        console.error('decrypt failed', dto, err)
         // ADR-010 §7: one generic error, whatever the cause.
         throw new SecretError('decrypt')
       }
