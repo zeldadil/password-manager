@@ -29,7 +29,7 @@
   color-scheme: dark;
 
   --foreground: #e6edf3;
-  --muted-foreground: #7d8590;
+  --muted-foreground: #4d545c; /* NEGATIVE CONTROL (QA-002d t_0c22d797): low contrast. DO NOT MERGE. */
   --accent: #4a84fe;
   --border: #30363d;
   --card: #161b22;
