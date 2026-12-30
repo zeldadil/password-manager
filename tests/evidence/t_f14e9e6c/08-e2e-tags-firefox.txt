@@ -1,0 +1,14 @@
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3210 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4210/
+
+Running 5 tests using 1 worker
+
+  ✓  1 [web-firefox] › tests/e2e/web/tags.spec.ts:18:5 › tag create → assign (Tags screen) (4.3s)
+  ✓  2 [web-firefox] › tests/e2e/web/tags.spec.ts:55:5 › the Tags screen shows a tag right after it is assigned (3.0s)
+  ✓  3 [web-firefox] › tests/e2e/web/tags.spec.ts:73:5 › adding a second tag keeps the first one (3.0s)
+  ✓  4 [web-firefox] › tests/e2e/web/tags.spec.ts:106:5 › the vault list shows the tags of a resource (2.6s)
+  -  5 [web-firefox] › tests/e2e/web/tags.spec.ts:118:6 › filter the vault by tag (t_f584f2cc)
+
+  1 skipped
+  4 passed (19.3s)

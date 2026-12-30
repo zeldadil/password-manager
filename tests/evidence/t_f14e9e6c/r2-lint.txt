@@ -1,0 +1,21 @@
+
+> password-manager@0.1.0 lint <repo>
+> pnpm -r --parallel --filter '**' run lint
+
+Scope: 5 of 6 workspace projects
+apps/services/api lint$ prettier --check . 2>/dev/null || true
+apps/web lint$ eslint . && prettier --check .
+apps/services/api lint: Checking formatting...
+apps/services/api lint: Done
+apps/web lint: <repo>/apps/web/src/auth/SessionProvider.tsx
+apps/web lint:   214:5   warning  React Hook useCallback has a missing dependency: 'state'. Either include it or remove the dependency array                      react-hooks/exhaustive-deps
+apps/web lint:   285:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+apps/web lint: <repo>/apps/web/src/components/layout/FolderContextMenu.tsx
+apps/web lint:   79:6  warning  React Hook useEffect has a missing dependency: 'handleAction'. Either include it or remove the dependency array                                                                                                                               react-hooks/exhaustive-deps
+apps/web lint:   84:6  warning  React Hook useEffect has an unnecessary dependency: 'items.length'. Either exclude it or remove the dependency array. Outer scope values like 'items.length' aren't valid dependencies because mutating them doesn't re-render the component  react-hooks/exhaustive-deps
+apps/web lint: <repo>/apps/web/src/pages/VaultPage.tsx
+apps/web lint:   82:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+apps/web lint: ✖ 5 problems (0 errors, 5 warnings)
+apps/web lint: Checking formatting...
+apps/web lint: All matched files use Prettier code style!
+apps/web lint: Done
