@@ -1,0 +1,50 @@
+# t_b14f6627 mutation run — 2026-12-30T09:50:27Z — base 415bf2a
+## Q9 — pickIdentifiedUser returns the LAST row (QA Q9)
+-  return rows.find((row) => row.email === identifier) ?? rows[0];
++  return rows[rows.length - 1];
+      Tests  105 passed (105)
+=> SURVIVED
+
+## Q9b — pickIdentifiedUser drops the email precedence (first row)
+-  return rows.find((row) => row.email === identifier) ?? rows[0];
++  return rows[0];
+      Tests  105 passed (105)
+=> SURVIVED
+
+## Q9-prelogin — prelogin findUser bypasses pickIdentifiedUser (last row)
+-  return pickIdentifiedUser(rows, identifier);
++  return rows[rows.length - 1];
+      Tests  105 passed (105)
+=> SURVIVED
+
+## Q9-unlock — unlock verify-proof bypasses pickIdentifiedUser (last row)
+-  const user = pickIdentifiedUser(rows, identifier);
++  const user = rows[rows.length - 1];
+      Tests  105 passed (105)
+=> SURVIVED
+
+## Q14 — MAX_IDENTIFIER_LENGTH = 254 (QA Q14)
+-export const MAX_IDENTIFIER_LENGTH = 320;
++export const MAX_IDENTIFIER_LENGTH = 254;
+      Tests  105 passed (105)
+=> SURVIVED
+
+## Q14b — MAX_IDENTIFIER_LENGTH = 321 (off by one, upward)
+-export const MAX_IDENTIFIER_LENGTH = 320;
++export const MAX_IDENTIFIER_LENGTH = 321;
+      Tests  105 passed (105)
+=> SURVIVED
+
+## Q10 — normalizeIdentifier adds NFKC (QA Q10)
+-  return identifier.trim().toLowerCase();
++  return identifier.trim().toLowerCase().normalize('NFKC');
+      Tests  105 passed (105)
+=> SURVIVED
+
+## Q10b — normalizeIdentifier adds NFC
+-  return identifier.trim().toLowerCase();
++  return identifier.normalize('NFC').trim().toLowerCase();
+      Tests  105 passed (105)
+=> SURVIVED
+
+src restored: identical to backup

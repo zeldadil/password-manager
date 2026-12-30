@@ -261,3 +261,67 @@ describe('BE-OPB-5: POST /auth/unlock (pm-v1)', () => {
     }
   });
 });
+
+// ── t_b14f6627: the email match wins over a username match (A §3.2 step 1) ──
+
+describe('t_b14f6627: unlock resolves an email to its owner, never to a username squatter', () => {
+  // Same priority as prelogin (shared pickIdentifiedUser): a username shaped
+  // like the victim's email must neither lock the victim out nor let the
+  // squatter unlock under the victim's email with the squatter's own proof.
+  // Both registration orders, so neither "first row" nor "last row" passes.
+  let t: TestServer;
+  let seq = 0;
+
+  const unlock = (payload: unknown) =>
+    t.server.inject({ method: 'POST', url: '/auth/unlock', payload: payload as object });
+
+  beforeAll(async () => {
+    t = await createTestServer('pm-b14f-unlock-');
+  });
+
+  afterAll(async () => {
+    await t.close();
+  });
+
+  async function squat(order: 'attacker first' | 'victim first') {
+    seq += 1;
+    const victimEmail = `uvic${seq}@example.test`;
+    const victim = syntheticAccount({ email: victimEmail, username: `usquatvictim${seq}` });
+    const attacker = syntheticAccount({ email: `uatk${seq}@example.test`, username: victimEmail });
+    for (const acc of order === 'attacker first' ? [attacker, victim] : [victim, attacker]) {
+      await registerAccount(t.server, acc);
+    }
+    return { victim, attacker, victimEmail };
+  }
+
+  it.each(['attacker first', 'victim first'] as const)(
+    '%s: unlock(victim email, victim proof) → 200 with the victim wrapped vault key',
+    async (order) => {
+      const { victim, victimEmail } = await squat(order);
+      for (const identifier of [victimEmail, ` ${victimEmail.toUpperCase()}\t`]) {
+        const res = await unlock(victim.unlockBody(identifier));
+        expect(res.statusCode).toBe(200);
+        const body = res.json();
+        expect(body.vaultKeyEncrypted).toBe(victim.registerBody.vaultKeyEncrypted);
+        expect(body.vaultKeyIv).toBe(victim.registerBody.vaultKeyIv);
+        expect(body.vaultKeyTag).toBe(victim.registerBody.vaultKeyTag);
+      }
+    },
+  );
+
+  it.each(['attacker first', 'victim first'] as const)(
+    '%s: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only',
+    async (order) => {
+      const { victim, attacker, victimEmail } = await squat(order);
+      const res = await unlock({ identifier: victimEmail, authProof: attacker.authProof });
+      expect(res.statusCode).toBe(401);
+      expect(res.json()).toEqual(INVALID);
+      const row = (email: string) => t.db.select().from(users).where(eq(users.email, email)).get()!;
+      expect(row(victimEmail).failedAttempts).toBe(1);
+      expect(row(attacker.email).failedAttempts).toBe(0);
+      // Each account still unlocks through its own email.
+      expect((await unlock(victim.unlockBody())).statusCode).toBe(200);
+      expect((await unlock(attacker.unlockBody())).statusCode).toBe(200);
+    },
+  );
+});
