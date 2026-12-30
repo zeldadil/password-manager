@@ -264,6 +264,16 @@ function tryParseOneFilter(raw: string): FilterClause | null {
     return { field, operator: 'contains', value, raw };
   }
 
+  // `tag` (t_6c134a63) is a virtual field too: `filter[tag]=<tagId>` /
+  // `filter[]=tag:<tagId>` means "resources carrying this tag". The value is
+  // an id, so no operator prefix is taken. Unlike every other field, an EMPTY
+  // value is kept (value "") instead of dropped: the route must answer a
+  // malformed tag id with a 400 on /filter[tag], and silently dropping the
+  // clause would turn `filter[tag]=` into an unfiltered list.
+  if (field === 'tag') {
+    return { field, operator: 'eq', value: rest.trim(), raw };
+  }
+
   const secondColon = rest.indexOf(':');
   if (secondColon < 0) return null;
 

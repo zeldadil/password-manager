@@ -16,7 +16,60 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { b64ToBuffer, bufferToB64, escapeLikeTerm } from '../src/routes/resources';
+import { b64ToBuffer, bufferToB64, escapeLikeTerm, parseTagFilter, TAG_FILTER_FIELD } from '../src/routes/resources';
+
+describe('t_6c134a63: parseTagFilter — filter[tag] validation', () => {
+  const TAG_ID = '0b6e3f0a-2c1d-4e5f-8a9b-0c1d2e3f4a5b';
+  const fieldOf = (fn: () => unknown): unknown => {
+    try {
+      fn();
+    } catch (e) {
+      const err = e as { statusCode?: number; validation?: Array<{ instancePath: string }> };
+      return { status: err.statusCode, field: err.validation?.[0]?.instancePath };
+    }
+    return 'no-throw';
+  };
+
+  it('returns null when there is no tag clause (other clauses ignored)', () => {
+    expect(parseTagFilter([{ field: 'search', value: 'git' }])).toBeNull();
+    expect(parseTagFilter([])).toBeNull();
+  });
+
+  it('returns the id of a single canonical lowercase UUID v4 tag clause', () => {
+    expect(parseTagFilter([{ field: 'search', value: 'git' }, { field: 'tag', value: TAG_ID }])).toBe(TAG_ID);
+  });
+
+  it.each([
+    ['empty', ''],
+    ['not a uuid', 'nope'],
+    ['uppercase', TAG_ID.toUpperCase()],
+    ['version 1', '0b6e3f0a-2c1d-1e5f-8a9b-0c1d2e3f4a5b'],
+    ['bad variant', '0b6e3f0a-2c1d-4e5f-7a9b-0c1d2e3f4a5b'],
+    ['leading space', ` ${TAG_ID}`],
+  ])('%s → 400 on /filter[tag]', (_label, value) => {
+    expect(fieldOf(() => parseTagFilter([{ field: 'tag', value }]))).toEqual({ status: 400, field: TAG_FILTER_FIELD });
+  });
+
+  it('two tag clauses → 400 on /filter[tag], even when both are valid', () => {
+    const two = [
+      { field: 'tag', value: TAG_ID },
+      { field: 'tag', value: TAG_ID },
+    ];
+    expect(fieldOf(() => parseTagFilter(two))).toEqual({ status: 400, field: TAG_FILTER_FIELD });
+  });
+
+  it('the error never carries the submitted value', () => {
+    let caught: unknown = null;
+    try {
+      parseTagFilter([{ field: 'tag', value: 'marker-zq81' }]);
+    } catch (e) {
+      caught = e;
+    }
+    expect((caught as { statusCode?: number } | null)?.statusCode).toBe(400);
+    expect(JSON.stringify(caught)).not.toContain('marker-zq81');
+    expect((caught as Error).message).not.toContain('marker-zq81');
+  });
+});
 
 describe('BE-003i: resources.ts helpers — unit coverage', () => {
   // ── b64ToBuffer / bufferToB64 (wire-encoding roundtrip) ───────────────────
