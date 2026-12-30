@@ -23,8 +23,11 @@
  *
  * Rate limit (A §6.3): 20 requests per minute per client IP, then 429. The
  * limiter runs in `onRequest` (before body parsing) and never touches
- * `failed_attempts` / `locked_until`. The client IP is `request.ip`: the socket
- * address, since the server does not enable `trustProxy`.
+ * `failed_attempts` / `locked_until`. The bucket key is `rateLimitKey(request.ip)`
+ * (C §11, t_61eb3e4a, see ../client-ip.ts): `request.ip` is the socket address
+ * unless `TRUST_PROXY` lists the reverse proxies, in which case it is the
+ * rightmost X-Forwarded-For entry not owned by a listed proxy; IPv4-mapped
+ * addresses are keyed as IPv4 and native IPv6 by its /64 prefix.
  *
  * Malformed bodies (identifier missing, not a string, empty after trimming,
  * longer than MAX_IDENTIFIER_LENGTH) get the standard ADR-004 400: that
@@ -43,6 +46,7 @@ import { KDF_PARAMS } from '@password-manager/crypto';
 import { db } from '../db';
 import { users } from '../schema';
 import { createFixedWindowLimiter, type FixedWindowLimiter } from './ip-rate-limit';
+import { rateLimitKey } from '../client-ip';
 
 /** A §6.3 — 20 requests per minute per client IP. */
 export const PRELOGIN_RATE_LIMIT = 20;
@@ -151,7 +155,7 @@ export function preloginPlugin(server: FastifyInstance, opts: PreloginPluginOpti
     '/auth/prelogin',
     {
       onRequest: async (request: FastifyRequest, reply: FastifyReply) => {
-        const decision = limiter.hit(request.ip);
+        const decision = limiter.hit(rateLimitKey(request.ip));
         if (!decision.allowed) {
           reply.header('retry-after', String(decision.retryAfterSec));
           throw tooManyRequests();

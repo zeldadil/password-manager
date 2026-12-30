@@ -27,6 +27,7 @@ import { healthPlugin } from './routes/health';
 import { openapiPlugin } from './routes/openapi';
 import { authPlugin } from './auth/index';
 import { loadPreloginFakeKey, PRELOGIN_FAKE_KEY_ENV } from './auth/prelogin-key';
+import { loadTrustProxy, TRUST_PROXY_ENV } from './client-ip';
 import { foldersPlugin } from './routes/folders';
 import { resourcesPlugin } from './routes/resources';
 import { tagsPlugin } from './routes/tags';
@@ -50,9 +51,26 @@ export function createServer(opts?: CreateServerOptions): FastifyInstance {
   // refuses to start instead of serving prelogin with a guessable key.
   const prelogin = loadPreloginFakeKey();
 
+  // ADR-008 C §11 (t_61eb3e4a): `TRUST_PROXY` is validated before the server
+  // exists too — `true`, hop counts and malformed entries refuse to start.
+  const trustProxy = loadTrustProxy();
+
   const server = Fastify({
     logger: opts?.logger ?? config.nodeEnv === 'development',
+    // false → request.ip is the socket peer and X-Forwarded-For is ignored;
+    // a list → request.ip is the rightmost X-Forwarded-For entry not owned by
+    // a listed proxy (never the client-controlled leftmost entries).
+    trustProxy,
   });
+
+  if (trustProxy === false && process.env.NODE_ENV === 'production') {
+    // Logged once, at startup (C §11): behind an untrusted proxy every client
+    // shares the proxy's per-IP prelogin bucket.
+    server.log.warn(
+      `${TRUST_PROXY_ENV} is not set in production: X-Forwarded-For is ignored, so if the API runs behind a ` +
+        'reverse proxy every client shares one per-IP prelogin rate-limit bucket',
+    );
+  }
 
   if (prelogin.ephemeral) {
     // The variable NAME only — never a key value (AR-2).
