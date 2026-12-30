@@ -132,6 +132,8 @@ test.describe('Content Security Policy', () => {
 
   test('the bundle is compatible with the SEC-001 policy as written (first key derivation)', async ({ page }) => {
     test.fail(true, DEFECT_WASM);
+    // Bounded so the pin always ends on an assertion, never on the test timeout.
+    test.setTimeout(DERIVATION_TIMEOUT_MS + 30_000);
     const obs = await observePage(page);
     await servePolicy(page, SEC001_POLICY);
     const account = syntheticAccount();
@@ -141,12 +143,21 @@ test.describe('Content Security Policy', () => {
     await page.getByLabel('Master password', { exact: true }).fill(account.masterPassword);
     await page.getByLabel('Confirm master password').fill(account.masterPassword);
     await page.getByRole('button', { name: 'Create account' }).click();
-    // Whichever comes first: registration completes, or a violation is reported.
-    await expect
-      .poll(() => obs.cspViolations.length > 0 || page.url().endsWith('/login'), { timeout: DERIVATION_TIMEOUT_MS })
-      .toBe(true);
-    expect(obs.cspViolations, 'no violation during the Argon2id derivation').toEqual([]);
-    await expect(page).toHaveURL(/\/login$/);
+    // Whichever comes first: registration completes, a violation is reported, or
+    // the engine logs a CSP refusal to the console.
+    const settled = () => obs.cspViolations.length > 0 || cspConsoleLines(obs).length > 0 || page.url().endsWith('/login');
+    await expect.poll(settled, { timeout: DERIVATION_TIMEOUT_MS }).toBe(true).catch(() => undefined);
+    // Engine-level record of what happened (directive names and booleans only).
+    const observed = {
+      registered: page.url().endsWith('/login'),
+      violations: obs.cspViolations.map((v) => `${v.directive}:${v.blockedURI}`),
+      cspConsoleLines: cspConsoleLines(obs).length,
+    };
+    test.info().annotations.push({ type: 'observed', description: JSON.stringify(observed) });
+    console.log(`QA-OBSERVED ${test.info().project.name} ${JSON.stringify(observed)}`);
+    expect(observed.violations, 'no violation during the Argon2id derivation').toEqual([]);
+    expect(observed.cspConsoleLines, 'no CSP refusal in the console').toBe(0);
+    expect(observed.registered, 'registration completes under the policy').toBe(true);
   });
 
   test("under the candidate policy (SEC-001 + 'wasm-unsafe-eval') the nominal journey raises no violation", async ({
