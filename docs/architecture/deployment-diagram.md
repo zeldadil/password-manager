@@ -4,11 +4,15 @@ This page shows where the parts of the password manager run, which network zones
 and ends. It covers the browser extension (client), the web app (static files), the backend API (a Node process), the
 database, and external services.
 
-- **Verified against:** `master` at `312fc0c` (2026-12-30), by reading the code listed in [Sources](#sources).
+- **Verified against:** `master` at `312fc0c` (2026-12-30), by reading the code listed in [Sources](#sources). The
+  [Content-Security-Policy section](#content-security-policy-header-on-the-reverse-proxy) was checked against SEC-001
+  at `f6a5aa3` (2026-12-30).
 - **Normative references:** [ADR-008](../../architecture/adr/ADR-008-auth-protocol-pm-v1.md) Part C §11 (client IP
   behind a reverse proxy, `TRUST_PROXY`), [ADR-002](../../architecture/adr/ADR-002-overall-architecture.md) §3 (the
   three runtime units), [ADR-005](../../architecture/adr/ADR-005-extension-bridge-protocol.md) §3 and §7 (extension
-  origin and transport, status Proposed, not implemented).
+  origin and transport, status Proposed, not implemented), SEC-001
+  [Vector 3](../../architecture/adr/SEC-001-threat-model.md#vector-3-hostile-browser-extension--malicious-web-page)
+  (web app Content-Security-Policy).
 - **Related pages:** the [component diagram](component-diagram.md) shows what is inside each unit. The
   [data flow diagram](data-flow-diagram.md) shows what data crosses each boundary.
 
@@ -59,7 +63,7 @@ flowchart LR
 
   subgraph HOST["Server host (reference layout: one host)"]
     subgraph Z3["Z3: edge, the only exposed listener"]
-      rp["Reverse proxy<br/>TLS ENDS HERE (port 443)<br/>serves apps/web/dist as static files<br/>forwards /auth/* and /api/v1/* only<br/>appends client IP to X-Forwarded-For<br/>product and config: open"]
+      rp["Reverse proxy<br/>TLS ENDS HERE (port 443)<br/>serves apps/web/dist as static files<br/>forwards /auth/* and /api/v1/* only<br/>appends client IP to X-Forwarded-For<br/>sends the SEC-001 CSP header<br/>product and config: open"]
       cert[["TLS certificate + private key<br/>issuance and renewal: open"]]
     end
 
@@ -187,8 +191,46 @@ key per process, with a warning). In production both are required, and the API r
 | Web app | `apps/web/dist` from `pnpm --filter ./apps/web build` (`tsc -b && vite build`) | Static files served by the reverse proxy. The Argon2id WASM ships as a bundled asset, not from a CDN. | Through the proxy only | None at runtime: relative API URLs. |
 | Backend API | `apps/services/api` | `pnpm --filter @password-manager/api start` (`tsx src/index.ts`). Stops cleanly on `SIGTERM`. Migrations: `pnpm migrate`. No container image exists. | `HOST`:`PORT`, default `127.0.0.1:3000`, HTTP | `NODE_ENV`, `HOST`, `PORT`, `DATABASE_URL`, `AUTO_LOCK_TIMEOUT_MS`, `JWT_SECRET`, `PRELOGIN_FAKE_KEY`; `TRUST_PROXY` planned (`t_61eb3e4a`). Variable names only: never put a value in a file under version control. |
 | Database | SQLite file | Opened by the API with `PRAGMA foreign_keys = ON` | No listener | `DATABASE_URL` (a file path, default `./dev.db`) |
-| Reverse proxy | Not in the repository | Open | TCP 443 (HTTPS) | Open. Must forward only `/auth/*` and `/api/v1/*` to the API, and must append to `X-Forwarded-For`. |
+| Reverse proxy | Not in the repository | Open | TCP 443 (HTTPS) | Open. Must forward only `/auth/*` and `/api/v1/*` to the API, must append to `X-Forwarded-For`, and must send the SEC-001 `Content-Security-Policy` header on every document of the web app ([below](#content-security-policy-header-on-the-reverse-proxy)). |
 | Browser extension | `apps/browser-firefox` (manifest only) | Installed in Firefox. Distribution channel: open. | No listener | Web app origin fixed at build time (ADR-005 §3.1); API host permission in the manifest. |
+
+## Content-Security-Policy header on the reverse proxy
+
+[SEC-001](../../architecture/adr/SEC-001-threat-model.md#vector-3-hostile-browser-extension--malicious-web-page)
+Vector 3 fixes the web app policy (decision `t_c1c9b52e`, 2026-12-30). In production, the **reverse proxy** sends it
+as an HTTP response header on **every document of the web app**: `index.html` and every path that the proxy answers
+with the single-page app (for example `/login` or `/vault`).
+
+Header name: `Content-Security-Policy`. Value, copied from SEC-001 without change, on one line:
+
+```text
+default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+```
+
+What SEC-001 decides with it, and what the proxy configuration must respect:
+
+- **Header only, no `<meta>` copy.** A `<meta>` tag cannot carry `frame-ancestors`, and two copies would drift apart.
+  `apps/web/index.html` has no CSP `<meta>` tag, and must not get one.
+- **`'wasm-unsafe-eval'` is required.** The Argon2id key derivation is a WebAssembly module
+  ([ADR-009](../../architecture/adr/ADR-009-browser-argon2id-library.md)). Without this source the browser refuses to
+  compile it, and register and unlock never finish. It allows WebAssembly compilation only: JavaScript `eval`,
+  `new Function`, inline scripts and inline event handlers stay blocked. `'unsafe-eval'` is refused.
+- **No reporting endpoint.** In V1, violations are visible in the browser only (the console and the
+  `securitypolicyviolation` event). Do not add `report-uri` or `report-to`: it would be a new unauthenticated API
+  surface that no ADR defines.
+- **Same origin for everything.** `'self'` everywhere works because one origin serves the static files and the API
+  paths (see the table at the top of this page). If the API ever gets its own host name ([open question
+  3](#open-questions)), `connect-src` must change, and that change goes through SEC-001 first.
+
+The repository has no proxy configuration (see [Open questions](#open-questions), item 1), so this page gives the
+header and its scope, not a configuration file for one proxy product. When a deployment guide exists, it must copy the
+value above from SEC-001, not write a new one.
+
+**Outside production:** `vite preview` (the built bundle, which the E2E suite runs) is meant to send the same header;
+that is card `t_8e08359a` (frontend, todo on 2026-12-30), and on `master` today `apps/web/vite.config.ts` sends no CSP.
+The Vite **dev** server does not send the policy, by decision: it injects an inline React Refresh script and inline
+`<style>` elements that the policy forbids. See [the setup guide](../development/setup.md#75-content-security-policy-in-local-runs)
+§7.5.
 
 ## External services
 
@@ -214,9 +256,12 @@ settle them. They are raised to `architect` on the card.
    scaffold asks for `https://api.example.test/*`, a different host, and ADR-005 §7 calls the extension-to-API
    transport "cross-origin". Decide whether the API gets its own host name on the proxy, or the extension uses the web
    app origin. A separate host name also raises the question of CORS, which the API does not configure.
-4. **Security headers are not set anywhere.** Neither the API nor any repository file sets HSTS, a
-   Content-Security-Policy for the web app, or other response headers. In the reference topology the proxy would set
-   them, but no document says which.
+4. **Security headers other than the CSP.** *Content-Security-Policy: closed* by
+   [SEC-001](../../architecture/adr/SEC-001-threat-model.md#vector-3-hostile-browser-extension--malicious-web-page)
+   Vector 3 (decision `t_c1c9b52e`): the reverse proxy sends the web app policy, see
+   [Content-Security-Policy header on the reverse proxy](#content-security-policy-header-on-the-reverse-proxy).
+   *Still open:* neither the API nor any repository file sets HSTS or other response headers, and no document says
+   which ones the proxy sets.
 5. **PostgreSQL placement.** When the production database moves to PostgreSQL, decide whether it runs on the same host
    or another, and whether the API-to-database hop uses TLS.
 6. **Production build and process model.** The API `start` script runs TypeScript through `tsx`. The built output does
@@ -240,3 +285,5 @@ Code and documents read on `master` at `312fc0c`:
 - ADR-008 Part C §8 and §11, ADR-002 §3, ADR-005 §3 and §7, PROJECT_BRIEF.md (database decision)
 - Kanban: decision `t_801ef085` (ADR-008 C §11, PR #197), implementation card `t_61eb3e4a` (status todo when this page
   was written)
+- For the CSP section, on `master` at `f6a5aa3`: SEC-001 Vector 3 (decision `t_c1c9b52e`, PR #215),
+  `apps/web/vite.config.ts` and `apps/web/index.html` (no CSP header or `<meta>`), and card `t_8e08359a` (status todo)

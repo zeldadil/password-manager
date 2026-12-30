@@ -1,0 +1,112 @@
+head: 9b1d012fcd89cdbb59ef188da673b28fe049124d  projects: web-chromium
+== control
+exit=0
+  6 passed (1.3m)
+== ms1-contrast-muted-token
+ apps/web/src/theme.css | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+exit=1
+  2 failed
+  4 passed (1.6m)
+  FAILED [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:95:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open modal and open disclosure (dark theme) 
+  FAILED [web-chromium] › tests/e2e/web/visual.spec.ts:142:7 › visual regression — committed baselines › vault, detail modal and the authenticated forms 
+       10 [serious] color-contrast: #app-sidebar__tags-heading
+       10 [serious] color-contrast: #app-sidebar__folders-heading
+       10 axe violations on ${where}`).toBe('');
+       10 axe incomplete on ${where}`).toBe('');
+        3 [serious] color-contrast: .vault-count
+        3 [serious] color-contrast: th:nth-child(6)
+        3 [serious] color-contrast: th:nth-child(5)
+        3 [serious] color-contrast: th:nth-child(4)
+        3 [serious] color-contrast: th:nth-child(3)
+        3 [serious] color-contrast: th:nth-child(2)
+        3 [serious] color-contrast: th:nth-child(1)
+        3 [serious] color-contrast: label
+        1 Snapshot: vault-dark.png
+        1 Snapshot: modal-resource-detail.png
+        1 Snapshot: form-tags.png
+        1 Snapshot: form-resource-new.png
+        1 Snapshot: form-resource-edit.png
+        1 Snapshot: form-generator.png
+        1 Snapshot: form-change-password.png
+        1 [serious] color-contrast: .tags-card__id
+        1 [serious] color-contrast: strong
+        1 [serious] color-contrast: #resource-form-r1-password-hint
+        1 [serious] color-contrast: .resource-detail__row:nth-child(7)
+        1 [serious] color-contrast: .resource-detail__row:nth-child(6)
+        1 [serious] color-contrast: .resource-detail__row:nth-child(5)
+        1 [serious] color-contrast: .resource-detail__row:nth-child(4)
+        1 [serious] color-contrast: .resource-detail__row:nth-child(3)
+        1 [serious] color-contrast: .resource-detail__row:nth-child(2)
+        1 [serious] color-contrast: .resource-detail__row:nth-child(1)
+        1 [serious] color-contrast: p
+        1 [serious] color-contrast: label[for=\"tag-name\"]
+        1 [serious] color-contrast: label[for=\"tag-color-text\"]
+        1 [serious] color-contrast: label[for=\"tag-color\"]
+        1 axe violations on /vault [dark] on web-chromium
+        1 axe violations on /vault [dark, detail modal, password revealed] on web-chromium
+        1 axe violations on /vault [dark, account disclosure open] on web-chromium
+        1 axe violations on /tags [dark] on web-chromium
+        1 axe violations on /settings [dark] on web-chromium
+        1 axe violations on /settings/change-password [dark] on web-chromium
+        1 axe violations on /resources/new [dark] on web-chromium
+== ms2-target-size-header
+ apps/web/src/components/layout/layout.css | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+exit=1
+  3 failed
+  3 passed (1.6m)
+  FAILED [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:143:7 › axe-core in the browser — full default rule set + target-size › light theme: authenticated routes, modal, then the pre-auth screens after Lock 
+  FAILED [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:95:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open modal and open disclosure (dark theme) 
+  FAILED [web-chromium] › tests/e2e/web/visual.spec.ts:142:7 › visual regression — committed baselines › vault, detail modal and the authenticated forms 
+       19 [serious] target-size: .app-header__user-toggle
+       19 [serious] target-size: .app-header__lock
+       19 axe violations on ${where}`).toBe('');
+       19 axe incomplete on ${where}`).toBe('');
+        2 axe violations on /resources/
+        1 Snapshot: vault-light.png
+        1 Snapshot: vault-dark.png
+        1 Snapshot: modal-resource-detail.png
+        1 Snapshot: form-tags.png
+        1 Snapshot: form-resource-new.png
+        1 Snapshot: form-resource-edit.png
+        1 Snapshot: form-generator.png
+        1 Snapshot: form-change-password.png
+        1 axe violations on /vault [light] on web-chromium
+        1 axe violations on /vault [light, detail modal] on web-chromium
+        1 axe violations on /vault [dark] on web-chromium
+        1 axe violations on /vault [dark, detail modal, password revealed] on web-chromium
+        1 axe violations on /vault [dark, account disclosure open] on web-chromium
+        1 axe violations on /tags [light] on web-chromium
+        1 axe violations on /tags [dark] on web-chromium
+        1 axe violations on /settings [light] on web-chromium
+        1 axe violations on /settings [dark] on web-chromium
+        1 axe violations on /settings/change-password [light] on web-chromium
+        1 axe violations on /settings/change-password [dark] on web-chromium
+        1 axe violations on /resources/new [light] on web-chromium
+        1 axe violations on /resources/new [dark] on web-chromium
+        1 axe violations on /generator [light] on web-chromium
+        1 axe violations on /generator [dark] on web-chromium
+        1 axe violations on /folders [light] on web-chromium
+        1 axe violations on /folders [dark] on web-chromium
+== ms3-layout-only
+ apps/web/src/pages/VaultPage.css | 2 ++
+ 1 file changed, 2 insertions(+)
+exit=1
+  1 failed
+  5 passed (1.4m)
+  FAILED [web-chromium] › tests/e2e/web/visual.spec.ts:142:7 › visual regression — committed baselines › vault, detail modal and the authenticated forms 
+        1 Snapshot: vault-light.png
+        1 Snapshot: vault-dark.png
+        1 Snapshot: modal-resource-detail.png
+        1 Snapshot: form-resource-new.png
+        1 Snapshot: form-generator.png
+== ms4-stale-known-violation-pin
+ tests/e2e/web/support/axe.ts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+exit=1
+  1 failed
+  5 passed (1.6m)
+  FAILED [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:95:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open modal and open disclosure (dark theme) 
+       10 known violation color-contrast@.app-header__theme-toggle (t_2a31a1f1) no longer reported
+done

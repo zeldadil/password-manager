@@ -1,0 +1,10 @@
+diff --git a/apps/web/src/pages/VaultPage.css b/apps/web/src/pages/VaultPage.css
+index 31b1f09..b691372 100644
+--- a/apps/web/src/pages/VaultPage.css
++++ b/apps/web/src/pages/VaultPage.css
+@@ -279,3 +279,5 @@
+   gap: 12px;
+   align-items: center;
+ }
++
++.vault-page { padding-top: 24px; }
