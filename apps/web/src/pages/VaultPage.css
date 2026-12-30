@@ -116,6 +116,26 @@
   color: var(--accent);
 }
 
+/* FE-003e: entry point to the create form. */
+.vault-new-link {
+  margin-left: auto;
+  margin-right: 8px;
+  padding: 6px 12px;
+  color: var(--foreground);
+  text-decoration: none;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+}
+
+.vault-new-link:hover {
+  color: var(--accent);
+}
+
+.vault-new-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .vault-table-wrap {
   overflow-x: auto;
   border: 1px solid var(--border);

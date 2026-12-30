@@ -140,6 +140,7 @@ describe('router guards — authenticated shell boundary', () => {
   it('collects the authenticated screens from the route table', () => {
     expect(shellPaths).toEqual([
       '/vault',
+      '/resources/new',
       '/resources/:id',
       '/folders',
       '/tags',

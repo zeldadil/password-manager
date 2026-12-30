@@ -282,6 +282,19 @@ describe('VaultPage — authenticated', () => {
     expect(editLink).toHaveAttribute('href', '/resources/abc-123')
   })
 
+  it('offers a "New resource" link to /resources/new, also when the vault is empty', async () => {
+    const stub = vi.fn()
+    stub.mockResolvedValueOnce(loginOk)
+    stub.mockResolvedValueOnce(mockResources([]))
+    vi.stubGlobal('fetch', withPrelogin(stub))
+
+    const { login } = renderAppWithLogin(stub)
+    await login()
+
+    const link = await screen.findByRole('link', { name: 'New resource' })
+    expect(link).toHaveAttribute('href', '/resources/new')
+  })
+
   it('shows a retry affordance on API error', async () => {
     const stub = vi.fn()
     stub.mockResolvedValueOnce(loginOk)
