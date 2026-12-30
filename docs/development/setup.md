@@ -522,9 +522,11 @@ WebAssembly compile is visible in the browser only.
    compile but raises **no** `securitypolicyviolation` event for it. Only the
    console error shows the refusal.
 
-A symptom to recognise: if register or unlock stays on *"Deriving key..."*, look in
-the console for a refused `wasm-eval`. It means the page got a policy without
-`'wasm-unsafe-eval'`, which is not the SEC-001 policy.
+A symptom to recognise: register, unlock or change password shows *"Could not prepare
+encryption in this browser. Reload the page and try again."* and the console shows a
+refused `wasm-eval`. It means the page got a policy without `'wasm-unsafe-eval'`, which
+is not the SEC-001 policy (since `12e421a` the form shows this error and re-enables
+itself instead of staying busy).
 
 ---
 
