@@ -1,0 +1,4 @@
+      1 (node:267961) [FSTWRN004] FastifyWarning: It seems that you are overriding an errorHandler in the same scope, which can lead to subtle bugs. To disable this behavior, set 'allowErrorHandlerOverride' to false. For more information, visit: https://fastify.dev/docs/latest/Reference/Server/#allowerrorhandleroverride
+      1  Test Files  43 passed (43)
+      1       Tests  1067 passed (1067)
+      1 vitest exit 0

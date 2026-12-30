@@ -1,0 +1,6 @@
+unit job 163217654010 sha256 722731c42dbd27e92fb257f75b0b91725634c5fc68d1d159e193fe7a655b2e07
+apps/services/api test:unit:  ✓ tests/auth/change-password.test.ts (34 tests) 5102ms
+apps/services/api test:unit:  ✓ tests/auth/proof-strip-on-error.test.ts (10 tests) 267ms
+integration job 163217654137 sha256 409454eb293788ccb095313a780c3add834958b4c0caf3db4d4b01c0791674c6
+apps/services/api test:integration:  ✓ tests/auth/change-password.test.ts (34 tests) 3370ms
+apps/services/api test:integration:  ✓ tests/auth/proof-strip-on-error.test.ts (10 tests) 195ms

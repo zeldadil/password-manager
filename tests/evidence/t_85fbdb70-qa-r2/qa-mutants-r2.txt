@@ -1,0 +1,172 @@
+=== CONTROL (no mutation) ===
+ Test Files  2 passed (2)
+      Tests  44 passed (44)
+=== Q1 change-password ignores lockout (clock +16 min) ===
+-      const outcome = verifyAuthProofTx(tx, identifier, oldAuthProof, nowMs);
++      const outcome = verifyAuthProofTx(tx, identifier, oldAuthProof, nowMs + 16 * 60 * 1000);
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/change-password.test.ts > BE-OPB-6: POST /auth/change-password (pm-v1) > account locked by 5 wrong UNLOCKS → change-password with the CORRECT oldAuthProof gets the generic 401; row unchanged
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 43 passed (44)
+=== M2 change-password onError removed ===
+-      onError: stripOnError(['oldAuthProof', 'newAuthProof']),
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 42 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== M3 unlock onError removed ===
+-      onError: stripOnError(['authProof']),
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — handler (empty identifier) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — schema (missing identifier) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 41 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== M4 register onError removed ===
+-      onError: stripOnError(['authProof']),
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — handler (31-byte vaultKeyEncrypted) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — schema (missing vaultKeyTag) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 41 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== M5 change-password strips only oldAuthProof ===
+-      onError: stripOnError(['oldAuthProof', 'newAuthProof']),
++      onError: stripOnError(['oldAuthProof']),
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 42 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== QM7 change-password strips only newAuthProof ===
+-      onError: stripOnError(['oldAuthProof', 'newAuthProof']),
++      onError: stripOnError(['newAuthProof']),
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 42 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== M6 strip helper no-op ===
+-    for (const key of keys) delete record[key];
++    void record;
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — handler (31-byte vaultKeyEncrypted) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — schema (missing vaultKeyTag) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — handler (empty identifier) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — schema (missing identifier) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  8 failed | 36 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== QM9 strip helper over-strips every key ===
+-    for (const key of keys) delete record[key];
++    for (const key of Object.keys(record)) delete record[key];
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — handler (31-byte newVaultKeyIv) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — handler (31-byte vaultKeyEncrypted) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — schema (missing vaultKeyTag) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — handler (empty identifier) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  8 failed | 36 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:125:30
+=== QM8 hook stage onError -> onSend (all three routes) ===
+-      onError: stripOnError(['oldAuthProof', 'newAuthProof']),
++      onSend: stripOnError(['oldAuthProof', 'newAuthProof']),
+-      onError: stripOnError(['authProof']),
++      onSend: stripOnError(['authProof']),
+-      onError: stripOnError(['authProof']),
++      onSend: stripOnError(['authProof']),
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — handler (31-byte vaultKeyEncrypted) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — schema (missing vaultKeyTag) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — handler (empty identifier) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — schema (missing identifier) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  8 failed | 36 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== QM10 hook stage onError -> onResponse (all three routes) ===
+-      onError: stripOnError(['oldAuthProof', 'newAuthProof']),
++      onResponse: stripOnError(['oldAuthProof', 'newAuthProof']),
+-      onError: stripOnError(['authProof']),
++      onResponse: stripOnError(['authProof']),
+-      onError: stripOnError(['authProof']),
++      onResponse: stripOnError(['authProof']),
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — handler (31-byte vaultKeyEncrypted) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — schema (missing vaultKeyTag) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — handler (empty identifier) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — schema (missing identifier) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  8 failed | 36 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== QM12 hook stage onError -> preSerialization (all three routes) ===
+-      onError: stripOnError(['oldAuthProof', 'newAuthProof']),
++      preSerialization: stripOnError(['oldAuthProof', 'newAuthProof']),
+-      onError: stripOnError(['authProof']),
++      preSerialization: stripOnError(['authProof']),
+-      onError: stripOnError(['authProof']),
++      preSerialization: stripOnError(['authProof']),
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — handler (31-byte vaultKeyEncrypted) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — schema (missing vaultKeyTag) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — handler (empty identifier) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — schema (missing identifier) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  8 failed | 36 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== QM8a onError -> onSend on register only ===
+-      onError: stripOnError(['authProof']),
++      onSend: stripOnError(['authProof']),
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — handler (31-byte vaultKeyEncrypted) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/register — schema (missing vaultKeyTag) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 41 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== QM8b onError -> onSend on unlock only ===
+-      onError: stripOnError(['authProof']),
++      onSend: stripOnError(['authProof']),
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — handler (empty identifier) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — preValidation (forbidden masterPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/unlock — schema (missing identifier) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 41 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== QM8c onError -> onSend on change-password only ===
+-      onError: stripOnError(['oldAuthProof', 'newAuthProof']),
++      onSend: stripOnError(['oldAuthProof', 'newAuthProof']),
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — preValidation (forbidden newPassword) → 400, no proof left on request.body
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response > /auth/change-password — schema (missing newVaultKeyTag) → 400, no proof left on request.body
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 42 passed (44)
+ ❯ tests/auth/proof-strip-on-error.test.ts:124:62
+=== src restored identical ===
+git status: []
