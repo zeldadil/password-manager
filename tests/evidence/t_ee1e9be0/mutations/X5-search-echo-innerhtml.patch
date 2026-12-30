@@ -1,0 +1,18 @@
+diff --git a/apps/web/src/pages/VaultPage.tsx b/apps/web/src/pages/VaultPage.tsx
+index 69d9128..ddbeae1 100644
+--- a/apps/web/src/pages/VaultPage.tsx
++++ b/apps/web/src/pages/VaultPage.tsx
+@@ -203,9 +203,10 @@ export default function VaultPage() {
+       </div>
+ 
+       {rows.length === 0 ? (
+-        <p className="vault-empty">
+-          {isSearching ? `No resources match “${trimmedSearch}”.` : 'No resources yet.'}
+-        </p>
++        <p
++          className="vault-empty"
++          dangerouslySetInnerHTML={{ __html: isSearching ? `No resources match “${trimmedSearch}”.` : 'No resources yet.' }}
++        />
+       ) : (
+         <div className="vault-table-wrap">
+           <table className="vault-table">

@@ -59,12 +59,8 @@ test('folder create → move resource in → permission mask applied', async ({ 
 });
 
 test('the vault list shows the folder of a moved resource', async ({ page, ui, seed }) => {
-  // KNOWN DEFECT: VaultPage reads `folderName` from each
-  // row, but GET /api/v1/resources returns `folderId` only, so the Folder column
-  // is always "—". test.fail() keeps the suite green while the defect is open and
-  // turns red as soon as it is fixed, so the annotation cannot be forgotten.
-  test.fail(true, 't_af3091c3: VaultPage expects folderName; the API returns folderId only');
-
+  // Regression guard for t_af3091c3: GET /api/v1/resources returns `folderId`
+  // only, and the vault list resolves it to the folder's name via GET /folders.
   const owner = await seed.seedAccount();
   const folder = await seed.createFolder(owner, { name: syntheticName('folder') });
   const resource = await seed.createResource(owner, { name: syntheticName('in-folder'), folderId: folder.id });

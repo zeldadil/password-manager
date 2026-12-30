@@ -50,6 +50,12 @@
  * would be a schema change outside this task's single acceptance criterion
  * ("searches metadata"), so it remains a no-op today.
  *
+ * Tag filter (t_6c134a63, ADR-004 `filter[tag]`): `GET /resources?filter[tag]=<tagId>`
+ * (or `filter[]=tag:<tagId>`) keeps only the caller's resources carrying that
+ * tag, ANDed with any search. A malformed/empty/repeated tag id → 400 on
+ * `/filter[tag]`; another user's tag, an unknown id and a soft-deleted tag all
+ * give the same 200 + empty list. See `parseTagFilter` / `buildTagCondition`.
+ *
  * Explicitly OUT of scope (per ADR-003 §3.4/§6.3 and the BE-003 task
  * breakdown):
  *  - Tag entity CRUD (creating/renaming/deleting tags) — BE-003e. This
@@ -93,6 +99,7 @@ import {
 } from '../services/permissions';
 import {
   resourceIdError,
+  UUID_V4_CANONICAL,
   validateSecretFields,
   type DecodedSecretFields,
   type ResourceBodyError,
@@ -296,6 +303,59 @@ export function escapeLikeTerm(term: string): string {
   return term.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
 
+/** The envelope field a malformed tag filter is reported on (t_6c134a63). */
+export const TAG_FILTER_FIELD = '/filter[tag]';
+
+/**
+ * Read the `tag` clause(s) of a list query (t_6c134a63, ADR-004
+ * `filter[tag]`). Returns the tag id, or null when no tag filter was sent.
+ *
+ * 400 on `/filter[tag]` when the value is not a canonical lowercase UUID v4
+ * (the only form a tag id is ever serialized in — tags.ts uses
+ * `crypto.randomUUID()`), including an empty value, or when more than one tag
+ * clause is sent: a single tag is supported, and guessing AND vs OR for
+ * several would be a contract decision. The message is fixed and never
+ * echoes the submitted value.
+ *
+ * Exported for unit coverage of the validation independent of the HTTP path.
+ */
+export function parseTagFilter(clauses: ReadonlyArray<{ field: string; value: string }>): string | null {
+  const tagClauses = clauses.filter((c) => c.field === 'tag');
+  if (tagClauses.length === 0) return null;
+  if (tagClauses.length > 1) {
+    throw badRequest({ field: TAG_FILTER_FIELD, message: 'only one tag filter is supported' });
+  }
+  const value = tagClauses[0]!.value;
+  if (!UUID_V4_CANONICAL.test(value)) {
+    throw badRequest({ field: TAG_FILTER_FIELD, message: 'must be a canonical lowercase UUID v4' });
+  }
+  return value;
+}
+
+/**
+ * WHERE fragment for `filter[tag]=<tagId>` (t_6c134a63): the resource carries
+ * the tag through `resource_tags`, AND the tag itself belongs to the caller's
+ * vault and is not soft-deleted.
+ *
+ * The outer query is already scoped to the caller's vault, so another user's
+ * tag can only match resources it is attached to — which are in that user's
+ * vault — and the list is empty. Checking `tags.vault_id` here as well keeps
+ * that true even if a junction row ever pointed across vaults (validateTagIds
+ * prevents it on write). Either way the answer for a foreign tag is the same
+ * 200 + empty list as for an unknown id: nothing tells the caller whether the
+ * id exists. Parameterized throughout (drizzle binds `tagId`/`vaultId`).
+ */
+function buildTagCondition(vaultId: string, tagId: string) {
+  return inArray(
+    resources.id,
+    db
+      .select({ id: resourceTags.resourceId })
+      .from(resourceTags)
+      .innerJoin(tags, eq(tags.id, resourceTags.tagId))
+      .where(and(eq(resourceTags.tagId, tagId), eq(tags.vaultId, vaultId), isNull(tags.deletedAt))),
+  );
+}
+
 /** folderId, if provided, must name a non-deleted folder in the caller's vault. */
 async function validateFolderId(vaultId: string, folderId: string): Promise<void> {
   const folder = await db.query.folders.findFirst({
@@ -421,10 +481,14 @@ export function resourcesPlugin(server: FastifyInstance): void {
       // BE-003h: `filter[search]=<term>` / `filter[]=search:<term>` —
       // case-insensitive substring search across name/username/uri.
       const searchClause = q.filters.clauses.find((c) => c.field === 'search');
+      // t_6c134a63: `filter[tag]=<tagId>` / `filter[]=tag:<tagId>` — validated
+      // before any query runs (400 on /filter[tag]), then ANDed below.
+      const tagId = parseTagFilter(q.filters.clauses);
 
       const conditions = [eq(resources.vaultId, vault.id)];
       if (!includeDeleted) conditions.push(isNull(resources.deletedAt));
       if (searchClause) conditions.push(buildSearchCondition(searchClause.value)!);
+      if (tagId !== null) conditions.push(buildTagCondition(vault.id, tagId));
 
       const rows = await db.query.resources.findMany({
         where: and(...conditions),

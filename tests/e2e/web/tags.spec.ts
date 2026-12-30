@@ -75,11 +75,8 @@ test('the Tags screen shows a tag right after it is assigned', async ({ page, ui
 });
 
 test('the vault list shows the tags of a resource', async ({ page, ui, seed }) => {
-  // KNOWN DEFECT: VaultPage reads `tags` (names) from each
-  // row, but GET /api/v1/resources returns `tagIds` only, so the Tags column is
-  // always "—". test.fail() flips red once the defect is fixed.
-  test.fail(true, 't_af3091c3: VaultPage expects tag names; the API returns tagIds only');
-
+  // Regression guard for t_af3091c3: GET /api/v1/resources returns `tagIds`
+  // only, and the vault list resolves them to tag names via GET /tags.
   const session = await seed.seedAccount();
   const tag = await seed.createTag(session, { name: syntheticName('tag') });
   const resource = await seed.createResource(session, { name: syntheticName('tagged'), tagIds: [tag.id] });

@@ -1,0 +1,89 @@
+# CI e2e evidence for t_ee1e9be0 (full job logs not committed; sha256 of each below)
+
+## PR #209
+job log sha256 705cf25b04ca861855892025a2685cadcbcae88737cdfc340f9a42ef8cbc2cab
+QA-OBSERVED web-chromium {"registered":false,"violations":["script-src:wasm-eval"],"cspConsoleLines":4}
+QA-OBSERVED web-firefox {"registered":false,"violations":["script-src:wasm-eval"],"cspConsoleLines":6}
+QA-OBSERVED web-webkit {"registered":false,"violations":[],"cspConsoleLines":4}
+3 skipped
+126 passed (4.7m)
+-- failing tests (unique, per engine):
+-- web-webkit security tests seen:
+      1 security-csp.spec.ts:102:7
+      1 security-csp.spec.ts:117:7
+      1 security-csp.spec.ts:124:7
+      1 security-csp.spec.ts:133:7
+      1 security-csp.spec.ts:163:7
+      1 security-tamper.spec.ts:207:7
+      1 security-tamper.spec.ts:239:7
+     10 security-tamper.spec.ts:267:9
+      1 security-xss.spec.ts:142:7
+      1 security-xss.spec.ts:163:7
+      1 security-xss.spec.ts:214:7
+
+## PR #212
+job log sha256 580ac103e285a8e347b8b24335a51f498c21c51113e4d88c13386b7cb1ea6fa3
+QA-OBSERVED web-chromium {"registered":false,"violations":["script-src-elem:inline"],"cspConsoleLines":1}
+QA-OBSERVED web-firefox {"registered":false,"violations":["script-src-elem:inline"],"cspConsoleLines":2}
+QA-OBSERVED web-webkit {"registered":false,"violations":["script-src-elem:inline"],"cspConsoleLines":1}
+45 failed
+3 skipped
+81 passed (5.4m)
+-- failing tests (unique, per engine):
+[web-chromium]  tests/e2e/web/security-csp.spec.ts:124:7  Content Security Policy  positive control: under the SEC-001 policy a deliberate violation is blocked and reported
+[web-chromium]  tests/e2e/web/security-csp.spec.ts:163:7  Content Security Policy  under the candidate policy (SEC-001 + 'wasm-unsafe-eval') the nominal journey raises no violation
+[web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: ciphertext truncated by one byte  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one ciphertext bit flipped (first byte)  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one ciphertext bit flipped (last byte)  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one IV bit flipped  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one tag bit flipped  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: another resource's ciphertext (AAD swap, ADR-010 4)  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: ciphertext not base64  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: empty ciphertext  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: IV of the wrong size  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: secret fields missing or null  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-chromium]  tests/e2e/web/security-xss.spec.ts:142:7  XSS in resource fields  positive control: a payload parsed as HTML is detected (marker, handler, execution)
+[web-chromium]  tests/e2e/web/security-xss.spec.ts:163:7  XSS in resource fields  payloads typed into the form are stored and rendered as text, never executed  create the resource through the form
+[web-chromium]  tests/e2e/web/security-xss.spec.ts:214:7  XSS in resource fields  payloads stored through the API (another client) render as text in every screen  vault list, detail modal and Reveal
+[web-firefox]  tests/e2e/web/security-csp.spec.ts:124:7  Content Security Policy  positive control: under the SEC-001 policy a deliberate violation is blocked and reported
+[web-firefox]  tests/e2e/web/security-csp.spec.ts:163:7  Content Security Policy  under the candidate policy (SEC-001 + 'wasm-unsafe-eval') the nominal journey raises no violation
+[web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: ciphertext truncated by one byte  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one ciphertext bit flipped (first byte)  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one ciphertext bit flipped (last byte)  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one IV bit flipped  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one tag bit flipped  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: another resource's ciphertext (AAD swap, ADR-010 4)  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: ciphertext not base64  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: empty ciphertext  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: IV of the wrong size  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: secret fields missing or null  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-firefox]  tests/e2e/web/security-xss.spec.ts:142:7  XSS in resource fields  positive control: a payload parsed as HTML is detected (marker, handler, execution)
+[web-firefox]  tests/e2e/web/security-xss.spec.ts:163:7  XSS in resource fields  payloads typed into the form are stored and rendered as text, never executed  create the resource through the form
+[web-firefox]  tests/e2e/web/security-xss.spec.ts:214:7  XSS in resource fields  payloads stored through the API (another client) render as text in every screen  vault list, detail modal and Reveal
+[web-webkit]  tests/e2e/web/security-csp.spec.ts:124:7  Content Security Policy  positive control: under the SEC-001 policy a deliberate violation is blocked and reported
+[web-webkit]  tests/e2e/web/security-csp.spec.ts:163:7  Content Security Policy  under the candidate policy (SEC-001 + 'wasm-unsafe-eval') the nominal journey raises no violation
+[web-webkit]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: ciphertext truncated by one byte  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-webkit]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one ciphertext bit flipped (first byte)  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-webkit]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one ciphertext bit flipped (last byte)  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-webkit]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one IV bit flipped  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-webkit]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one tag bit flipped  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-webkit]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: another resource's ciphertext (AAD swap, ADR-010 4)  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-webkit]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: ciphertext not base64  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-webkit]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: empty ciphertext  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-webkit]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: IV of the wrong size  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-webkit]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: secret fields missing or null  generic error, no trace, no crash, no leak  Reveal on the tampered resource fails cleanly
+[web-webkit]  tests/e2e/web/security-xss.spec.ts:142:7  XSS in resource fields  positive control: a payload parsed as HTML is detected (marker, handler, execution)
+[web-webkit]  tests/e2e/web/security-xss.spec.ts:163:7  XSS in resource fields  payloads typed into the form are stored and rendered as text, never executed  create the resource through the form
+[web-webkit]  tests/e2e/web/security-xss.spec.ts:214:7  XSS in resource fields  payloads stored through the API (another client) render as text in every screen  vault list, detail modal and Reveal
+-- web-webkit security tests seen:
+      1 security-csp.spec.ts:102:7
+      1 security-csp.spec.ts:117:7
+      3 security-csp.spec.ts:124:7
+      1 security-csp.spec.ts:133:7
+      3 security-csp.spec.ts:163:7
+      1 security-tamper.spec.ts:207:7
+      1 security-tamper.spec.ts:239:7
+     30 security-tamper.spec.ts:267:9
+      3 security-xss.spec.ts:142:7
+      3 security-xss.spec.ts:163:7
+      3 security-xss.spec.ts:214:7

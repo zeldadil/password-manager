@@ -8,6 +8,7 @@ import { useSessionRequest } from '../auth/useSessionRequest'
 import ResourceDetailModal from '../components/ResourceDetailModal'
 import SaveNotices from '../components/SaveNotices'
 import { overlayRow, useResourceSaveStore } from '../stores/resourceSaveStore'
+import { listAll } from '../api/resources'
 import './VaultPage.css'
 
 /** Debounce delay (ms) for the search bar (FE-003c) — long enough to
@@ -15,14 +16,63 @@ import './VaultPage.css'
  *  responsive. */
 const SEARCH_DEBOUNCE_MS = 300
 
+/**
+ * One row of GET /api/v1/resources (ADR-004 Resource, list subset). The API
+ * returns ids only for the folder and the tags; their names are resolved
+ * here against GET /folders and GET /tags (t_af3091c3).
+ */
 export interface ResourceRow {
   id: string
   name: string
   username: string | null
   uri: string | null
   folderId: string | null
-  folderName: string | null
-  tags: readonly string[]
+  tagIds?: readonly string[] | null
+}
+
+interface NamedItem {
+  id: string
+  name: string
+}
+
+/** What the Folder / Tags cells show for an id that has no name (yet). */
+const LOADING_LABEL = 'Loading…'
+const UNKNOWN_FOLDER = 'Unknown folder'
+const UNKNOWN_TAG = 'Unknown tag'
+
+/**
+ * id → name lookup for a list endpoint, fetched (every page) only when a row
+ * needs it. `staleTime: 0` re-reads it on each visit to /vault, so a folder or
+ * tag renamed on its own screen shows its new name here.
+ */
+function useNameLookup(path: '/folders' | '/tags', needed: boolean, enabled: boolean) {
+  const sessionRequest = useSessionRequest()
+  const query = useQuery({
+    queryKey: ['vault-lookup', path],
+    queryFn: () => sessionRequest((client) => listAll<NamedItem>(client, path)),
+    enabled: enabled && needed,
+    staleTime: 0,
+    refetchInterval: false,
+  })
+  const names = useMemo(
+    () => new Map((query.data ?? []).map((item) => [item.id, item.name])),
+    [query.data],
+  )
+  // A fetch is in flight: the first load (isPending) or a background refetch
+  // over cached data (isFetching) — e.g. the staleTime-0 re-read on a return
+  // visit, which may bring a folder/tag created since. "Unknown …" is kept for
+  // an id that is still unnamed once no fetch is running (failed or absent).
+  const loading = query.isPending || query.isFetching
+  /** The name of `id`, or the label to show while it cannot be named. */
+  const nameOf = useCallback(
+    (id: string, unknown: string): { text: string; known: boolean } => {
+      const name = names.get(id)
+      if (name !== undefined) return { text: name, known: true }
+      return { text: loading ? LOADING_LABEL : unknown, known: false }
+    },
+    [names, loading],
+  )
+  return { nameOf, isPending: query.isPending }
 }
 
 /**
@@ -83,20 +133,43 @@ export default function VaultPage() {
 
   // FE-003i: pending optimistic edits are shown on top of the server rows.
   const pending = useResourceSaveStore((s) => s.pending)
+  const overlaid = useMemo(
+    () => resources.map((resource) => overlayRow(resource, pending)),
+    [resources, pending],
+  )
+
+  // Folder and tag names: GET /resources carries ids only (ADR-004), so they
+  // are looked up — and only when some row has a folder / a tag.
+  const enabled = accessToken !== null
+  const folderLookup = useNameLookup(
+    '/folders',
+    overlaid.some((r) => r.folderId),
+    enabled,
+  )
+  const tagLookup = useNameLookup(
+    '/tags',
+    overlaid.some((r) => (r.tagIds?.length ?? 0) > 0),
+    enabled,
+  )
+
+  const { nameOf: folderName } = folderLookup
+  const { nameOf: tagName, isPending: tagsPending } = tagLookup
   const rows = useMemo(
     () =>
-      resources.map((resource) => {
-        const r = overlayRow(resource, pending)
+      overlaid.map((r) => {
+        const tagIds = r.tagIds ?? []
         return {
           ...r,
           username: r.username ?? '',
           uri: r.uri ?? '',
-          folderName: r.folderName ?? '',
-          tags: r.tags ?? [],
+          folder: r.folderId ? folderName(r.folderId, UNKNOWN_FOLDER) : null,
+          // While the tag names load, the cell says so once, not once per tag.
+          tagsLoading: tagIds.length > 0 && tagsPending,
+          tags: tagIds.map((id, i) => ({ key: `${id}-${i}`, ...tagName(id, UNKNOWN_TAG) })),
           pendingSave: r.pendingSave === true,
         }
       }),
-    [resources, pending],
+    [overlaid, folderName, tagName, tagsPending],
   )
 
   const handleRefresh = useCallback(() => {
@@ -242,14 +315,27 @@ export default function VaultPage() {
                     {row.uri || <span className="vault-empty-cell">—</span>}
                   </td>
                   <td className="vault-td" data-th="Folder">
-                    {row.folderName || <span className="vault-empty-cell">—</span>}
+                    {row.folder ? (
+                      row.folder.known ? (
+                        row.folder.text
+                      ) : (
+                        <span className="vault-unresolved-cell">{row.folder.text}</span>
+                      )
+                    ) : (
+                      <span className="vault-empty-cell">—</span>
+                    )}
                   </td>
                   <td className="vault-td" data-th="Tags">
-                    {row.tags.length > 0 ? (
+                    {row.tagsLoading ? (
+                      <span className="vault-unresolved-cell">{LOADING_LABEL}</span>
+                    ) : row.tags.length > 0 ? (
                       <ul className="vault-tags" aria-label={`Tags for ${row.name}`}>
                         {row.tags.map((tag) => (
-                          <li key={tag} className="vault-tag">
-                            {tag}
+                          <li
+                            key={tag.key}
+                            className={tag.known ? 'vault-tag' : 'vault-tag vault-tag--unresolved'}
+                          >
+                            {tag.text}
                           </li>
                         ))}
                       </ul>

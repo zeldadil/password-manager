@@ -1,0 +1,13 @@
+diff --git a/tests/e2e/web/security-csp.spec.ts b/tests/e2e/web/security-csp.spec.ts
+index 838e765..e8ce05f 100644
+--- a/tests/e2e/web/security-csp.spec.ts
++++ b/tests/e2e/web/security-csp.spec.ts
+@@ -47,7 +47,7 @@ import { observePage, type PageObservations } from './support/security';
+ import { syntheticAccount, syntheticName, syntheticSecretPassword } from './support/synthetic';
+ 
+ /** SEC-001 V3 / ORG-15 reference policy, as written. */
+-const SEC001_POLICY = "script-src 'self'; object-src 'none'";
++const SEC001_POLICY = "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'";
+ /** SEC-001 + the one source the Argon2id WASM needs (candidate for the policy decision). */
+ const CANDIDATE_POLICY = "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'";
+ 
