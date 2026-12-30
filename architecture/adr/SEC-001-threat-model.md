@@ -272,6 +272,10 @@ constructions.
 
 ### Decision 1: Key Derivation Function (KDF)
 
+> **Superseded in part (2026-12-30, card t_48a60ab5).** Argon2id stands, but it runs in the browser only, through
+> the WASM library chosen by ADR-009 (Proposed), and never on the server (ADR-008 A §1, C §8). The server-side
+> "Libraries" line below no longer applies. The text below is kept as history.
+
 **Decision:** Argon2id with per-user random salt.
 
 **Parameters (to be finalized with QA):**
@@ -297,6 +301,10 @@ a well-maintained, audited binding — not a JavaScript re-implementation of Arg
 ---
 
 ### Decision 2: Authenticated Encryption (AEAD)
+
+> **Clarified (2026-12-30, card t_48a60ab5).** AES-256-GCM stands. The vault key is not derived from the master
+> password: it is 32 random bytes, wrapped by a key derived from it (ADR-008 A §1–§2). Resource secrets follow
+> ADR-010. The text below is kept as history.
 
 **Decision:** AES-256-GCM (Galois/Counter Mode).
 
@@ -328,6 +336,12 @@ a well-maintained, audited binding — not a JavaScript re-implementation of Arg
 ---
 
 ### Decision 3: Key Hierarchy and Storage
+
+> **Superseded in part (2026-12-30, card t_48a60ab5).** The hierarchy idea stands, but the derivation now runs in
+> the browser: ADR-007 Option B and ADR-008 Part A §1–§2 (Argon2id, then HKDF key separation and `authProof`). The
+> vault key is 32 random bytes drawn at registration and wrapped by the HKDF key; the server stores only the wrapped
+> key and an `authProof` verifier (ADR-008 A §2.2, §4) and never sees the key. ADR-008 Part C overrides Parts A and B.
+> The text below is kept as history.
 
 **Decision:** Two-key hierarchy — Master Password → (KDF) → Vault Key → (AEAD) → Vault Data. The vault key is never
 stored plaintext; it is encrypted with a key derived from the master password and stored as
@@ -413,6 +427,12 @@ detected during decryption.
 
 ### Decision 6: Lock / Unlock Lifecycle
 
+> **Superseded (2026-12-30, card t_48a60ab5)** by ADR-007 Option B and ADR-008 Part A §3 and Part C §8: unlock is a
+> two-step prelogin/prove exchange, the client derives the keys and unwraps the vault key itself, and the server runs
+> no KDF and never holds the vault key. The vault key lives only in the client session (a non-extractable
+> `CryptoKey`) and lock discards it there. **Still valid:** the accepted limit that JavaScript cannot guarantee
+> memory zeroing (strings in particular); ADR-010 §8 relies on it. The flow below is kept as history.
+
 **Decision:** Unlock derives the vault key in memory; lock clears it. No persistent unreadable-opaque blob that the
 server can use without the master password.
 
@@ -443,6 +463,12 @@ design — user may have the web app and extension both active). Each session in
 
 ### Decision 7: Recovery Mechanism
 
+> **Superseded in part (2026-12-30, card t_48a60ab5).** Under ADR-007 Option B and ADR-008 C §8 the server never
+> sees the vault key. Any future recovery kit must unwrap on the client: the server may store only a
+> recovery-wrapped vault key and must never receive the recovery key. The server-side recovery step below is void.
+> Recovery stays out of V1 (ADR-008 C §4) and must be specified in a future ADR before any implementation. The text
+> below is kept as history.
+
 **Decision:** Recovery kit — a user-generated, downloadable/printable secret (recovery key or recovery code) that can
 unlock the vault without the master password. Not in MVP code scope, but the architecture must support it.
 
@@ -472,6 +498,10 @@ must be in place from the start so the feature can be added without a vault form
 
 ### Decision 8: Backup Strategy
 
+> **Superseded in part (2026-12-30, card t_48a60ab5).** Backups are produced client-side only; the server-side
+> option below is void, because the server never holds the vault key (ADR-007 Option B, ADR-008 C §8). The master
+> password wraps the vault key; it does not derive it (ADR-008 A §2). The text below is kept as history.
+
 **Decision:** Encrypted backup of the vault, produced client-side (or server-side using the vault key), with a separate
 backup key or the vault key itself, stored independently of the live system.
 
@@ -499,6 +529,12 @@ the user. The app provides the export function; the operator is responsible for 
 ---
 
 ### Decision 9: Browser Extension Bridge Security
+
+> **Superseded in part (2026-12-30, card t_48a60ab5).** "No cryptographic operations in the extension" no longer
+> holds: the extension background worker holds its own in-memory vault key and decrypts (ADR-005 §4.3, §5.1) with
+> the shared functions of `@password-manager/crypto/client` (ADR-010 §8). **Still valid and reinforced:** the vault
+> key, the master password and ciphertext never travel on the bridge (ADR-005 §6), and content scripts never hold
+> the key or ciphertext. The text below is kept as history.
 
 **Decision:** The extension ↔ web app bridge uses postMessage with strict origin validation (or SameSite=Strict cookie
 as a fallback for lock-state sync). No cryptographic operations in the extension; vault key held in extension background
@@ -656,6 +692,7 @@ decisions, and absolute rules, and confirms that no secret-storage code may proc
 
 | Date | Change | Author |
 |---|---|---|
+| 2026-12-30 | D1, D2, D3, D6, D7, D8 and D9 carry dated notes (superseded in part, or clarified) pointing to ADR-005, ADR-007, ADR-008, ADR-009 and ADR-010; D4, D5 and the absolute rules unchanged (t_48a60ab5) | Architect |
 | 2026-09-18 | Policy change: gate closes on Architect sig (docs/decisions/SEC-001-gate-policy-2026-09-18.md); QA row updated — no fabricated QA review | Architect |
 | 2026-09-16 | Initial draft, Architect sign-off added | Architect |
 

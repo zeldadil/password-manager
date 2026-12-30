@@ -1,0 +1,116 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_f1a078ba/repo/apps/services/api
+
+ ❯ tests/auth/identifier-hygiene.test.ts (9 tests | 5 failed) 404ms
+   ❯ AC1: registration trims, lowercases and validates the identities (6)
+     × padded mixed-case email and username → 201, stored and replied trimmed + lowercase 26ms
+     × 409 for a duplicate that differs only by surrounding whitespace and case 21ms
+     × 400 /username for a username containing '@'; nothing written 17ms
+     × email of 255 characters → 400 /email, nothing written; 254 → 201 13ms
+   ❯ AC3: non-collision — the username 'a@b.test' is refused (1)
+     × the owner of the email a@b.test keeps their record; a username 'a@b.test' cannot be registered 24ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth/identifier-hygiene.test.ts > AC1: registration trims, lowercases and validates the identities > padded mixed-case email and username → 201, stored and replied trimmed + lowercase
+AssertionError: expected 400 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 400
+
+ ❯ tests/auth/identifier-hygiene.test.ts:72:28
+     70|     const res = await register(body);
+     71|
+     72|     expect(res.statusCode).toBe(201);
+       |                            ^
+     73|     expect(res.json()).toMatchObject({ email: `victim${n}@example.test…
+     74|     const row = rowByEmail(`victim${n}@example.test`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/auth/identifier-hygiene.test.ts > AC1: registration trims, lowercases and validates the identities > 409 for a duplicate that differs only by surrounding whitespace and case
+AssertionError: expected 400 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 400
+
+ ❯ tests/auth/identifier-hygiene.test.ts:85:30
+     83|
+     84|     const email = await register(syntheticRegisterBody({ email: ` DUP$…
+     85|     expect(email.statusCode).toBe(409);
+       |                              ^
+     86|     const username = await register(syntheticRegisterBody({ email: `ot…
+     87|     expect(username.statusCode).toBe(409);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/auth/identifier-hygiene.test.ts > AC1: registration trims, lowercases and validates the identities > 400 /username for a username containing '@'; nothing written
+AssertionError: at3@example.test: expected 201 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 201
+
+ ❯ tests/auth/identifier-hygiene.test.ts:96:40
+     94|     for (const username of [`at${n}@example.test`, `  someone${n}@  `,…
+     95|       const res = await register(syntheticRegisterBody({ email: `atcas…
+     96|       expect(res.statusCode, username).toBe(400);
+       |                                        ^
+     97|       expect(errorField(res), username).toBe('/username');
+     98|       expect(res.body.includes(username.trim()), username).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/auth/identifier-hygiene.test.ts > AC1: registration trims, lowercases and validates the identities > email of 255 characters → 400 /email, nothing written; 254 → 201
+AssertionError: expected 201 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 201
+
+ ❯ tests/auth/identifier-hygiene.test.ts:107:32
+    105|     const before = userCount();
+    106|     const tooLong = await register(syntheticRegisterBody({ email: emai…
+    107|     expect(tooLong.statusCode).toBe(400);
+       |                                ^
+    108|     expect(errorField(tooLong)).toBe('/email');
+    109|     expect(userCount()).toBe(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/auth/identifier-hygiene.test.ts > AC3: non-collision — the username 'a@b.test' is refused > the owner of the email a@b.test keeps their record; a username 'a@b.test' cannot be registered
+AssertionError: a@b.test: expected 201 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 201
+
+ ❯ tests/auth/identifier-hygiene.test.ts:174:42
+    172|     for (const username of ['a@b.test', 'A@B.TEST', ' a@b.test ']) {
+    173|       const squat = await register(syntheticRegisterBody({ email: `squ…
+    174|       expect(squat.statusCode, username).toBe(400);
+       |                                          ^
+    175|       expect(errorField(squat), username).toBe('/username');
+    176|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 4 passed (9)
+   Start at  11:27:53
+   Duration  1.66s (import 40%, transform 32%, tests 27%, setup 1%)
+
+restore check: src matches HEAD

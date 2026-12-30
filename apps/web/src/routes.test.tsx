@@ -55,6 +55,7 @@ describe('route table', () => {
       '/login',
       '/unlock',
       '/vault',
+      '/resources/new',
       '/resources/:id',
       '/folders',
       '/tags',
@@ -81,10 +82,16 @@ describe('route rendering', () => {
     expect(screen.queryByRole('heading', { name: heading, level: 1 })).not.toBeNull()
   })
 
-  it('renders the resource screen for a concrete id and exposes the id param', () => {
+  it('renders the edit screen for a concrete id (a non-UUID id is reported as not found)', () => {
     renderAt('/resources/res-123')
-    expect(screen.queryByRole('heading', { name: 'Resource', level: 1 })).not.toBeNull()
-    expect(screen.queryByText('res-123')).not.toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Edit resource', level: 1 })).not.toBeNull()
+    expect(screen.queryByText('Resource not found.')).not.toBeNull()
+  })
+
+  it('renders the create screen at /resources/new (not the edit screen for id "new")', () => {
+    renderAt('/resources/new')
+    expect(screen.queryByRole('heading', { name: 'New resource', level: 1 })).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'Create resource' })).not.toBeNull()
   })
 })
 

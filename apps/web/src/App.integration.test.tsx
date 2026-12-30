@@ -125,11 +125,19 @@ describe('App — route transitions (integration)', () => {
     expect(screen.getByRole('main')).toBeTruthy()
   })
 
-  it('renders a resource detail for a concrete id inside the shell', () => {
+  it('renders the resource edit screen for a concrete id inside the shell', () => {
     renderAt('/resources/res-123')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Resource' })).toBeTruthy()
-    expect(screen.getByText('res-123')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Edit resource' })).toBeTruthy()
+    expect(screen.getByText('Resource not found.')).toBeTruthy()
+    expect(screen.getByRole('main')).toBeTruthy()
+  })
+
+  it('renders the new-resource screen inside the shell', () => {
+    renderAt('/resources/new')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'New resource' })).toBeTruthy()
+    expect(screen.getByRole('main')).toBeTruthy()
   })
 
   // ── Route transitions via shell UI ──────────────────────────────────────────
@@ -265,7 +273,8 @@ describe('App — auth redirect: fail-closed to /login (integration)', () => {
       ['/login', 'Sign in · Password Manager'],
       ['/unlock', 'Unlock vault · Password Manager'],
       ['/vault', 'Vault · Password Manager'],
-      ['/resources/res-1', 'Resource · Password Manager'],
+      ['/resources/new', 'New resource · Password Manager'],
+      ['/resources/res-1', 'Edit resource · Password Manager'],
       ['/folders', 'Folders · Password Manager'],
       ['/tags', 'Tags · Password Manager'],
       ['/settings', 'Settings · Password Manager'],

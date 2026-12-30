@@ -178,6 +178,9 @@ export default function VaultPage() {
             </>
           )}
         </span>
+        <Link to="/resources/new" className="vault-new-link">
+          New resource
+        </Link>
         <button
           type="button"
           className="vault-refresh-button"

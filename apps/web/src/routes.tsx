@@ -7,6 +7,7 @@ import ChangePasswordPage from './pages/ChangePasswordPage'
 import FoldersPage from './pages/FoldersPage'
 import GeneratorPage from './pages/GeneratorPage'
 import LoginPage from './pages/LoginPage'
+import NewResourcePage from './pages/NewResourcePage'
 import RegisterPage from './pages/RegisterPage'
 import ResourcePage from './pages/ResourcePage'
 import SettingsPage from './pages/SettingsPage'
@@ -50,6 +51,7 @@ export function buildRoutes({ initialSession }: BuildRoutesOptions = {}): RouteO
               element: <AppShell />,
               children: [
                 { path: '/vault', element: <VaultPage /> },
+                { path: '/resources/new', element: <NewResourcePage /> },
                 { path: '/resources/:id', element: <ResourcePage /> },
                 { path: '/folders', element: <FoldersPage /> },
                 { path: '/tags', element: <TagsPage /> },
