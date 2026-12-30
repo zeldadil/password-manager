@@ -1,0 +1,135 @@
+2026-12-30T22:13:03.3525835Z 37 passed, 0 failed
+2026-12-30T22:14:58.8213471Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=1 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:00.8343807Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=2 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:02.7998061Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=3 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:04.8216186Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=4 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:06.8077465Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=5 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:08.8626411Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=6 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:10.8504876Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=7 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:12.8364603Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=8 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:14.8177130Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=9 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:16.8607504Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=10 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:18.8467296Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=11 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:20.8369551Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=12 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:22.8568512Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=13 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:24.8243341Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=14 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:26.8108592Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=15 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:28.7664722Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=16 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:30.7268466Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=17 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:32.6850009Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=18 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:34.6247534Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=19 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:36.5759831Z QA-LOOP t_e22bfa99 web-chromium theme=dark iter=20 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:36.5761041Z QA-LOOP t_e22bfa99 SUMMARY web-chromium theme=dark iterations=20 red=0
+2026-12-30T22:15:36.6599832Z      45 [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 20 times in a row (41.3s)
+2026-12-30T22:15:40.1580865Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=1 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:42.1446283Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=2 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:44.1036040Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=3 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:46.0859826Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=4 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:48.1054756Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=5 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:50.1263088Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=6 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:52.0750816Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=7 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:54.0376048Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=8 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:56.0181499Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=9 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:58.0181736Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=10 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:15:59.9971931Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=11 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:16:02.0204451Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=12 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:16:04.0137194Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=13 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:16:06.0251244Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=14 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:16:08.0521629Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=15 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:16:10.0907959Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=16 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:16:12.0781214Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=17 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:16:14.0870218Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=18 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:16:16.0672905Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=19 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:16:18.1423667Z QA-LOOP t_e22bfa99 web-chromium theme=light iter=20 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:16:18.1427599Z QA-LOOP t_e22bfa99 SUMMARY web-chromium theme=light iterations=20 red=0
+2026-12-30T22:16:18.2269402Z      46 [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 20 times in a row (41.6s)
+2026-12-30T22:19:09.5649367Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=1 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:12.2943267Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=2 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:14.9769715Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=3 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:17.7426858Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=4 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:20.5351043Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=5 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:23.2266853Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=6 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:25.9894613Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=7 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:28.7683083Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=8 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:31.4949117Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=9 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:34.3792907Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=10 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:37.1401748Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=11 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:39.8953168Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=12 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:43.0667215Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=13 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:45.8738155Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=14 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:48.5895049Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=15 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:51.4457660Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=16 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:54.2598099Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=17 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:57.0155012Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=18 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:19:59.9923640Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=19 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:02.8715578Z QA-LOOP t_e22bfa99 web-firefox theme=dark iter=20 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:02.8716573Z QA-LOOP t_e22bfa99 SUMMARY web-firefox theme=dark iterations=20 red=0
+2026-12-30T22:20:02.9379493Z      96 [web-firefox]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 20 times in a row (57.5s)
+2026-12-30T22:20:07.2868288Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=1 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:10.0031564Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=2 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:13.3100807Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=3 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:16.0906261Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=4 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:18.7570663Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=5 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:21.4336042Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=6 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:24.1190223Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=7 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:26.8002535Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=8 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:29.7268694Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=9 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:32.7297918Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=10 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:35.5051756Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=11 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:38.4237521Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=12 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:41.1907012Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=13 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:44.0802884Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=14 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:47.6559877Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=15 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:50.4617682Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=16 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:53.1751694Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=17 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:55.9806208Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=18 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:20:58.7389169Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=19 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:21:01.6369691Z QA-LOOP t_e22bfa99 web-firefox theme=light iter=20 GREEN viewport=982 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:21:01.6370595Z QA-LOOP t_e22bfa99 SUMMARY web-firefox theme=light iterations=20 red=0
+2026-12-30T22:21:01.7023296Z      97 [web-firefox]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 20 times in a row (58.8s)
+2026-12-30T22:23:59.0693498Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=1 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:01.4762245Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=2 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:03.8216824Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=3 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:06.1309606Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=4 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:08.4669976Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=5 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:10.8707614Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=6 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:13.1991308Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=7 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:15.5642665Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=8 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:17.9480093Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=9 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:20.3278963Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=10 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:22.6718865Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=11 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:25.1427876Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=12 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:27.5342888Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=13 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:29.8913810Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=14 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:32.2533353Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=15 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:34.7009218Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=16 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:37.1454546Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=17 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:39.5547528Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=18 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:42.1145900Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=19 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:44.5381347Z QA-LOOP t_e22bfa99 web-webkit theme=dark iter=20 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=31 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:44.5383773Z QA-LOOP t_e22bfa99 SUMMARY web-webkit theme=dark iterations=20 red=0
+2026-12-30T22:24:44.7600749Z     147 [web-webkit]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 20 times in a row (49.7s)
+2026-12-30T22:24:48.8096172Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=1 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:51.1701057Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=2 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:53.5875532Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=3 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:55.9562054Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=4 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:24:58.2497454Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=5 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:00.5997682Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=6 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:03.0175578Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=7 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:05.3318422Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=8 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:07.7085914Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=9 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:10.2676135Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=10 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:12.6159973Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=11 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:15.0613736Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=12 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:17.5207107Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=13 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:19.9862293Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=14 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:22.3511322Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=15 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:24.7591106Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=16 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:27.2857579Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=17 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:29.6698395Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=18 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:32.0589208Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=19 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:34.4197090Z QA-LOOP t_e22bfa99 web-webkit theme=light iter=20 GREEN viewport=1001 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+2026-12-30T22:25:34.4207251Z QA-LOOP t_e22bfa99 SUMMARY web-webkit theme=light iterations=20 red=0
+2026-12-30T22:25:34.6657203Z     148 [web-webkit]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 20 times in a row (49.9s)
+2026-12-30T22:26:57.1747766Z   3 skipped
+2026-12-30T22:26:57.1748013Z   180 passed (13.9m)

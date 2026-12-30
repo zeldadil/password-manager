@@ -1,0 +1,203 @@
+1
+[WebServer] [migrate] All migrations applied successfully.
+
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3390 (test)
+
+[WebServer]     Local:   http://127.0.0.1:4390/
+
+
+Running 2 tests using 1 worker
+
+[1/2] [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 2 times in a row
+[web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 2 times in a row
+A11Y web-chromium dark /resources/new -> /resources/new (loop 1) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=1 RED viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=NONE mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 2) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=2 RED viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=NONE mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 SUMMARY web-chromium theme=dark iterations=2 red=2
+
+  1) [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 2 times in a row 
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/new [dark, loop 1] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:517
+
+      515 |   }
+      516 |   for (const m of MUTATIONS) {
+    > 517 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      518 |   }
+      519 |   return record;
+      520 | }
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:517:102)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/new [dark, loop 2] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:517
+
+      515 |   }
+      516 |   for (const m of MUTATIONS) {
+    > 517 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      518 |   }
+      519 |   return record;
+      520 | }
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:517:102)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    attachment #1: screenshot (image/png) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/test-failed-1.png
+    
+
+    attachment #2: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-1.webm
+    
+
+    attachment #3: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-2.webm
+    
+
+    attachment #4: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-3.webm
+    
+
+    attachment #5: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-4.webm
+    
+
+    attachment #6: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-5.webm
+    
+
+    attachment #7: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-6.webm
+    
+
+    attachment #8: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video.webm
+    
+
+    Error Context: test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/error-context.md
+
+    attachment #10: trace (application/zip) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/trace.zip
+
+    
+
+
+[2/2] [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 2 times in a row
+[web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 2 times in a row
+A11Y web-chromium light /resources/new -> /resources/new (loop 1) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=1 RED viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=NONE mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 2) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=NONE mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=2 RED viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=NONE mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 SUMMARY web-chromium theme=light iterations=2 red=2
+
+  2) [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 2 times in a row 
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/new [light, loop 1] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:517
+
+      515 |   }
+      516 |   for (const m of MUTATIONS) {
+    > 517 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      518 |   }
+      519 |   return record;
+      520 | }
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:517:102)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    Error: mutation "theme token --foreground set near the background" did not fail color-contrast on /resources/new [light, loop 2] on web-chromium
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "color-contrast"
+    Received array: []
+
+       at web/support/axe.ts:517
+
+      515 |   }
+      516 |   for (const m of MUTATIONS) {
+    > 517 |     expect.soft(record.mutations[m.rule], `mutation "${m.name}" did not fail ${m.rule} on ${where}`).toContain(m.rule);
+          |                                                                                                      ^
+      518 |   }
+      519 |   return record;
+      520 | }
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:517:102)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    attachment #1: screenshot (image/png) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/test-failed-1.png
+    
+
+    attachment #2: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video.webm
+    
+
+    attachment #3: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-2.webm
+    
+
+    attachment #4: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-1.webm
+    
+
+    attachment #5: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-3.webm
+    
+
+    attachment #6: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-4.webm
+    
+
+    attachment #7: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-5.webm
+    
+
+    attachment #8: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-6.webm
+    
+
+    Error Context: test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/error-context.md
+
+    attachment #10: trace (application/zip) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/trace.zip
+
+    
+
+
+  2 failed
+    [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 2 times in a row 
+    [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 2 times in a row 

@@ -124,6 +124,16 @@ no geometry. This spec grades the production build in Chromium, Firefox and WebK
   text below the fold of `<main>` is otherwise reported `incomplete` for
   `color-contrast` ("partially obscured"), which was measured on the resource form at
   1280×720.
+- **Stable state before measuring** (`t_e22bfa99`): the shell helpers return only once the
+  route's own `h1` is the page's only `h1` (`SHELL_HEADINGS` in `support/fixtures.ts`) —
+  the router changes the URL before React commits the new screen, so "a visible h1" can
+  still be the previous one. `gradeRoute` then waits until nothing is loading
+  (`aria-busy`, "Loading folders…"-style / "Saving…" text), nothing animates and the layout of
+  `<main>` is unchanged for 10 frames (`waitForSettledPage`), re-fits the viewport until
+  the content fits it, and fails (soft) if the screen or its height moved during the
+  scan. CI run 52843149535 had fitted the viewport to the Vault page and graded the
+  taller resource form clipped by `<main>`: four `incomplete` "partially obscured".
+  Analysis, reproduction and the 20-run loops: `tests/evidence/t_e22bfa99/`.
 - **Mutations, on every graded state**: the app's `--foreground` token is pushed close to
   the background (it must fail `color-contrast` on real elements styled by the real
   stylesheet), and two adjacent 12 px buttons are injected (they must fail `target-size`).

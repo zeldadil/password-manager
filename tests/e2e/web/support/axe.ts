@@ -25,6 +25,13 @@
  * grows the viewport until no scroll container clips content, so every element is
  * rendered and graded; colours and target geometry do not depend on viewport height
  * here (no height media queries in apps/web).
+ *
+ * Timing (t_e22bfa99): a screen is measured and graded only once it is the screen
+ * the route renders and it has settled — nothing loading or animating, layout no
+ * longer moving (`waitForSettledPage`) — and the viewport is re-fitted until the
+ * content fits it. A CI run once fitted the viewport to the previous screen (the URL
+ * changes before React commits the new one) and axe then graded the taller form
+ * clipped by <main>: `incomplete` color-contrast, "partially obscured".
  */
 
 import AxeBuilder from '@axe-core/playwright';
@@ -62,22 +69,152 @@ export function axeBuilder(page: Page): AxeBuilder {
 
 /** Grow the viewport so no scroll container clips content (see header). */
 export async function fitViewportToContent(page: Page): Promise<number> {
-  const needed = await page.evaluate(() => {
-    let bottom = document.documentElement.scrollHeight;
-    for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
-      const style = getComputedStyle(el);
-      if (!/(auto|scroll|hidden)/.test(style.overflowY)) continue;
-      if (el.scrollHeight <= el.clientHeight + 1) continue;
-      const rect = el.getBoundingClientRect();
-      bottom = Math.max(bottom, rect.top + window.scrollY + el.scrollHeight + 16);
-    }
-    return Math.ceil(bottom);
-  });
+  const needed = await page.evaluate(measureContentHeight);
   const height = Math.max(720, needed);
   await page.setViewportSize({ width: A11Y_VIEWPORT_WIDTH, height });
   // Rendering settles after a resize (layout + paint) before axe samples colours.
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   return height;
+}
+
+/**
+ * Height the page needs so that no scroll container clips content. Runs in the
+ * page (serialised by `page.evaluate`): keep it self-contained.
+ */
+function measureContentHeight(): number {
+  let bottom = document.documentElement.scrollHeight;
+  for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+    const style = getComputedStyle(el);
+    if (!/(auto|scroll|hidden)/.test(style.overflowY)) continue;
+    if (el.scrollHeight <= el.clientHeight + 1) continue;
+    const rect = el.getBoundingClientRect();
+    bottom = Math.max(bottom, rect.top + window.scrollY + el.scrollHeight + 16);
+  }
+  return Math.ceil(bottom);
+}
+
+/**
+ * Scroll containers that clip content right now — what makes axe answer
+ * "partially obscured". The document itself is not one (axe scrolls it), nor is a
+ * 1 px visually-hidden live region (`.visually-hidden` clips by design). Runs in
+ * the page: keep it self-contained.
+ */
+function clippingContainers(): string[] {
+  return Array.from(document.querySelectorAll<HTMLElement>('body *'))
+    .filter((el) => {
+      if (!/(auto|scroll|hidden)/.test(getComputedStyle(el).overflowY)) return false;
+      if (el.clientWidth <= 1 || el.clientHeight <= 1) return false;
+      return el.scrollHeight > el.clientHeight + 1;
+    })
+    .map(
+      (el) =>
+        `<${el.tagName.toLowerCase()}${el.className ? ` class="${el.className}"` : ''}> ${el.scrollHeight} px of content in ${el.clientHeight} px`,
+    );
+}
+
+// ─── Stable state before measuring (t_e22bfa99) ─────────────────────────────
+
+/** Consecutive animation frames with an identical page signature that count as "settled". */
+export const SETTLE_FRAMES = 10;
+export const SETTLE_TIMEOUT_MS = 10_000;
+/** Viewport sizing rounds before grading (see gradeRoute). */
+export const FIT_ATTEMPTS = 3;
+
+/**
+ * Wait until the page is in a stable, deterministic state before it is measured
+ * and graded: nothing loading, nothing animating, layout no longer moving.
+ *
+ * Why (t_e22bfa99, CI run 52843149535): the viewport was fitted to the PREVIOUS
+ * screen (Vault, 720 px) because the router had changed the URL before React
+ * committed /resources/new; the form then mounted, loaded its folder and tag
+ * lists and grew past 720 px, and axe graded it with its lower part clipped by
+ * the scrolling <main> → color-contrast `incomplete` ("partially obscured by
+ * another element"). The navigation helpers now wait for the route's own h1
+ * (fixtures.ts → SHELL_HEADINGS); this wait covers what happens after the commit.
+ *
+ * Settled = for SETTLE_FRAMES consecutive animation frames:
+ *   - no element with `aria-busy="true"`,
+ *   - no visible loading/progress text ("Loading folders…", "Loading tags…",
+ *     "Loading resource…", "Saving…" — the app's pending states all read so),
+ *   - no running CSS animation or transition (`document.getAnimations()`),
+ *   - the same page signature: path, h1 text, measured content height, and the
+ *     box of every element in <main>, compared frame to frame.
+ * The rule set is not touched: this only chooses WHEN axe looks.
+ * Throws (with the last observation) if the page does not settle in time, so a
+ * screen stuck loading fails loudly instead of being graded half-rendered.
+ */
+export async function waitForSettledPage(page: Page): Promise<void> {
+  const outcome = await page.evaluate(
+    ({ frames, timeoutMs }) =>
+      new Promise<{ settled: boolean; reason: string; frames: number }>((resolve) => {
+        const loadingText = /^\s*(Loading|Saving)\b[^\n]*…\s*$/;
+        const visible = (el: Element) => {
+          const r = (el as HTMLElement).getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+        };
+        const pending = (): string => {
+          const busy = Array.from(document.querySelectorAll('[aria-busy="true"]')).find(visible);
+          if (busy) return `aria-busy on <${busy.tagName.toLowerCase()} class="${busy.className}">`;
+          for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+            if (el.children.length > 0) continue;
+            const text = el.textContent ?? '';
+            if (loadingText.test(text) && visible(el)) return `loading text "${text.trim()}"`;
+          }
+          const running = document.getAnimations().filter((a) => a.playState === 'running');
+          if (running.length > 0) return `${running.length} running animation(s)/transition(s)`;
+          return '';
+        };
+        const signature = (): string => {
+          let bottom = document.documentElement.scrollHeight;
+          for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+            const style = getComputedStyle(el);
+            if (!/(auto|scroll|hidden)/.test(style.overflowY)) continue;
+            if (el.scrollHeight <= el.clientHeight + 1) continue;
+            const rect = el.getBoundingClientRect();
+            bottom = Math.max(bottom, rect.top + window.scrollY + el.scrollHeight + 16);
+          }
+          const h1 = Array.from(document.querySelectorAll('h1')).map((h) => h.textContent).join('|');
+          const boxes = Array.from(document.querySelectorAll('main *'))
+            .map((el) => {
+              const r = el.getBoundingClientRect();
+              return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)},${Math.round(r.height)}`;
+            })
+            .join(';');
+          return `${location.pathname}#${h1}#${Math.ceil(bottom)}#${boxes}`;
+        };
+        const started = performance.now();
+        let last = '';
+        let stable = 0;
+        let reason = 'not sampled';
+        const tick = () => {
+          const why = pending();
+          const sig = signature();
+          if (why === '' && sig === last) stable += 1;
+          else stable = 0;
+          reason = why || (sig === last ? 'stable' : 'layout changed');
+          last = sig;
+          if (stable >= frames) return resolve({ settled: true, reason, frames: stable });
+          if (performance.now() - started > timeoutMs) return resolve({ settled: false, reason, frames: stable });
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+    { frames: SETTLE_FRAMES, timeoutMs: SETTLE_TIMEOUT_MS },
+  );
+  if (!outcome.settled) {
+    throw new Error(
+      `page did not settle within ${SETTLE_TIMEOUT_MS} ms before the axe scan (${page.url()}): last observation: ${outcome.reason}`,
+    );
+  }
+}
+
+/** What the grade depends on: the screen (path + h1) and the height of its <main> content. */
+async function layoutKey(page: Page): Promise<string> {
+  return page.evaluate(
+    () =>
+      `${location.pathname} h1=${Array.from(document.querySelectorAll('h1')).map((h) => h.textContent).join('|')} ` +
+      `main.scrollHeight=${document.querySelector('main')?.scrollHeight ?? 'none'}`,
+  );
 }
 
 export interface RouteRecord {
@@ -286,10 +423,27 @@ export async function gradeRoute(
   meta: { route: string; theme: 'dark' | 'light'; state?: string },
   records: RouteRecord[],
 ): Promise<RouteRecord> {
-  const viewportHeight = await fitViewportToContent(page);
-  const resolved = new URL(page.url()).pathname;
   const where = `${meta.route} [${meta.theme}${meta.state ? `, ${meta.state}` : ''}] on ${info.project.name}`;
+  // Stable state first (t_e22bfa99): measure and grade the screen that is really there.
+  // Fit until a fixed point: if a scroll container still clips content after the
+  // viewport was sized (late data, a screen committed late), size it again — at
+  // most FIT_ATTEMPTS times.
+  let viewportHeight = 0;
+  let clipped: string[] = [];
+  for (let attempt = 1; attempt <= FIT_ATTEMPTS; attempt += 1) {
+    await waitForSettledPage(page);
+    viewportHeight = await fitViewportToContent(page);
+    await waitForSettledPage(page);
+    clipped = await page.evaluate(clippingContainers);
+    if (clipped.length === 0) break;
+  }
+  const resolved = new URL(page.url()).pathname;
+  const keyBefore = await layoutKey(page);
   const results = await axeBuilder(page).analyze();
+  // The grade is only valid for the page that was measured: if the screen or the
+  // height it needs moved during the scan, say so (instead of a misleading
+  // "partially obscured" incomplete). Not a retry: the run stays red.
+  const keyAfter = await layoutKey(page);
   const known = knownFor(info.project.name, meta.theme);
   const { unexpected, pinned } = splitKnown(results.violations, known);
   // A pin applies where its target is on the page; there the finding must be present.
@@ -336,6 +490,8 @@ export async function gradeRoute(
   );
 
   // Verdicts after recording (all soft), so every state leaves its counters in the log.
+  expect.soft(keyAfter, `page changed during the axe scan on ${where} (measured: ${keyBefore})`).toBe(keyBefore);
+  expect.soft(clipped, `scroll container(s) still clipping content after fitting the viewport on ${where}`).toEqual([]);
   await assertRuleSetComplete(page, results);
   assertClean({ ...results, violations: unexpected }, where);
   for (const k of applicable) {

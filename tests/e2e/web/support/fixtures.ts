@@ -66,6 +66,31 @@ export type ShellRoute =
   | '/resources/:id'
   | '/settings/change-password';
 
+/**
+ * The h1 each shell screen renders. A navigation is done when THIS heading is the
+ * page's only h1 — not when the URL changed: the router updates the URL first and
+ * React commits the new screen later (react-router v7 navigations run in
+ * startTransition), so "any visible h1" can still be the previous screen's. That
+ * window made a11y-axe measure and grade the Vault page as /resources/new
+ * (t_e22bfa99, CI run 52843149535).
+ */
+export const SHELL_HEADINGS: Record<ShellRoute, string> = {
+  '/vault': 'Vault',
+  '/folders': 'Folders',
+  '/tags': 'Tags',
+  '/generator': 'Generator',
+  '/settings': 'Settings',
+  '/resources/new': 'New resource',
+  '/resources/:id': 'Edit resource',
+  '/settings/change-password': 'Change master password',
+};
+
+/** Waits until the screen of `route` is committed: its own h1, and no other h1 left. */
+export async function expectShellScreen(page: Page, route: ShellRoute): Promise<void> {
+  await expect(page.getByRole('heading', { level: 1, name: SHELL_HEADINGS[route], exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+}
+
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Marker set on `window` before a navigation; a document load would erase it. */
@@ -137,7 +162,7 @@ const ui: Ui = {
     await link.click();
     await expect(page).toHaveURL(new RegExp(`${escapeRegExp(path)}$`));
     await expect(link).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expectShellScreen(page, path);
     // Same document: the marker survived, so the in-memory session did too.
     expect(
       await page.evaluate((key) => (window as unknown as Record<string, string>)[key], NO_RELOAD_MARKER),
@@ -169,7 +194,8 @@ const ui: Ui = {
         await ui.openFromNav(page, entry[0]);
       }
     }
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // The URL alone does not prove the screen was committed (see SHELL_HEADINGS).
+    await expectShellScreen(page, route);
   },
 
   async navigateInApp(page, path) {
