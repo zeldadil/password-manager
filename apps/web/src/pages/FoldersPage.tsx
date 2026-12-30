@@ -31,7 +31,7 @@ interface RenameState {
 
 export default function FoldersPage() {
   const uid = `folders-${useId().replace(/:/g, '')}`
-  const folders = useFoldersQuery()
+  const folders = useFoldersQuery({ fresh: true })
   const { create, rename, remove, confirmDelete } = useFolderMutations()
 
   const [name, setName] = useState('')

@@ -45,7 +45,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { RESOURCE_SECRET_DECRYPTION_FAILED } from '@password-manager/crypto/client'
 import { ApiError } from '../api/errors'
-import { folderPaths } from '../api/folders'
+import { folderPaths, listFolders } from '../api/folders'
 import { startOptimisticEdit } from '../api/optimisticEdit'
 import {
   RESOURCE_TYPES,
@@ -61,7 +61,7 @@ import {
 } from '../api/resources'
 import { useSession } from '../auth/SessionProvider'
 import { useSessionRequest } from '../auth/useSessionRequest'
-import { useFoldersQuery } from '../hooks/useFolders'
+import { RESOURCE_FORM_FOLDERS_KEY } from '../hooks/useFolders'
 import PasswordGeneratorPanel from './PasswordGeneratorPanel'
 import './ResourceForm.css'
 
@@ -154,9 +154,15 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
 
   // ── Data: folders, tags, and (edit) the resource's metadata ──────────────
   const enabled = accessToken !== null
-  // Folders: the shared `['folders']` query (t_37fc5ece), so a folder created
-  // on /folders or in the sidebar is offered here at once.
-  const folders = useFoldersQuery()
+  // Folders: its own query, read when the form mounts (a folder created
+  // elsewhere since sign-in is offered); folder writes in the app invalidate
+  // it (hooks/useFolders.ts, t_37fc5ece).
+  const folders = useQuery({
+    queryKey: RESOURCE_FORM_FOLDERS_KEY,
+    queryFn: () => sessionRequest((c) => listFolders(c)),
+    enabled,
+    refetchInterval: false,
+  })
   const tags = useQuery({
     queryKey: ['resource-form', 'tags'],
     queryFn: () => sessionRequest((c) => listAll<TagItem>(c, '/tags')),

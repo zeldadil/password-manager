@@ -1,11 +1,12 @@
 /** @fileoverview Folder data for the folder screens (t_37fc5ece).
  *
  * One query (`['folders']`, every page of GET /folders through `folderApi`)
- * feeds the FoldersPage, the sidebar FolderTree and the resource form's folder
- * select, so a folder created, renamed or deleted on one of them shows on the
- * others without a reload. Each mutation re-reads the folder list from the
- * server rather than patching the cache by hand: the server decides what a
- * delete does to the subfolders (they move to the root, BE-003d).
+ * feeds the FoldersPage and the sidebar FolderTree, so a folder created,
+ * renamed or deleted on one shows on the other without a reload; the resource
+ * form keeps its own folder query, invalidated by the same writes. Each
+ * mutation re-reads the folder lists from the server rather than patching the
+ * cache by hand: the server decides what a delete does to the subfolders (they
+ * move to the root, BE-003d).
  *
  * Calls go through `useSessionRequest` (401 → refresh once → retry). Folders
  * carry non-secret metadata only (AR-2): names may be shown and cached.
@@ -25,8 +26,15 @@ import {
   type FolderRecord,
 } from '../api/folders'
 
-/** Shared cache key of the folder list. */
+/** Shared cache key of the folder list (Folders screen + sidebar tree). */
 export const FOLDERS_QUERY_KEY = ['folders'] as const
+
+/**
+ * The resource form's own folder list: read when the form mounts, so a folder
+ * created since sign-in (another tab, the API) is offered there. Invalidated by
+ * every folder write below.
+ */
+export const RESOURCE_FORM_FOLDERS_KEY = ['resource-form', 'folders'] as const
 
 /** User-facing texts of the folder screens (also used by the tests). */
 export const FOLDER_MESSAGES = {
@@ -49,26 +57,33 @@ export function folderErrorMessage(error: unknown, fallback: string): string {
   return fallback
 }
 
-/** Every folder of the vault (`['folders']`). */
-export function useFoldersQuery() {
+/**
+ * Every folder of the vault (`['folders']`). The shell's sidebar reads it with
+ * the app's cache policy; the Folders screen passes `fresh` so each visit
+ * re-reads the server in the background (a folder created elsewhere — another
+ * tab, the API — shows up; the cached list is shown meanwhile).
+ */
+export function useFoldersQuery({ fresh = false }: { fresh?: boolean } = {}) {
   const { accessToken } = useSession()
   const sessionRequest = useSessionRequest()
   return useQuery<FolderRecord[]>({
     queryKey: FOLDERS_QUERY_KEY,
     queryFn: () => sessionRequest((client) => listFolders(client)),
     enabled: accessToken !== null,
+    refetchOnMount: fresh ? 'always' : true,
     refetchInterval: false,
   })
 }
 
 /**
- * After a folder write: re-read the folder list (page, sidebar, form) and the
- * vault's folder-name lookup. `resources` too after a delete — the server
- * moved the folder's resources to the root.
+ * After a folder write: re-read the folder lists (page + sidebar, the resource
+ * form) and the vault's folder-name lookup. `resources` too after a delete —
+ * the server moved the folder's resources to the root.
  */
 async function refreshAfterWrite(queryClient: QueryClient, { resources = false } = {}) {
   const tasks = [
     queryClient.invalidateQueries({ queryKey: FOLDERS_QUERY_KEY }),
+    queryClient.invalidateQueries({ queryKey: RESOURCE_FORM_FOLDERS_KEY }),
     queryClient.invalidateQueries({ queryKey: ['vault-lookup', '/folders'] }),
   ]
   if (resources) {
