@@ -1,0 +1,93 @@
+QA r1 mutants t_86bf8a0d — runs per mutant: 3
+== baseline: exit=0 Tests  22 passed (22) timeouts=0
+== Q1 upper() fold instead of NOCASE ('_' moves after letters): killed 3/3 — last: Tests  8 failed | 6 passed (14) timeouts=0
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: filter[tag] keeps the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: include_deleted=true keeps the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: unfiltered list is sorted by name COLLATE NOCASE, then id
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: order and pages are unchanged after every secret is re-encrypted (PATCH, fresh IVs)
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=1 — pages concatenate to the full order, no gap or duplicate
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=2 with filter[tag] — pages follow the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=2 — pages concatenate to the full order, no gap or duplicate
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=4 — pages concatenate to the full order, no gap or duplicate
+     × AC1: filter[tag] keeps the default order 6ms
+     × AC1: include_deleted=true keeps the default order 11ms
+     × AC1: unfiltered list is sorted by name COLLATE NOCASE, then id 16ms
+     × AC3: order and pages are unchanged after every secret is re-encrypted (PATCH, fresh IVs) 21ms
+     × AC3: per_page=1 — pages concatenate to the full order, no gap or duplicate 24ms
+     × AC3: per_page=2 with filter[tag] — pages follow the default order 12ms
+     × AC3: per_page=2 — pages concatenate to the full order, no gap or duplicate 18ms
+     × AC3: per_page=4 — pages concatenate to the full order, no gap or duplicate 13ms
+== Q2 lower() fold instead of NOCASE (ASCII-equivalent, expected to survive): killed 0/3 — last: Tests  14 passed (14) timeouts=0
+== Q3 no SQL ORDER BY, sort each page in JS (order applied after pagination): killed 3/3 — last: Tests  5 failed | 9 passed (14) timeouts=0
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: order and pages are unchanged after every secret is re-encrypted (PATCH, fresh IVs)
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=1 — pages concatenate to the full order, no gap or duplicate
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=2 with filter[tag] — pages follow the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=2 — pages concatenate to the full order, no gap or duplicate
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=4 — pages concatenate to the full order, no gap or duplicate
+     × AC3: order and pages are unchanged after every secret is re-encrypted (PATCH, fresh IVs) 20ms
+     × AC3: per_page=1 — pages concatenate to the full order, no gap or duplicate 31ms
+     × AC3: per_page=2 with filter[tag] — pages follow the default order 14ms
+     × AC3: per_page=2 — pages concatenate to the full order, no gap or duplicate 15ms
+     × AC3: per_page=4 — pages concatenate to the full order, no gap or duplicate 12ms
+== Q4 ORDER BY dropped whenever a filter[search] or filter[tag] is present: killed 3/3 — last: Tests  4 failed | 10 passed (14) timeouts=0
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: filter[search]=b keeps the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: filter[search]=w keeps the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: filter[tag] keeps the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=2 with filter[tag] — pages follow the default order
+     × AC1: filter[search]=b keeps the default order 12ms
+     × AC1: filter[search]=w keeps the default order 5ms
+     × AC1: filter[tag] keeps the default order 7ms
+     × AC3: per_page=2 with filter[tag] — pages follow the default order 14ms
+== Q5 ORDER BY dropped only for filter[search]: killed 3/3 — last: Tests  2 failed | 12 passed (14) timeouts=0
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: filter[search]=b keeps the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: filter[search]=w keeps the default order
+     × AC1: filter[search]=b keeps the default order 12ms
+     × AC1: filter[search]=w keeps the default order 4ms
+== Q6 ORDER BY dropped only for filter[tag]: killed 3/3 — last: Tests  2 failed | 12 passed (14) timeouts=0
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: filter[tag] keeps the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=2 with filter[tag] — pages follow the default order
+     × AC1: filter[tag] keeps the default order 14ms
+     × AC3: per_page=2 with filter[tag] — pages follow the default order 11ms
+== Q7 ORDER BY dropped only for include_deleted=true: killed 3/3 — last: Tests  1 failed | 13 passed (14) timeouts=0
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: include_deleted=true keeps the default order
+     × AC1: include_deleted=true keeps the default order 16ms
+== Q8 ORDER BY rowid (insertion order): killed 3/3 — last: Tests  10 failed | 4 passed (14) timeouts=0
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: filter[tag] keeps the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: identical names are ordered by id ascending
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: include_deleted=true keeps the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: names differing only by case are adjacent and tie-broken by id
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: unfiltered list is sorted by name COLLATE NOCASE, then id
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: order and pages are unchanged after every secret is re-encrypted (PATCH, fresh IVs)
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=1 — pages concatenate to the full order, no gap or duplicate
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=2 with filter[tag] — pages follow the default order
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=2 — pages concatenate to the full order, no gap or duplicate
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=4 — pages concatenate to the full order, no gap or duplicate
+     × AC1: filter[tag] keeps the default order 6ms
+     × AC1: identical names are ordered by id ascending 12ms
+     × AC1: include_deleted=true keeps the default order 8ms
+     × AC1: names differing only by case are adjacent and tie-broken by id 9ms
+     × AC1: unfiltered list is sorted by name COLLATE NOCASE, then id 16ms
+     × AC3: order and pages are unchanged after every secret is re-encrypted (PATCH, fresh IVs) 16ms
+     × AC3: per_page=1 — pages concatenate to the full order, no gap or duplicate 23ms
+     × AC3: per_page=2 with filter[tag] — pages follow the default order 12ms
+     × AC3: per_page=2 — pages concatenate to the full order, no gap or duplicate 14ms
+     × AC3: per_page=4 — pages concatenate to the full order, no gap or duplicate 14ms
+== Q9 ORDER BY dropped only when no filter at all: killed 3/3 — last: Tests  7 failed | 7 passed (14) timeouts=0
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: identical names are ordered by id ascending
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: names differing only by case are adjacent and tie-broken by id
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC1: unfiltered list is sorted by name COLLATE NOCASE, then id
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: order and pages are unchanged after every secret is re-encrypted (PATCH, fresh IVs)
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=1 — pages concatenate to the full order, no gap or duplicate
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=2 — pages concatenate to the full order, no gap or duplicate
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC3: per_page=4 — pages concatenate to the full order, no gap or duplicate
+     × AC1: identical names are ordered by id ascending 9ms
+     × AC1: names differing only by case are adjacent and tie-broken by id 11ms
+     × AC1: unfiltered list is sorted by name COLLATE NOCASE, then id 17ms
+     × AC3: order and pages are unchanged after every secret is re-encrypted (PATCH, fresh IVs) 18ms
+     × AC3: per_page=1 — pages concatenate to the full order, no gap or duplicate 24ms
+     × AC3: per_page=2 — pages concatenate to the full order, no gap or duplicate 15ms
+     × AC3: per_page=4 — pages concatenate to the full order, no gap or duplicate 13ms
+== D1 served openapi.json: default-order paragraph removed: killed 3/3 — last: Tests  1 failed | 21 passed (22) timeouts=0
+     FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id) > AC2: the served OpenAPI contract documents the default order
+     × AC2: the served OpenAPI contract documents the default order 11ms
+git status --porcelain after run: CLEAN

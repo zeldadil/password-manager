@@ -1,0 +1,2 @@
+2026-12-30T15:47:24.7600439Z apps/services/api test:integration:  ✓ tests/resources-list-order.test.ts (14 tests) 428ms
+2026-12-30T15:47:37.0284164Z apps/services/api test:integration:       Tests  1269 passed (1269)
