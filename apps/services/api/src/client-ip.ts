@@ -13,7 +13,10 @@
  *
  *    Refused at startup with an explicit error (C §11): the value `true` and hop
  *    counts — with either, any client that reaches the API directly could pick
- *    its own address with a forged header. Anything that is not an IP address
+ *    its own address with a forged header. A CIDR range with a /0 prefix
+ *    (`0.0.0.0/0`, `::/0`, or any `address/0`) is refused for the same reason:
+ *    it matches every address, so it is `true` in disguise (t_57e1b6ed).
+ *    Anything that is not an IP address
  *    or an `address/prefix` CIDR range is refused too (no `loopback`-style
  *    keywords, no dotted netmasks, no empty entries), so a typo never silently
  *    widens or narrows the trusted set.
@@ -80,6 +83,13 @@ export function parseTrustProxy(raw: string | undefined): TrustProxySetting {
     }
     if (isIP(entry) === 0 && !isCidr(entry)) {
       throw refuse(`contains an invalid entry ('${entry}'): expected an IP address or a CIDR range (address/prefix)`);
+    }
+    if (isCidr(entry) && Number(entry.slice(entry.indexOf('/') + 1)) === 0) {
+      throw refuse(
+        `must not contain a catch-all range ('${entry}'): a /0 prefix matches every address, ` +
+          "so it would trust X-Forwarded-For from any client, like 'true'. " +
+          'List the IP addresses or CIDR ranges of the reverse proxies instead',
+      );
     }
   }
   return entries;

@@ -2,6 +2,9 @@
  *
  *   AC1 — TRUST_PROXY parsing: unset/empty → off; IP and CIDR lists accepted;
  *         `true`, hop counts and malformed entries refused with an explicit error.
+ *         t_57e1b6ed: catch-all /0 ranges (0.0.0.0/0, ::/0, any address/0) are
+ *         refused like `true`; prefixes ≥ 1 stay accepted. Negative controls:
+ *         tests/evidence/t_57e1b6ed/negative-control.{sh,txt}.
  *   AC2 — bucket key: IPv4 as is; IPv4-mapped (dotted or hex) → IPv4; native
  *         IPv6 → /64 prefix (every spelling of one /64 gives one key).
  *
@@ -46,6 +49,35 @@ describe('t_61eb3e4a AC1: parseTrustProxy (C §11)', () => {
     ['203.0.113.300'],
   ])('refuses %j (not an IP address or CIDR range)', (raw) => {
     expect(() => parseTrustProxy(raw)).toThrow(/^TRUST_PROXY contains an invalid entry/);
+  });
+
+  // t_57e1b6ed: a /0 range trusts every address, i.e. the same as 'true'.
+  it.each([
+    ['0.0.0.0/0'],
+    ['::/0'],
+    ['10.0.0.0/0'],
+    ['2001:db8::/0'],
+    ['::ffff:192.0.2.1/0'],
+    ['10.0.0.0/00'],
+    ['::/000'],
+    [' 0.0.0.0/0 '],
+    ['203.0.113.10, ::/0'],
+  ])('refuses %j (catch-all /0 range)', (raw) => {
+    expect(() => parseTrustProxy(raw)).toThrow(/^TRUST_PROXY must not contain a catch-all range \('.+\/0+'\)/);
+  });
+
+  it('the catch-all error names the offending entry', () => {
+    expect(() => parseTrustProxy('203.0.113.10,10.0.0.0/0')).toThrow("('10.0.0.0/0')");
+  });
+
+  it.each([
+    ['10.0.0.0/8', ['10.0.0.0/8']],
+    ['::1/128', ['::1/128']],
+    ['0.0.0.0/1', ['0.0.0.0/1']],
+    ['::/1', ['::/1']],
+    ['192.0.2.0/10', ['192.0.2.0/10']],
+  ])('still accepts %j (prefix > 0)', (raw, expected) => {
+    expect(parseTrustProxy(raw)).toEqual(expected);
   });
 
   it.each([['203.0.113.10,'], [',203.0.113.10'], ['203.0.113.10,,203.0.113.11']])(
