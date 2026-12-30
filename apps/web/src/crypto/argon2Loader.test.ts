@@ -6,8 +6,76 @@
  * spec tests/e2e/argon2id-conformance.spec.ts.
  */
 
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ARGON2_ASSET_URLS, installArgon2BrowserLoader, type Argon2Hooks } from './argon2Loader'
+import { isArgon2Unavailable, resetArgon2ReadinessForTests } from './argon2Readiness'
+
+afterEach(() => {
+  resetArgon2ReadinessForTests()
+})
+
+describe('installArgon2BrowserLoader — failure reporting (t_3e3fbc0f)', () => {
+  it('reports the module unavailable when Emscripten aborts (WASM compile refused)', async () => {
+    const previous = vi.fn()
+    const target: Argon2Hooks = { Module: { onAbort: previous } }
+    installArgon2BrowserLoader(target, { fetch: vi.fn(), document })
+
+    const loading = target.loadArgon2WasmModule!()
+    const script = document.head.querySelector(`script[src="${ARGON2_ASSET_URLS.glue}"]`)!
+    script.dispatchEvent(new Event('load'))
+    await loading
+    script.remove()
+    expect(isArgon2Unavailable()).toBe(false)
+
+    target.Module!.onAbort!('CompileError: WebAssembly.instantiate(): refused to compile')
+    expect(isArgon2Unavailable()).toBe(true)
+    // An onAbort set before ours still runs.
+    expect(previous).toHaveBeenCalledWith(
+      'CompileError: WebAssembly.instantiate(): refused to compile',
+    )
+  })
+
+  it('reports the module unavailable when the glue script fails to load', async () => {
+    const target: Argon2Hooks = { Module: {} }
+    installArgon2BrowserLoader(target, { fetch: vi.fn(), document })
+    const attempt = target.loadArgon2WasmModule!()
+    document.head
+      .querySelector(`script[src="${ARGON2_ASSET_URLS.glue}"]`)!
+      .dispatchEvent(new Event('error'))
+    await expect(attempt).rejects.toThrow()
+    expect(isArgon2Unavailable()).toBe(true)
+  })
+
+  it.each([
+    ['answers 404', async () => new Response('', { status: 404 })],
+    [
+      'rejects (network)',
+      async () => {
+        throw new TypeError('Failed to fetch')
+      },
+    ],
+  ])('reports the module unavailable when the WASM fetch %s', async (_label, fetchImpl) => {
+    const target: Argon2Hooks = {}
+    installArgon2BrowserLoader(target, { fetch: vi.fn(fetchImpl), document })
+    await expect(target.loadArgon2WasmBinary!()).rejects.toThrow()
+    expect(isArgon2Unavailable()).toBe(true)
+  })
+
+  it('reports nothing on a successful load', async () => {
+    const target: Argon2Hooks = { Module: {} }
+    installArgon2BrowserLoader(target, {
+      fetch: vi.fn(async () => new Response(new Uint8Array([0, 97, 115, 109]))),
+      document,
+    })
+    await target.loadArgon2WasmBinary!()
+    const loading = target.loadArgon2WasmModule!()
+    const script = document.head.querySelector(`script[src="${ARGON2_ASSET_URLS.glue}"]`)!
+    script.dispatchEvent(new Event('load'))
+    await loading
+    script.remove()
+    expect(isArgon2Unavailable()).toBe(false)
+  })
+})
 
 describe('installArgon2BrowserLoader', () => {
   it('fetches the WASM binary from the emitted asset URL', async () => {

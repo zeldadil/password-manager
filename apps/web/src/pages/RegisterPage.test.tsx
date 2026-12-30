@@ -16,6 +16,8 @@ import { KDF_PARAMS } from '@password-manager/crypto/kdf-params'
 import { buildRoutes } from '../routes'
 import RegisterPage, { REGISTER_MESSAGES } from './RegisterPage'
 import { FAKE_DERIVED_VAULT_KEY, jsonResponse } from '../auth/testPmV1'
+import { resetArgon2ReadinessForTests } from '../crypto/argon2Readiness'
+import { wasmCompileFailure } from '../crypto/testArgon2Failure'
 
 vi.mock('@password-manager/crypto/client', async (importOriginal) =>
   (await import('../auth/testPmV1')).mockCryptoClient(await importOriginal<object>()),
@@ -62,6 +64,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  resetArgon2ReadinessForTests()
 })
 
 describe('RegisterPage', () => {
@@ -205,5 +208,29 @@ describe('RegisterPage', () => {
     await user.click(screen.getByRole('button', { name: 'Create account' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(REGISTER_MESSAGES.network)
+  })
+
+  it('leaves the busy state with a generic error when the Argon2id WASM cannot be compiled (t_3e3fbc0f)', async () => {
+    const user = userEvent.setup()
+    const calls = stubRegister(() =>
+      jsonResponse(201, { id: 'u-1', email: EMAIL, username: USERNAME, kdfParams: KDF_PARAMS }),
+    )
+    vi.mocked(deriveClientKeys).mockImplementationOnce(() => wasmCompileFailure())
+    renderRegister()
+
+    await fill(user)
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(REGISTER_MESSAGES.cryptoUnavailable)
+    expect(screen.queryByText(REGISTER_MESSAGES.deriving)).toBeNull()
+    // Every field and the button are usable again; nothing technical is shown.
+    for (const label of ['Email', 'Username', 'Master password', 'Confirm master password']) {
+      expect(screen.getByLabelText(label)).toBeEnabled()
+    }
+    expect(screen.getByLabelText('Email')).toHaveValue(EMAIL)
+    expect(screen.getByLabelText('Master password')).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/wasm|CompileError|argon2/i)
+    expect(calls).toHaveLength(0)
   })
 })
