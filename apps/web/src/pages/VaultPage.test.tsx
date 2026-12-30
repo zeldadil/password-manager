@@ -164,10 +164,17 @@ function listBody(data: readonly unknown[], action: string): Response {
  * `folders`/`tags` may also be a function of the requested page.
  */
 function routedFetch(opts: {
-  resources: readonly unknown[]
+  /** The rows, or the rows of one API page for a search term ('' = none). */
+  resources: readonly unknown[] | ((page: number, search: string) => readonly unknown[])
   folders?: Lookup | ((page: number) => Lookup)
   tags?: Lookup | ((page: number) => Lookup)
 }): FetchStub {
+  const resourcesAt = (url: string) => {
+    const params = new URL(url, 'http://app.example.test').searchParams
+    const { resources } = opts
+    if (typeof resources !== 'function') return resources
+    return resources(Number(params.get('page') ?? '1'), params.get('filter[search]') ?? '')
+  }
   const answer = (lookup: Lookup | ((page: number) => Lookup) | undefined, url: string) => {
     const page = Number(new URL(url, 'http://app.example.test').searchParams.get('page') ?? '1')
     const value = typeof lookup === 'function' ? lookup(page) : (lookup ?? [])
@@ -180,7 +187,7 @@ function routedFetch(opts: {
     if (url.startsWith('/auth/')) return Promise.resolve(loginOk)
     if (url.startsWith('/api/v1/folders')) return answer(opts.folders, url)
     if (url.startsWith('/api/v1/tags')) return answer(opts.tags, url)
-    if (url.startsWith('/api/v1/resources')) return Promise.resolve(mockResources(opts.resources))
+    if (url.startsWith('/api/v1/resources')) return Promise.resolve(mockResources(resourcesAt(url)))
     return Promise.resolve(mockError(404))
   })
 }
@@ -483,7 +490,9 @@ describe('VaultPage — search bar (FE-003c)', () => {
 
     await waitFor(() => expect(stub).toHaveBeenCalledTimes(3), { timeout: 1000 })
     const [url] = stub.mock.calls[2] as [string]
-    expect(url).toBe(`/api/v1/resources?filter[search]=${encodeURIComponent('git')}`)
+    expect(url).toBe(
+      `/api/v1/resources?filter[search]=${encodeURIComponent('git')}&page=1&per_page=100`,
+    )
   })
 
   it('shows the matching resources returned by a search', async () => {
