@@ -1,0 +1,6 @@
+M0-baseline: PASS —      Tests  92 passed (92)
+M1-rule-removed: KILLED (vitest exit 1) —      Tests  13 failed | 79 passed (92)
+M2-literal-slash0-only: KILLED (vitest exit 1) —      Tests  2 failed | 90 passed (92)
+M3-refuse-prefix-le-1: KILLED (vitest exit 1) —      Tests  2 failed | 90 passed (92)
+M4-ipv4-only: KILLED (vitest exit 1) —      Tests  6 failed | 86 passed (92)
+src restored: yes

@@ -94,6 +94,10 @@ describe('t_61eb3e4a AC1: TRUST_PROXY is validated at startup', () => {
     ['2', /TRUST_PROXY must not be a hop count/],
     ['loopback', /TRUST_PROXY contains an invalid entry/],
     [`${PROXY_A},`, /TRUST_PROXY contains an empty entry/],
+    // t_57e1b6ed: catch-all ranges trust everyone, like 'true'.
+    ['0.0.0.0/0', /TRUST_PROXY must not contain a catch-all range/],
+    ['::/0', /TRUST_PROXY must not contain a catch-all range/],
+    [`${PROXY_A},10.0.0.0/0`, /TRUST_PROXY must not contain a catch-all range/],
   ])('TRUST_PROXY=%j → createServer() refuses to start', (value, message) => {
     process.env.TRUST_PROXY = value;
     // A valid key, so production gets past the PRELOGIN_FAKE_KEY check.
