@@ -1,0 +1,392 @@
+ apps/web/src/theme.css | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+[WebServer] [migrate] All migrations applied successfully.
+
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3390 (test)
+
+[WebServer]     Local:   http://127.0.0.1:4390/
+
+
+Running 2 tests using 1 worker
+
+[1/2] [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 2 times in a row
+[web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 2 times in a row
+A11Y web-chromium dark /resources/new -> /resources/new (loop 1) violations=1 incomplete=1 passes=43 color-contrast.nodes=4 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=color-contrast+target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=1 RED viewport=986 violations=1 incomplete=color-contrast cc.nodes=4 mutation[color-contrast]=color-contrast mutation[target-size]=color-contrast+target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 2) violations=1 incomplete=1 passes=43 color-contrast.nodes=4 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=color-contrast+target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=2 RED viewport=986 violations=1 incomplete=color-contrast cc.nodes=4 mutation[color-contrast]=color-contrast mutation[target-size]=color-contrast+target-size
+
+QA-LOOP t_e22bfa99 SUMMARY web-chromium theme=dark iterations=2 red=2
+
+  1) [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 2 times in a row 
+
+    Error: axe violations on /resources/new [dark, loop 1] on web-chromium
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "- [serious] color-contrast: .app-header__brand  Fix any of the following: Element has insufficient color contrast of 1.41 (foreground color: #30363d, background color: #161b22, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .app-header__lock  Fix any of the following: Element has insufficient color contrast of 1.41 (foreground color: #30363d, background color: #161b22, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .app-header__user-toggle  Fix any of the following: Element has insufficient color contrast of 1.41 (foreground color: #30363d, background color: #161b22, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .primary-nav__link[href$=\"vault\"][data-discover=\"true\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"folders\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"tags\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"generator\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"settings\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: h1  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 24.0pt (32px), font weight: bold). Expected contrast ratio of 3:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-name\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-username\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-uri\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-password\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__button[type=\"button\"]:nth-child(2)  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: button[aria-controls=\"resource-form-r0-generator\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-description\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-type\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: #resource-form-r0-type  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-folder\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: #resource-form-r0-folder  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: legend  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__tag  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__primary  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+
+       at web/support/axe.ts:344
+
+      342 | /** Verdict on one result set (soft: every failed condition of every state is reported). */
+      343 | export function assertClean(results: AxeResults, where: string): void {
+    > 344 |   expect.soft(formatFindings(results.violations), `axe violations on ${where}`).toBe('');
+          |                                                                                 ^
+      345 |   expect.soft(formatFindings(results.incomplete), `axe incomplete on ${where}`).toBe('');
+      346 |   const graded = ids(results.passes);
+      347 |   expect.soft(graded.length, `graded rule count on ${where}`).toBeGreaterThanOrEqual(MIN_GRADED_RULES);
+        at assertClean (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:344:81)
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:510:3)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    Error: axe incomplete on /resources/new [dark, loop 1] on web-chromium
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "- [serious] color-contrast: #resource-form-r0-name  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r0-username  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r0-uri  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r0-password  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r0-description  Fix any of the following: Element has no value; test color contrast with a value entered"
+
+       at web/support/axe.ts:345
+
+      343 | export function assertClean(results: AxeResults, where: string): void {
+      344 |   expect.soft(formatFindings(results.violations), `axe violations on ${where}`).toBe('');
+    > 345 |   expect.soft(formatFindings(results.incomplete), `axe incomplete on ${where}`).toBe('');
+          |                                                                                 ^
+      346 |   const graded = ids(results.passes);
+      347 |   expect.soft(graded.length, `graded rule count on ${where}`).toBeGreaterThanOrEqual(MIN_GRADED_RULES);
+      348 |   for (const rule of REQUIRED_PASSES) expect.soft(graded, `${rule} not in passes on ${where}`).toContain(rule);
+        at assertClean (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:345:81)
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:510:3)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    Error: axe violations on /resources/new [dark, loop 2] on web-chromium
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "- [serious] color-contrast: .app-header__brand  Fix any of the following: Element has insufficient color contrast of 1.41 (foreground color: #30363d, background color: #161b22, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .app-header__lock  Fix any of the following: Element has insufficient color contrast of 1.41 (foreground color: #30363d, background color: #161b22, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .app-header__user-toggle  Fix any of the following: Element has insufficient color contrast of 1.41 (foreground color: #30363d, background color: #161b22, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .primary-nav__link[href$=\"vault\"][data-discover=\"true\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"folders\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"tags\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"generator\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"settings\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: h1  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 24.0pt (32px), font weight: bold). Expected contrast ratio of 3:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-name\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-username\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-uri\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-password\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__button[type=\"button\"]:nth-child(2)  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: button[aria-controls=\"resource-form-r1-generator\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-description\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-type\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: #resource-form-r1-type  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-folder\"]  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: #resource-form-r1-folder  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: legend  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__tag  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__primary  Fix any of the following: Element has insufficient color contrast of 1.55 (foreground color: #30363d, background color: #0d1117, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+
+       at web/support/axe.ts:344
+
+      342 | /** Verdict on one result set (soft: every failed condition of every state is reported). */
+      343 | export function assertClean(results: AxeResults, where: string): void {
+    > 344 |   expect.soft(formatFindings(results.violations), `axe violations on ${where}`).toBe('');
+          |                                                                                 ^
+      345 |   expect.soft(formatFindings(results.incomplete), `axe incomplete on ${where}`).toBe('');
+      346 |   const graded = ids(results.passes);
+      347 |   expect.soft(graded.length, `graded rule count on ${where}`).toBeGreaterThanOrEqual(MIN_GRADED_RULES);
+        at assertClean (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:344:81)
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:510:3)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    Error: axe incomplete on /resources/new [dark, loop 2] on web-chromium
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "- [serious] color-contrast: #resource-form-r1-name  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r1-username  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r1-uri  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r1-password  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r1-description  Fix any of the following: Element has no value; test color contrast with a value entered"
+
+       at web/support/axe.ts:345
+
+      343 | export function assertClean(results: AxeResults, where: string): void {
+      344 |   expect.soft(formatFindings(results.violations), `axe violations on ${where}`).toBe('');
+    > 345 |   expect.soft(formatFindings(results.incomplete), `axe incomplete on ${where}`).toBe('');
+          |                                                                                 ^
+      346 |   const graded = ids(results.passes);
+      347 |   expect.soft(graded.length, `graded rule count on ${where}`).toBeGreaterThanOrEqual(MIN_GRADED_RULES);
+      348 |   for (const rule of REQUIRED_PASSES) expect.soft(graded, `${rule} not in passes on ${where}`).toContain(rule);
+        at assertClean (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:345:81)
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:510:3)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    attachment #1: screenshot (image/png) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/test-failed-1.png
+    
+
+    attachment #2: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video.webm
+    
+
+    attachment #3: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-2.webm
+    
+
+    attachment #4: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-1.webm
+    
+
+    attachment #5: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-3.webm
+    
+
+    attachment #6: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-4.webm
+    
+
+    attachment #7: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-5.webm
+    
+
+    attachment #8: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/video-6.webm
+    
+
+    Error Context: test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/error-context.md
+
+    attachment #10: trace (application/zip) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-loop-t_e22bfa99-QA-LOOP-b7dd5-ark-graded-2-times-in-a-row-web-chromium/trace.zip
+
+    
+
+
+[2/2] [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 2 times in a row
+[web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 2 times in a row
+A11Y web-chromium light /resources/new -> /resources/new (loop 1) violations=1 incomplete=1 passes=43 color-contrast.nodes=4 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=color-contrast+target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=1 RED viewport=986 violations=1 incomplete=color-contrast cc.nodes=4 mutation[color-contrast]=color-contrast mutation[target-size]=color-contrast+target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 2) violations=1 incomplete=1 passes=43 color-contrast.nodes=4 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=color-contrast+target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=2 RED viewport=986 violations=1 incomplete=color-contrast cc.nodes=4 mutation[color-contrast]=color-contrast mutation[target-size]=color-contrast+target-size
+
+QA-LOOP t_e22bfa99 SUMMARY web-chromium theme=light iterations=2 red=2
+
+  2) [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 2 times in a row 
+
+    Error: axe violations on /resources/new [light, loop 1] on web-chromium
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "- [serious] color-contrast: .app-header__brand  Fix any of the following: Element has insufficient color contrast of 1.15 (foreground color: #e6e8eb, background color: #f6f8fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .app-header__lock  Fix any of the following: Element has insufficient color contrast of 1.15 (foreground color: #e6e8eb, background color: #f6f8fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .app-header__user-toggle  Fix any of the following: Element has insufficient color contrast of 1.15 (foreground color: #e6e8eb, background color: #f6f8fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .primary-nav__link[href$=\"vault\"][data-discover=\"true\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"folders\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"tags\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"generator\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"settings\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: h1  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 24.0pt (32px), font weight: bold). Expected contrast ratio of 3:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-name\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-username\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-uri\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-password\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__button[type=\"button\"]:nth-child(2)  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: button[aria-controls=\"resource-form-r0-generator\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-description\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-type\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: #resource-form-r0-type  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r0-folder\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: #resource-form-r0-folder  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: legend  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__tag  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__primary  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+
+       at web/support/axe.ts:344
+
+      342 | /** Verdict on one result set (soft: every failed condition of every state is reported). */
+      343 | export function assertClean(results: AxeResults, where: string): void {
+    > 344 |   expect.soft(formatFindings(results.violations), `axe violations on ${where}`).toBe('');
+          |                                                                                 ^
+      345 |   expect.soft(formatFindings(results.incomplete), `axe incomplete on ${where}`).toBe('');
+      346 |   const graded = ids(results.passes);
+      347 |   expect.soft(graded.length, `graded rule count on ${where}`).toBeGreaterThanOrEqual(MIN_GRADED_RULES);
+        at assertClean (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:344:81)
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:510:3)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    Error: axe incomplete on /resources/new [light, loop 1] on web-chromium
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "- [serious] color-contrast: #resource-form-r0-name  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r0-username  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r0-uri  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r0-password  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r0-description  Fix any of the following: Element has no value; test color contrast with a value entered"
+
+       at web/support/axe.ts:345
+
+      343 | export function assertClean(results: AxeResults, where: string): void {
+      344 |   expect.soft(formatFindings(results.violations), `axe violations on ${where}`).toBe('');
+    > 345 |   expect.soft(formatFindings(results.incomplete), `axe incomplete on ${where}`).toBe('');
+          |                                                                                 ^
+      346 |   const graded = ids(results.passes);
+      347 |   expect.soft(graded.length, `graded rule count on ${where}`).toBeGreaterThanOrEqual(MIN_GRADED_RULES);
+      348 |   for (const rule of REQUIRED_PASSES) expect.soft(graded, `${rule} not in passes on ${where}`).toContain(rule);
+        at assertClean (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:345:81)
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:510:3)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    Error: axe violations on /resources/new [light, loop 2] on web-chromium
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "- [serious] color-contrast: .app-header__brand  Fix any of the following: Element has insufficient color contrast of 1.15 (foreground color: #e6e8eb, background color: #f6f8fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .app-header__lock  Fix any of the following: Element has insufficient color contrast of 1.15 (foreground color: #e6e8eb, background color: #f6f8fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .app-header__user-toggle  Fix any of the following: Element has insufficient color contrast of 1.15 (foreground color: #e6e8eb, background color: #f6f8fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .primary-nav__link[href$=\"vault\"][data-discover=\"true\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"folders\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"tags\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"generator\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: a[href$=\"settings\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: h1  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 24.0pt (32px), font weight: bold). Expected contrast ratio of 3:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-name\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-username\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-uri\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-password\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__button[type=\"button\"]:nth-child(2)  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: button[aria-controls=\"resource-form-r1-generator\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-description\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-type\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: #resource-form-r1-type  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: label[for=\"resource-form-r1-folder\"]  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: #resource-form-r1-folder  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: legend  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__tag  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+    - [serious] color-contrast: .resource-form__primary  Fix any of the following: Element has insufficient color contrast of 1.22 (foreground color: #e6e8eb, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+
+       at web/support/axe.ts:344
+
+      342 | /** Verdict on one result set (soft: every failed condition of every state is reported). */
+      343 | export function assertClean(results: AxeResults, where: string): void {
+    > 344 |   expect.soft(formatFindings(results.violations), `axe violations on ${where}`).toBe('');
+          |                                                                                 ^
+      345 |   expect.soft(formatFindings(results.incomplete), `axe incomplete on ${where}`).toBe('');
+      346 |   const graded = ids(results.passes);
+      347 |   expect.soft(graded.length, `graded rule count on ${where}`).toBeGreaterThanOrEqual(MIN_GRADED_RULES);
+        at assertClean (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:344:81)
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:510:3)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    Error: axe incomplete on /resources/new [light, loop 2] on web-chromium
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "- [serious] color-contrast: #resource-form-r1-name  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r1-username  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r1-uri  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r1-password  Fix any of the following: Element has no value; test color contrast with a value entered
+    - [serious] color-contrast: #resource-form-r1-description  Fix any of the following: Element has no value; test color contrast with a value entered"
+
+       at web/support/axe.ts:345
+
+      343 | export function assertClean(results: AxeResults, where: string): void {
+      344 |   expect.soft(formatFindings(results.violations), `axe violations on ${where}`).toBe('');
+    > 345 |   expect.soft(formatFindings(results.incomplete), `axe incomplete on ${where}`).toBe('');
+          |                                                                                 ^
+      346 |   const graded = ids(results.passes);
+      347 |   expect.soft(graded.length, `graded rule count on ${where}`).toBeGreaterThanOrEqual(MIN_GRADED_RULES);
+      348 |   for (const rule of REQUIRED_PASSES) expect.soft(graded, `${rule} not in passes on ${where}`).toContain(rule);
+        at assertClean (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:345:81)
+        at gradeRoute (/home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/support/axe.ts:510:3)
+        at /home/sap/.hermes/kanban/workspaces/t_e22bfa99/repo/tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:47:22
+
+    attachment #1: screenshot (image/png) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/test-failed-1.png
+    
+
+    attachment #2: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-1.webm
+    
+
+    attachment #3: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-2.webm
+    
+
+    attachment #4: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-3.webm
+    
+
+    attachment #5: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-4.webm
+    
+
+    attachment #6: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-5.webm
+    
+
+    attachment #7: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video-6.webm
+    
+
+    attachment #8: video (video/webm) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/video.webm
+    
+
+    Error Context: test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/error-context.md
+
+    attachment #10: trace (application/zip) 
+    test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-loop-t_e22bfa99-QA-LOOP-9ea4a-ght-graded-2-times-in-a-row-web-chromium/trace.zip
+
+    
+
+
+  2 failed
+    [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 2 times in a row 
+    [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 2 times in a row 

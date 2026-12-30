@@ -1,0 +1,178 @@
+[WebServer] [migrate] All migrations applied successfully.
+
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3390 (test)
+
+[WebServer]     Local:   http://127.0.0.1:4390/
+
+
+Running 2 tests using 1 worker
+
+[1/2] [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 20 times in a row
+[web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [dark] graded 20 times in a row
+A11Y web-chromium dark /resources/new -> /resources/new (loop 1) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=1 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 2) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=2 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 3) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=3 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 4) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=4 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 5) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=5 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 6) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=6 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 7) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=7 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 8) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=8 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 9) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=9 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 10) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=10 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 11) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=11 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 12) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=12 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 13) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=13 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 14) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=14 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 15) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=15 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 16) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=16 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 17) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=17 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 18) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=18 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 19) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=19 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium dark /resources/new -> /resources/new (loop 20) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=dark iter=20 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 SUMMARY web-chromium theme=dark iterations=20 red=0
+
+[2/2] [web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 20 times in a row
+[web-chromium]  tests/e2e/web/qa-loop-t_e22bfa99.spec.ts:19:7  QA-LOOP t_e22bfa99: /resources/new [light] graded 20 times in a row
+A11Y web-chromium light /resources/new -> /resources/new (loop 1) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=1 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 2) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=2 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 3) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=3 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 4) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=4 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 5) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=5 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 6) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=6 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 7) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=7 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 8) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=8 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 9) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=9 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 10) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=10 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 11) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=11 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 12) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=12 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 13) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=13 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 14) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=14 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 15) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=15 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 16) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=16 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 17) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=17 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 18) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=18 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 19) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=19 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+A11Y web-chromium light /resources/new -> /resources/new (loop 20) violations=0 incomplete=0 passes=43 color-contrast.nodes=32 target-size.nodes=22 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 web-chromium theme=light iter=20 GREEN viewport=986 violations=0 incomplete=0 cc.nodes=32 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+
+QA-LOOP t_e22bfa99 SUMMARY web-chromium theme=light iterations=20 red=0
+
+  2 passed (2.2m)
