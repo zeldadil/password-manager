@@ -152,7 +152,9 @@ like a `test.fail()` pin.
   different screenshot fails the run, and nothing is written unless `--update-snapshots` is
   passed on purpose.
 - Comparison: per-pixel threshold 0.05 (`VISUAL_THRESHOLD`; Playwright's default 0.2 let a
-  5.1:1 → 2.5:1 change of the muted text token pass unnoticed, measured), no pixel budget.
+  5.1:1 → 2.5:1 change of the muted text token pass unnoticed, measured) and a 10-pixel
+  budget (`VISUAL_MAX_DIFF_PIXELS`): Chromium differs by 1–2 isolated pixels between CI runs
+  of the same commit, and the smallest real change the source mutations produced was 367 px.
   Volatile parts are masked: detail-modal
   timestamps, the tag id prefix, and the generator output and entropy. The viewport, locale
   and timezone are pinned. Firefox's `:visited` styling is switched off for this file

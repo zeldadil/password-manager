@@ -23,8 +23,8 @@
  *     entropy line (random by design).
  *   - Fixed viewport, locale and timezone; animations disabled and caret hidden by
  *     toHaveScreenshot; web fonts awaited.
- *   - Comparison: per-pixel threshold 0.05 (VISUAL_THRESHOLD, see there), no pixel
- *     budget, so a real change of colour, spacing or text shows up.
+ *   - Comparison: per-pixel threshold 0.05 (VISUAL_THRESHOLD) and a 10 px budget
+ *     (VISUAL_MAX_DIFF_PIXELS) for Chromium's raster noise, both measured — see there.
  */
 
 import type { Locator, Page } from '@playwright/test';
@@ -79,12 +79,26 @@ async function settle(page: Page): Promise<void> {
  */
 const VISUAL_THRESHOLD = 0.05;
 
+/**
+ * Pixel budget per screenshot. Chromium's raster is not bit-stable between CI runs:
+ * measured over four CI renders of the same commit, 1–2 isolated pixels differ on
+ * some screens (CI run 52785539528: 1 px on form-change-password, form-generator,
+ * form-resource-edit). The smallest real change measured by the source mutations is
+ * 367 px (muted token, form-change-password); a one-glyph text change is tens of
+ * pixels. 10 px absorbs the noise and nothing of that size.
+ */
+const VISUAL_MAX_DIFF_PIXELS = 10;
+
 async function snap(page: Page, name: string, mask: Locator[] = []): Promise<void> {
   await settle(page);
   // Soft: one run reports every screen that differs, not only the first one.
-  await expect
-    .soft(page)
-    .toHaveScreenshot(`${name}.png`, { mask, animations: 'disabled', caret: 'hide', threshold: VISUAL_THRESHOLD });
+  await expect.soft(page).toHaveScreenshot(`${name}.png`, {
+    mask,
+    animations: 'disabled',
+    caret: 'hide',
+    threshold: VISUAL_THRESHOLD,
+    maxDiffPixels: VISUAL_MAX_DIFF_PIXELS,
+  });
 }
 
 /**
