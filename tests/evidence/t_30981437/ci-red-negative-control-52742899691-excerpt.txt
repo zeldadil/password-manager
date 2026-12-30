@@ -1,0 +1,24 @@
+    34 [web-chromium]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret (2.2s)
+    35 [web-chromium]  tests/e2e/web/resource-form.spec.ts:234:5  create: an empty password is refused with a message on the field, nothing is sent (2.3s)
+    36 [web-chromium]  tests/e2e/web/resource-form.spec.ts:282:5  generator  create resource with the generated password (3.1s)
+    47 [web-firefox]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret (2.3s)
+    48 [web-firefox]  tests/e2e/web/resource-form.spec.ts:234:5  create: an empty password is refused with a message on the field, nothing is sent (3.1s)
+    49 [web-firefox]  tests/e2e/web/resource-form.spec.ts:282:5  generator  create resource with the generated password (3.2s)
+    60 [web-webkit]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret (2.6s)
+    61 [web-webkit]  tests/e2e/web/resource-form.spec.ts:234:5  create: an empty password is refused with a message on the field, nothing is sent (2.8s)
+    62 [web-webkit]  tests/e2e/web/resource-form.spec.ts:282:5  generator  create resource with the generated password (5.3s)
+  1) [web-chromium]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret  the form stored an ADR-010 ciphertext of the typed password (read back through the API) 
+    Error: expect(received).not.toBe(expected) // Object.is equality
+    > 144 |     expect(stored.plaintext).not.toBe(created.pw); // NEGATIVE CONTROL (t_30981437): inverted on purpose, must turn e2e red
+  2) [web-firefox]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret  the form stored an ADR-010 ciphertext of the typed password (read back through the API) 
+    Error: expect(received).not.toBe(expected) // Object.is equality
+    > 144 |     expect(stored.plaintext).not.toBe(created.pw); // NEGATIVE CONTROL (t_30981437): inverted on purpose, must turn e2e red
+  3) [web-webkit]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret  the form stored an ADR-010 ciphertext of the typed password (read back through the API) 
+    Error: expect(received).not.toBe(expected) // Object.is equality
+    > 144 |     expect(stored.plaintext).not.toBe(created.pw); // NEGATIVE CONTROL (t_30981437): inverted on purpose, must turn e2e red
+  3 failed
+    [web-chromium]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret 
+    [web-firefox]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret 
+    [web-webkit]  tests/e2e/web/resource-form.spec.ts:81:5  register  unlock  create (form)  search  edit  lock  unlock  view secret 
+  3 skipped
+  63 passed (3.4m)
