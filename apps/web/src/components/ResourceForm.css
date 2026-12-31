@@ -1,4 +1,6 @@
-/* Create / edit resource form — FE-003e (t_59303b60). Theme tokens from theme.css. */
+/* Create / edit resource form — FE-003e (t_59303b60). Layout only: fields,
+   buttons, the tag checkboxes and messages are drawn by the primitives
+   (primitives.css — FE redesign 2/4, t_66e49b6d). */
 
 .resource-form {
   display: flex;
@@ -7,61 +9,15 @@
   max-width: 640px;
 }
 
-.resource-form__field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.resource-form__field > label,
-.resource-form__tags > legend {
-  font-weight: 500;
-}
-
-.resource-form input[type='text'],
-.resource-form input[type='password'],
-.resource-form textarea,
-.resource-form select {
-  padding: 6px var(--space-2);
-  font: inherit;
-  color: var(--foreground);
-  background-color: var(--background);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-sm);
-}
-
-.resource-form textarea {
-  resize: vertical;
-}
-
-.resource-form input:focus-visible,
-.resource-form textarea:focus-visible,
-.resource-form select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.resource-form input[aria-invalid='true'] {
-  border-color: var(--danger);
-}
-
-.resource-form__password {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 .resource-form__secret {
   flex: 1 1 16rem;
-  min-width: 0;
-  font-family: var(--font-mono);
 }
 
 .resource-form__tags {
   margin: 0;
   padding: var(--space-2) var(--space-3) var(--space-3);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 
 .resource-form__tag-list {
@@ -73,65 +29,21 @@
   list-style: none;
 }
 
-.resource-form__tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.resource-form__button {
-  padding: 6px var(--space-3);
-  font: inherit;
-  font-size: var(--text-md);
-  color: var(--foreground);
-  background-color: var(--background);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-
-.resource-form__button:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-
-.resource-form__button:focus-visible,
-.resource-form__cancel:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.resource-form__button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.resource-form__primary {
-  font-weight: 600;
-  border-color: var(--accent);
-}
-
 .resource-form__actions {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
-.resource-form__hint,
 .resource-form__state {
   margin: 0;
   font-size: var(--text-md);
   color: var(--muted-foreground);
 }
 
-.resource-form__error {
-  margin: 0;
-  font-size: var(--text-md);
-  color: var(--danger);
-}
-
 .resource-form__notice {
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }

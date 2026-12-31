@@ -88,15 +88,17 @@ export function PasswordGeneratorPanel({ onFill }: PasswordGeneratorPanelProps) 
   const classesErrId = `${id}-classes-error`
 
   return (
-    <section className="generator-panel" aria-labelledby={`${id}-title`}>
+    <section className="card generator-panel" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className="generator-title">
         Generate a password
       </h2>
 
       <fieldset className="generator-fieldset">
-        <legend>Type</legend>
+        <legend className="field__label">Type</legend>
         {(['password', 'passphrase'] as const).map((m) => (
-          <span key={m} className="generator-inline">
+          // The whole label is the target (≥ 24 px, WCAG 2.5.8); explicit
+          // for/id as well, so jsdom's axe sees one label per input.
+          <label key={m} className="check generator-inline" htmlFor={`${id}-mode-${m}`}>
             <input
               id={`${id}-mode-${m}`}
               type="radio"
@@ -105,41 +107,45 @@ export function PasswordGeneratorPanel({ onFill }: PasswordGeneratorPanelProps) 
               checked={mode === m}
               onChange={() => setMode(m)}
             />
-            <label htmlFor={`${id}-mode-${m}`}>
-              {m === 'password' ? 'Password' : 'Passphrase'}
-            </label>
-          </span>
+            {m === 'password' ? 'Password' : 'Passphrase'}
+          </label>
         ))}
       </fieldset>
 
       {mode === 'password' ? (
         <>
-          <div className="generator-field">
-            <label htmlFor={`${id}-length`}>Length</label>
-            <input
-              id={`${id}-length`}
-              type="number"
-              inputMode="numeric"
-              min={MIN_LENGTH}
-              max={MAX_LENGTH}
-              step={1}
-              value={lengthInput}
-              onChange={(e) => setLengthInput(e.target.value)}
-              aria-invalid={errors.length ? true : undefined}
-              aria-describedby={errors.length ? lengthErrId : undefined}
-            />
-            <input
-              id={`${id}-length-slider`}
-              type="range"
-              aria-label="Length slider"
-              min={MIN_LENGTH}
-              max={MAX_LENGTH}
-              step={1}
-              value={Number.isNaN(options.length) ? DEFAULT_LENGTH : options.length}
-              onChange={(e) => setLengthInput(e.target.value)}
-            />
+          <div className="field generator-field">
+            <label className="field__label" htmlFor={`${id}-length`}>
+              Length
+            </label>
+            <div className="field__row">
+              <input
+                id={`${id}-length`}
+                className="input generator-number"
+                type="number"
+                inputMode="numeric"
+                min={MIN_LENGTH}
+                max={MAX_LENGTH}
+                step={1}
+                value={lengthInput}
+                onChange={(e) => setLengthInput(e.target.value)}
+                aria-invalid={errors.length ? true : undefined}
+                aria-describedby={errors.length ? lengthErrId : undefined}
+              />
+              <input
+                id={`${id}-length-slider`}
+                type="range"
+                aria-label="Length slider"
+                min={MIN_LENGTH}
+                max={MAX_LENGTH}
+                step={1}
+                className="generator-slider"
+                value={Number.isNaN(options.length) ? DEFAULT_LENGTH : options.length}
+                onChange={(e) => setLengthInput(e.target.value)}
+              />
+            </div>
             {errors.length && (
-              <p id={lengthErrId} role="alert" className="generator-error">
+              <p id={lengthErrId} role="alert" className="field__error">
                 {errors.length}
               </p>
             )}
@@ -149,20 +155,20 @@ export function PasswordGeneratorPanel({ onFill }: PasswordGeneratorPanelProps) 
             className="generator-fieldset"
             aria-describedby={errors.classes ? classesErrId : undefined}
           >
-            <legend>Character sets</legend>
+            <legend className="field__label">Character sets</legend>
             {CLASS_ORDER.map((cls) => (
-              <span key={cls} className="generator-inline">
+              <label key={cls} className="check generator-inline" htmlFor={`${id}-class-${cls}`}>
                 <input
                   id={`${id}-class-${cls}`}
                   type="checkbox"
                   checked={classes.includes(cls)}
                   onChange={() => toggleClass(cls)}
                 />
-                <label htmlFor={`${id}-class-${cls}`}>{CHARACTER_CLASSES[cls].label}</label>
-              </span>
+                {CHARACTER_CLASSES[cls].label}
+              </label>
             ))}
             {errors.classes && (
-              <p id={classesErrId} role="alert" className="generator-error">
+              <p id={classesErrId} role="alert" className="field__error generator-error">
                 {errors.classes}
               </p>
             )}
@@ -170,10 +176,13 @@ export function PasswordGeneratorPanel({ onFill }: PasswordGeneratorPanelProps) 
         </>
       ) : (
         <>
-          <div className="generator-field">
-            <label htmlFor={`${id}-words`}>Number of words</label>
+          <div className="field generator-field">
+            <label className="field__label" htmlFor={`${id}-words`}>
+              Number of words
+            </label>
             <input
               id={`${id}-words`}
+              className="input generator-number"
               type="number"
               inputMode="numeric"
               min={MIN_WORDS}
@@ -185,15 +194,18 @@ export function PasswordGeneratorPanel({ onFill }: PasswordGeneratorPanelProps) 
               aria-describedby={errors.words ? wordsErrId : undefined}
             />
             {errors.words && (
-              <p id={wordsErrId} role="alert" className="generator-error">
+              <p id={wordsErrId} role="alert" className="field__error">
                 {errors.words}
               </p>
             )}
           </div>
-          <div className="generator-field">
-            <label htmlFor={`${id}-separator`}>Separator</label>
+          <div className="field generator-field">
+            <label className="field__label" htmlFor={`${id}-separator`}>
+              Separator
+            </label>
             <select
               id={`${id}-separator`}
+              className="input generator-select"
               value={separator}
               onChange={(e) => setSeparator(e.target.value)}
             >
@@ -214,11 +226,13 @@ export function PasswordGeneratorPanel({ onFill }: PasswordGeneratorPanelProps) 
         </>
       )}
 
-      <div className="generator-field">
-        <label htmlFor={`${id}-output`}>Generated {mode}</label>
+      <div className="field generator-field">
+        <label className="field__label" htmlFor={`${id}-output`}>
+          Generated {mode}
+        </label>
         <input
           id={`${id}-output`}
-          className="generator-output"
+          className="input input--mono generator-output"
           type="text"
           readOnly
           value={value}
@@ -237,12 +251,12 @@ export function PasswordGeneratorPanel({ onFill }: PasswordGeneratorPanelProps) 
       </p>
 
       <div className="generator-actions">
-        <button type="button" className="form-button" onClick={regenerate} disabled={!valid}>
+        <button type="button" className="btn" onClick={regenerate} disabled={!valid}>
           Regenerate
         </button>
         <button
           type="button"
-          className="form-button generator-fill"
+          className="btn btn--primary generator-fill"
           onClick={() => onFill?.(value)}
           disabled={!onFill || !valid || value === ''}
         >

@@ -293,7 +293,7 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
     <div className="resource-detail-overlay" onMouseDown={handleBackdrop}>
       <div
         ref={dialogRef}
-        className="resource-detail"
+        className="card card--overlay resource-detail"
         role="dialog"
         aria-modal="true"
         aria-labelledby="resource-detail-title"
@@ -303,12 +303,7 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
           <h2 id="resource-detail-title" className="resource-detail__title">
             {title}
           </h2>
-          <button
-            ref={closeRef}
-            type="button"
-            className="resource-detail__button"
-            onClick={onClose}
-          >
+          <button ref={closeRef} type="button" className="btn btn--sm" onClick={onClose}>
             Close
           </button>
         </div>
@@ -322,7 +317,7 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
             <p>Could not load this resource.</p>
             <button
               type="button"
-              className="resource-detail__button"
+              className="btn btn--sm"
               onClick={() => {
                 metadata.refetch().catch(() => {})
               }}
@@ -363,17 +358,13 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
                   )}
                   <span className="resource-detail__actions">
                     {revealed !== null ? (
-                      <button
-                        type="button"
-                        className="resource-detail__button"
-                        onClick={handleHide}
-                      >
+                      <button type="button" className="btn btn--sm" onClick={handleHide}>
                         Hide password
                       </button>
                     ) : (
                       <button
                         type="button"
-                        className="resource-detail__button"
+                        className="btn btn--sm"
                         onClick={handleReveal}
                         disabled={noKey || pending}
                         aria-describedby={noKey ? 'resource-detail-nokey' : undefined}
@@ -383,7 +374,7 @@ export default function ResourceDetailModal({ resourceId, onClose }: ResourceDet
                     )}
                     <button
                       type="button"
-                      className="resource-detail__button"
+                      className="btn btn--sm"
                       onClick={handleCopyPassword}
                       disabled={noKey || pending}
                       aria-describedby={noKey ? 'resource-detail-nokey' : undefined}
@@ -463,7 +454,7 @@ function Field({ label, value, copyLabel, copiedNotice, onCopy }: FieldProps) {
             <span className="resource-detail__actions">
               <button
                 type="button"
-                className="resource-detail__button"
+                className="btn btn--sm"
                 onClick={() => {
                   void onCopy(value, copiedNotice)
                 }}

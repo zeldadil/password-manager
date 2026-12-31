@@ -1,7 +1,8 @@
 /* TagsPage — tag management UI (FE-003h).
-   Colors come exclusively from theme.css variables
-   (--foreground, --muted-foreground, --accent, --border, --card, --background)
-   per FE-001d. Tag color swatches use inline styles set by the user. */
+   Layout only, plus the colour picker (no primitive for it): fields, buttons,
+   cards and tag badges are primitives (primitives.css — FE redesign 2/4,
+   t_66e49b6d). Tag color swatches use the colour the user picked, set as a
+   CSSOM style property. */
 
 .tags-page {
   max-width: 900px;
@@ -22,7 +23,7 @@
 .tags-error {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background-color: var(--card);
 }
 
@@ -47,77 +48,36 @@
 .tags-create-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background-color: var(--card);
+  gap: var(--space-4);
 }
 
 .tags-create-row {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
 }
 
-.tags-label {
-  font-size: var(--text-md);
-  color: var(--muted-foreground);
-  min-width: 70px;
-}
-
-.tags-input {
-  flex: 1;
-  padding: 6px 10px;
-  font: inherit;
-  color: var(--foreground);
-  background-color: var(--background);
-  border: 1px solid var(--control-border);
-  border-radius: 4px;
-}
-
-.tags-input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+.tags-hex {
+  flex: 1 1 12rem;
 }
 
 .tags-color-input {
-  width: 40px;
-  height: 32px;
+  width: 48px;
+  height: 36px;
   padding: 0;
   border: 1px solid var(--control-border);
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   background: none;
 }
 
 .tags-color-input::-webkit-color-swatch-wrapper {
-  padding: 2px;
+  padding: var(--space-1);
 }
 
 .tags-color-input::-webkit-color-swatch {
   border: none;
-  border-radius: 2px;
-}
-
-.tags-color-text {
-  flex: 1;
-  padding: 6px 10px;
-  font: inherit;
-  color: var(--foreground);
-  background-color: var(--background);
-  border: 1px solid var(--control-border);
-  border-radius: 4px;
-  font-family: var(--font-mono);
-}
-
-.tags-form-error {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-md);
-  color: var(--danger);
-  background-color: var(--card);
-  border: 1px solid var(--border);
   border-radius: 4px;
 }
 
@@ -125,74 +85,6 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
-  margin-top: var(--space-1);
-}
-
-/* ── Buttons ── */
-
-.tags-button {
-  padding: 6px 14px;
-  font: inherit;
-  font-size: var(--text-md);
-  color: var(--foreground);
-  background: transparent;
-  border: 1px solid var(--control-border);
-  border-radius: 4px;
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    color 0.15s;
-}
-
-.tags-button:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.tags-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.tags-button--primary {
-  color: var(--card);
-  background-color: var(--accent);
-  border-color: var(--accent);
-}
-
-.tags-button--primary:hover:not(:disabled) {
-  background-color: var(--foreground);
-  border-color: var(--foreground);
-  color: var(--card);
-}
-
-.tags-button--secondary {
-  color: var(--foreground);
-  border-color: var(--control-border);
-}
-
-.tags-button--danger {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-.tags-button--danger:hover:not(:disabled) {
-  background-color: var(--accent);
-  color: var(--card);
-}
-
-.tags-button--ghost {
-  padding: 2px var(--space-2);
-  font-size: var(--text-lg);
-  line-height: 1;
-  color: var(--muted-foreground);
-  border: none;
-  background: transparent;
-}
-
-.tags-button--ghost:hover:not(:disabled) {
-  color: var(--foreground);
-  background: transparent;
 }
 
 /* ── Tag grid ── */
@@ -211,9 +103,6 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background-color: var(--card);
 }
 
 .tags-card__header {
@@ -260,9 +149,7 @@
 }
 
 .tags-resource-item {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background-color: var(--card);
+  padding: 0;
   overflow: hidden;
 }
 
@@ -271,17 +158,24 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 10px 14px;
+  min-height: 44px;
+  padding: 10px var(--space-4);
   font: inherit;
   color: var(--foreground);
   background: transparent;
   border: none;
   cursor: pointer;
   text-align: left;
+  transition: background-color 150ms ease-out;
 }
 
 .tags-resource-header:hover {
   background-color: var(--background);
+}
+
+.tags-resource-header:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .tags-resource-name {
@@ -295,7 +189,7 @@
 }
 
 .tags-resource-body {
-  padding: var(--space-3) 14px;
+  padding: var(--space-3) var(--space-4) var(--space-4);
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -308,43 +202,18 @@
   color: var(--muted-foreground);
 }
 
-.tags-resource-assign {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.tags-resource-assign .tags-label {
-  min-width: unset;
-}
-
-.tags-resource-assign .tags-input {
-  width: 100%;
-}
-
-.tags-resource-assign .tags-create-actions {
-  justify-content: flex-start;
-}
-
 .tags-resource-tag-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
+/* A badge holding a remove button: tighter on the button side. */
 .tags-resource-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px var(--space-2) 2px var(--space-1);
-  font-size: 0.8rem;
-  color: var(--foreground);
-  background-color: var(--background);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  padding: 2px 2px 2px var(--space-2);
 }
 
 .tags-resource-tag__color {

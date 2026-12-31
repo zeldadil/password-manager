@@ -1,7 +1,6 @@
 /* FoldersPage — folder management (t_37fc5ece).
-   Colors come exclusively from theme.css variables
-   (--foreground, --muted-foreground, --accent, --border, --card, --background)
-   per FE-001d. */
+   Layout only: fields, buttons and the card frames are primitives
+   (primitives.css — FE redesign 2/4, t_66e49b6d). */
 
 .folders-page {
   max-width: 900px;
@@ -27,51 +26,28 @@
 .folders-page__create {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background-color: var(--card);
+  align-items: flex-start;
+  gap: var(--space-4);
 }
 
 .folders-page__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-self: stretch;
   max-width: 420px;
 }
 
-.folders-page__field label {
-  font-size: var(--text-md);
-  color: var(--muted-foreground);
+/* A failed rename sits on its own line under the row's input and buttons. */
+.folders-page__field-error {
+  flex-basis: 100%;
 }
 
-.folders-page__input {
-  padding: 6px 10px;
-  font: inherit;
-  color: var(--foreground);
-  background-color: var(--background);
-  border: 1px solid var(--control-border);
-  border-radius: 4px;
-}
-
-.folders-page__input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.folders-page__field-error,
 .folders-page__error {
   margin: 0;
-  color: var(--foreground);
-  font-weight: 600;
-}
-
-.folders-page__error {
   padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  color: var(--foreground);
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   background-color: var(--card);
 }
 
@@ -83,8 +59,6 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
 }
 
 .folders-page__item {
@@ -115,33 +89,10 @@
   flex: 1;
 }
 
-.folders-page__button {
-  padding: var(--space-1) var(--space-3);
-  font: inherit;
-  color: var(--foreground);
-  background-color: var(--background);
-  border: 1px solid var(--control-border);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.folders-page__button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.folders-page__button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.folders-page__button--primary {
-  border-color: var(--accent);
-  font-weight: 600;
-}
-
-.folders-page__button--danger {
-  font-weight: 600;
+.folders-page__rename-input {
+  flex: 1 1 12rem;
+  width: auto;
+  min-width: 0;
 }
 
 .folders-page__sr-only {

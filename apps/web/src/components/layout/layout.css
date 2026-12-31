@@ -297,13 +297,16 @@
   color: var(--card);
 }
 
-/* --- Folder name dialog --- */
+/* --- Folder name dialog ---
+   The dialog box is a `.card.card--overlay`, its field and buttons are
+   primitives (primitives.css, FE redesign 2/4, t_66e49b6d). */
 .folder-name-dialog-overlay {
   position: fixed;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: var(--space-4);
   background-color: rgba(0, 0, 0, 0.4);
   z-index: 900;
 }
@@ -311,11 +314,6 @@
 .folder-name-dialog {
   width: 100%;
   max-width: 360px;
-  padding: 20px;
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
 .folder-name-dialog__title {
@@ -325,82 +323,14 @@
   color: var(--foreground);
 }
 
-.folder-name-dialog__label {
-  display: block;
-  margin: 0 0 var(--space-1);
-  font-size: var(--text-md);
-  font-weight: 500;
-  color: var(--muted-foreground);
-}
-
-.folder-name-dialog__input {
-  display: block;
-  width: 100%;
-  margin: 0 0 var(--space-2);
-  padding: var(--space-2) 10px;
-  font: inherit;
-  font-size: 0.95rem;
-  color: var(--foreground);
-  background-color: var(--background);
-  border: 1px solid var(--control-border);
-  border-radius: 4px;
-  outline: none;
-}
-
-.folder-name-dialog__input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-.folder-name-dialog__hint {
+.folder-name-dialog__field {
   margin: 0 0 var(--space-4);
-  font-size: var(--text-xs);
-  color: var(--muted-foreground);
 }
 
 .folder-name-dialog__actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
-}
-
-.folder-name-dialog__cancel,
-.folder-name-dialog__confirm {
-  padding: 6px 14px;
-  font: inherit;
-  font-size: var(--text-md);
-  font-weight: 500;
-  border-radius: 4px;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.folder-name-dialog__cancel {
-  color: var(--foreground);
-  background: transparent;
-  border: 1px solid var(--control-border);
-}
-
-.folder-name-dialog__cancel:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.folder-name-dialog__confirm {
-  color: var(--card);
-  background-color: var(--accent);
-  border: 1px solid var(--accent);
-}
-
-.folder-name-dialog__confirm:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-.folder-name-dialog__confirm:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 /* --- Move folder dialog (t_76129850) — shares the folder-name-dialog frame --- */

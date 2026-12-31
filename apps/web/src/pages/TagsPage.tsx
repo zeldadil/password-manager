@@ -6,6 +6,8 @@ import { tagApi, resourceTagApi, type Tag } from '../api/tags'
 import { listAllPages, type ListPagesResult } from '../api/resources'
 import './TagsPage.css'
 
+const TAG_NAME_REQUIRED = 'Tag name is required'
+
 /** The fields of a GET /api/v1/resources row this screen reads. */
 interface ResourceTagRow {
   id: string
@@ -121,7 +123,7 @@ export default function TagsPage() {
       e.preventDefault()
       const trimmed = createName.trim()
       if (!trimmed) {
-        setCreateError('Tag name is required')
+        setCreateError(TAG_NAME_REQUIRED)
         return
       }
       setCreateError(null)
@@ -233,60 +235,62 @@ export default function TagsPage() {
         <h2 id="tags-create-heading" className="tags-section-title">
           Create tag
         </h2>
-        <form onSubmit={handleCreate} className="tags-create-form" noValidate>
-          <div className="tags-create-row">
-            <label className="tags-label" htmlFor="tag-name">
+        <form onSubmit={handleCreate} className="card tags-create-form" noValidate>
+          <div className="field">
+            <label className="field__label" htmlFor="tag-name">
               Name
             </label>
             <input
               id="tag-name"
               ref={nameInputRef}
               type="text"
-              className="tags-input"
+              className="input"
               placeholder="e.g. Work"
               value={createName}
               onChange={(e) => setCreateName(e.target.value)}
               disabled={createMutation.isPending}
               autoComplete="off"
+              aria-invalid={createError === TAG_NAME_REQUIRED ? true : undefined}
+              aria-describedby={createError ? 'tag-create-error' : undefined}
             />
+            {createError && (
+              <p id="tag-create-error" className="field__error" role="alert">
+                {createError}
+              </p>
+            )}
           </div>
           <div className="tags-create-row">
-            <label className="tags-label" htmlFor="tag-color">
-              Color
-            </label>
-            <input
-              id="tag-color"
-              type="color"
-              className="tags-color-input"
-              value={createColor}
-              onChange={(e) => setCreateColor(e.target.value)}
-              disabled={createMutation.isPending}
-            />
-            <label className="tags-label" htmlFor="tag-color-text">
-              Hex
-            </label>
-            <input
-              id="tag-color-text"
-              type="text"
-              className="tags-color-text"
-              value={createColor}
-              onChange={(e) => setCreateColor(e.target.value)}
-              disabled={createMutation.isPending}
-              pattern="^#[0-9a-fA-F]{6}$"
-              title="Hex color, e.g. 6-digit hex"
-            />
+            <div className="field">
+              <label className="field__label" htmlFor="tag-color">
+                Color
+              </label>
+              <input
+                id="tag-color"
+                type="color"
+                className="tags-color-input"
+                value={createColor}
+                onChange={(e) => setCreateColor(e.target.value)}
+                disabled={createMutation.isPending}
+              />
+            </div>
+            <div className="field tags-hex">
+              <label className="field__label" htmlFor="tag-color-text">
+                Hex
+              </label>
+              <input
+                id="tag-color-text"
+                type="text"
+                className="input input--mono"
+                value={createColor}
+                onChange={(e) => setCreateColor(e.target.value)}
+                disabled={createMutation.isPending}
+                pattern="^#[0-9a-fA-F]{6}$"
+                title="Hex color, e.g. 6-digit hex"
+              />
+            </div>
           </div>
-          {createError && (
-            <p className="tags-form-error" role="alert">
-              {createError}
-            </p>
-          )}
           <div className="tags-create-actions">
-            <button
-              type="submit"
-              className="tags-button tags-button--primary"
-              disabled={createMutation.isPending}
-            >
+            <button type="submit" className="btn btn--primary" disabled={createMutation.isPending}>
               {createMutation.isPending ? 'Creating…' : 'Create tag'}
             </button>
           </div>
@@ -303,7 +307,7 @@ export default function TagsPage() {
         ) : (
           <ul className="tags-grid" role="list" aria-label="Tags">
             {tags.map((tag) => (
-              <li key={tag.id} className="tags-card">
+              <li key={tag.id} className="card tags-card">
                 <div className="tags-card__header">
                   <span
                     className="tags-card__color"
@@ -318,7 +322,7 @@ export default function TagsPage() {
                 <div className="tags-card__actions">
                   <button
                     type="button"
-                    className="tags-button tags-button--danger"
+                    className="btn btn--danger btn--sm"
                     onClick={() => handleDelete(tag.id)}
                     disabled={deletingId === tag.id}
                     aria-label={`Delete tag ${tag.name}`}
@@ -344,9 +348,10 @@ export default function TagsPage() {
             {resources.map((resource) => {
               const isExpanded = expandedResources.has(resource.id)
               return (
-                <li key={resource.id} className="tags-resource-item">
+                <li key={resource.id} className="card tags-resource-item">
                   <button
                     type="button"
+                    id={`resource-tags-${resource.id}-btn`}
                     className="tags-resource-header"
                     onClick={() => toggleResourceExpand(resource.id)}
                     aria-expanded={isExpanded}
@@ -374,37 +379,39 @@ export default function TagsPage() {
                               })
                               .join(', ')}
                       </p>
-                      <div className="tags-resource-assign">
-                        <label className="tags-label" htmlFor={`assign-input-${resource.id}`}>
+                      <div className="field">
+                        <label className="field__label" htmlFor={`assign-input-${resource.id}`}>
                           Add tags by name (comma or space separated):
                         </label>
-                        <input
-                          id={`assign-input-${resource.id}`}
-                          type="text"
-                          className="tags-input"
-                          placeholder="e.g. Work, Production"
-                          value={resourceTagInput}
-                          onChange={(e) => setResourceTagInput(e.target.value)}
-                          disabled={resourceTagsMutation.isPending || patchingResourceId !== null}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault()
-                              handleResourceTagAssign(resource.id)
+                        <div className="field__row">
+                          <input
+                            id={`assign-input-${resource.id}`}
+                            type="text"
+                            className="input"
+                            placeholder="e.g. Work, Production"
+                            value={resourceTagInput}
+                            onChange={(e) => setResourceTagInput(e.target.value)}
+                            disabled={resourceTagsMutation.isPending || patchingResourceId !== null}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault()
+                                handleResourceTagAssign(resource.id)
+                              }
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn"
+                            onClick={() => handleResourceTagAssign(resource.id)}
+                            disabled={
+                              resourceTagsMutation.isPending ||
+                              patchingResourceId !== null ||
+                              !resourceTagInput.trim()
                             }
-                          }}
-                        />
-                        <button
-                          type="button"
-                          className="tags-button tags-button--secondary"
-                          onClick={() => handleResourceTagAssign(resource.id)}
-                          disabled={
-                            resourceTagsMutation.isPending ||
-                            patchingResourceId !== null ||
-                            !resourceTagInput.trim()
-                          }
-                        >
-                          {resourceTagsMutation.isPending ? 'Assigning…' : 'Assign'}
-                        </button>
+                          >
+                            {resourceTagsMutation.isPending ? 'Assigning…' : 'Assign'}
+                          </button>
+                        </div>
                       </div>
                       <ul
                         className="tags-resource-tag-list"
@@ -415,7 +422,7 @@ export default function TagsPage() {
                           const tag = tags.find((t) => t.id === tagId)
                           if (!tag) return null
                           return (
-                            <li key={tagId} className="tags-resource-tag">
+                            <li key={tagId} className="badge tags-resource-tag">
                               <span
                                 className="tags-resource-tag__color"
                                 style={{ backgroundColor: tag.color ?? 'var(--border)' }}
@@ -424,7 +431,7 @@ export default function TagsPage() {
                               <span className="tags-resource-tag__name">{tag.name}</span>
                               <button
                                 type="button"
-                                className="tags-button tags-button--ghost"
+                                className="btn btn--ghost btn--icon"
                                 onClick={() => removeResourceTag(resource.id, tagId)}
                                 disabled={resourceTagsMutation.isPending}
                                 aria-label={`Remove ${tag.name} from ${resource.name}`}

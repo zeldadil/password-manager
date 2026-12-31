@@ -211,6 +211,10 @@ describe('MoveFolderDialog', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'Folder move would create a cycle.',
     )
+    // Field primitive (t_66e49b6d): the failure describes the destination group.
+    expect(within(dialog).getByRole('group', { name: 'Destination' })).toHaveAccessibleDescription(
+      'Folder move would create a cycle.',
+    )
     expect(screen.getByRole('dialog')).toBe(dialog)
     expect(onClose).not.toHaveBeenCalled()
 

@@ -72,6 +72,9 @@ describe('PasswordGeneratorPanel — password mode', () => {
       await user.click(screen.getByRole('checkbox', { name }))
     }
     expect(screen.getByRole('alert')).toHaveTextContent('Select at least one character set.')
+    expect(screen.getByRole('group', { name: 'Character sets' })).toHaveAccessibleDescription(
+      'Select at least one character set.',
+    )
     expect(output().value).toBe('')
     expect(entropyText()).toContain('0.0 bits')
     expect(screen.getByRole('button', { name: 'Fill form' })).toBeDisabled()
@@ -93,6 +96,7 @@ describe('PasswordGeneratorPanel — password mode', () => {
     if (isError) {
       expect(screen.getByRole('alert')).toHaveTextContent('between 8 and 128')
       expect(length).toHaveAttribute('aria-invalid', 'true')
+      expect(length).toHaveAccessibleDescription(/between 8 and 128/)
       expect(output().value).toBe('')
     } else {
       expect(screen.queryByRole('alert')).toBeNull()

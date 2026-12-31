@@ -318,10 +318,13 @@ describe('ResourceForm — fields (AC)', () => {
     const user = userEvent.setup()
     renderForm()
     expect(await screen.findByText(FORM_MESSAGES.foldersFailed)).toBeInTheDocument()
+    // Field primitive (t_66e49b6d): the failure describes the folder select.
+    expect(screen.getByLabelText('Folder')).toHaveAccessibleDescription(FORM_MESSAGES.foldersFailed)
     await user.click(screen.getByRole('button', { name: 'Retry loading folders' }))
     await waitFor(() =>
       expect((screen.getByLabelText('Folder') as HTMLSelectElement).options.length).toBe(4),
     )
+    expect(screen.getByLabelText('Folder')).not.toHaveAttribute('aria-describedby')
   })
 
   it('requires a name: an empty or blank name is refused before any request', async () => {
