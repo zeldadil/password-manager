@@ -2,14 +2,11 @@
  * E2E-WEB critical path 3 (QA-002a, t_6adb0178):
  *   tag create → assign to a resource → filter.
  *
- * Create and assign run in the UI (Tags screen, FE-003h). Scope on master,
- * recorded on the card:
- *   - the app shell has no link to /tags, so the screen is reached by client-side
- *     navigation (a reload would drop the in-memory session);
- *   - there is no way to FILTER by tag yet: the sidebar TagsList is rendered
- *     without tags (AppShell passes none), VaultPage has no tag filter, and
- *     GET /api/v1/resources only understands `filter[search]`. The filter step is
- *     therefore a `test.fixme` that names the gap instead of a silent omission.
+ * Create and assign run in the UI (Tags screen, FE-003h), reached through the
+ * shell's primary navigation (client-side: a reload would drop the in-memory
+ * session). The filter step (scope gap t_f584f2cc) runs from the sidebar
+ * TagsList: `GET /api/v1/resources?filter[tag]=` (t_6c134a63) wired in the UI
+ * by t_d52ceca9.
  */
 
 import { test, expect } from './support/fixtures';
@@ -115,8 +112,87 @@ test('the vault list shows the tags of a resource', async ({ page, ui, seed }) =
   await expect(ui.vaultRow(page, resource.name).locator('td[data-th="Tags"]')).toContainText(tag.name);
 });
 
-test.fixme('filter the vault by tag (t_f584f2cc)', async () => {
-  // No tag filter exists on master: no UI control (sidebar TagsList gets no tags,
-  // VaultPage has no tag filter) and no API filter (only `filter[search]`).
-  // Implement this step when the filter ships (scope gap card t_f584f2cc).
+test('filter the vault by tag', async ({ page, ui, seed }) => {
+  // t_d52ceca9 (scope gap t_f584f2cc): the sidebar TagsList is fed by GET /tags;
+  // a click filters the vault through `filter[tag]` (t_6c134a63), ANDed with the
+  // search; the active filter is shown and can be cleared.
+  const session = await seed.seedAccount();
+  const work = await seed.createTag(session, { name: syntheticName('work') });
+  const home = await seed.createTag(session, { name: syntheticName('home') });
+  const workMail = await seed.createResource(session, { name: syntheticName('mail'), tagIds: [work.id] });
+  const both = await seed.createResource(session, { name: syntheticName('bank'), tagIds: [work.id, home.id] });
+  const homeMail = await seed.createResource(session, { name: syntheticName('mail'), tagIds: [home.id] });
+  const untagged = await seed.createResource(session, { name: syntheticName('notes') });
+
+  await page.goto('/login');
+  await ui.signIn(page, session.account);
+  await expect(page.locator('.vault-count')).toHaveText('4 resources');
+  // Every step below stays in this document (a reload would drop the in-memory session).
+  await page.evaluate(() => {
+    (window as unknown as Record<string, string>).__tagFilterDoc = 'same-document';
+  });
+
+  const sidebarTags = page
+    .getByRole('complementary', { name: 'Vault navigation' })
+    .getByRole('list', { name: 'Filter by tag' });
+  const workTag = sidebarTags.getByRole('button', { name: work.name, exact: true });
+  const homeTag = sidebarTags.getByRole('button', { name: home.name, exact: true });
+  const activeFilter = page.getByRole('group', { name: 'Active tag filter' });
+  const visibleNames = async () => (await page.locator('.vault-name-link').allTextContents()).sort();
+
+  await test.step('the sidebar lists the tags from the API', async () => {
+    await expect(workTag).toHaveAttribute('aria-pressed', 'false');
+    await expect(homeTag).toHaveAttribute('aria-pressed', 'false');
+    await expect(activeFilter).toHaveCount(0);
+  });
+
+  await test.step('a click on a tag filters the vault through filter[tag]', async () => {
+    const list = page.waitForResponse(
+      (r) => r.request().method() === 'GET' && r.url().includes(`filter[tag]=${work.id}`),
+    );
+    await workTag.click();
+    expect((await list).status()).toBe(200);
+    await expect(page).toHaveURL(new RegExp(`/vault\\?tag=${work.id}$`));
+    await expect(page.locator('.vault-count')).toHaveText(`2 resources tagged “${work.name}”`);
+    expect(await visibleNames()).toEqual([workMail.name, both.name].sort());
+    await expect(activeFilter).toContainText(`Tag: ${work.name}`);
+    await expect(workTag).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  await test.step('the tag filter combines with the search', async () => {
+    const list = page.waitForResponse(
+      (r) =>
+        r.request().method() === 'GET' &&
+        r.url().includes('filter[search]=mail') &&
+        r.url().includes(`filter[tag]=${work.id}`),
+    );
+    await page.getByLabel('Search', { exact: true }).fill('mail');
+    expect((await list).status()).toBe(200);
+    await expect(page.locator('.vault-count')).toHaveText(`1 resource tagged “${work.name}” matching “mail”`);
+    expect(await visibleNames()).toEqual([workMail.name]);
+  });
+
+  await test.step('clearing the tag filter keeps the search', async () => {
+    await page.getByRole('button', { name: 'Clear tag filter' }).click();
+    await expect(page).toHaveURL(/\/vault$/);
+    await expect(activeFilter).toHaveCount(0);
+    await expect(workTag).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByLabel('Search', { exact: true })).toHaveValue('mail');
+    await expect(page.locator('.vault-count')).toHaveText('2 resources matching “mail”');
+    expect(await visibleNames()).toEqual([workMail.name, homeMail.name].sort());
+  });
+
+  await test.step('a second click on the active tag clears it too', async () => {
+    await page.getByLabel('Search', { exact: true }).fill('');
+    await homeTag.click();
+    await expect(page.locator('.vault-count')).toHaveText(`2 resources tagged “${home.name}”`);
+    expect(await visibleNames()).toEqual([both.name, homeMail.name].sort());
+    await homeTag.click();
+    await expect(page.locator('.vault-count')).toHaveText('4 resources');
+    expect(await visibleNames()).toContain(untagged.name);
+  });
+
+  expect(
+    await page.evaluate(() => (window as unknown as Record<string, string>).__tagFilterDoc),
+  ).toBe('same-document');
 });

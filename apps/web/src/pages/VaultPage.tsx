@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useSession } from '../auth/SessionProvider'
 import { useThemeStore } from '../stores/themeStore'
@@ -9,6 +9,12 @@ import ResourceDetailModal from '../components/ResourceDetailModal'
 import SaveNotices from '../components/SaveNotices'
 import { overlayRow, useResourceSaveStore } from '../stores/resourceSaveStore'
 import { listAll, listAllPages } from '../api/resources'
+import {
+  TAG_FILTER_PARAM,
+  parseTagFilter,
+  resourceListPath,
+  useAllTagsQuery,
+} from '../hooks/useTags'
 import './VaultPage.css'
 
 /** Debounce delay (ms) for the search bar (FE-003c) — long enough to
@@ -99,6 +105,22 @@ export default function VaultPage() {
   const [searchInput, setSearchInput] = useState('')
   const debouncedSearch = useDebouncedValue(searchInput, SEARCH_DEBOUNCE_MS)
   const trimmedSearch = debouncedSearch.trim()
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  // Tag filter (t_d52ceca9): `/vault?tag=<id>`, set by the sidebar TagsList.
+  // It lives in the URL, not in this component, so the shell's sidebar sees the
+  // same value; changing it keeps this page mounted, hence the search term.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTagId = parseTagFilter(searchParams.get(TAG_FILTER_PARAM))
+  const { data: allTags, isPending: allTagsPending } = useAllTagsQuery({
+    enabled: activeTagId !== null,
+  })
+  const activeTagName = useMemo(() => {
+    if (activeTagId === null) return null
+    const tag = allTags?.find((t) => t.id === activeTagId)
+    if (tag) return tag.name
+    return allTagsPending ? LOADING_LABEL : UNKNOWN_TAG
+  }, [activeTagId, allTags, allTagsPending])
 
   const {
     data: listed,
@@ -108,15 +130,17 @@ export default function VaultPage() {
     refetch,
   } = useQuery({
     // Keying on the debounced term (not the raw input) means the query
-    // only re-runs once typing settles, not on every keystroke.
-    queryKey: ['resources', trimmedSearch],
+    // only re-runs once typing settles, not on every keystroke. The
+    // unfiltered key stays ['resources', term] (shared with the Tags screen).
+    queryKey: activeTagId
+      ? ['resources', trimmedSearch, { tag: activeTagId }]
+      : ['resources', trimmedSearch],
     queryFn: () => {
       // `search` is a virtual filter field the API resolves as a
       // case-insensitive substring match across name/username/uri
-      // (BE-003h) — matches this task's own acceptance criterion.
-      const path = trimmedSearch
-        ? `/resources?filter[search]=${encodeURIComponent(trimmedSearch)}`
-        : '/resources'
+      // (BE-003h); `filter[tag]` keeps the resources carrying that tag
+      // (t_6c134a63). The API ANDs the two.
+      const path = resourceListPath(trimmedSearch, activeTagId)
       // t_fc019d5c: GET /resources is paginated (default 20 per page, no
       // total in the body), so every page is read — one page only would
       // silently drop the rest of the vault.
@@ -183,6 +207,17 @@ export default function VaultPage() {
     setSearchInput('')
   }, [])
 
+  const handleClearTag = useCallback(() => {
+    setSearchParams((params) => {
+      const next = new URLSearchParams(params)
+      next.delete(TAG_FILTER_PARAM)
+      return next
+    })
+    // The button is gone once the filter is cleared: keep focus in the
+    // filter area instead of dropping it to the document body.
+    searchInputRef.current?.focus()
+  }, [setSearchParams])
+
   // Resource detail modal (FE-003d): id of the open resource, null when closed.
   const [detailId, setDetailId] = useState<string | null>(null)
   const handleCloseDetail = useCallback(() => {
@@ -198,6 +233,7 @@ export default function VaultPage() {
       </label>
       <input
         id="vault-search-input"
+        ref={searchInputRef}
         type="search"
         className="vault-search-input"
         placeholder="Search by name, username, or URI"
@@ -217,6 +253,25 @@ export default function VaultPage() {
     </div>
   )
 
+  // The active tag filter: visible, and clearable here as well as from the
+  // sidebar (a second click on the highlighted tag).
+  const tagFilter =
+    activeTagName !== null ? (
+      <div className="vault-tag-filter" role="group" aria-label="Active tag filter">
+        <span className="vault-tag-filter-label">
+          Tag: <span className="vault-tag-filter-name">{activeTagName}</span>
+        </span>
+        <button type="button" className="vault-tag-filter-clear" onClick={handleClearTag}>
+          Clear tag filter
+        </button>
+      </div>
+    ) : null
+
+  /** " tagged “X”" / " matching “y”" suffixes describing the active filters. */
+  const filterSuffix = `${activeTagName !== null ? ` tagged “${activeTagName}”` : ''}${
+    isSearching ? ` matching “${trimmedSearch}”` : ''
+  }`
+
   // The very first load (no cached data of any kind yet) still shows the
   // full blocking loading state — there's nothing useful to search yet.
   if (isLoading) {
@@ -235,6 +290,7 @@ export default function VaultPage() {
       <div className="vault-page" data-theme={theme}>
         <h1 className="vault-heading">Vault</h1>
         {searchBar}
+        {tagFilter}
         <SaveNotices />
         <div className="vault-error" role="alert" aria-live="assertive">
           <p>Failed to load resources.</p>
@@ -252,6 +308,8 @@ export default function VaultPage() {
 
       {searchBar}
 
+      {tagFilter}
+
       <SaveNotices />
 
       <div className="vault-toolbar">
@@ -262,7 +320,7 @@ export default function VaultPage() {
             <>
               {rows.length}
               {listComplete ? '' : '+'} resource{rows.length !== 1 ? 's' : ''}
-              {isSearching ? ` matching “${trimmedSearch}”` : ''}
+              {filterSuffix}
             </>
           )}
         </span>
@@ -288,7 +346,11 @@ export default function VaultPage() {
 
       {rows.length === 0 ? (
         <p className="vault-empty">
-          {isSearching ? `No resources match “${trimmedSearch}”.` : 'No resources yet.'}
+          {activeTagName !== null
+            ? `No resources${filterSuffix}.`
+            : isSearching
+              ? `No resources match “${trimmedSearch}”.`
+              : 'No resources yet.'}
         </p>
       ) : (
         <div className="vault-table-wrap">

@@ -74,7 +74,8 @@
   outline-offset: 1px;
 }
 
-.vault-search-clear {
+.vault-search-clear,
+.vault-tag-filter-clear {
   padding: 6px 12px;
   font: inherit;
   color: var(--foreground);
@@ -84,9 +85,30 @@
   cursor: pointer;
 }
 
-.vault-search-clear:hover {
+.vault-search-clear:hover,
+.vault-tag-filter-clear:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.vault-tag-filter-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Active tag filter (t_d52ceca9): shown under the search bar while /vault?tag= is set. */
+.vault-tag-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.vault-tag-filter-name {
+  font-weight: 600;
+  color: var(--foreground);
 }
 
 .vault-toolbar {

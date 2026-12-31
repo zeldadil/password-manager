@@ -25,7 +25,7 @@ describe('TagsList', () => {
 
   it('renders the list with role="list"', () => {
     render(<TagsList tags={sample} />)
-    expect(screen.getByRole('list', { name: 'Tags' })).toBeTruthy()
+    expect(screen.getByRole('list', { name: 'Filter by tag' })).toBeTruthy()
   })
 
   it('toggles active state on click (controlled)', () => {
