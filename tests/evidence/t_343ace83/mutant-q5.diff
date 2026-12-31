@@ -1,0 +1,17 @@
+diff --git a/apps/web/src/pages/TagsPage.tsx b/apps/web/src/pages/TagsPage.tsx
+index de478f2..c7ff097 100644
+--- a/apps/web/src/pages/TagsPage.tsx
++++ b/apps/web/src/pages/TagsPage.tsx
+@@ -104,10 +104,10 @@ export default function TagsPage() {
+             : list,
+       )
+     },
+-    onSettled: async () => {
++    onSettled: async (_d, _e) => {
+       try {
+         // On error too: a 5xx or lost reply may still have been committed.
+-        await queryClient.invalidateQueries({ queryKey: ['resources'] })
++        if (!_e) await queryClient.invalidateQueries({ queryKey: ['resources'] })
+       } catch {
+         // A failed refetch keeps the rows written above.
+       }
