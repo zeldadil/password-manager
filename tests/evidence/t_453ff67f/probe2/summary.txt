@@ -1,0 +1,20 @@
+C1 spec=[@password-manager/crypto/] eslint_exit=0 tsc_exit=0 vite_exit=1 dist_files_with_node_argon2_markers=0
+    vite: error during build:
+    vite: Build failed with 1 error:
+C2 spec=[@password-manager/crypto/client/../index] eslint_exit=0 tsc_exit=2 vite_exit=1 dist_files_with_node_argon2_markers=0
+    vite: error during build:
+    vite: Build failed with 1 error:
+    tsc: src/qaBypass.tmp.ts(1,20): error TS2307: Cannot find module '@password-manager/crypto/client/../index' or its corresponding type declarations.
+C3 spec=[@password-manager/crypto/client/x] eslint_exit=0 tsc_exit=2 vite_exit=1 dist_files_with_node_argon2_markers=0
+    vite: error during build:
+    vite: Build failed with 1 error:
+    tsc: src/qaBypass.tmp.ts(1,20): error TS2307: Cannot find module '@password-manager/crypto/client/x' or its corresponding type declarations.
+C4 spec=[@password-manager/crypto/kdf-params/../index] eslint_exit=0 tsc_exit=2 vite_exit=1 dist_files_with_node_argon2_markers=0
+    vite: error during build:
+    vite: Build failed with 1 error:
+    tsc: src/qaBypass.tmp.ts(1,20): error TS2307: Cannot find module '@password-manager/crypto/kdf-params/../index' or its corresponding type declarations.
+C5 spec=[../../../packages/crypto] eslint_exit=0 tsc_exit=0 vite_exit=0 dist_files_with_node_argon2_markers=0
+C6 spec=[../../../packages/crypto/] eslint_exit=0 tsc_exit=0 vite_exit=0 dist_files_with_node_argon2_markers=0
+C7 spec=[DYN:../../../packages/crypto] eslint_exit=0 tsc_exit=0 vite_exit=0 dist_files_with_node_argon2_markers=0
+C8 spec=[TPL:@password-manager/crypto] eslint_exit=0 tsc_exit=0 vite_exit=0 dist_files_with_node_argon2_markers=0
+C9 spec=[@password-manager/crypto/client] eslint_exit=0 tsc_exit=0 vite_exit=0 dist_files_with_node_argon2_markers=0

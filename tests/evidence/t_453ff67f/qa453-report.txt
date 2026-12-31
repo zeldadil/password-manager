@@ -1,0 +1,92 @@
+QA review t_453ff67f / PR #263 — round 1 (artifact lens). Reviewer: qa run 2666.
+Reviewed: PR head 8c790e3232901f58723e3bf0e92e7e50994f3791 merged onto origin/master 5b2801a (clean merge, 1 file).
+Toolchain: node v22.23.4, pnpm 9.12.0 (pinned), pnpm install --frozen-lockfile exit 0.
+
+== AC1 positive: root pnpm lint on master+PR
+apps/web lint: ✖ 3 problems (0 errors, 3 warnings)
+apps/web lint: All matched files use Prettier code style!
+(exit 0; 3 warnings are the pre-existing SessionProvider.tsx 214/285, VaultPage.tsx 88)
+print-config: src/auth/pmV1.ts has no-restricted-imports; src/pages/VaultPage.test.tsx has no-restricted-syntax; vite.config.ts has neither (out of scope, as stated).
+
+== Probe 1: 35 specifiers in apps/web/src/adr013QaProbe.tmp.ts (eslint -f json, graded per line)
+L02 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: root
+L03 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: argon2
+L04 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=- :: export-all root
+L05 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=- :: side-effect root
+L06 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: trailing slash
+L07 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: traversal via client
+L08 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: deeper under client
+L09 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: relative pkg dir (main=root)
+L10 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: relative pkg dir slash
+L11 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: relative src
+L12 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: absolute
+L13 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: src subpath
+L14 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: type-only root
+L15 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: argon2 subpath
+L16 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: traversal via kdf-params
+L17 as-expected got=ERR rules=no-restricted-syntax adr013msg=True other=- :: dyn root
+L18 as-expected got=ERR rules=no-restricted-syntax adr013msg=True other=- :: dyn trailing slash
+L19 MISMATCH    got=OK  rules=- adr013msg=True other=- :: dyn relative pkg
+L20 MISMATCH    got=OK  rules=- adr013msg=True other=- :: dyn template literal
+L21 as-expected got=ERR rules=no-restricted-syntax adr013msg=True other=- :: dyn traversal
+L22 as-expected got=ERR rules=no-restricted-syntax adr013msg=True other=- :: dyn argon2 sub
+L23 INFO        got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: case variant (unresolvable anyway)
+L25 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: client
+L26 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: kdf-params
+L27 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: argon2-browser
+L28 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: argon2-browser asset
+L29 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: unrelated pkg prefix
+L30 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: local file named argon2*
+L31 as-expected got=OK  rules=- adr013msg=True other=- :: dyn client
+L32 as-expected got=OK  rules=- adr013msg=True other=- :: dyn kdf
+L33 as-expected got=OK  rules=- adr013msg=True other=- :: dyn argon2-browser
+L34 as-expected got=ERR rules=no-restricted-syntax adr013msg=True other=- :: dyn clientx (lookahead)
+L35 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: clientx
+L36 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: client.ts
+SUMMARY as-expected=25 mismatch=8 fatal=0
+Same probe as src/auth/deep/adr013QaProbe.tmp.test.tsx (test file, nested): SUMMARY as-expected=25 mismatch=8 fatal=0
+git status --porcelain after probes: 0 lines
+
+== Probe 2: resolvability of every lint-silent specifier (eslint / tsc -p tsconfig.app.json / vite build), imported from main.tsx
+C1 spec=[@password-manager/crypto/] eslint_exit=0 tsc_exit=0 vite_exit=1 dist_files_with_node_argon2_markers=0
+    vite: error during build:
+    vite: Build failed with 1 error:
+C2 spec=[@password-manager/crypto/client/../index] eslint_exit=0 tsc_exit=2 vite_exit=1 dist_files_with_node_argon2_markers=0
+    vite: error during build:
+    vite: Build failed with 1 error:
+    tsc: src/qaBypass.tmp.ts(1,20): error TS2307: Cannot find module '@password-manager/crypto/client/../index' or its corresponding type declarations.
+C3 spec=[@password-manager/crypto/client/x] eslint_exit=0 tsc_exit=2 vite_exit=1 dist_files_with_node_argon2_markers=0
+    vite: error during build:
+    vite: Build failed with 1 error:
+    tsc: src/qaBypass.tmp.ts(1,20): error TS2307: Cannot find module '@password-manager/crypto/client/x' or its corresponding type declarations.
+C4 spec=[@password-manager/crypto/kdf-params/../index] eslint_exit=0 tsc_exit=2 vite_exit=1 dist_files_with_node_argon2_markers=0
+    vite: error during build:
+    vite: Build failed with 1 error:
+    tsc: src/qaBypass.tmp.ts(1,20): error TS2307: Cannot find module '@password-manager/crypto/kdf-params/../index' or its corresponding type declarations.
+C5 spec=[../../../packages/crypto] eslint_exit=0 tsc_exit=0 vite_exit=0 dist_files_with_node_argon2_markers=0
+C6 spec=[../../../packages/crypto/] eslint_exit=0 tsc_exit=0 vite_exit=0 dist_files_with_node_argon2_markers=0
+C7 spec=[DYN:../../../packages/crypto] eslint_exit=0 tsc_exit=0 vite_exit=0 dist_files_with_node_argon2_markers=0
+C8 spec=[TPL:@password-manager/crypto] eslint_exit=0 tsc_exit=0 vite_exit=0 dist_files_with_node_argon2_markers=0
+C9 spec=[@password-manager/crypto/client] eslint_exit=0 tsc_exit=0 vite_exit=0 dist_files_with_node_argon2_markers=0
+
+== Probe 3: dist-level proof (marker 'Hash length is too large' is a literal of argon2@0.45.1/argon2.cjs)
+CONTROL_client eslint_exit=1 vite_exit=0 dist_files_with['Hash length is too large' (argon2.cjs)]=0 dist_files_with['build warnings: ' (node-gyp-build)]=0
+BYPASS_reldir eslint_exit=1 vite_exit=0 dist_files_with['Hash length is too large' (argon2.cjs)]=1 dist_files_with['build warnings: ' (node-gyp-build)]=0
+BYPASS_tpl eslint_exit=1 vite_exit=0 dist_files_with['Hash length is too large' (argon2.cjs)]=1 dist_files_with['build warnings: ' (node-gyp-build)]=0
+CAUGHT_root eslint_exit=1 vite_exit=0 dist_files_with['Hash length is too large' (argon2.cjs)]=1 dist_files_with['build warnings: ' (node-gyp-build)]=0
+porcelain-lines=0
+Note: eslint_exit=1 in probe 3 comes only from the harness line appended to main.tsx (no-explicit-any on 'as any');
+qaBypass.tmp.ts itself has 0 problems for CONTROL_client, BYPASS_reldir and BYPASS_tpl; CAUGHT_root gets the ADR-013 error.
+vite warnings for BYPASS_reldir show argon2@0.45.1/argon2.cjs and node-gyp-build.js being bundled (each imports a node builtin that vite externalizes).
+Probe 2's dist_files_with_node_argon2_markers column used a marker regex that does not survive minification (0 even when argon2 is bundled); it is superseded by probe 3.
+
+== CI (run 53040138213, attempt 1, head 8c790e3)
+At 21:32:38Z e2e was in_progress (step 9 'E2E tests'); it completed success at 21:33:10Z.
+The handoff at 21:29 claimed '13/13 green (incl. e2e)' before e2e had finished.
+
+== Script digests (sha256)
+6d8084931caf42e2cd73c12e42a97363fe2eeb868b47905eefcde579024ba4cc  qa453-probe.ts
+89a5beaace2d083ba2582db825e33a6f4b7b3823ba77890c4e394ff59273886f  qa453-probe.sh
+dfe5739879e7947e7bd841d9857b2f0e7989d918e36f39934e4c2ee1831595fa  qa453-grade.py
+48b2708efe558490299785d4ebe194df3ee7ff352375b2d1a4ae8afd069d53bf  qa453-bypass.sh
+c8967cef7e48636c4105faade9ce8e2a41871484dcbb02d9565636cd274ab5ed  qa453-dist.sh

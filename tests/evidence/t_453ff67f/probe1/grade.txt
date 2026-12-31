@@ -1,0 +1,35 @@
+L02 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: root
+L03 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: argon2
+L04 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=- :: export-all root
+L05 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=- :: side-effect root
+L06 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: trailing slash
+L07 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: traversal via client
+L08 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: deeper under client
+L09 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: relative pkg dir (main=root)
+L10 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: relative pkg dir slash
+L11 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: relative src
+L12 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: absolute
+L13 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: src subpath
+L14 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: type-only root
+L15 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: argon2 subpath
+L16 MISMATCH    got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: traversal via kdf-params
+L17 as-expected got=ERR rules=no-restricted-syntax adr013msg=True other=- :: dyn root
+L18 as-expected got=ERR rules=no-restricted-syntax adr013msg=True other=- :: dyn trailing slash
+L19 MISMATCH    got=OK  rules=- adr013msg=True other=- :: dyn relative pkg
+L20 MISMATCH    got=OK  rules=- adr013msg=True other=- :: dyn template literal
+L21 as-expected got=ERR rules=no-restricted-syntax adr013msg=True other=- :: dyn traversal
+L22 as-expected got=ERR rules=no-restricted-syntax adr013msg=True other=- :: dyn argon2 sub
+L23 INFO        got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: case variant (unresolvable anyway)
+L25 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: client
+L26 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: kdf-params
+L27 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: argon2-browser
+L28 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: argon2-browser asset
+L29 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: unrelated pkg prefix
+L30 as-expected got=OK  rules=- adr013msg=True other=@typescript-eslint/no-unused-vars :: local file named argon2*
+L31 as-expected got=OK  rules=- adr013msg=True other=- :: dyn client
+L32 as-expected got=OK  rules=- adr013msg=True other=- :: dyn kdf
+L33 as-expected got=OK  rules=- adr013msg=True other=- :: dyn argon2-browser
+L34 as-expected got=ERR rules=no-restricted-syntax adr013msg=True other=- :: dyn clientx (lookahead)
+L35 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: clientx
+L36 as-expected got=ERR rules=no-restricted-imports adr013msg=True other=@typescript-eslint/no-unused-vars :: client.ts
+SUMMARY as-expected=25 mismatch=8 fatal=0

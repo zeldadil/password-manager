@@ -1,0 +1,9 @@
+
+/home/sap/.hermes/profiles/qa/cache/scratch/r453a/apps/web/src/main.tsx
+  22:17  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/sap/.hermes/profiles/qa/cache/scratch/r453a/apps/web/src/qaBypass.tmp.ts
+  1:1  error  '@password-manager/crypto' import is restricted from being used. ADR-013 §2.3: apps/web may import only @password-manager/crypto/client and @password-manager/crypto/kdf-params. The package root and other subpaths pull in the Node-only `argon2` KDF, which must never reach the browser build  no-restricted-imports
+
+✖ 2 problems (2 errors, 0 warnings)
+
