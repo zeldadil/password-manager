@@ -1,0 +1,29 @@
+== ab-rest / after
+runs: 3, failed runs (rc!=0): 0
+assertions: 3855, non-passed: 0
+loadavg(1m) at run start: 11.18, 10.22, 11.49
+wall-clock s: 83.1, 76.3, 90.3 -> {"n":3,"min":76.3,"median":83.1,"max":90.3}
+vitest suite ms: {"n":3,"min":75170.2,"median":82088.5,"max":88852.5}
+LOCKOUT TEST ms: {"n":3,"min":18,"median":24.4,"max":29.1}
+slowest files (median ms / max ms):
+  5643.2	5670.9	tests/auth/prelogin-trust-proxy.test.ts
+  4062.6	4076.1	tests/jwt-secret-startup.test.ts
+  2294.5	2428.4	tests/auth/unlock.test.ts
+  1580.8	1671.7	tests/auth/change-password.test.ts
+  1540.3	1628.3	tests/auth/kdf-validation.unit.test.ts
+  971.2	1019.7	tests/resources.test.ts
+  641.8	819	tests/auth/prelogin.test.ts
+  561.1	616.2	tests/resources-client-id.test.ts
+  489.5	565.5	tests/folders.test.ts
+  478.3	616.2	tests/resources-list-order.test.ts
+slowest tests by max (median ms / max ms):
+  1710.3	1877.4	tests/auth/prelogin-trust-proxy.test.ts › real entry point, production, TRUST_PROXY set: no warning
+  1488.5	1798.5	tests/auth/prelogin-trust-proxy.test.ts › real entry point, production, TRUST_PROXY unset: the warning is printed exactly once
+  1437.1	1473.6	tests/jwt-secret-startup.test.ts › production, JWT_SECRET set → listening
+  1152.3	1198.8	tests/jwt-secret-startup.test.ts › production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening
+  1047.2	1105.8	tests/jwt-secret-startup.test.ts › production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening
+  723.8	874.3	tests/auth/unlock.test.ts › unknown account through the full client flow (fake prelogin params) → same 401
+  675.2	730.3	tests/auth/change-password.test.ts › the NEW password unlocks (prelogin → derive → unlock) and the client unwraps the SAME vault key
+  678.7	689.8	tests/auth/unlock.test.ts › full client flow: prelogin → derive → unlock → client unwraps its own vault key
+  659.2	673.8	tests/auth/unlock.test.ts › wrong master password (real derivation) → 401 Invalid credentials
+  655.9	667.3	tests/auth/change-password.test.ts › the OLD password no longer unlocks (generic 401)

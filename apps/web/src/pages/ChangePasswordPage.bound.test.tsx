@@ -125,10 +125,26 @@ const changeRequests = (calls: Call[]) => calls.filter((c) => c.url === '/auth/c
 
 type User = ReturnType<typeof userEvent.setup>
 
+/**
+ * Puts `value` into the field labelled `label` with one paste instead of one
+ * keystroke per character (t_1f3c6a62). Every submit fills three 28–33-character
+ * passwords and the longest AC1 tests submit five times plus an unlock: about
+ * 530 keystrokes, each with its own events, React update and, by default, a
+ * real-timer wait. That typing was most of the run time and stretched with
+ * the host's load, past the 5 s test timeout (load 12–16, full suite). What
+ * these tests check is the failure count, the lock and the requests sent, not
+ * typing; the values entered are the same. Longest four tests, whole file,
+ * idle host: 1.2 / 1.0 / 1.8 / 1.8 s typed → 0.45 / 0.30 / 0.47 / 0.43 s pasted.
+ */
+async function fill(user: User, label: string, value: string) {
+  await user.click(screen.getByLabelText(label))
+  await user.paste(value)
+}
+
 async function submit(user: User, current: string) {
-  await user.type(screen.getByLabelText('Current master password'), current)
-  await user.type(screen.getByLabelText('New master password'), NEW_PW)
-  await user.type(screen.getByLabelText('Confirm new master password'), NEW_PW)
+  await fill(user, 'Current master password', current)
+  await fill(user, 'New master password', NEW_PW)
+  await fill(user, 'Confirm new master password', NEW_PW)
   await user.click(screen.getByRole('button', { name: 'Change master password' }))
 }
 
@@ -169,8 +185,8 @@ async function expectLockedOnUnlock(
 
 /** Unlock again through the real unlock form (mocked crypto), back on the change page. */
 async function unlockAgain(user: User, router: ReturnType<typeof renderApp>) {
-  await user.type(screen.getByLabelText('Email'), EMAIL)
-  await user.type(screen.getByLabelText('Master password'), OLD_PW)
+  await fill(user, 'Email', EMAIL)
+  await fill(user, 'Master password', OLD_PW)
   await user.click(screen.getByRole('button', { name: 'Unlock' }))
   await screen.findByRole('heading', { name: 'Vault', level: 1 })
   await router.navigate(PATH)
@@ -384,8 +400,8 @@ describe('C §10 — unknown outcome after the change request was sent (AC2)', (
     await submit(user, OLD_PW)
     await expectLockedOnUnlock(router, calls, AUTH_MESSAGES.changePasswordUnknown)
 
-    await user.type(screen.getByLabelText('Email'), EMAIL)
-    await user.type(screen.getByLabelText('Master password'), NEW_PW)
+    await fill(user, 'Email', EMAIL)
+    await fill(user, 'Master password', NEW_PW)
     await user.click(screen.getByRole('button', { name: 'Unlock' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(AUTH_MESSAGES.invalid)
     expect(screen.getByText(AUTH_MESSAGES.changePasswordUnknown)).toBeTruthy()

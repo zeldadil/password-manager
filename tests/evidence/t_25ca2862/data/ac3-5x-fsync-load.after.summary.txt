@@ -1,0 +1,8 @@
+== ac3-5x-fsync-load / after
+runs: 5, failed runs (rc!=0): 0
+assertions: 6425, non-passed: 0
+loadavg(1m) at run start: 9.52, 12, 13.69, 16.74, 18.87
+wall-clock s: 94.1, 104.4, 109.2, 92.8, 96.9 -> {"n":5,"min":92.8,"median":96.9,"max":109.2}
+vitest suite ms: {"n":5,"min":91220.3,"median":95669.2,"max":108011.2}
+LOCKOUT TEST ms: {"n":5,"min":15.6,"median":24.4,"max":36.7}
+slowest files (median ms / max ms):
