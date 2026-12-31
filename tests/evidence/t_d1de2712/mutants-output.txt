@@ -1,0 +1,42 @@
+=== M1 (must be RED) ===
+91c91
+<     const lockedUntil = failedAttempts >= MAX_FAILED_ATTEMPTS ? new Date(nowMs + LOCKOUT_DURATION_MS) : null;
+---
+>     const lockedUntil = null;
+     × 5 wrong change attempts lock the account: then even the correct oldAuthProof gets the 401, at change-password and at unlock 299ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected null not to be null
+      Tests  1 failed | 33 skipped (34)
+exit=1
+M1 restored
+=== M2 (must be RED) ===
+64c64
+<   if (user && lockedUntilMs > nowMs) {
+---
+>   if (false && user && lockedUntilMs > nowMs) {
+     × 5 wrong change attempts lock the account: then even the correct oldAuthProof gets the 401, at change-password and at unlock 293ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 200 to be 401 // Object.is equality
+      Tests  1 failed | 33 skipped (34)
+exit=1
+M2 restored
+=== T1 (must PASS: 15 s per-test budget) ===
+265c265
+<     const a = await freshAccount();
+---
+>     await new Promise((r) => setTimeout(r, 6000)); const a = await freshAccount();
+      Tests  1 passed | 33 skipped (34)
+exit=0
+T1 restored
+=== T2 (must FAIL: default 5 s budget unchanged) ===
+284c284
+<     const a = await freshAccount();
+---
+>     await new Promise((r) => setTimeout(r, 6000)); const a = await freshAccount();
+     × unlock failures and change failures share ONE counter: 4 wrong unlocks + 1 wrong change → locked 5024ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Error: Test timed out in 5000ms.
+      Tests  1 failed | 33 skipped (34)
+exit=1
+T2 restored
+src clean if no line above this one starts with ' M src'

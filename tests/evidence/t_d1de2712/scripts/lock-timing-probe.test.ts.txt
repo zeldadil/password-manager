@@ -1,0 +1,62 @@
+/** TEMPORARY measurement probe for t_d1de2712 — not committed.
+ * Replays the exact steps of the "5 wrong change attempts lock the account"
+ * test and times each step, PROBE_ITERS times, against the same kind of
+ * server (createTestServer: migrated temp SQLite file). PROBE_SYNC_OFF=1 runs
+ * the same steps with PRAGMA synchronous=OFF to isolate the commit/fsync share. */
+import { describe, it, beforeAll, afterAll, expect } from 'vitest';
+import './test-env';
+import { randomBytes } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
+import { eq } from 'drizzle-orm';
+import { users } from '../../src/schema';
+import { MAX_FAILED_ATTEMPTS } from '../../src/auth/verify-proof';
+import { createTestServer, type TestServer } from '../helpers/test-server';
+import { registerAccount, syntheticAccount, syntheticChange } from '../helpers/pm-v1-register';
+
+const ITERS = Number(process.env.PROBE_ITERS ?? 20);
+const wrongProof = () => randomBytes(32).toString('base64');
+
+describe('probe', () => {
+  let t: TestServer;
+  beforeAll(async () => {
+    t = await createTestServer('pm-probe-');
+    if (process.env.PROBE_SYNC_OFF === '1') t.db.$client.exec('PRAGMA synchronous = OFF;');
+  });
+  afterAll(async () => t.close());
+
+  it('steps', async () => {
+    const change = (p: object) => t.server.inject({ method: 'POST', url: '/auth/change-password', payload: p });
+    const unlock = (p: object) => t.server.inject({ method: 'POST', url: '/auth/unlock', payload: p });
+    const row = (email: string) => t.db.select().from(users).where(eq(users.email, email)).get()!;
+    const out: Record<string, number>[] = [];
+    for (let k = 0; k < ITERS; k++) {
+      const s: Record<string, number> = {};
+      let t0 = performance.now();
+      const T = performance.now();
+      const a = syntheticAccount({ email: `probe${k}@example.test`, username: `probe${k}` });
+      await registerAccount(t.server, a);
+      s.register = performance.now() - t0;
+      t0 = performance.now();
+      for (let i = 0; i < MAX_FAILED_ATTEMPTS; i++) {
+        expect((await change(syntheticChange(a, { oldAuthProof: wrongProof() }).body)).statusCode).toBe(401);
+      }
+      s.wrongChanges5 = performance.now() - t0;
+      t0 = performance.now();
+      const locked = row(a.email);
+      s.rowRead = performance.now() - t0;
+      t0 = performance.now();
+      expect((await change(syntheticChange(a).body)).statusCode).toBe(401);
+      s.lockedChange = performance.now() - t0;
+      t0 = performance.now();
+      expect((await unlock(a.unlockBody())).statusCode).toBe(401);
+      s.lockedUnlock = performance.now() - t0;
+      t0 = performance.now();
+      expect(row(a.email).failedAttempts).toBe(locked.failedAttempts);
+      s.finalRead = performance.now() - t0;
+      s.total = performance.now() - T;
+      out.push(s);
+    }
+    writeFileSync(process.env.PROBE_OUT ?? '/dev/null', JSON.stringify(out));
+  }, 600_000);
+});
