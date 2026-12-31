@@ -349,7 +349,7 @@
 
 .folder-name-dialog__input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(/* accent */ var(--accent-rgb, 99, 102, 241), 0.25);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .folder-name-dialog__hint {
