@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import * as schema from '../../src/schema';
@@ -9,6 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { syntheticAccount } from '../helpers/pm-v1-register';
+import { openTestSqlite } from '../helpers/test-sqlite';
 
 /** pm-v1 account (BE-OPB-5): opaque synthetic proof, enough to get tokens. */
 const ACCOUNT = syntheticAccount({ email: 'lock.test@example.test', username: 'locktest' });
@@ -24,14 +24,12 @@ describe('BE-002c: POST /auth/lock + GET /auth/status', () => {
   let accessToken: string;
 
   beforeAll(async () => {
-    const setupDb = new Database(dbPath);
-    setupDb.exec('PRAGMA foreign_keys = ON;');
+    const setupDb = openTestSqlite(dbPath);
     const migratedDb = drizzle(setupDb, { schema });
     migrate(migratedDb, { migrationsFolder: `${import.meta.dirname}/../../migrations` });
     setupDb.close();
 
-    const sql = new Database(dbPath);
-    sql.exec('PRAGMA foreign_keys = ON;');
+    const sql = openTestSqlite(dbPath);
     const liveDb = drizzle(sql, { schema });
 
     setTestDbOverride(liveDb);
