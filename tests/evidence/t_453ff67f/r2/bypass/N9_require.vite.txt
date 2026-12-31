@@ -1,0 +1,25 @@
+✗ Build failed in 280ms
+error during build:
+Build failed with 1 error:
+
+Error: [vite]: Rolldown failed to resolve import "argon2" from "<scratch>/repo/apps/web/src/qaBypass.tmp.ts".
+This is most likely unintended because it can break your application at runtime.
+If you do want to externalize this module explicitly add it to
+`build.rolldownOptions.external`
+    at viteLog (file://<scratch>/repo/node_modules/.pnpm/vite@8.3.0_@types+node@24.13.5_esbuild@0.28.2_tsx@4.23.13/node_modules/vite/dist/node/chunks/node.js:34175:57)
+    at file://<scratch>/repo/node_modules/.pnpm/vite@8.3.0_@types+node@24.13.5_esbuild@0.28.2_tsx@4.23.13/node_modules/vite/dist/node/chunks/node.js:34212:71
+    at onwarn (file://<scratch>/repo/node_modules/.pnpm/@vitejs+plugin-react@6.1.1_vite@8.3.0_@types+node@24.13.5_esbuild@0.28.2_tsx@4.23.13_/node_modules/@vitejs/plugin-react/dist/index.js:40:7)
+    at file://<scratch>/repo/node_modules/.pnpm/vite@8.3.0_@types+node@24.13.5_esbuild@0.28.2_tsx@4.23.13/node_modules/vite/dist/node/chunks/node.js:34212:28
+    at onRollupLog (file://<scratch>/repo/node_modules/.pnpm/vite@8.3.0_@types+node@24.13.5_esbuild@0.28.2_tsx@4.23.13/node_modules/vite/dist/node/chunks/node.js:34207:65)
+    at onLog (file://<scratch>/repo/node_modules/.pnpm/vite@8.3.0_@types+node@24.13.5_esbuild@0.28.2_tsx@4.23.13/node_modules/vite/dist/node/chunks/node.js:33971:4)
+    at file://<scratch>/repo/node_modules/.pnpm/rolldown@1.2.9/node_modules/rolldown/dist/shared/create-bundler-option-DJpvtSqr.mjs:48:26
+    at logger (file://<scratch>/repo/node_modules/.pnpm/rolldown@1.2.9/node_modules/rolldown/dist/shared/create-bundler-option-DJpvtSqr.mjs:39:3)
+    at aggregateBindingErrorsIntoJsError (file://<scratch>/repo/node_modules/.pnpm/rolldown@1.2.9/node_modules/rolldown/dist/shared/error-CGhV1ebk.mjs:48:18)
+    at unwrapBindingResult (file://<scratch>/repo/node_modules/.pnpm/rolldown@1.2.9/node_modules/rolldown/dist/shared/error-CGhV1ebk.mjs:18:128)
+    at #build (file://<scratch>/repo/node_modules/.pnpm/rolldown@1.2.9/node_modules/rolldown/dist/shared/rolldown-Ld3ZGGCt.mjs:133:34)
+    at async buildEnvironment (file://<scratch>/repo/node_modules/.pnpm/vite@8.3.0_@types+node@24.13.5_esbuild@0.28.2_tsx@4.23.13/node_modules/vite/dist/node/chunks/node.js:34082:66)
+    at async Object.build (file://<scratch>/repo/node_modules/.pnpm/vite@8.3.0_@types+node@24.13.5_esbuild@0.28.2_tsx@4.23.13/node_modules/vite/dist/node/chunks/node.js:34503:19)
+    at async Object.buildApp (file://<scratch>/repo/node_modules/.pnpm/vite@8.3.0_@types+node@24.13.5_esbuild@0.28.2_tsx@4.23.13/node_modules/vite/dist/node/chunks/node.js:34500:153)
+    at async CAC.<anonymous> (file://<scratch>/repo/node_modules/.pnpm/vite@8.3.0_@types+node@24.13.5_esbuild@0.28.2_tsx@4.23.13/node_modules/vite/dist/node/cli.js:780:3) {
+  errors: [Getter/Setter]
+}

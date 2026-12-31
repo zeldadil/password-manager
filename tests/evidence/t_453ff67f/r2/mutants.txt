@@ -1,0 +1,7 @@
+BASELINE exit=1 flagged=[3, 4, 5, 6, 7, 8, 9, 10, 11, 12] forbidden_missed=[] allowed_flagged=[]
+M1_drop_bare_dir_pattern exit=1 flagged=[5, 6, 7, 8, 9, 10, 11, 12] forbidden_missed=[3, 4] allowed_flagged=[]
+M2_drop_exprfree_template_selector exit=1 flagged=[3, 4, 5, 7, 8, 9, 10, 12] forbidden_missed=[6, 11] allowed_flagged=[]
+M3_drop_prefix_selectors exit=1 flagged=[3, 4, 5, 6, 10, 11, 12] forbidden_missed=[7, 8, 9] allowed_flagged=[]
+M4_drop_dyn_reldir_regex exit=1 flagged=[3, 4, 6, 7, 8, 9, 10, 11, 12] forbidden_missed=[5] allowed_flagged=[]
+M5_allowlist_lookahead_no_anchor exit=1 flagged=[3, 4, 5, 6, 7, 8, 9, 10, 11] forbidden_missed=[12] allowed_flagged=[]
+M6_drop_prefix_reldir exit=1 flagged=[3, 4, 5, 6, 7, 8, 10, 11, 12] forbidden_missed=[9] allowed_flagged=[]

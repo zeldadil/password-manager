@@ -1,0 +1,6 @@
+
+<scratch>/repo/apps/web/src/qaBypass.tmp.ts
+  1:32  error  ADR-013 §2.3: apps/web may import only @password-manager/crypto/client and @password-manager/crypto/kdf-params. The package root and other subpaths pull in the Node-only `argon2` KDF, which must never reach the browser build  no-restricted-syntax
+
+✖ 1 problem (1 error, 0 warnings)
+

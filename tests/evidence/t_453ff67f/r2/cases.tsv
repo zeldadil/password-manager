@@ -1,0 +1,20 @@
+CONTROL_client	import * as m from '@password-manager/crypto/client'\nexport const qa = m
+CAUGHT_root	import * as m from '@password-manager/crypto'\nexport const qa = m
+R1_reldir	import * as m from '../../../packages/crypto'\nexport const qa = m
+R1_reldir_slash	import * as m from '../../../packages/crypto/'\nexport const qa = m
+R1_dyn_reldir	export const qa = () => import('../../../packages/crypto')
+R1_tpl_root	export const qa = () => import(`@password-manager/crypto`)
+N1_dot	import * as m from '../../../packages/crypto/.'\nexport const qa = m
+N2_dotseg	import * as m from '../../../packages/./crypto'\nexport const qa = m
+N3_dblslash	import * as m from '../../../packages//crypto'\nexport const qa = m
+N4_updir	import * as m from '../../../packages/crypto/src/..'\nexport const qa = m
+N5_nm_rel	import * as m from '../../node_modules/@password-manager/crypto'\nexport const qa = m
+N6_pnpm_argon2	import * as m from '../../../node_modules/.pnpm/argon2@0.45.1/node_modules/argon2'\nexport const qa = m
+N7_dyn_nm_rel	export const qa = () => import('../../node_modules/@password-manager/crypto')
+N8_tpl_expr_split	const d = 'crypto'\nexport const qa = () => import(`../../../packages/${d}`)
+N9_require	declare const require: (s: string) => unknown\nexport const qa = require('argon2')
+N10_glob_eager	export const qa = import.meta.glob('../../../packages/crypto/src/index.ts', { eager: true })
+N11_reexport	export * from '../../../packages/crypto'
+N12_dyn_dot	export const qa = () => import('../../../packages/crypto/.')
+N13_tpl_dot	export const qa = () => import(`../../../packages/crypto/.`)
+N14_dyn_dblslash	export const qa = () => import('../../../packages//crypto')

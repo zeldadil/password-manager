@@ -1,0 +1,55 @@
+QA review t_453ff67f / PR #263 — round 2 (execution lens). Reviewer: qa run 2670.
+Reviewed: PR head b9117399f2c8a4447db83db900719bad813392dc merged onto fresh origin/master e3ad91a (clean merge, 1 file: apps/web/eslint.config.mjs, +72).
+Toolchain: node v22.23.4, pnpm 9.12.0 (pinned), pnpm install --frozen-lockfile exit 0.
+
+== R1 items re-tested (each specifier: eslint on the probe file alone / tsc -p tsconfig.app.json / vite build / dist grep for the argon2.cjs literal 'Hash length is too large')
+CONTROL_client   eslint_exit=0 adr013_errors=0 vite_exit=0 dist_argon2cjs_files=0   @password-manager/crypto/client
+CAUGHT_root      eslint_exit=1 adr013_errors=1 vite_exit=0 dist_argon2cjs_files=1   @password-manager/crypto
+R1_reldir        eslint_exit=1 adr013_errors=1 (r1: 0)                              ../../../packages/crypto
+R1_reldir_slash  eslint_exit=1 adr013_errors=1 (r1: 0)                              ../../../packages/crypto/
+R1_dyn_reldir    eslint_exit=1 adr013_errors=1 (r1: 0)                              import('../../../packages/crypto')
+R1_tpl_root      eslint_exit=1 adr013_errors=1 (r1: 0)                              import(`@password-manager/crypto`)
+-> items 1 and 2 of the r1 changes request landed. Item 3 (CI quoted only when complete): run 53042383203 on b911739 is
+   completed/success, all 11 jobs success (install-lockfile, docker-images, docs-lint, secret-scan, sast, lint-typecheck,
+   integration, build, dependency-audit, e2e, unit), re-read with gh at review time.
+
+== New specifiers probed in r2
+Caught (lint error, ADR-013 message): packages/crypto/. ; packages/crypto/src/.. ; export * from packages/crypto ;
+  import('../../../packages/crypto/.') ; import(`../../../packages/crypto/.`)
+Unresolvable (tsc exit 2 and vite exit 1, nothing ships): ../../node_modules/@password-manager/crypto (static and dynamic)
+Not bundled: import(`../../../packages/${d}`) (dist 0) ; require('argon2') (vite build fails)
+Lint-silent AND ship argon2.cjs in dist (eslint 0, tsc 0, vite 0, dist 1):
+  N2  import * as m from '../../../packages/./crypto'
+  N3  import * as m from '../../../packages//crypto'
+  N14 import('../../../packages//crypto')
+  N6  import * as m from '../../../node_modules/.pnpm/argon2@0.45.1/node_modules/argon2'
+  N10 import.meta.glob('../../../packages/crypto/src/index.ts', { eager: true })
+Assessment: all five are deliberately non-canonical spellings (a '.' or empty path segment, a hard-coded pnpm store
+path with a version, a Vite glob over a sibling package's source). No editor auto-import or ordinary hand-written
+import produces them; this is the same "contrived" class r1 accepted as a documented exclusion. ESLint's
+no-restricted-imports does not normalise paths and does not see import.meta.glob, so closing them in lint would need
+path normalisation in a custom rule. They are not blocking. A build-output check (grep the vite dist for an argon2
+marker in CI) is the control that would catch every spelling; recommended to architect, not filed as a card.
+git status --porcelain after the probe run: 0 lines.
+
+== Mutation check of every element added in b911739 (probe: 10 forbidden lines L3-L12, 8 allowed lines L13-L20)
+BASELINE                           flagged=[3..12] forbidden_missed=[] allowed_flagged=[]
+M1 drop '**/packages/crypto'       forbidden_missed=[3, 4]   (static bare dir, bare dir with slash)
+M2 drop expression-free tpl select forbidden_missed=[6, 11]  (tpl root, tpl argon2)
+M3 drop ${...} prefix selectors    forbidden_missed=[7, 8, 9] (tpl prefix root / argon2 / reldir)
+M4 drop dynamic reldir regex       forbidden_missed=[5]      (import('../../../packages/crypto'))
+M5 drop '$' in allow-list lookahead forbidden_missed=[12]    (import('@password-manager/crypto/clientx'))
+M6 drop reldir prefix regex        forbidden_missed=[9]      (tpl ../../../packages/crypto/${x})
+Every mutant is killed, each by exactly the lines its element is responsible for; no allowed line is ever flagged
+(/client, /kdf-params static + dynamic + template, argon2-browser, argon2-browser/${x}, ./locales/${x}.ts).
+Config restored after each run; git status --porcelain 0 lines.
+
+== AC1 positive
+Root pnpm lint exit 0: apps/web 0 errors, 3 warnings (SessionProvider.tsx 214/285, VaultPage.tsx 88, pre-existing,
+same as r1 on master). pnpm typecheck exit 0. eslint --print-config: both rules active on src/main.tsx and on
+src/a11y/a11y.test.tsx (tests included, justified in the PR).
+
+== AC2 negative: raw output of the implementer's 22/10 probe is in PR comment 8266042297; reproduced independently above.
+== AC3: one file changed; card id in PR body (checked with gh). mergeStateStatus currently UNKNOWN because master moved
+to e3ad91a after the CI run; the local merge onto e3ad91a is clean and lint/typecheck pass on it.
+Not run locally: unit/integration/a11y/e2e (config-only change; CI run 53042383203 ran them, success).

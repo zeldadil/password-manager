@@ -1,0 +1,1 @@
+[plugin builtin:vite-dynamic-import-vars] Invalid import `../../../packages/${d}`. A file extension must be included in the static part of the import. For example: import(`./foo/${bar}.js`).
