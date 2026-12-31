@@ -15,7 +15,7 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import Database from 'better-sqlite3';
+import { openTestSqlite } from '../../../apps/services/api/tests/helpers/test-sqlite';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import * as schema from '../../../apps/services/api/src/schema';
@@ -36,14 +36,12 @@ const ACCOUNT = syntheticAccount({ email: TEST_EMAIL, username: 'refreshuser' })
 let serverInstance: ReturnType<typeof createServer>;
 
 beforeAll(async () => {
-  const setupDb = new Database(dbPath);
-  setupDb.exec('PRAGMA foreign_keys = ON;');
+  const setupDb = openTestSqlite(dbPath);
   const migratedDb = drizzle(setupDb, { schema });
   migrate(migratedDb, { migrationsFolder: `${import.meta.dirname}/../../../apps/services/api/migrations` });
   setupDb.close();
 
-  const sql = new Database(dbPath);
-  sql.exec('PRAGMA foreign_keys = ON;');
+  const sql = openTestSqlite(dbPath);
   const liveDb = drizzle(sql, { schema });
   setTestDbOverride(liveDb);
 

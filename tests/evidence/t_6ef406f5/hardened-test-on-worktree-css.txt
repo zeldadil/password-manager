@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 <repo>/apps/web
+
+ ✓ src/theme.test.ts (4 tests) 57ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:41:49
+   Duration  4.71s (transform 298ms, setup 783ms, collect 175ms, tests 57ms, environment 2.25s, prepare 424ms)
+
