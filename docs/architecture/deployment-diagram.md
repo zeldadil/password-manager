@@ -21,11 +21,13 @@ report the gap so the page can be fixed.
 
 ## What the repository decides, and what it does not
 
-The repository has **no deployment configuration**: no Dockerfile, no Compose file, no reverse proxy configuration, no
-TLS certificate setup, and no deployment pipeline (the CI only builds and tests). The production topology on this page
-is therefore a **reference topology**. Each part of it is either fixed by code and ADRs, or marked as an open
-question. This page does not choose a proxy product, a host layout or a certificate process. Those are open decisions
-for `architect` (see [Open questions](#open-questions)).
+The repository has **one deployment configuration**: a single-host Docker stack (`compose.yaml`, decided by
+[ADR-012](../../architecture/adr/ADR-012-docker-deployment.md), card `t_d91d323b`). Caddy is the reverse proxy and the
+only TLS end, with its internal certificate authority by default, and the API runs in a second container on the same
+host, never published. How to run it: [setup guide §9](../development/setup.md#9-run-the-app-with-docker-lan). There is
+no deployment pipeline (the CI only builds and tests). The production topology on this page stays a **reference
+topology** for any other layout: each part of it is either fixed by code and ADRs, or marked as an open question (see
+[Open questions](#open-questions)).
 
 | Fact | Source | State on `master` |
 |---|---|---|
@@ -112,9 +114,9 @@ Why the layout looks like this:
 
 | Hop | Protocol | TLS | Where TLS ends | State |
 |---|---|---|---|---|
-| Browser tab → reverse proxy | HTTPS | Yes | Reverse proxy (Z3) | Reference topology. No proxy config in the repo. |
+| Browser tab → reverse proxy | HTTPS | Yes | Reverse proxy (Z3) | Reference topology. Docker deployment: Caddy in the `web` container (ADR-012 §2). |
 | Extension background worker → reverse proxy | HTTPS | Yes | Reverse proxy (Z3), under the API host name of the manifest | **Planned.** Host name: see [Open questions](#open-questions). |
-| Reverse proxy → API | HTTP | **No** | Not applicable: plain HTTP on loopback | Follows from code (no TLS in Fastify, default bind `127.0.0.1`). |
+| Reverse proxy → API | HTTP | **No** | Not applicable: plain HTTP on loopback, or on the private compose network in the Docker deployment | Follows from code (no TLS in Fastify, default bind `127.0.0.1`). In Docker, the API binds `0.0.0.0` inside a container that has no published port (ADR-012 §1). |
 | API → SQLite | File I/O | Not applicable | No network hop | Implemented |
 | API → PostgreSQL | SQL over TCP | Open | Open | **Planned** |
 | Extension ↔ web app | `postMessage` | Not applicable | Inside the browser, origin-checked (ADR-005 §3) | **Planned** |
@@ -189,9 +191,9 @@ key per process, with a warning). In production both are required, and the API r
 | Unit | Artifact | How it runs | Listens on | Configuration |
 |---|---|---|---|---|
 | Web app | `apps/web/dist` from `pnpm --filter ./apps/web build` (`tsc -b && vite build`) | Static files served by the reverse proxy. The Argon2id WASM ships as a bundled asset, not from a CDN. | Through the proxy only | None at runtime: relative API URLs. |
-| Backend API | `apps/services/api` | `pnpm --filter @password-manager/api start` (`tsx src/index.ts`). Stops cleanly on `SIGTERM`. Migrations: `pnpm migrate`. No container image exists. | `HOST`:`PORT`, default `127.0.0.1:3000`, HTTP | `NODE_ENV`, `HOST`, `PORT`, `DATABASE_URL`, `AUTO_LOCK_TIMEOUT_MS`, `JWT_SECRET`, `PRELOGIN_FAKE_KEY`; `TRUST_PROXY` planned (`t_61eb3e4a`). Variable names only: never put a value in a file under version control. |
+| Backend API | `apps/services/api` | `pnpm --filter @password-manager/api start` (`tsx src/index.ts`). Stops cleanly on `SIGTERM`. Migrations: `pnpm migrate`. Container image: `apps/services/api/Dockerfile`, which runs the migrations, then the server (ADR-012 §4). | `HOST`:`PORT`, default `127.0.0.1:3000`, HTTP | `NODE_ENV`, `HOST`, `PORT`, `DATABASE_URL`, `AUTO_LOCK_TIMEOUT_MS`, `JWT_SECRET`, `PRELOGIN_FAKE_KEY`, `TRUST_PROXY`. Variable names only: never put a value in a file under version control. |
 | Database | SQLite file | Opened by the API with `PRAGMA foreign_keys = ON` | No listener | `DATABASE_URL` (a file path, default `./dev.db`) |
-| Reverse proxy | Not in the repository | Open | TCP 443 (HTTPS) | Open. Must forward only `/auth/*` and `/api/v1/*` to the API, must append to `X-Forwarded-For`, and must send the SEC-001 `Content-Security-Policy` header on every document of the web app ([below](#content-security-policy-header-on-the-reverse-proxy)). |
+| Reverse proxy | Docker deployment: Caddy 2, `deploy/web/` (ADR-012). Any other layout: not in the repository. | Docker: the `web` container. Otherwise open. | TCP 443 (HTTPS); host port `PM_HTTPS_PORT`, default 8443, in Docker | Open. Must forward only `/auth/*` and `/api/v1/*` to the API, must append to `X-Forwarded-For`, and must send the SEC-001 `Content-Security-Policy` header on every document of the web app ([below](#content-security-policy-header-on-the-reverse-proxy)). |
 | Browser extension | `apps/browser-firefox` (manifest only) | Installed in Firefox. Distribution channel: open. | No listener | Web app origin fixed at build time (ADR-005 §3.1); API host permission in the manifest. |
 
 ## Content-Security-Policy header on the reverse proxy
@@ -222,9 +224,11 @@ What SEC-001 decides with it, and what the proxy configuration must respect:
   paths (see the table at the top of this page). If the API ever gets its own host name ([open question
   3](#open-questions)), `connect-src` must change, and that change goes through SEC-001 first.
 
-The repository has no proxy configuration (see [Open questions](#open-questions), item 1), so this page gives the
-header and its scope, not a configuration file for one proxy product. When a deployment guide exists, it must copy the
-value above from SEC-001, not write a new one.
+The Docker deployment's Caddy configuration (ADR-012 §3) does not retype the value: the `web` image build generates
+the header from `WEB_CONTENT_SECURITY_POLICY` in `apps/web/csp.ts` (`deploy/web/csp-snippet.ts`). Checked on
+2026-12-31 at `fd9ccb9`: `GET /vault` through Caddy returned a `Content-Security-Policy` header equal, character for
+character, to the value above. For any other proxy, this page gives the header and its scope, not a configuration
+file. A guide for another proxy must copy the value above from SEC-001, not write a new one.
 
 **Outside production:** `vite preview` (the built bundle, which the E2E suite runs) sends the same header on every
 response, documents included: `preview.headers` in `apps/web/vite.config.ts`, with the constant
@@ -248,12 +252,16 @@ distributed (signed add-on or self-distributed file) is not decided.
 These gaps came up while drawing the topology. They are architecture or operations decisions, so this page does not
 settle them. They are raised to `architect` on the card.
 
-1. **Reverse proxy and TLS certificates are not specified.** No ADR names the proxy, the certificate source (public CA,
-   internal CA, self-signed for a LAN-only install) or renewal. The page draws only what the code forces: TLS ends
-   before the API, at the proxy.
-2. **Proxy and API on one host or two.** The API defaults to loopback, which makes the single-host layout the only one
-   where the proxy-to-API hop stays off the network. If two hosts must be supported, decide whether that hop needs TLS
-   (the API has no TLS option today) or a private network only.
+1. **Reverse proxy and TLS certificates.** *Closed for the single-host Docker deployment* by
+   [ADR-012](../../architecture/adr/ADR-012-docker-deployment.md) §2: Caddy 2 is the proxy and the only TLS end. By
+   default it issues the certificate from its internal certificate authority and renews it itself; the operator can
+   mount a certificate instead (`PM_TLS_CERT`, `PM_TLS_KEY`). No public ACME. See
+   [setup guide §9.5](../development/setup.md#95-the-certificate-accept-the-warning-or-install-caddys-root).
+   *Still open:* a public deployment, which ADR-012 leaves out of scope.
+2. **Proxy and API on one host or two.** *Closed for the Docker deployment* by ADR-012 §1: one host, two containers.
+   The API listens on `0.0.0.0:3000` inside its container but has no published port, so the proxy-to-API hop stays on
+   a private compose network. *Still open:* a two-host layout, which would need a decision on that hop (the API has
+   no TLS option today).
 3. **The extension's API host name.** The web app uses one origin for the SPA and the API. The extension manifest
    scaffold asks for `https://api.example.test/*`, a different host, and ADR-005 §7 calls the extension-to-API
    transport "cross-origin". Decide whether the API gets its own host name on the proxy, or the extension uses the web
@@ -262,13 +270,18 @@ settle them. They are raised to `architect` on the card.
    [SEC-001](../../architecture/adr/SEC-001-threat-model.md#vector-3-hostile-browser-extension--malicious-web-page)
    Vector 3 (decision `t_c1c9b52e`): the reverse proxy sends the web app policy, see
    [Content-Security-Policy header on the reverse proxy](#content-security-policy-header-on-the-reverse-proxy).
-   *Still open:* neither the API nor any repository file sets HSTS or other response headers, and no document says
-   which ones the proxy sets.
+   *HSTS and the other proxy headers: closed for the Docker deployment* by ADR-012 §3. Caddy sends
+   `Strict-Transport-Security: max-age=31536000` only with an operator certificate, and **no HSTS with the internal
+   certificate authority**, on purpose: losing the `caddy_data` volume creates a new authority, and HSTS would turn the
+   browser warning into an error users cannot get past. It also sends `X-Content-Type-Options: nosniff` and
+   `Referrer-Policy: no-referrer`, and removes the `Server` header. The API itself still sets none of them.
 5. **PostgreSQL placement.** When the production database moves to PostgreSQL, decide whether it runs on the same host
    or another, and whether the API-to-database hop uses TLS.
 6. **Production build and process model.** The API `start` script runs TypeScript through `tsx`. The built output does
-   not match `"main"` in `package.json` (known issue, card `t_f8a5c949`). There is no container image or service unit.
-   A deployment guide (the `docs/ops` guide mentioned in decision `t_801ef085`) does not exist yet.
+   not match `"main"` in `package.json` (known issue, card `t_f8a5c949`). The Docker image runs `tsx src/index.ts`
+   after `tsx src/migrate.ts` (ADR-012 §4); there is no service unit for a non-Docker install. The Docker guide is
+   [setup guide §9](../development/setup.md#9-run-the-app-with-docker-lan); a separate `docs/ops` guide (decision
+   `t_801ef085`) does not exist.
 7. **Backup of the SQLite file.** The file holds every user's wrapped vault key and resource ciphertext. No backup or
    restore procedure is documented.
 
