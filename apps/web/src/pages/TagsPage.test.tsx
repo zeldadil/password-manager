@@ -643,4 +643,40 @@ describe('TagsPage — no edit acts on a tag list from before the last PATCH (t_
     await waitFor(() => expect(server.patches.length).toBe(2))
     expect(server.patches[1]).toEqual({ id: 'r1', tagIds: ['t1', 't2'] })
   })
+
+  it('re-reads the server after a PATCH that was committed but answered 500 (t_343ace83)', async () => {
+    const server = statefulServer(twoTags, [{ id: 'r1', name: 'GitHub', tagIds: [] }])
+    // The server applies the PATCH, then the reply is lost to a 500.
+    let failNextPatch = true
+    const stub = vi.fn(async (url: string, init?: RequestInit) => {
+      const committed = await server.stub(url, init)
+      if ((init?.method ?? 'GET') === 'PATCH' && failNextPatch) {
+        failNextPatch = false
+        return new Response(JSON.stringify({ error: { code: 'INTERNAL', message: 'boom' } }), {
+          status: 500,
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+      return committed
+    })
+    const user = await openTagsScreen(stub)
+
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    const input = screen.getByLabelText(/add tags by name/i) as HTMLInputElement
+    await user.type(input, 'Work')
+    await user.click(screen.getByRole('button', { name: 'Assign' }))
+    await waitFor(() => expect(server.patches.length).toBe(1))
+    expect(server.resources[0].tagIds).toEqual(['t1'])
+
+    // The reply failed, but the server holds Work: the screen must re-read it…
+    const list = screen.getByRole('list', { name: 'Tags for GitHub' })
+    await waitFor(() => expect(list.textContent).toContain('Work'))
+    // …and build the next add on it, so Work is not silently dropped.
+    await waitFor(() => expect(input.disabled).toBe(false))
+    await user.type(input, 'Personal')
+    await user.click(screen.getByRole('button', { name: 'Assign' }))
+    await waitFor(() => expect(server.patches.length).toBe(2))
+    expect(server.patches[1]).toEqual({ id: 'r1', tagIds: ['t1', 't2'] })
+    expect(server.resources[0].tagIds).toEqual(['t1', 't2'])
+  })
 })
