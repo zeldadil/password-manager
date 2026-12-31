@@ -55,8 +55,10 @@ lockfile. Other agents could run at the same time; each run records the
 ## AC3 — `pnpm test:integration:web` green 3 times in a row (`data/`)
 
 The `scripts/web-runs.sh` script runs `pnpm test:integration:web` N times and
-appends one line per run to `data/runs.tsv` (one log per run).
-`scripts/summarize.cjs` produces `data/summary.txt`.
+appends one line per run to `data/runs.tsv`. The 9 per-run logs are in
+`data/raw-logs.tar.gz`, because the repo `.gitignore` excludes `*.log`.
+`scripts/summarize.cjs` reads the extracted logs and produces
+`data/summary.txt`.
 
 | Series | Runs | Failed | Tests per run | Suite wall-clock, median (min–max) |
 | --- | --- | --- | --- | --- |
