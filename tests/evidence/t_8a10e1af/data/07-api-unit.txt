@@ -1,0 +1,21 @@
+# 2026-12-31T22:09:30Z
+
+> @password-manager/api@0.1.0 test:unit <repo>/apps/services/api
+> vitest run
+
+
+ RUN  v5.0.1 <repo>/apps/services/api
+
+(node:1021416) [FSTWRN004] FastifyWarning: It seems that you are overriding an errorHandler in the same scope, which can lead to subtle bugs. To disable this behavior, set 'allowErrorHandlerOverride' to false. For more information, visit: https://fastify.dev/docs/latest/Reference/Server/#allowerrorhandleroverride
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  51 passed (51)
+      Tests  1285 passed (1285)
+   Start at  22:09:31
+   Duration  57.66s (tests 48%, import 48%, transform 3%, setup 1%)
+
+     Import  104 modules were evaluated 178 times · 24.26s total, 48% of tracked time
+             ~10.08s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+EXIT=0

@@ -14,7 +14,8 @@
  *       R0 unchanged → PASS · R1 changed, no mark → FAIL
  *       R2 changed + label → PASS · R3 changed + body mention → PASS
  *       R4 near-miss label ("ADR-013 review") → FAIL · R5 list removed → FAIL
- *       R6 CLI: exit 1 with ::error, exit 0 with PR_BODY mention
+ *       R6 CLI: a exit 1 with ::error · b unchanged → 0 · c bad base → 2
+ *          d mention in $PR_BODY → 0 + PASS review · e label in $PR_LABELS → 0 + PASS review
  *   I*  --installed on a synthetic node_modules/.pnpm
  *       I0 allowed + skipped verdicts listed · I1 stale entry → exit 1
  *   P*  real pnpm (skipped with --no-pnpm). Synthetic local tarballs only, no
@@ -138,6 +139,16 @@ try {
   check('R6b CLI unchanged list → exit 0', r6b.code === 0 && /allow-list unchanged/.test(r6b.out), r6b.out);
   const r6c = cli([`--root=${ROOT}`, `--pr-review=${join(work, 'absent.json')}`]);
   check('R6c CLI unreadable base → exit 2', r6c.code === 2, r6c.out);
+  // R6d/R6e pin the CLI env wiring: a changed list passes only if $PR_BODY / $PR_LABELS
+  // actually reach checkReview (kills the mutants `PR_BODY || ''` → `''` and `labels` → `[]`).
+  // The head is the repository root, so the frozen check passes and the exit code depends on
+  // the review alone; the base has a shorter list, so the PR "changes" the list.
+  const shrunkBase = join(work, 'base-shrunk-package.json');
+  writeFileSync(shrunkBase, JSON.stringify(pkgWith({ onlyBuiltDependencies: base.slice(1) })));
+  const r6d = cli([`--root=${ROOT}`, `--pr-review=${shrunkBase}`], { PR_LABELS: '["deps"]', PR_BODY: `Adds argon2. ${REVIEW_MARK}: approved on t_x.` });
+  check('R6d CLI changed list + mention in PR_BODY → exit 0 + PASS review', r6d.code === 0 && /PASS review: .*review marked by PR body/.test(r6d.out), r6d.out);
+  const r6e = cli([`--root=${ROOT}`, `--pr-review=${shrunkBase}`], { PR_LABELS: JSON.stringify(['deps', REVIEW_MARK]), PR_BODY: 'no mark' });
+  check('R6e CLI changed list + label in PR_LABELS → exit 0 + PASS review', r6e.code === 0 && /PASS review: .*review marked by label/.test(r6e.out), r6e.out);
 
   // ---------------------------------------------------------------- I: installed
   const iroot = tempRoot('i0', pkgWith({ onlyBuiltDependencies: [...ALLOWED_BUILDS] }));

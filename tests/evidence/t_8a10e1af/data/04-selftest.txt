@@ -23,6 +23,8 @@ PASS R5 list removed → changed, fail
 PASS R6a CLI changed list, no mark → exit 1 + ::error
 PASS R6b CLI unchanged list → exit 0
 PASS R6c CLI unreadable base → exit 2
+PASS R6d CLI changed list + mention in PR_BODY → exit 0 + PASS review
+PASS R6e CLI changed list + label in PR_LABELS → exit 0 + PASS review
 PASS I0 verdicts: allowed run, others skipped, binding.gyp counted, plain ignored
 PASS I1 stale allow-list entry → exit 1
 PASS P- pnpm available
@@ -39,7 +41,7 @@ pnpm 9.12.0
     .../node_modules/pm-hook-probe postinstall: Done
     + esbuild 0.0.0-probe
     + pm-hook-probe 0.0.0-probe
-    Done in 443ms
+    Done in 486ms
 PASS P0 control: without the list every hook runs (probe is live)
 --- pnpm install (root-list) exit=0 markers=["esbuild.postinstall"]
     Progress: resolved 2, reused 0, downloaded 2, added 2, done
@@ -48,7 +50,7 @@ PASS P0 control: without the list every hook runs (probe is live)
     The following dependencies have build scripts that were ignored: pm-hook-probe
     + esbuild 0.0.0-probe
     + pm-hook-probe 0.0.0-probe
-    Done in 365ms
+    Done in 367ms
 PASS P1a with the root allow-list: install succeeds
 PASS P1b allow-listed name (esbuild) still runs its hook
 PASS P1c pm-hook-probe (not listed): preinstall/install/postinstall all skipped
@@ -66,8 +68,8 @@ PASS P1e pnpm reports the skipped build by name
     .../node_modules/pm-hook-probe postinstall: Done
     + esbuild 0.0.0-probe
     + pm-hook-probe 0.0.0-probe
-    Done in 445ms
+    Done in 449ms
 PASS P2 once listed, pm-hook-probe hooks run
 
-35 passed, 0 failed
+37 passed, 0 failed
 EXIT=0

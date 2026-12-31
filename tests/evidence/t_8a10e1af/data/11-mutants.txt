@@ -1,4 +1,4 @@
-# mutants 2026-12-31T21:28:30Z
+# mutants 2026-12-31T22:14:58Z
 ## M0 control (unmodified)
 --- frozen+installed
 PASS frozen: pnpm.onlyBuiltDependencies = ["argon2","better-sqlite3","esbuild"]
@@ -39,7 +39,11 @@ FAIL F0 repository root passes the frozen check
 FAIL F0b root list is exactly the ADR-013 §5 list
 FAIL R6b CLI unchanged list → exit 0
 ::error title=ADR-013 §5 install-script allow-list::allow-list changed (base=["argon2","better-sqlite3","esbuild"] head=["argon2","better-sqlite3","esbuild","core-js"]) but the PR has neither the label nor the mention "ADR-013 §5 review"
-24 passed, 3 failed
+FAIL R6d CLI changed list + mention in PR_BODY → exit 0 + PASS review
+PASS review: allow-list changed (base=["better-sqlite3","esbuild"] head=["argon2","better-sqlite3","esbuild","core-js"]); review marked by PR body
+FAIL R6e CLI changed list + label in PR_LABELS → exit 0 + PASS review
+PASS review: allow-list changed (base=["better-sqlite3","esbuild"] head=["argon2","better-sqlite3","esbuild","core-js"]); review marked by label
+24 passed, 5 failed
 exit=1
 ## M2 pnpm field removed — expect frozen exit 1, selftest F0 + P1 FAIL (hooks of pm-hook-probe run)
 0
@@ -51,10 +55,14 @@ FAIL F0 repository root passes the frozen check
 FAIL F0b root list is exactly the ADR-013 §5 list
 FAIL R6b CLI unchanged list → exit 0
 ::error title=ADR-013 §5 install-script allow-list::allow-list changed (base=["argon2","better-sqlite3","esbuild"] head=null) but the PR has neither the label nor the mention "ADR-013 §5 review"
+FAIL R6d CLI changed list + mention in PR_BODY → exit 0 + PASS review
+PASS review: allow-list changed (base=["better-sqlite3","esbuild"] head=null); review marked by PR body
+FAIL R6e CLI changed list + label in PR_LABELS → exit 0 + PASS review
+PASS review: allow-list changed (base=["better-sqlite3","esbuild"] head=null); review marked by label
 FAIL P1c pm-hook-probe (not listed): preinstall/install/postinstall all skipped
 FAIL P1e pnpm reports the skipped build by name
 FAIL P2 once listed, pm-hook-probe hooks run
-29 passed, 6 failed
+29 passed, 8 failed
 exit=1
 ## M3 list AND frozen constant both grow (+core-js) — frozen passes; pr-review must fail without mark
 44:export const ALLOWED_BUILDS = Object.freeze(['argon2', 'better-sqlite3', 'core-js', 'esbuild']);
@@ -69,5 +77,19 @@ exit=1
 PASS frozen: pnpm.onlyBuiltDependencies = ["argon2","better-sqlite3","esbuild","core-js"]
 PASS review: allow-list changed (base=["argon2","better-sqlite3","esbuild"] head=["argon2","better-sqlite3","esbuild","core-js"]); review marked by label
 exit=0
+## M4 CLI drops $PR_BODY (PR_BODY || '' -> '') — expect selftest R6d FAIL
+215:    const r = checkReview(listOf(base), listOf(pkg), Array.isArray(labels) ? labels : [], '');
+--- selftest --no-pnpm
+FAIL R6d CLI changed list + mention in PR_BODY → exit 0 + PASS review
+::error title=ADR-013 §5 install-script allow-list::allow-list changed (base=["better-sqlite3","esbuild"] head=["argon2","better-sqlite3","esbuild"]) but the PR has neither the label nor the mention "ADR-013 §5 review"
+28 passed, 1 failed
+exit=1
+## M5 CLI drops $PR_LABELS (labels -> []) — expect selftest R6e FAIL
+215:    const r = checkReview(listOf(base), listOf(pkg), [], process.env.PR_BODY || '');
+--- selftest --no-pnpm
+FAIL R6e CLI changed list + label in PR_LABELS → exit 0 + PASS review
+::error title=ADR-013 §5 install-script allow-list::allow-list changed (base=["better-sqlite3","esbuild"] head=["argon2","better-sqlite3","esbuild"]) but the PR has neither the label nor the mention "ADR-013 §5 review"
+28 passed, 1 failed
+exit=1
 ## restore check
 restored OK

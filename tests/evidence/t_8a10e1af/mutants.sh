@@ -51,6 +51,18 @@ run() { # label, command...
   run "pr-review base=this branch, label set" env PR_LABELS='["ADR-013 §5 review"]' PR_BODY='' node scripts/qa/install-script-allowlist.mjs --pr-review="$BK/base-current.json"
   restore
 
+  echo "## M4 CLI drops \$PR_BODY (PR_BODY || '' -> '') — expect selftest R6d FAIL"
+  sed -i "s/process.env.PR_BODY || ''/''/" scripts/qa/install-script-allowlist.mjs
+  grep -n "checkReview(listOf" scripts/qa/install-script-allowlist.mjs
+  run "selftest --no-pnpm" node scripts/qa/install-script-allowlist.selftest.mjs --no-pnpm
+  restore
+
+  echo "## M5 CLI drops \$PR_LABELS (labels -> []) — expect selftest R6e FAIL"
+  sed -i "s/Array.isArray(labels) ? labels : \[\]/[]/" scripts/qa/install-script-allowlist.mjs
+  grep -n "checkReview(listOf" scripts/qa/install-script-allowlist.mjs
+  run "selftest --no-pnpm" node scripts/qa/install-script-allowlist.selftest.mjs --no-pnpm
+  restore
+
   echo "## restore check"
   if cmp -s package.json "$BK/package.json" && cmp -s scripts/qa/install-script-allowlist.mjs "$BK/check.mjs"; then echo "restored OK"; else echo "RESTORE MISMATCH"; fi
 } >> "$OUT" 2>&1
