@@ -54,6 +54,21 @@ const NEW_PHRASE = 'synthetic change phrase new 0002';
 const INVALID = { error: 'Invalid credentials' };
 const wrongProof = () => randomBytes(32).toString('base64');
 
+// t_d1de2712: per-test budget for the lockout chain below (the global 5 s
+// testTimeout is unchanged). That test runs NO key derivation: the account is
+// synthetic and the server only HMACs. Its cost is 6 sequential SQLite write
+// commits (register + 5 counted failures), each fsynced on the temp DB file.
+// Measured (tests/evidence/t_d1de2712/): 20 local runs, median 85 ms, max
+// 184 ms. Step probe: the 5 counted failures are 77% of it, and the commits
+// ~83% of the whole (90 ms → 16 ms median with synchronous=OFF). With a
+// concurrent fsync load on the same disk, the median rose to 1.1 s and the
+// max to 4.0 s, while the same steps with synchronous=OFF stayed at 13 ms
+// median. So the time goes to disk commits, not CPU. The CI failure on master
+// 764642b took 5327 ms; in the same run, a KDF-free sibling with the same shape
+// took 3041 ms. 15 s gives ~2.8x the worst observation and does not touch the
+// lockout assertions.
+const LOCKOUT_CHAIN_TIMEOUT_MS = 15_000;
+
 describe('BE-OPB-6: POST /auth/change-password (pm-v1)', () => {
   let t: TestServer;
   let n = 0;
@@ -263,7 +278,7 @@ describe('BE-OPB-6: POST /auth/change-password (pm-v1)', () => {
     expect(after.verifierHash.equals(locked.verifierHash)).toBe(true);
     expect(after.tokenGen).toBe(0);
     expect(after.failedAttempts).toBe(locked.failedAttempts); // nothing counted while locked
-  });
+  }, LOCKOUT_CHAIN_TIMEOUT_MS);
 
   it('unlock failures and change failures share ONE counter: 4 wrong unlocks + 1 wrong change → locked', async () => {
     const a = await freshAccount();
