@@ -78,7 +78,7 @@ const PROBES = [
     from: '    itemRefs.current[focusedIndex]?.focus()',
     to: '    if (focusedIndex === 0) itemRefs.current[0]?.focus()',
     spec: KB,
-    test: 'Shift+F10 opens',
+    test: 'opens the folder actions menu; arrows move real focus',
   },
   {
     id: 'M7',
@@ -185,8 +185,12 @@ function run(spec, test) {
   }
 }
 
-const summary = (out) =>
-  (out.match(/Tests\s+[^\n]+/g) ?? ['(no Tests line)']).pop().replace(/\x1b\[[0-9;]*m/g, '')
+const summary = (out) => {
+  const plain = out.replace(/\x1b\[[0-9;]*m/g, '')
+  // The final counter line, e.g. "      Tests  1 failed | 22 skipped (23)".
+  const lines = plain.match(/^\s*Tests\s+\d+ (?:passed|failed|skipped)[^\n]*/gm) ?? []
+  return (lines.pop() ?? '(no Tests line)').trim()
+}
 
 const lines = [`# FE-003l mutation check — ${new Date().toISOString()}`, '']
 let ok = true
