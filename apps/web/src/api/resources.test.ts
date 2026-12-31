@@ -496,3 +496,68 @@ describe('updateResource', () => {
     expect(calls).toHaveLength(1)
   })
 })
+
+describe('prepareResourceUpdate — decryption logic (FE-003j, t_70373f4b)', () => {
+  function storedDto(id: string, blob: ReturnType<typeof blobOf>) {
+    return dto(id, { secretCiphertext: blob.ciphertext, secretIv: blob.iv, secretTag: blob.tag })
+  }
+
+  it('a password change without a vault key fails before any request', async () => {
+    const { client, calls } = fakeClient([])
+    await expect(prepareResourceUpdate(client, null, ID_A, values(), values(), PW)).rejects.toThrow(
+      'vault key required',
+    )
+    expect(calls).toHaveLength(0)
+  })
+
+  it('a metadata-only edit needs no vault key and never reads the secret', async () => {
+    const { client, calls } = fakeClient([])
+    const prepared = await prepareResourceUpdate(
+      client,
+      null,
+      ID_A,
+      values(),
+      values({ name: 'GitLab' }),
+      '',
+    )
+    expect(prepared).toEqual({ body: { name: 'GitLab' }, metadata: { name: 'GitLab' } })
+    expect(calls).toHaveLength(0)
+  })
+
+  it('opens and re-seals under the id it was asked for, not the id in the GET reply (AAD)', async () => {
+    // The stored blob is bound to ID_A; the reply claims to be ID_B. Trusting the
+    // reply's id would fail the tag check (or, worse, re-seal under ID_B).
+    const stored = await encryptResourceSecret(vaultKey, ID_A, { v: 1, password: 'old-pw-1' })
+    const { client } = fakeClient([() => storedDto(ID_B, stored)])
+    const prepared = await prepareResourceUpdate(client, vaultKey, ID_A, values(), values(), PW)
+    const blob = blobOf(prepared?.body)
+    expect(await decryptResourceSecret(vaultKey, ID_A, blob)).toEqual({ v: 1, password: PW })
+    await expect(decryptResourceSecret(vaultKey, ID_B, blob)).rejects.toThrow('decryption failed')
+  })
+
+  it('a secret sealed under another vault key is refused with the generic error', async () => {
+    const otherKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
+      'encrypt',
+      'decrypt',
+    ])
+    const stored = await encryptResourceSecret(otherKey, ID_A, { v: 1, password: 'old-pw-1' })
+    const { client, calls } = fakeClient([() => storedDto(ID_A, stored)])
+    await expect(
+      prepareResourceUpdate(client, vaultKey, ID_A, values(), values(), PW),
+    ).rejects.toThrow(/^decryption failed$/)
+    expect(calls.map((c) => c.method)).toEqual(['get'])
+  })
+
+  type SecretBlob = ReturnType<typeof blobOf>
+  it.each<[string, (b: SecretBlob) => SecretBlob]>([
+    ['a truncated IV', (b) => ({ ...b, iv: b.iv.slice(0, 8) })],
+    ['a missing tag', (b) => ({ ...b, tag: '' })],
+    ['a ciphertext that is not base64', (b) => ({ ...b, ciphertext: '%%%not-b64%%%' })],
+  ])('a malformed stored blob (%s) is refused with the generic error', async (_label, mangle) => {
+    const stored = await encryptResourceSecret(vaultKey, ID_A, { v: 1, password: 'old-pw-1' })
+    const { client } = fakeClient([() => storedDto(ID_A, mangle(stored))])
+    await expect(
+      prepareResourceUpdate(client, vaultKey, ID_A, values(), values(), PW),
+    ).rejects.toThrow(/^decryption failed$/)
+  })
+})

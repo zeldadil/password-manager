@@ -9,7 +9,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from './errors'
 import { EDIT_MESSAGES, startOptimisticEdit } from './optimisticEdit'
-import { useResourceSaveStore } from '../stores/resourceSaveStore'
+import { overlayRow, useResourceSaveStore } from '../stores/resourceSaveStore'
 
 const ID = '0b6c3f9e-2d41-4c8a-9f1e-7a5b3c2d1e0f'
 
@@ -211,5 +211,56 @@ describe('startOptimisticEdit — the session ended before the answer (lock, sig
     expect(useResourceSaveStore.getState().pending[ID].patch).toEqual({ name: 'Fresh' })
     expect(useResourceSaveStore.getState().notices).toEqual([])
     fresh.resolve({})
+  })
+
+  it('a session that ends during the post-save refetch: discarded, nothing settled or noticed (FE-003j)', async () => {
+    const refetch = deferred<void>()
+    vi.spyOn(queryClient, 'invalidateQueries').mockReturnValue(refetch.promise)
+    const outcome = start(async () => ({}))
+    await Promise.resolve()
+    await Promise.resolve()
+    useResourceSaveStore.getState().reset() // locked while the vault re-reads
+    const ticket = useResourceSaveStore.getState().begin(ID, { name: 'Next session' })
+    refetch.resolve()
+    expect(await outcome).toBe('discarded')
+    expect(useResourceSaveStore.getState().pending[ID].edits).toEqual([
+      { token: ticket, patch: { name: 'Next session' } },
+    ])
+    expect(useResourceSaveStore.getState().notices).toEqual([])
+  })
+})
+
+describe('startOptimisticEdit — a failed refetch never breaks the rollback (FE-003j, t_70373f4b)', () => {
+  it('rejected PATCH + rejected refetch: still rolled back, notice kept, resolves "failed"', async () => {
+    vi.spyOn(queryClient, 'invalidateQueries').mockRejectedValue(new Error('offline'))
+    const outcome = await start(async () => {
+      throw httpError(403)
+    })
+    expect(outcome).toBe('failed')
+    expect(useResourceSaveStore.getState().pending[ID]).toBeUndefined()
+    expect(useResourceSaveStore.getState().notices).toEqual([
+      expect.objectContaining({ resourceId: ID, message: EDIT_MESSAGES.forbidden('GitHub') }),
+    ])
+  })
+
+  it('saved PATCH + rejected refetch: resolves "saved" and drops the overlay', async () => {
+    vi.spyOn(queryClient, 'invalidateQueries').mockRejectedValue(new Error('offline'))
+    expect(await start(async () => ({}))).toBe('saved')
+    expect(useResourceSaveStore.getState().pending[ID]).toBeUndefined()
+    expect(useResourceSaveStore.getState().notices).toEqual([])
+  })
+
+  it('the rollback shows the server row again: overlayRow no longer applies the patch', async () => {
+    const row = { id: ID, name: 'GitHub', folderId: null }
+    const request = deferred<unknown>()
+    const outcome = start(() => request.promise)
+    expect(overlayRow(row, useResourceSaveStore.getState().pending)).toEqual({
+      ...row,
+      name: 'GitLab',
+      pendingSave: true,
+    })
+    request.reject(httpError(400))
+    await outcome
+    expect(overlayRow(row, useResourceSaveStore.getState().pending)).toBe(row)
   })
 })

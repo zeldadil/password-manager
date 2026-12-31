@@ -643,6 +643,85 @@ describe('VaultPage — search bar (FE-003c)', () => {
   })
 })
 
+describe('VaultPage — search term normalisation (FE-003j, t_70373f4b)', () => {
+  const ROWS = [
+    { id: 'r1', name: 'GitHub', username: '', uri: '', folderId: null, tagIds: [] },
+    { id: 'r2', name: 'Bank', username: '', uri: '', folderId: null, tagIds: [] },
+  ]
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', undefined)
+  })
+
+  function resourceCalls(stub: FetchStub): string[] {
+    return calledPaths(stub).filter((p) => p.startsWith('/api/v1/resources'))
+  }
+
+  it('a whitespace-only term sends no filter and keeps the full list', async () => {
+    const stub = routedFetch({ resources: (_page, search) => (search ? [] : ROWS) })
+    vi.stubGlobal('fetch', withPrelogin(stub))
+    const { login } = renderAppWithLogin(stub)
+    await login()
+    await screen.findByRole('table')
+    const before = resourceCalls(stub)
+
+    await userEvent.type(screen.getByLabelText('Search'), '   ')
+    // Longer than the 300 ms debounce: a filtered query would have been sent by now.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 450)))
+
+    expect(resourceCalls(stub)).toEqual(before)
+    expect(resourceCalls(stub).some((p) => p.includes('filter[search]'))).toBe(false)
+    const table = screen.getByRole('table')
+    expect(within(table).getByText('GitHub')).toBeInTheDocument()
+    expect(within(table).getByText('Bank')).toBeInTheDocument()
+    expect(screen.queryByText(/No resources match/)).toBeNull()
+  })
+
+  it('trims the term and encodes query characters, so it stays one search filter', async () => {
+    const term = 'a&b=c#d'
+    const stub = routedFetch({
+      resources: (_page, search) => (search === term ? [ROWS[0]] : search ? [] : ROWS),
+    })
+    vi.stubGlobal('fetch', withPrelogin(stub))
+    const { login } = renderAppWithLogin(stub)
+    await login()
+    await screen.findByRole('table')
+
+    await userEvent.type(screen.getByLabelText('Search'), `  ${term}  `)
+
+    await waitFor(() =>
+      expect(resourceCalls(stub)).toContain(
+        '/api/v1/resources?filter[search]=a%26b%3Dc%23d&page=1&per_page=100',
+      ),
+    )
+    // No stray filter / page parameter smuggled in by the term itself.
+    for (const path of resourceCalls(stub).filter((p) => p.includes('filter[search]'))) {
+      const params = new URL(path, 'http://app.example.test').searchParams
+      expect([...params.keys()].sort()).toEqual(['filter[search]', 'page', 'per_page'])
+    }
+    await waitFor(() => {
+      const table = screen.getByRole('table')
+      expect(within(table).getByText('GitHub')).toBeInTheDocument()
+      expect(within(table).queryByText('Bank')).toBeNull()
+    })
+  })
+
+  it('a row whose tagIds is null shows no tags and needs no tag lookup', async () => {
+    const stub = routedFetch({
+      resources: [{ id: 'r1', name: 'Mail', username: '', uri: '', folderId: null, tagIds: null }],
+    })
+    vi.stubGlobal('fetch', withPrelogin(stub))
+    const { login } = renderAppWithLogin(stub)
+    await login()
+
+    const table = await screen.findByRole('table')
+    const tr = within(table).getByRole('link', { name: 'Open Mail' }).closest('tr') as HTMLElement
+    expect(cell(tr, 'Tags')).toHaveTextContent(/^—$/)
+    // The sidebar's one /tags read only, no column lookup.
+    expect(calledPaths(stub).filter((p) => p.startsWith('/api/v1/tags'))).toHaveLength(1)
+  })
+})
+
 describe('VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3)', () => {
   // GET /api/v1/resources returns folderId and tagIds only (ADR-004 Resource).
   // The page resolves them against GET /folders and GET /tags.
