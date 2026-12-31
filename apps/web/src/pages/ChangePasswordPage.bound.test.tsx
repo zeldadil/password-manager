@@ -18,7 +18,9 @@
  *    (POST /auth/lock with the bearer token, session cleared, /unlock with a
  *    notice), and no change request at all; the count is SESSION-scoped
  *    (leaving and re-opening the page keeps it — QA condition 1); it resets on
- *    a new unlock and after a success, not on a token refresh; server 401s are
+ *    a new unlock (also one without a lock in between, which only login()'s
+ *    own reset covers — t_03d306c5) and after a success, not on a token
+ *    refresh; server 401s are
  *    not counted locally (the server already counts them).
  *  - AC2: reply lost after the request was sent, malformed 2xx, and any
  *    non-definitive status (5xx, other 4xx — QA condition 2) → the unknown-
@@ -276,6 +278,38 @@ describe('C §10 — bound on local wrong-current-password failures (AC1)', () =
     await localFailureStays(user, router)
     expect(calls.filter((c) => c.url === '/auth/lock')).toHaveLength(1)
     expect(changeRequests(calls)).toEqual([])
+  })
+
+  it('a new unlock with a vault key resets the count WITHOUT a lock in between: 2 failures → login(…, vaultKey) → 2 more failures do not lock, the 3rd does', async () => {
+    // The test above goes through a lock, and the lock's clear() already
+    // zeroes the count before the unlock, so it never reaches the reset in
+    // login(). Here the session stays open: only login()'s own reset can
+    // restart the count (t_03d306c5).
+    const user = userEvent.setup()
+    const calls = stubFetch(okReply)
+    const router = renderApp()
+
+    await localFailureStays(user, router)
+    await localFailureStays(user, router)
+    // A new unlock hands over a vault key (unlock flow), unlike a token refresh.
+    act(() => probe.session!.login('access-2', 'refresh-2', 900, FAKE_UNWRAPPED_VAULT_KEY))
+    await waitFor(() => expect(probe.session?.accessToken).toBe('access-2'))
+    expect(probe.session?.active).toBe(true)
+
+    // Without the reset, the first of these (2 + 1 = 3) would lock.
+    await localFailureStays(user, router)
+    await localFailureStays(user, router)
+    expect(calls.some((c) => c.url === '/auth/lock')).toBe(false)
+
+    // The count restarted at 0, it was not merely lowered: the 3rd failure locks.
+    await localFailure(user)
+    expect(await screen.findByRole('heading', { name: 'Unlock', level: 1 })).toBeTruthy()
+    const lock = calls.filter((c) => c.url === '/auth/lock')
+    expect(lock).toHaveLength(1)
+    expect(JSON.stringify(lock[0].init?.headers)).toContain('Bearer access-2')
+    expect(router.state.location.pathname).toBe('/unlock')
+    expect(changeRequests(calls)).toEqual([])
+    expect(setItem).not.toHaveBeenCalled()
   })
 
   it('2 failures then a success reset the count: after unlocking again, 2 failures still do not lock', async () => {
