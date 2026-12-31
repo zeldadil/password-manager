@@ -94,6 +94,18 @@ jobs:
           cache: pnpm
       - name: Install dependencies (frozen lockfile)
         run: pnpm install --frozen-lockfile
+      # ADR-013 §5 (t_8a10e1af): only argon2, better-sqlite3 and esbuild may
+      # run install scripts (root package.json pnpm.onlyBuiltDependencies).
+      # The check fails if that list is not exactly the frozen one, if a
+      # bypass setting appears, or if an entry is stale; it then lists every
+      # installed package with a hook and whether it ran or was skipped.
+      - name: Install-script allow-list (ADR-013 §5)
+        run: node scripts/qa/install-script-allowlist.mjs --installed
+      # Real pnpm against synthetic local tarballs: a package outside the list
+      # does not run its preinstall/install/postinstall (non-vacuity proof).
+      - name: Self-test of the install-script allow-list (real pnpm, offline)
+        if: ${{ !cancelled() }}
+        run: node scripts/qa/install-script-allowlist.selftest.mjs
 
   lint-typecheck:
     name: lint-typecheck

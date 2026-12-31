@@ -1,0 +1,1 @@
+EXIT(git status, empty above = lockfile unchanged)=0

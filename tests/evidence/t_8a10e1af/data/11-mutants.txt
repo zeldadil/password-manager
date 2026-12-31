@@ -1,0 +1,73 @@
+# mutants 2026-12-31T21:28:30Z
+## M0 control (unmodified)
+--- frozen+installed
+PASS frozen: pnpm.onlyBuiltDependencies = ["argon2","better-sqlite3","esbuild"]
+exit=0
+--- pr-review vs origin/master, mark in body
+PASS frozen: pnpm.onlyBuiltDependencies = ["argon2","better-sqlite3","esbuild"]
+PASS review: allow-list changed (base=null head=["argon2","better-sqlite3","esbuild"]); review marked by PR body
+exit=0
+--- pr-review vs origin/master, no mark
+PASS frozen: pnpm.onlyBuiltDependencies = ["argon2","better-sqlite3","esbuild"]
+::error title=ADR-013 §5 install-script allow-list::allow-list changed (base=null head=["argon2","better-sqlite3","esbuild"]) but the PR has neither the label nor the mention "ADR-013 §5 review"
+exit=1
+--- pr-review vs itself (unchanged list)
+PASS frozen: pnpm.onlyBuiltDependencies = ["argon2","better-sqlite3","esbuild"]
+PASS review: allow-list unchanged by this PR
+exit=0
+## M1 package.json list grows (+core-js) — expect frozen exit 1, selftest F0 FAIL
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "argon2",
+      "better-sqlite3",
+      "esbuild",
+      "core-js"
+    ]
+--
+    "pnpm": ">=9.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.3",
+    "@tanstack/react-query": "^5.103.1",
+--- frozen
+::error title=ADR-013 §5 install-script allow-list::package.json: not in the ADR-013 §5 allow-list: core-js
+exit=1
+--- selftest --no-pnpm
+FAIL F0 repository root passes the frozen check
+FAIL F0b root list is exactly the ADR-013 §5 list
+FAIL R6b CLI unchanged list → exit 0
+::error title=ADR-013 §5 install-script allow-list::allow-list changed (base=["argon2","better-sqlite3","esbuild"] head=["argon2","better-sqlite3","esbuild","core-js"]) but the PR has neither the label nor the mention "ADR-013 §5 review"
+24 passed, 3 failed
+exit=1
+## M2 pnpm field removed — expect frozen exit 1, selftest F0 + P1 FAIL (hooks of pm-hook-probe run)
+0
+--- frozen
+::error title=ADR-013 §5 install-script allow-list::package.json: pnpm.onlyBuiltDependencies is missing or not an array — every install script would run
+exit=1
+--- selftest (real pnpm)
+FAIL F0 repository root passes the frozen check
+FAIL F0b root list is exactly the ADR-013 §5 list
+FAIL R6b CLI unchanged list → exit 0
+::error title=ADR-013 §5 install-script allow-list::allow-list changed (base=["argon2","better-sqlite3","esbuild"] head=null) but the PR has neither the label nor the mention "ADR-013 §5 review"
+FAIL P1c pm-hook-probe (not listed): preinstall/install/postinstall all skipped
+FAIL P1e pnpm reports the skipped build by name
+FAIL P2 once listed, pm-hook-probe hooks run
+29 passed, 6 failed
+exit=1
+## M3 list AND frozen constant both grow (+core-js) — frozen passes; pr-review must fail without mark
+44:export const ALLOWED_BUILDS = Object.freeze(['argon2', 'better-sqlite3', 'core-js', 'esbuild']);
+--- frozen
+PASS frozen: pnpm.onlyBuiltDependencies = ["argon2","better-sqlite3","esbuild","core-js"]
+exit=0
+--- pr-review base=this branch, no label/mention
+PASS frozen: pnpm.onlyBuiltDependencies = ["argon2","better-sqlite3","esbuild","core-js"]
+::error title=ADR-013 §5 install-script allow-list::allow-list changed (base=["argon2","better-sqlite3","esbuild"] head=["argon2","better-sqlite3","esbuild","core-js"]) but the PR has neither the label nor the mention "ADR-013 §5 review"
+exit=1
+--- pr-review base=this branch, label set
+PASS frozen: pnpm.onlyBuiltDependencies = ["argon2","better-sqlite3","esbuild","core-js"]
+PASS review: allow-list changed (base=["argon2","better-sqlite3","esbuild"] head=["argon2","better-sqlite3","esbuild","core-js"]); review marked by label
+exit=0
+## restore check
+restored OK
