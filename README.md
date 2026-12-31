@@ -113,7 +113,7 @@ flowchart LR
 | **pnpm** | **9.12.0** (pinned via `packageManager`; `engines.pnpm` is `>=9.0.0`) | Enable with `corepack enable`. Without root on a system-wide Node (where `corepack enable` and `npm install -g` fail with `EACCES`), use a rootless route: `corepack enable --install-directory ~/.local/bin`, or `npm install -g --prefix ~/.local pnpm@9.12.0` (both need `~/.local/bin` on `PATH`), or run ad hoc with `npx pnpm@9.12.0 …`. On a terminal, the first call of the Corepack and npx routes asks before it downloads pnpm (`? Do you want to continue? [Y/n]` / `Ok to proceed? (y)`). Answer `Y` / `y`, or skip the question with `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` / `npx --yes`. Details: [setup guide §1](docs/development/setup.md#pnpm-without-root-on-a-system-wide-node). |
 | **C/C++ toolchain** | **required**: `python3`, `make`, `g++` | The pinned `better-sqlite3` 9.6.0 has no prebuilt binary for Node 22 (ABI v127), so `pnpm install` compiles it with node-gyp. Debian/Ubuntu: `sudo apt install build-essential python3`. macOS: `xcode-select --install`. |
 | **Git** | any recent 2.x | For cloning. |
-| **Docker** | **not required** | The V1 dev database is SQLite with zero external infrastructure. There is no Docker / Docker Compose setup on `master`; a PostgreSQL-based setup is **planned**, so no Docker version is pinned yet. |
+| **Docker** | **not required** for development | The V1 dev database is SQLite with zero external infrastructure. Docker Engine with the Compose v2 plugin is needed only to run the app as a container stack ([Docker quick start](#docker-quick-start-lan)); verified with Engine 29.8.0 and Compose v5.5.1, no minimum pinned. PostgreSQL via Docker Compose is **planned**. |
 | **Firefox** | **no minimum pinned yet** | Only needed for the **planned** WebExtension. The manifest is Manifest V3 and sets no `strict_min_version`; Firefox enables MV3 by default from release 109, so use a current release. A minimum version will be pinned when the extension ships. |
 | **Playwright browsers** | managed by the repo | Only for `pnpm test:e2e`; install them with `pnpm test:e2e:install`. |
 
@@ -129,6 +129,36 @@ flowchart LR
   the same reason.
 - **Windows:** use [WSL2](https://learn.microsoft.com/en-us/windows/wsl/) with an
   Ubuntu distribution and follow the Linux notes. Native Windows is untested.
+
+## Docker quick start (LAN)
+
+Runs the whole app on one host (Caddy for HTTPS + the API, `NODE_ENV=production`,
+[ADR-012](architecture/adr/ADR-012-docker-deployment.md)) and serves it to the LAN
+at `https://<host LAN IP>:8443`. Needs only Docker with Compose v2, `openssl` and
+`git` (no Node, no pnpm). From an empty directory, on Linux:
+
+```bash
+git clone https://github.com/zeldadil/password-manager.git && cd password-manager
+cp .env.example .env && chmod 600 .env
+sed -i "s#^PRELOGIN_FAKE_KEY=.*#PRELOGIN_FAKE_KEY=$(openssl rand -base64 32)#; s#^JWT_SECRET=.*#JWT_SECRET=$(openssl rand -hex 32)#" .env
+sed -i "s#^PM_SITE_ADDRESS=.*#PM_SITE_ADDRESS=https://$(hostname -I | awk '{print $1}'):8443#" .env
+docker compose up -d --build   # then open the PM_SITE_ADDRESS from .env in a browser
+```
+
+Line 4 takes the first address of `hostname -I`: check it is the LAN address
+(`grep PM_SITE_ADDRESS .env`), or edit it by hand. The browser warns about the
+certificate (Caddy's own local authority) until you accept it or install its root.
+**`docker compose down` keeps the data; `docker compose down -v` deletes it.**
+Certificate, firewall, update, second stack on one host and troubleshooting:
+[setup guide §9](docs/development/setup.md#9-run-the-app-with-docker-lan).
+
+Verified on 2026-12-31 against `master` at `fd9ccb9` (Docker Engine 29.8.0, Compose
+v5.5.1): in a fresh clone, lines 2 to 5 gave a `.env` with a 44-character
+`PRELOGIN_FAKE_KEY` and a 64-character `JWT_SECRET`, both services healthy, and
+`/health` 200 over HTTPS on the LAN address. That host already ran the app on port
+8443, so the run used port 28543, `-p pm-docs` and another network subnet
+([setup guide §9.7](docs/development/setup.md#97-a-second-stack-on-the-same-host)).
+Browser steps were not part of the check.
 
 ## Quick Start
 
@@ -254,7 +284,7 @@ variables and falls back to the defaults shown:
 | `NODE_ENV` | `development` | `development` \| `test` \| `production` |
 | `DATABASE_URL` | `./dev.db` | SQLite **file path**, relative to `apps/services/api` |
 | `AUTO_LOCK_TIMEOUT_MS` | `900000` (15 min) | Auto-lock idle timeout |
-| `JWT_SECRET` | built-in development fallback | Token signing secret. **Required when `NODE_ENV=production`** (the API refuses to sign tokens without it). |
+| `JWT_SECRET` | built-in development fallback | Token signing secret. **Required when `NODE_ENV=production`**: without it the API refuses to start (exit 1, `[api] startup refused: JWT_SECRET must be set in production`). Generate it with `openssl rand -hex 32`. |
 | `PRELOGIN_FAKE_KEY` | random key per process (outside production only) | Server secret for the fake parameters that `POST /auth/prelogin` returns for unknown accounts ([ADR-008](architecture/adr/ADR-008-auth-protocol-pm-v1.md) A §3.1.1). Standard padded base64 of exactly 32 bytes: generate it with `openssl rand -base64 32`. **Required when `NODE_ENV=production`**: without it the API refuses to start (exit 1). A malformed value is refused in every environment. Same handling as `JWT_SECRET`: env or secret store, never in the repo, never in logs. Details: [setup guide §3](docs/development/setup.md#3-environment-variables). |
 | `TRUST_PROXY` | unset (no proxy trusted, `X-Forwarded-For` ignored) | Reverse proxies in front of the API ([ADR-008](architecture/adr/ADR-008-auth-protocol-pm-v1.md) C §11): a comma-separated list of their IP addresses or CIDR ranges, e.g. `127.0.0.1,10.0.0.0/8,fd00::/8`. When set, the client IP is the rightmost `X-Forwarded-For` entry that is not a listed proxy, and the per-IP prelogin limit (20 requests per minute, A §6.3) keys on it. Leave it unset for direct exposure and in development. `true`, hop counts (`1`, `2`…), keywords such as `loopback`, dotted netmasks, empty entries, catch-all `/0` ranges (`0.0.0.0/0`, `::/0`) and anything else that is not an IP address or CIDR range are refused at startup in every environment (exit 1). In production, leaving it unset logs one warning at startup; the API still starts. Not a secret. Details: [setup guide §3](docs/development/setup.md#3-environment-variables). |
 

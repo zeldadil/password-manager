@@ -1,0 +1,57 @@
+== PRELOGIN_FAKE_KEY length (awk): 44
+== image ids: own stack vs permanent stack
+api own=sha256:7e6b7e69fd4b permanent=sha256:cbd4c954f829
+web own=sha256:7d118cc1bafb permanent=sha256:b43b59140d02
+api Up 46 seconds (healthy)
+web Up 41 seconds (healthy)
+== curl -k https://<LAN-IP>:28543/health
+{"status":"ok","version":"0.1.0","timestamp":"2026-12-31T16:08:33.614Z"}
+== curl without -k (no trust yet)
+curl exit=60
+== copy the root certificate
+ pm-docs-web-1 Copying pm-docs-web-1:/data/caddy/pki/authorities/local/root.crt to ../caddy-root.crt
+ pm-docs-web-1 Copied pm-docs-web-1:/data/caddy/pki/authorities/local/root.crt to ../caddy-root.crt
+cp exit=0
+subject=CN = Caddy Local Authority - 2026 ECC Root
+issuer=CN = Caddy Local Authority - 2026 ECC Root
+notAfter=Nov  8 16:07:52 2036 GMT
+sha256 Fingerprint=<64 hex pairs>
+== curl --cacert root.crt https://<LAN-IP>:28543/health
+{"status":"ok","version":"0.1.0","timestamp":"2026-12-31T16:08:33.929Z"} exit=0
+== leaf certificate
+subject=
+issuer=CN = Caddy Local Authority - ECC Intermediate
+X509v3 Subject Alternative Name: critical
+    IP Address:<LAN-IP>
+notBefore=Dec 31 16:07:52 2026 GMT
+notAfter=Jan  1 04:07:52 2027 GMT
+== /login headers
+HTTP/2 200 
+content-security-policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+== title
+<title>Password Manager</title>
+== /openapi.json through Caddy
+200
+== plain http on the port
+400
+exit=0
+== https://localhost:28543 (SNI localhost)
+000
+exit=35
+== https://127.0.0.1:28543 (IP, no SNI)
+200
+exit=0
+== api ports
+{}
+== logs api (last 3)
+api-1  | [migrate] All migrations applied successfully.
+api-1  | [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3000 (production)
+== down (keeps volumes)
+down exit=0
+pm-docs_caddy_data
+pm-docs_pm_data
+== up again (no build)
+up exit=0
+same CA after down/up: 200

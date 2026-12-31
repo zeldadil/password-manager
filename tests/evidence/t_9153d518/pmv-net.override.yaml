@@ -1,0 +1,19 @@
+# Verification-only override (t_9153d518), NOT part of the repository.
+# The host already runs the permanent stack on 172.31.250.0/29, so this
+# second stack needs its own subnet. Everything else is compose.yaml as merged.
+services:
+  api:
+    environment:
+      TRUST_PROXY: 172.31.253.2
+    networks:
+      pm:
+        ipv4_address: 172.31.253.3
+  web:
+    networks:
+      pm:
+        ipv4_address: 172.31.253.2
+networks:
+  pm:
+    ipam:
+      config: !override
+        - subnet: 172.31.253.0/29
