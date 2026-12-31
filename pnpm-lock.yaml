@@ -73,6 +73,9 @@ importers:
       fastify:
         specifier: ^5.0.2
         version: 5.12.5
+      tsx:
+        specifier: ^4.23.13
+        version: 4.23.13
       uuid:
         specifier: ^14.0.2
         version: 14.0.2
@@ -98,9 +101,6 @@ importers:
       node-gyp:
         specifier: ^11.0.0
         version: 11.5.0
-      tsx:
-        specifier: ^4.23.13
-        version: 4.23.13
       typescript:
         specifier: ^7.0.2
         version: 7.0.2

@@ -389,6 +389,46 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  docker-images:
+    name: docker-images
+    # ADR-012 §7 (t_d91d323b): build both deployment images (api, web+Caddy)
+    # with `docker compose build` — never pushed — then run the smoke test
+    # (deploy/smoke/compose-smoke.sh) against the runner's own IP address, so
+    # no SNI is sent: /health through the proxy, the exact SEC-001 CSP on
+    # /login and the /vault deep link, the API port not published, and the API
+    # refusing to start without JWT_SECRET. Secrets are throw-away values the
+    # script generates and deletes. Independent of `install-lockfile`: the
+    # images install from the frozen lockfile themselves.
+    # NOT a required check yet (ADR-012 §7): architect adds it to branch
+    # protection after one week green on master.
+    # Actions pinned to commit SHAs (Semgrep github-actions-mutable-action-tag).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Build both images (no push)
+        env:
+          PM_SITE_ADDRESS: https://192.0.2.10:8443
+        run: docker compose build --pull
+      - name: List the built images
+        run: docker image ls 'password-manager-*' --format '{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}'
+      - name: Smoke test through the proxy (synthetic secrets)
+        env:
+          PM_SMOKE_BUILD: "0"
+        run: |
+          set -o pipefail
+          bash deploy/smoke/compose-smoke.sh "$(hostname -I | awk '{print $1}')" 2>&1 | tee docker-smoke.txt
+      - name: Upload smoke output
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: docker-smoke
+          path: docker-smoke.txt
+          if-no-files-found: warn
+          retention-days: 14
+
   docs-lint:
     name: docs-lint
     # DOC-001e.1 (t_d4cbe6c1): Markdown lint of the whole repository with the

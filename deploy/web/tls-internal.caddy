@@ -1,0 +1,5 @@
+# TLS with Caddy's local certificate authority (ADR-012 §2, the default).
+# The CA and the site certificate live on the `caddy_data` volume (/data).
+# No Strict-Transport-Security here, on purpose (§3): losing caddy_data creates
+# a new CA, and HSTS would turn the bypassable warning into a hard error.
+tls internal
