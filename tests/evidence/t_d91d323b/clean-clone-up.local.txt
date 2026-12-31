@@ -1,4 +1,4 @@
-== clean clone at 5a54d24 test(ops): smoke scripts — clean up anonymous volumes; clean-clone evidence script (t_d91d323b)
+== clean clone at 239416c fix(ops): web container runs as non-root 10001, no capability; CI actions pinned to SHAs (t_d91d323b)
 == git status --short (empty = clean):
 == tracked .env* files (only .env.example allowed):
 .env.example
@@ -11,17 +11,17 @@ up exit=0
  Container password-manager-web-1 Started 
 NAME                     IMAGE                        COMMAND                  SERVICE   CREATED          STATUS                    PORTS
 password-manager-api-1   password-manager-api:local   "docker-entrypoint.s…"   api       13 seconds ago   Up 12 seconds (healthy)   3000/tcp
-password-manager-web-1   password-manager-web:local   "/usr/local/bin/pm-w…"   web       12 seconds ago   Up 6 seconds (healthy)    80/tcp, 2019/tcp, 443/udp, 0.0.0.0:18443->443/tcp, [::]:18443->443/tcp
+password-manager-web-1   password-manager-web:local   "/usr/local/bin/pm-w…"   web       13 seconds ago   Up 7 seconds (healthy)    80/tcp, 2019/tcp, 443/udp, 0.0.0.0:18443->443/tcp, [::]:18443->443/tcp
 == curl https://<LAN-IP>:18443/health
 HTTP/2 200 
 content-security-policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 content-type: application/json; charset=utf-8
-date: Thu, 31 Dec 2026 14:49:52 GMT
+date: Thu, 31 Dec 2026 15:01:15 GMT
 referrer-policy: no-referrer
 x-content-type-options: nosniff
 content-length: 72
 
-{"status":"ok","version":"0.1.0","timestamp":"2026-12-31T14:49:52.199Z"}
+{"status":"ok","version":"0.1.0","timestamp":"2026-12-31T15:01:15.041Z"}
 == curl -I https://<LAN-IP>:18443/vault (deep link)
 HTTP/2 200 
 accept-ranges: bytes
@@ -33,7 +33,7 @@ referrer-policy: no-referrer
 vary: Accept-Encoding
 x-content-type-options: nosniff
 content-length: 401
-date: Thu, 31 Dec 2026 14:49:52 GMT
+date: Thu, 31 Dec 2026 15:01:15 GMT
 
 == index.html served:
 <title>Password Manager</title>
@@ -48,7 +48,9 @@ api-1  | [migrate] All migrations applied successfully.
 api-1  | [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3000 (production)
 == runtime hardening
 api user=10001:10001 readonly=true capdrop=[ALL] ports={}
-web readonly=true capadd=[CAP_NET_BIND_SERVICE] ports={"443/tcp":[{"HostIp":"","HostPort":"18443"}]}
+web user=10001:10001 readonly=true capdrop=[ALL] capadd=[] ports={"443/tcp":[{"HostIp":"","HostPort":"18443"}]}
+web process uid: 10001
+pm       caddy
 == image layers: no secret, no .env
 password-manager-api:local: history secret assignments=0, .env/.db files in image=0
 password-manager-web:local: history secret assignments=0, .env/.db files in image=0
@@ -65,7 +67,7 @@ absent corepack
 absent pnpm
 absent yarn
 v22.24.0
-password-manager-web:local 92.5MB
+password-manager-web:local 162MB
 password-manager-api:local 423MB
 == docker compose down -v (cleanup)
 down -v exit=0

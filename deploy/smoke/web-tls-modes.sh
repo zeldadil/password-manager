@@ -33,6 +33,7 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 \
 	-subj "/CN=pm-tlscheck" -addext "subjectAltName=IP:${IP}" \
 	-keyout "$W/k.pem" -out "$W/c.pem" >/dev/null 2>&1
 chmod 644 "$W/k.pem" "$W/c.pem"
+chmod 755 "$W" # the web container runs as uid 10001 and must read the mount
 docker run -d --name pm-tlscheck -p "${PORT}:443" -v "$W:/certs:ro" \
 	-e PM_SITE_ADDRESS="https://${IP}:${PORT}" -e PM_TLS_CERT=/certs/c.pem -e PM_TLS_KEY=/certs/k.pem \
 	"$IMG" >/dev/null
