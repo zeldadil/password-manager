@@ -11,7 +11,7 @@ with a database, and with the tests passing.
   | Section | Latest verification | What was run |
   |---|---|---|
   | §1 Prerequisites, §2 Clone and install | `c587a89`, 2026-12-29 | System-wide Node 22.23.4 in `/usr/bin`, non-root user, `PATH=/usr/bin:/bin`, empty `HOME`, cold pnpm store: `corepack enable` and `npm install -g pnpm@9.12.0` fail with `EACCES`; each of the three rootless pnpm routes gives pnpm 9.12.0 and a working `pnpm install` (better-sqlite3 compiled by node-gyp); the same install with no C++ compiler fails. The first-call prompts of routes 1 and 3, and their non-interactive forms, were captured on a real terminal (pseudo-terminal) on 2026-12-29. The nvm route (`nvm use`): `b8e2c3d`, 2026-12-29. |
-  | §3 Environment variables | `dd7ec14`, 2026-10-10 | Table and `.env.local` loading. Later checks: the `JWT_SECRET` pitfall at `e607256`, and the `PRELOGIN_FAKE_KEY` row and pitfalls at `8433f69`, both 2026-12-29. The `TRUST_PROXY` row and pitfalls at `af4e63c`, 2026-12-30, and the `/0` refusal at `cc354be`, 2026-12-30: every refused value in the pitfalls (exit 1 in `development`, `production`, and `true` in `test`), the production warning when unset or empty, and the per-IP prelogin limit behind a listed proxy (IPv4, IPv4-mapped, and IPv6 /64). |
+  | §3 Environment variables | `dd7ec14`, 2026-10-10 | Table and `.env.local` loading. Later checks: the `JWT_SECRET` startup refusal at `fd9ccb9`, 2026-12-31 (API image built from that commit, `docker run` with `NODE_ENV=production`), and the `PRELOGIN_FAKE_KEY` row and pitfalls at `8433f69`, 2026-12-29. The `TRUST_PROXY` row and pitfalls at `af4e63c`, 2026-12-30, and the `/0` refusal at `cc354be`, 2026-12-30: every refused value in the pitfalls (exit 1 in `development`, `production`, and `true` in `test`), the production warning when unset or empty, and the per-IP prelogin limit behind a listed proxy (IPv4, IPv4-mapped, and IPv6 /64). |
   | §4 Database, §5 Migrations, §6 Seed data | `c587a89`, 2026-12-29 | `migrate` twice, the table list, `rm dev.db` then `migrate`, `migrate:generate` on an unchanged tree, no `db:seed` script. |
   | §7.1 Everything at once | `b8e2c3d`, 2026-12-29 | `pnpm dev`, API `/health` 200, Web UI `/` 200. |
   | §7.2 One app at a time | `dd7ec14`, 2026-10-10 | `pnpm --filter` dev commands for each app. |
@@ -21,6 +21,7 @@ with a database, and with the tests passing.
   | §8 step 5 (Web UI) | `e607256`, 2026-12-29 | Not re-checked since `c587a89` (FE-OPB-1). |
   | §8 steps 6 and 7 (tests, E2E) | `dd7ec14`, 2026-10-10 | The test counts quoted in step 6 come from that run. |
   | §8 step 8 (documentation checks) | `e5be7ad`, 2026-12-30 | The four `docs-lint` checks, on this version of the guide. |
+  | §9 Docker (LAN) | `fd9ccb9`, 2026-12-31 | `.env` from `.env.example` with `openssl rand` secrets, `docker compose up -d --build`, both services healthy, `/health` over HTTPS on the LAN address, root certificate copied and trusted by `curl --cacert`, `down` then `up -d` on the same data and authority, `git pull` + `up -d --build` (no newer commit), every `startup refused` message. Run next to an existing stack, with another project name, port and subnet (§9). Browser steps not run. |
 
 - **Example values:** all emails, passwords and secrets in this guide are
   **synthetic**. Never put real credentials into examples, `.env` files or issues.
@@ -35,7 +36,8 @@ with a database, and with the tests passing.
 > | Node + pnpm workspace install | Implemented |
 > | Environment variables (all optional in development) | Implemented |
 > | Database: SQLite file, created by the migration command | Implemented |
-> | Database: PostgreSQL via Docker Compose | **Planned**. There is no `docker-compose.yml` and no Docker is needed. |
+> | Database: PostgreSQL via Docker Compose | **Planned**. Development needs no Docker. |
+> | Docker deployment on one host, opened from the LAN over HTTPS (`compose.yaml`, ADR-012) | Implemented ([§9](#9-run-the-app-with-docker-lan)) |
 > | Migrations (`migrate`) | Implemented, idempotent |
 > | Dev seed data command (`db:seed`) | **Planned**. Does not exist. |
 > | `pnpm dev`: API (port 3000) + Web UI (port 5173) | Implemented |
@@ -57,7 +59,7 @@ with a database, and with the tests passing.
 | **pnpm** | **9.12.0** | `packageManager` in `package.json`. Corepack provisions it. |
 | **git** | any recent version | to clone |
 | **curl** | any | used in the verification steps |
-| Docker / Docker Compose | **not required** | the development database is a SQLite file (see [§4](#4-database)) |
+| Docker / Docker Compose | **not required** for development | the development database is a SQLite file (see [§4](#4-database)). Docker is needed only to run the app as a container stack ([§9](#9-run-the-app-with-docker-lan)). |
 | C/C++ build toolchain | **required**: `python3`, `make`, `g++` (Debian/Ubuntu: `sudo apt install build-essential python3`) | The pinned `better-sqlite3` 9.6.0 ships no prebuilt binary for Node 22 (ABI v127): its v9.6.0 release has Node prebuilds only for ABI v108, v115 and v120 (Node 18, 20 and 21), on every platform. A cold `pnpm install` therefore prints `prebuild-install warn install No prebuilt binaries found` and compiles the module with node-gyp. Without a C++ compiler, `pnpm install` fails (see [Troubleshooting](#troubleshooting)). |
 
 ### Install Node 22 (example using nvm)
@@ -240,13 +242,12 @@ answered `/health` on port 3101.
   with *"Cannot open database because the directory does not exist"*.
 - Relative `DATABASE_URL` paths are resolved from `apps/services/api`, because pnpm
   runs the API scripts in that directory.
-- `JWT_SECRET` in production: if it is not set when `NODE_ENV=production`, the API
-  still starts and `/auth/register` still works, but every request that has to sign
-  a token fails closed. For example, `/auth/unlock` returns HTTP 500 with
-  `"An internal server error occurred."` (verified), because the code throws
-  `JWT_SECRET must be set in production`. Outside production, the API uses a
-  hard-coded development fallback. That fallback is **only** for local
-  development.
+- `JWT_SECRET` in production: if it is not set (or empty) when
+  `NODE_ENV=production`, the API **refuses to start**. It prints
+  `[api] startup refused: JWT_SECRET must be set in production` and exits with
+  code 1, like `PRELOGIN_FAKE_KEY` (ADR-012 §6, card `t_44832853`). Outside
+  production, the API uses a hard-coded development fallback. That fallback is
+  **only** for local development.
 - `PRELOGIN_FAKE_KEY` in production: if it is not set (or empty) when
   `NODE_ENV=production`, the API **refuses to start**. It prints
   `[api] startup refused: PRELOGIN_FAKE_KEY must be set in production` and exits
@@ -321,9 +322,10 @@ pnpm --filter @password-manager/api migrate
 
 PostgreSQL is the **production target**. The plan is to switch to it through the
 same Drizzle schema during Phase 3 hardening (see `PROJECT_BRIEF.md`, "DB: SQLite
-v1 dev → Postgres production-ready"). The repository has **no**
-`docker-compose.yml`, `db` service, healthcheck or Postgres driver yet. This
-section will document `docker compose up -d db` when that work lands.
+v1 dev → Postgres production-ready"). The repository has **no** `db` service and
+no Postgres driver yet. The `compose.yaml` at the root runs the app itself with
+SQLite on a volume ([§9](#9-run-the-app-with-docker-lan)); it has no database
+service. This section will document the database service when that work lands.
 
 ---
 
@@ -770,6 +772,352 @@ a diagram that passes here can still look different on github.com.
 
 ---
 
+## 9. Run the app with Docker (LAN)
+
+**Implemented** ([ADR-012](../../architecture/adr/ADR-012-docker-deployment.md),
+`compose.yaml`, card `t_d91d323b`). Use this section to run the whole product on one
+host and open it from other machines on your local network. It is not a development
+setup: the API runs with `NODE_ENV=production`, and nothing reloads on save. For
+development, use §2 to §7.
+
+What `docker compose` starts:
+
+| Service | What it does | Reachable from |
+|---|---|---|
+| `web` | Caddy 2. It ends TLS, serves the built web app, and forwards `/auth/*`, `/api/v1/*` and `/health` to `api`. Every other path returns the web app (client-side routing). | the host port in `PM_HTTPS_PORT` (default `8443`), from the LAN. **The only published port.** |
+| `api` | The API (`tsx src/index.ts`). It runs the migrations, then starts. Data: SQLite file `/data/pm.db` on the named volume `pm_data`. | `web` only, on the private compose network. No host port. |
+
+HTTPS is required, not optional. The browser exposes WebCrypto (`crypto.subtle`)
+only in a secure context: HTTPS, or `localhost`. Over plain HTTP on a LAN address,
+account creation and unlock fail (ADR-012, fact 1).
+
+**Verified:** 2026-12-31, `master` at `fd9ccb9` (PR #249), Docker Engine 29.8.0,
+Docker Compose v5.5.1, OpenSSL 3.0.13, Ubuntu 24.04. Every command of §9.2 to §9.6 was
+run in a fresh clone, the update commands of §9.6 included (with no newer `master` to
+update to, see §9.6). The host already ran another stack with the default project
+name, port and subnet, so this run used three changes: `-p pm-docs`, port `28543`
+instead of `8443`, and a compose override that moved the network to another subnet
+(§9.7). Outputs are quoted with the LAN address replaced by `<LAN-IP>`. The browser
+steps (opening the page, the certificate warning) were not run for this guide. Only
+`curl` and `openssl` were.
+
+### 9.1 Prerequisites
+
+| Tool | Version | Why |
+|---|---|---|
+| Docker Engine with the Compose v2 plugin (`docker compose`, not `docker-compose`) | verified with Engine 29.8.0 and Compose v5.5.1; no minimum is pinned | builds both images and runs the stack |
+| `openssl` | any 1.1 or 3.x | generates the two secrets |
+| `git` | any recent version | to clone |
+| A free host port | `8443` by default | the only published port (`PM_HTTPS_PORT`) |
+| A free subnet | `172.31.250.0/29` | the compose network has a **fixed** subnet: `TRUST_PROXY` must name the `web` container's address (ADR-012 §6). See §9.7 if it is taken. |
+
+You do **not** need Node.js, pnpm or the C/C++ toolchain on the host: the images
+build everything inside Docker. Other machines on the LAN need only a browser.
+If the host runs a firewall, allow inbound TCP on the port in `PM_HTTPS_PORT`.
+
+### 9.2 Create `.env`
+
+`docker compose` reads `.env` next to `compose.yaml`. The file is git-ignored and
+holds secrets: keep it readable by you only, and never commit it. From the
+repository root:
+
+```bash
+cp .env.example .env
+chmod 600 .env
+```
+
+Fill the Docker section at the end of the file. The secrets are empty on purpose:
+with an empty secret, the API refuses to start.
+
+| Variable | Required | Value |
+|---|---|---|
+| `PM_SITE_ADDRESS` | **yes** | The address users open: `https://<host LAN IP or name>:<port>`, for example `https://192.0.2.10:8443`. It must start with `https://`. Its port must equal `PM_HTTPS_PORT`. |
+| `PM_HTTPS_PORT` | no (default `8443`) | Host port published by `web`. Caddy listens on 443 inside the container. |
+| `PRELOGIN_FAKE_KEY` | **yes** | `openssl rand -base64 32`: standard padded base64 of exactly 32 bytes (44 characters). A hex key is refused (§3). |
+| `JWT_SECRET` | **yes** | `openssl rand -hex 32`. No format rule. |
+| `PM_TLS_CERT`, `PM_TLS_KEY` | no | Empty: Caddy's internal certificate authority (§9.5). Set both or neither. |
+
+The other API variables (`NODE_ENV`, `HOST`, `PORT`, `DATABASE_URL`, `TRUST_PROXY`)
+are set by `compose.yaml` itself. `AUTO_LOCK_TIMEOUT_MS` keeps its default unless you
+add it to `.env`.
+
+You can edit the file by hand, or write the generated values with `sed`. The secrets
+go straight into the file and are never printed:
+
+```bash
+sed -i "s#^PRELOGIN_FAKE_KEY=.*#PRELOGIN_FAKE_KEY=$(openssl rand -base64 32)#; s#^JWT_SECRET=.*#JWT_SECRET=$(openssl rand -hex 32)#" .env
+sed -i "s#^PM_SITE_ADDRESS=.*#PM_SITE_ADDRESS=https://$(hostname -I | awk '{print $1}'):8443#" .env
+```
+
+`hostname -I` exists on Linux only, and prints the host's addresses in no fixed
+order. Check that the first one is the LAN address that other machines use
+(`ip -4 addr`), or type the address yourself. To check the file without printing a
+secret:
+
+```bash
+grep -E '^PM_(SITE_ADDRESS|HTTPS_PORT)=' .env
+awk -F= '/^PRELOGIN_FAKE_KEY=/{print length(substr($0, index($0,"=")+1))}' .env   # expected: 44
+```
+
+**Verified:** `.env` mode `600`, `git check-ignore .env` matched, the key length is
+44, and `JWT_SECRET` is 64 characters long. Without `PM_SITE_ADDRESS`, every
+`docker compose` command stops before it starts anything:
+
+```text
+error while interpolating services.web.environment.PM_SITE_ADDRESS: required variable PM_SITE_ADDRESS is missing a value: set PM_SITE_ADDRESS in .env, for example https://192.0.2.10:8443
+```
+
+### 9.3 Start
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+The first run builds both images (the web build runs `vite build`, the API build
+compiles `better-sqlite3`). `web` waits until `api` is healthy, so `up` returns once
+both containers are started. `web` turns healthy a few seconds later. To see only
+the useful columns:
+
+```bash
+docker compose ps --format '{{.Service}} {{.Status}} {{.Ports}}'
+```
+
+Expected, once both are healthy (output of the verification run, which used port
+28543; with the default you see `8443`):
+
+```text
+api Up 46 seconds (healthy) 3000/tcp
+web Up 41 seconds (healthy) 80/tcp, 2019/tcp, 443/udp, 0.0.0.0:28543->443/tcp, [::]:28543->443/tcp
+```
+
+`api` lists `3000/tcp` with no `->`: the port is not published. The API log ends
+with these lines (`docker compose logs api`); `127.0.0.1` there is what the API
+prints, it listens on all interfaces of its container:
+
+```text
+[migrate] All migrations applied successfully.
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3000 (production)
+```
+
+The `web` log (`docker compose logs web`) names the site and the TLS mode:
+`[web] site host <LAN-IP>, TLS mode internal`.
+
+**Verified:** `up -d --build` exit 0, then `api` and `web` healthy. The two
+containers ran on images built from this clone. In the API container,
+`HostConfig.PortBindings` is empty (`{}`).
+
+### 9.4 Open it from the LAN
+
+Open `PM_SITE_ADDRESS` (for example `https://192.0.2.10:8443`) in a browser on any
+machine of the LAN, the host included. The first visit shows a certificate warning
+until the browser trusts Caddy's certificate authority (§9.5).
+
+To check from a shell, `-k` skips the certificate check (only for this test):
+
+```bash
+curl -k https://192.0.2.10:8443/health
+```
+
+Expected: `{"status":"ok","version":"0.1.0","timestamp":"..."}`.
+
+What else to expect:
+
+- **Use the address in `PM_SITE_ADDRESS`, not another name.** The certificate holds
+  only that address. With an IP address, `https://127.0.0.1:8443` also works on the
+  host (the browser warns about the name). `https://localhost:8443` fails in the TLS
+  handshake: `curl` exit code 35, because Caddy has no certificate for the name
+  `localhost`.
+- **Plain HTTP is never served.** `http://192.0.2.10:8443/` returns HTTP 400 with
+  `Client sent an HTTP request to an HTTPS server.`
+- **`/openapi.json` is not served to the LAN** (ADR-012 §1). The path falls back to
+  the web app page: HTTP 200 with `content-type: text/html`, not the API contract.
+- Pages carry the web app's `Content-Security-Policy`, `X-Content-Type-Options:
+  nosniff` and `Referrer-Policy: no-referrer` (ADR-012 §3).
+
+**Verified:** `/health` returned `{"status":"ok","version":"0.1.0",...}` through
+`-k`; `/` returned `<title>Password Manager</title>`; `/login` returned HTTP 200 with
+the three headers above; `/openapi.json` returned 200 `text/html`; plain HTTP
+returned 400 with that message; `https://localhost:<port>` gave curl exit 35 and
+`https://127.0.0.1:<port>` gave 200.
+
+### 9.5 The certificate: accept the warning, or install Caddy's root
+
+With `PM_TLS_CERT` and `PM_TLS_KEY` empty (the default), Caddy runs its own local
+certificate authority (`tls internal`, ADR-012 §2). The authority is created at the
+first start and stored on the volume `caddy_data`, so it survives restarts and
+`docker compose down`. Measured on this run:
+
+- the **root** certificate, `Caddy Local Authority - <year> ECC Root`, is valid for
+  about 10 years (3,600 days);
+- the **site** certificate is issued by `Caddy Local Authority - ECC Intermediate`
+  for the address in `PM_SITE_ADDRESS` only (here an `IP Address` entry in the
+  subject alternative name), and is valid for 12 hours. Caddy renews it by itself.
+  Clients that trust the root do not notice.
+
+Two ways to make a browser accept it:
+
+**Option A: accept the warning.** Open the address and accept the warning
+("Advanced", then "Proceed" or "Accept the risk"). Each browser profile on each
+machine asks once. The page is still a secure context, so the app works (ADR-012,
+fact 1: checked in Chromium on 2026-12-31, not re-run for this guide). This is the
+accepted choice for a LAN (ADR-012, Consequences).
+
+**Option B: install the root certificate.** No warning afterwards. Copy the root out
+of the running `web` container, then check its fingerprint on the host:
+
+```bash
+docker compose cp web:/data/caddy/pki/authorities/local/root.crt ./caddy-root.crt
+openssl x509 -in caddy-root.crt -noout -subject -enddate -fingerprint -sha256
+```
+
+Copy `caddy-root.crt` to each client machine, and compare the SHA-256 fingerprint
+there with the one printed on the host before you install it. A root certificate
+lets its holder issue a certificate for **any** site that the client will trust,
+so install only one that you copied yourself. The key that signs with it stays in
+the `caddy_data` volume, on the host. Then import it as a trusted authority:
+
+- Firefox has its own store: Settings, Privacy & Security, Certificates, View
+  Certificates, Authorities, Import, then tick "Trust this CA to identify websites".
+- Chrome, Chromium and Edge use the system store. On Debian and Ubuntu:
+  `sudo cp caddy-root.crt /usr/local/share/ca-certificates/caddy-root.crt && sudo update-ca-certificates`.
+  On Windows and macOS, import it into the trusted root authorities through the
+  system certificate manager.
+
+To test the trust without installing anything, point `curl` at the file:
+
+```bash
+curl --cacert caddy-root.crt https://192.0.2.10:8443/health
+```
+
+**Verified:** `docker compose cp` copied the root; `openssl` printed
+`subject=CN = Caddy Local Authority - 2026 ECC Root` and `notAfter=Nov  8 ... 2036 GMT`
+(3,600 days after its creation on 2026-12-31). The site certificate was valid from
+16:07:52 to 04:07:52 the next day (12 hours).
+Without `-k` and without `--cacert`, `curl` failed with exit code 60 (certificate
+not trusted); with `--cacert caddy-root.crt` it returned the health JSON. After
+`docker compose down` and `up -d`, the same `caddy-root.crt` was still accepted.
+**Not verified for this guide:** the browser import steps and
+`update-ca-certificates`. They are the standard procedures of those programs and
+were not run here.
+
+Points to keep in mind:
+
+- **No HSTS with the internal authority, on purpose** (ADR-012 §3). If `caddy_data`
+  is lost (for example after `docker compose down -v`), Caddy creates a new
+  authority at the next start. Browsers then show the warning again, and an
+  installed root must be replaced with the new one. With HSTS, that warning would
+  become an error that users cannot get past.
+- **Your own certificate instead.** Mount a certificate and key into the `web`
+  container read-only with a compose override, readable by uid 10001, and set
+  `PM_TLS_CERT` and `PM_TLS_KEY` to their paths inside the container. Caddy then
+  uses them and sends `Strict-Transport-Security: max-age=31536000`. Setting only
+  one of the two stops `web` at startup (see §9.8). This mode was not run for this
+  guide.
+
+### 9.6 Stop, restart, update
+
+```bash
+docker compose down            # stops and removes the containers; keeps the data
+docker compose up -d           # starts again on the same data and the same certificate authority
+```
+
+**`docker compose down -v` DELETES THE DATA.** It removes the volumes `pm_data` (the
+SQLite file: every account and every vault entry) and `caddy_data` (the certificate
+authority, see §9.5). There is no undo, and there is no documented backup procedure
+yet (Phase 3 hardening, ADR-012 §5).
+
+To update to a newer `master`, pull and rebuild. The data volume is kept, and the
+API runs the new migrations when it starts:
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+**Verified:** after `down`, `docker volume ls` still listed both volumes
+(`<project>_pm_data`, `<project>_caddy_data`); `up -d` (no build) brought both
+services back to healthy. The update commands were run in the same clone, with no
+newer `master` to update to: `git pull` printed `Already up to date.` (exit 0), then
+`up -d --build` exited 0 after 30 s. The rebuild produced new image IDs from the same
+commit, so both containers were recreated. They were healthy again on the same two
+volumes, and `/health` answered. A real update with new migrations was not run.
+
+### 9.7 A second stack on the same host
+
+`compose.yaml` fixes three things that two stacks on one host cannot share: the
+project name `password-manager`, the network subnet `172.31.250.0/29`, and the image
+tags `password-manager-api:local` and `password-manager-web:local`.
+
+- **Project name and port.** Use `docker compose -p <other-name>` on **every**
+  command of the second stack, and another `PM_HTTPS_PORT` in its own `.env`
+  (with the same port in its `PM_SITE_ADDRESS`). Without `-p`, the commands act on
+  the first stack: `down -v` would delete its data.
+- **Subnet.** The second network fails with
+  `invalid pool request: Pool overlaps with other one on this address space`. Move
+  it with a compose override file. `TRUST_PROXY` must follow the new `web` address:
+
+  ```yaml
+  # second-stack.override.yaml (example subnet: pick one that is free on your host)
+  services:
+    api:
+      environment:
+        TRUST_PROXY: 172.31.253.2
+      networks:
+        pm:
+          ipv4_address: 172.31.253.3
+    web:
+      networks:
+        pm:
+          ipv4_address: 172.31.253.2
+  networks:
+    pm:
+      ipam:
+        config: !override
+          - subnet: 172.31.253.0/29
+  ```
+
+  ```bash
+  docker compose -p pm-second -f compose.yaml -f second-stack.override.yaml up -d --build
+  ```
+
+- **Image tags.** A build in the second clone moves the shared `:local` tags to its
+  own images. Containers that already run keep their image. A later
+  `docker compose up -d` (without `--build`) in the first clone uses whatever image
+  the tag points to at that moment. Run the first stack with `--build`, or give
+  the second stack other image names in its override file.
+
+**Verified:** this is how the §9 run worked next to an existing stack (`-p pm-docs`,
+port 28543, the override above). Without the override,
+`docker network create --subnet 172.31.250.0/29` printed the `Pool overlaps` error.
+
+### 9.8 Troubleshooting (Docker)
+
+| Symptom | Cause / fix |
+|---|---|
+| `required variable PM_SITE_ADDRESS is missing a value` | No `.env` next to `compose.yaml`, or the variable is empty (§9.2). |
+| `docker compose up` fails with `dependency failed to start: container <project>-api-1 is unhealthy`; `web` is created but not started. `docker compose logs api` shows `[api] startup refused: JWT_SECRET must be set in production` or `[api] startup refused: PRELOGIN_FAKE_KEY must be set in production` | A secret is empty in `.env` (§9.2). `api` retries at most 5 times (`restart: on-failure:5`), then stops. Fill the secret, then `docker compose up -d`. |
+| `[api] startup refused: PRELOGIN_FAKE_KEY must be the standard base64 encoding of exactly 32 bytes` | The key is hex, base64url, unpadded or the wrong length. Generate it with `openssl rand -base64 32` (§3). |
+| `[web] startup refused: PM_SITE_ADDRESS must start with https:// (plain HTTP is never served)` | Fix the scheme in `PM_SITE_ADDRESS`. |
+| `[web] startup refused: set both PM_TLS_CERT and PM_TLS_KEY, or neither (Caddy's internal CA)` | Only one of the two is set (§9.5). |
+| `invalid pool request: Pool overlaps with other one on this address space` | Another network, often a second stack, uses `172.31.250.0/29` (§9.7). |
+| `Bind for 0.0.0.0:8443 failed: port is already allocated` | Another process holds the host port. Set another `PM_HTTPS_PORT`, and the same port in `PM_SITE_ADDRESS`. |
+| `curl: (60) SSL certificate problem` | The client does not trust Caddy's authority. Use `--cacert caddy-root.crt`, or install the root (§9.5). |
+| `curl: (35)` or a TLS handshake error | The name in the URL is not the one in `PM_SITE_ADDRESS` (for example `localhost`) (§9.4). |
+| `Client sent an HTTP request to an HTTPS server.` | The URL starts with `http://`. Use `https://` (§9.4). |
+| The browser warns again after the stack was recreated | `caddy_data` was deleted (`down -v`), so Caddy created a new authority. Accept the warning again, or install the new root (§9.5). |
+
+**Verified:** each `startup refused` message above was printed, with exit code 1,
+by the images built at `fd9ccb9`, run alone with `docker run` (the API image with
+`NODE_ENV=production`, the web image with the bad `PM_SITE_ADDRESS` or TLS
+variables). The `dependency failed to start` line and the state of `web` are quoted
+from the compose smoke evidence of `t_d91d323b`
+([`compose-smoke.local.txt`](../../tests/evidence/t_d91d323b/compose-smoke.local.txt),
+phase 2), not re-run for this guide. The `port is already allocated` row is
+Docker's standard message and was not reproduced.
+
+---
+
 ## Troubleshooting
 
 | Symptom | Cause / fix |
@@ -783,7 +1131,7 @@ a diagram that passes here can still look different on github.com.
 | `pnpm: command not found` or the wrong pnpm version | Run `corepack enable` (§1). On a system-wide Node without root, use a rootless route from §1: `corepack enable --install-directory ~/.local/bin`, or `npm install -g --prefix ~/.local pnpm@9.12.0` (with `~/.local/bin` on your `PATH`), or `npx pnpm@9.12.0`. |
 | `corepack enable` fails with `EACCES: permission denied, symlink ... -> '/usr/bin/pnpm'`, or `npm install -g pnpm@9.12.0` fails with `EACCES: permission denied, mkdir '/usr/lib/node_modules/pnpm'` | Node is installed system-wide and both commands write into root-owned directories. Do not use `sudo`. Use a rootless route from §1, or install Node with nvm. |
 | `pnpm install` fails in `better-sqlite3`: `prebuild-install warn install No prebuilt binaries found (target=22.x ...)`, then a node-gyp error (for example `make: g++: No such file or directory`, `gyp ERR! build error`, `ELIFECYCLE Command failed with exit code 1`) | better-sqlite3 9.6.0 has no Node 22 prebuild, so pnpm compiles it, and the C/C++ toolchain is missing. Install it (Debian/Ubuntu: `sudo apt install build-essential python3`), then run `pnpm install` again (§1). The `No prebuilt binaries found` line alone is expected: it is followed by a successful build when the toolchain is present. |
-| Unlock fails with HTTP 500 when `NODE_ENV=production` | `JWT_SECRET` is not set (§3). |
+| API exits at startup with `[api] startup refused: JWT_SECRET must be set in production` | `NODE_ENV=production` and `JWT_SECRET` is not set or empty. Set it to the output of `openssl rand -hex 32`, from your env or secret store (§3). |
 | API exits at startup with `[api] startup refused: PRELOGIN_FAKE_KEY must be set in production` | `NODE_ENV=production` and `PRELOGIN_FAKE_KEY` is not set. Set it to the output of `openssl rand -base64 32`, from your env or secret store (§3). |
 | API exits at startup with `PRELOGIN_FAKE_KEY must be the standard base64 encoding of exactly 32 bytes` | The value is malformed: wrong length, hex, base64url, missing `=` padding or extra whitespace. This check applies in every environment. Generate a new value with `openssl rand -base64 32` (§3). |
 | Browser unlock fails under `pnpm dev`: POST `/auth/unlock` (or any `/api/v1/*` request) returns HTTP 502 `text/plain`, and the Vite log shows `[vite] http proxy error: /auth/unlock` | The request is not reaching the API through the dev proxy. Check that the API is running, and that the proxy target matches it: `HOST`/`PORT` in the shell that runs `pnpm dev`, or `API_PROXY_TARGET` (§7.3). |
@@ -799,8 +1147,11 @@ a diagram that passes here can still look different on github.com.
 These items are **not implemented** on `master`. This guide will be updated when
 the owning tasks land:
 
-- **PostgreSQL via Docker Compose** (`docker compose up -d db`, service healthcheck,
-  `docker compose logs db`). The production database target, Phase 3.
+- **PostgreSQL via Docker Compose** (a `db` service in `compose.yaml`, with its
+  healthcheck). The production database target, Phase 3. The app itself already
+  runs with Docker, on SQLite (§9).
+- **Backup and restore of the Docker data volume** (`pm_data`). Phase 3 hardening
+  (ADR-012 §5).
 - **Dev seed command** (`pnpm db:seed` or similar) to load synthetic demo data into
   `dev.db`.
 - **Swagger UI** page for the API. Only `/openapi.json` is served today.
