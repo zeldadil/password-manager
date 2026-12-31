@@ -8,6 +8,8 @@ export interface SidebarProps {
   tags?: readonly TagNode[]
   activeTagId?: string | null
   onMoveFolder?: (sourceId: string, newParentId: string | null) => void
+  /** Called when the user confirms the "Move…" dialog; a rejection is shown in the dialog. */
+  onMoveFolderConfirm?: (folderId: string, newParentId: string | null) => Promise<unknown> | void
   onFilterTag?: (tagId: string | null) => void
   /** Called when user submits a new subfolder name — parentId is the target parent (null = root). */
   onAddSubfolder?: (parentId: string | null, name: string) => void
@@ -24,6 +26,7 @@ export default function Sidebar({
   tags = [],
   activeTagId,
   onMoveFolder,
+  onMoveFolderConfirm,
   onFilterTag,
   onAddSubfolder,
   onRenameFolderConfirm,
@@ -41,6 +44,7 @@ export default function Sidebar({
         <FolderTree
           folders={folders}
           onMove={onMoveFolder}
+          onMoveConfirm={onMoveFolderConfirm}
           onAddSubfolder={onAddSubfolder}
           onRenameConfirm={onRenameFolderConfirm}
           onDelete={onDeleteFolder}

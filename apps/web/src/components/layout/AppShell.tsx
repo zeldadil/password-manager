@@ -16,6 +16,7 @@ type FolderHandlers = Pick<
   | 'onAddSubfolder'
   | 'onRenameFolderConfirm'
   | 'onMoveFolder'
+  | 'onMoveFolderConfirm'
   | 'onDeleteFolder'
   | 'folderError'
   | 'activeTagId'

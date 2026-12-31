@@ -1,4 +1,4 @@
-import { render, screen, within, fireEvent } from '@testing-library/react'
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import FolderTree from './FolderTree'
 import type { FolderNode } from './types'
@@ -396,7 +396,7 @@ describe('FolderTree — context menu', () => {
     expect(onDelete).toHaveBeenCalled()
   })
 
-  it('calls onMove when Move… is clicked', () => {
+  it('Move… opens the destination dialog instead of moving at once (t_76129850)', async () => {
     renderWithContext()
     fireEvent.click(screen.getByRole('button', { name: /expand work/i }))
 
@@ -404,7 +404,12 @@ describe('FolderTree — context menu', () => {
     fireEvent.contextMenu(workRow)
 
     fireEvent.click(screen.getByRole('menuitem', { name: 'Move…' }))
-    expect(onMove).toHaveBeenCalled()
+    expect(onMove).not.toHaveBeenCalled()
+    const dialog = screen.getByRole('dialog', { name: 'Move folder “Work”' })
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Personal' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Move' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(onMove).toHaveBeenCalledWith('root1', 'root2')
   })
 })
 

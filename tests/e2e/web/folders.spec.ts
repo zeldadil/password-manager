@@ -19,6 +19,8 @@
 import type { Page } from '@playwright/test';
 import { test, expect, type Ui } from './support/fixtures';
 import { syntheticLogin, syntheticName } from './support/synthetic';
+import type * as SeedApi from './support/api';
+import type { SeedSession } from './support/api';
 
 /** The Folders screen's list (not the sidebar tree). */
 const folderList = (page: Page) => page.getByRole('main').getByRole('list', { name: 'Your folders' });
@@ -156,4 +158,127 @@ test('the vault list shows the folder of a moved resource', async ({ page, ui, s
   await page.goto('/login');
   await ui.signIn(page, owner.account);
   await expect(ui.vaultRow(page, resource.name).locator('td[data-th="Folder"]')).toHaveText(folder.name);
+});
+
+/*
+ * "Move…" a folder (t_76129850, decision t_60cc8404): a destination dialog —
+ * not a drag — reachable from the sidebar folder menu and the Folders screen,
+ * operable with the keyboard alone and with single clicks (WCAG 2.1.1, 2.5.7).
+ * The folder itself and its descendants are never offered as a destination.
+ *
+ * Tree used by both tests (sibling order in the dialog is by name, hence the
+ * a-/b- prefixes):
+ *   a-parent ── child ── grandchild
+ *   b-other
+ */
+async function seedMoveTree(seed: typeof SeedApi, owner: SeedSession) {
+  const parent = await seed.createFolder(owner, { name: syntheticName('a-parent') });
+  const child = await seed.createFolder(owner, { name: syntheticName('child'), parentId: parent.id });
+  const grandchild = await seed.createFolder(owner, { name: syntheticName('grandchild'), parentId: child.id });
+  const other = await seed.createFolder(owner, { name: syntheticName('b-other') });
+  return { parent, child, grandchild, other };
+}
+
+async function parentOf(seed: typeof SeedApi, owner: SeedSession, id: string): Promise<string | null> {
+  return (await seed.listFolders(owner)).find((f) => f.id === id)?.parentId ?? null;
+}
+
+test('Move… from the sidebar, keyboard only: descendants excluded, arrows + Enter, focus back on the folder', async ({ page, ui, seed }) => {
+  test.setTimeout(120_000);
+  const owner = await seed.seedAccount();
+  const { parent, child, grandchild, other } = await seedMoveTree(seed, owner);
+
+  await page.goto('/login');
+  await ui.signIn(page, owner.account);
+  const tree = sidebarTree(page);
+  const parentItem = tree.getByRole('treeitem', { name: parent.name, exact: true });
+  await expect(parentItem).toBeVisible();
+
+  await test.step('Shift+F10 on the folder, then Move… with the arrows and Enter', async () => {
+    await parentItem.focus();
+    await page.keyboard.press('Shift+F10');
+    const menu = page.getByRole('menu', { name: `Actions for ${parent.name}` });
+    await expect(menu).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(menu.getByRole('menuitem', { name: 'Move…' })).toBeFocused();
+    await page.keyboard.press('Enter');
+  });
+
+  const dialog = page.getByRole('dialog', { name: `Move folder “${parent.name}”` });
+  await test.step('the dialog offers the vault root (current) and the other branch only', async () => {
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute('aria-modal', 'true');
+    const radios = dialog.getByRole('radio');
+    await expect(radios).toHaveCount(2);
+    await expect(dialog.getByRole('radio', { name: 'Vault root (current location)' })).toBeChecked();
+    await expect(dialog.getByRole('radio', { name: 'Vault root (current location)' })).toBeFocused();
+    await expect(dialog.getByRole('radio', { name: other.name, exact: true })).toBeVisible();
+    for (const excluded of [parent.name, child.name, grandchild.name]) {
+      await expect(dialog.getByText(excluded, { exact: true })).toHaveCount(0);
+    }
+    await expect(dialog.getByRole('button', { name: 'Move', exact: true })).toBeDisabled();
+  });
+
+  await test.step('negative control: Escape cancels, nothing moves, focus returns to the folder', async () => {
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(parentItem).toBeFocused();
+    expect(await parentOf(seed, owner, parent.id)).toBeNull();
+  });
+
+  await test.step('ArrowDown chooses the other folder, Enter moves; the API and the tree follow', async () => {
+    await page.keyboard.press('Shift+F10');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect(dialog.getByRole('radio', { name: other.name, exact: true })).toBeChecked();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect.poll(() => parentOf(seed, owner, parent.id)).toBe(other.id);
+    const moved = tree.getByRole('treeitem', { name: parent.name, exact: true });
+    await expect(moved).toHaveAttribute('aria-level', '2');
+    await expect(tree.getByRole('treeitem', { name: other.name, exact: true })).toHaveAttribute('aria-expanded', 'true');
+    await expect(moved).toBeFocused();
+  });
+});
+
+test('Move… on the Folders screen with single clicks: the folder lands under the chosen parent', async ({ page, ui, seed }) => {
+  test.setTimeout(120_000);
+  const owner = await seed.seedAccount();
+  const { parent, child, grandchild, other } = await seedMoveTree(seed, owner);
+
+  await page.goto('/login');
+  await ui.signIn(page, owner.account);
+  await ui.openFromNav(page, 'Folders');
+  await expect(folderList(page).getByText(`${parent.name} / ${child.name} / ${grandchild.name}`, { exact: true })).toBeVisible();
+
+  await test.step('the parent cannot be moved under its own child or grandchild', async () => {
+    await folderList(page).getByRole('button', { name: `Move folder ${parent.name}`, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: `Move folder “${parent.name}”` });
+    await expect(dialog.getByRole('radio')).toHaveCount(2);
+    await expect(dialog.getByText(child.name, { exact: true })).toHaveCount(0);
+    await expect(dialog.getByText(grandchild.name, { exact: true })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(folderList(page).getByRole('button', { name: `Move folder ${parent.name}`, exact: true })).toBeFocused();
+  });
+
+  await test.step('one click on the destination, one click on Move (no drag)', async () => {
+    await folderList(page).getByRole('button', { name: `Move folder ${grandchild.name}`, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: `Move folder “${grandchild.name}”` });
+    await expect(dialog.getByRole('radio', { name: `${parent.name} / ${child.name} (current location)`, exact: true })).toBeChecked();
+    await dialog.getByText(other.name, { exact: true }).click();
+    await expect(dialog.getByRole('radio', { name: other.name, exact: true })).toBeChecked();
+    await dialog.getByRole('button', { name: 'Move', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+  });
+
+  await test.step('the server, the list and the sidebar show the new place', async () => {
+    await expect.poll(() => parentOf(seed, owner, grandchild.id)).toBe(other.id);
+    await expect(folderList(page).getByText(`${other.name} / ${grandchild.name}`, { exact: true })).toBeVisible();
+  });
 });
