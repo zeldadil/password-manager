@@ -40,7 +40,8 @@ docker compose exec -T api sh -c 'ls -l /data/pm.db | cut -d" " -f1,3,4,5'
 docker compose logs --no-color api | grep -E '^\S+\s+\| \[' | tail -n 4
 echo "== runtime hardening"
 docker inspect password-manager-api-1 --format 'api user={{.Config.User}} readonly={{.HostConfig.ReadonlyRootfs}} capdrop={{.HostConfig.CapDrop}} ports={{json .HostConfig.PortBindings}}'
-docker inspect password-manager-web-1 --format 'web readonly={{.HostConfig.ReadonlyRootfs}} capadd={{.HostConfig.CapAdd}} ports={{json .HostConfig.PortBindings}}'
+docker inspect password-manager-web-1 --format 'web user={{.Config.User}} readonly={{.HostConfig.ReadonlyRootfs}} capdrop={{.HostConfig.CapDrop}} capadd={{.HostConfig.CapAdd}} ports={{json .HostConfig.PortBindings}}'
+docker compose exec -T web sh -c 'echo "web process uid: $(id -u)"; ps -o user,comm | grep caddy'
 echo "== image layers: no secret, no .env"
 for img in password-manager-api:local password-manager-web:local; do
 	n=$(docker history --no-trunc "$img" | grep -ciE 'JWT_SECRET=|PRELOGIN_FAKE_KEY=' || true)

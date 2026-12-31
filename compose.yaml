@@ -64,8 +64,6 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
-    cap_add:
-      - NET_BIND_SERVICE
     environment:
       PM_SITE_ADDRESS: ${PM_SITE_ADDRESS:?set PM_SITE_ADDRESS in .env, for example https://192.0.2.10:8443}
       # Optional operator certificate (paths inside the container, mount them

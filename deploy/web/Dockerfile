@@ -51,6 +51,19 @@ COPY --chmod=0755 deploy/web/docker-entrypoint.sh /usr/local/bin/pm-web-entrypoi
 COPY --chmod=0755 deploy/web/healthcheck.sh /usr/local/bin/pm-web-healthcheck
 COPY --from=build /app/apps/web/dist /srv
 
+# Non-root (uid/gid 10001). Binding 443 needs no capability: Docker sets
+# net.ipv4.ip_unprivileged_port_start=0 in the container's network namespace.
+# /data (caddy_data volume: CA + certificates) and /config are owned by it, so
+# a fresh named volume inherits that ownership. Everything else stays root's.
+RUN addgroup -S -g 10001 pm \
+ && adduser -S -D -H -u 10001 -G pm -s /sbin/nologin pm \
+ && chown -R 10001:10001 /data /config \
+ && cp /usr/bin/caddy /usr/bin/caddy.nocap && mv /usr/bin/caddy.nocap /usr/bin/caddy \
+ && caddy version
+# (The copy drops the file capability cap_net_bind_service the base image sets
+# on the binary: it is not needed, and with `cap_drop: ALL` the kernel would
+# refuse to exec a binary whose file capabilities it cannot grant.)
+
 # Fail the build if the configuration does not parse (synthetic site values).
 # `adapt`, not `validate`: validate provisions the TLS app, which would create
 # a local CA private key under /data inside an image layer.
@@ -59,6 +72,7 @@ RUN PM_SITE_HOST=192.0.2.10 PM_TLS_MODE=internal \
  && test -z "$(find /data /config -type f)"
 
 EXPOSE 443
+USER 10001:10001
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 \
   CMD ["/usr/local/bin/pm-web-healthcheck"]
 

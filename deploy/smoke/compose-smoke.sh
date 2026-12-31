@@ -106,6 +106,10 @@ printf '%s\n' "$h" | grep -qiE '^(via|server):' && fail "GET /health leaks Via/S
 api_id=$(compose ps -q api)
 bindings=$(docker inspect "$api_id" --format '{{json .HostConfig.PortBindings}}')
 if [ "$bindings" = "{}" ] || [ "$bindings" = "null" ]; then pass "api has no published port (${bindings})"; else fail "api publishes ${bindings}"; fi
+for svc in api web; do
+	u=$(docker inspect "$(compose ps -q "$svc")" --format '{{.Config.User}}')
+	[ "$u" = "10001:10001" ] && pass "${svc} runs as non-root ${u}" || fail "${svc} user '${u}'"
+done
 if curl -s -m 3 "http://${IP}:3000/health" 2>/dev/null | grep -q '"version":'; then
 	fail "http://${IP}:3000/health answers like the API"
 else
