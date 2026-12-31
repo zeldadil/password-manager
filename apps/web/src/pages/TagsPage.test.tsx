@@ -281,6 +281,11 @@ describe('TagsPage', () => {
     await user.click(screen.getByRole('button', { name: /create tag/i }))
 
     expect(await screen.findByText(/tag name is required/i)).toBeTruthy()
+    // Field primitive (t_66e49b6d): the error is the name field's description
+    // and the field is flagged invalid.
+    const nameInput = screen.getByLabelText(/name/i)
+    expect(nameInput).toHaveAccessibleDescription('Tag name is required')
+    expect(nameInput).toHaveAttribute('aria-invalid', 'true')
   })
 
   it('shows a form error on API failure', async () => {
@@ -298,6 +303,11 @@ describe('TagsPage', () => {
     await user.click(screen.getByRole('button', { name: /create tag/i }))
 
     expect(await screen.findByText(/request failed with status 400/i)).toBeTruthy()
+    // The server's message describes the name field; the typed name itself is
+    // not flagged invalid, since the server did not say which part failed.
+    const nameInput = screen.getByLabelText(/name/i)
+    expect(nameInput).toHaveAccessibleDescription(/request failed with status 400/i)
+    expect(nameInput).not.toHaveAttribute('aria-invalid')
   })
 
   it('deletes a tag on confirm', async () => {

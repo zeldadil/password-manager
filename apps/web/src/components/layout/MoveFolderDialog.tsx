@@ -182,30 +182,37 @@ export default function MoveFolderDialog({
       tabIndex={-1}
       onKeyDown={handleTrapKeyDown}
     >
-      <div className="folder-name-dialog move-folder-dialog" role="document" ref={contentRef}>
+      <div
+        className="card card--overlay folder-name-dialog move-folder-dialog"
+        role="document"
+        ref={contentRef}
+      >
         <h2 id={`${uid}-title`} className="folder-name-dialog__title">
           Move folder “{folder.name}”
         </h2>
         <form onSubmit={(e) => void handleSubmit(e)} noValidate>
-          <fieldset className="move-folder-dialog__fieldset">
-            <legend className="folder-name-dialog__label">Destination</legend>
+          <fieldset
+            className="field move-folder-dialog__fieldset"
+            aria-describedby={error ? `${uid}-error` : undefined}
+          >
+            <legend className="field__label">Destination</legend>
             <ul className="move-folder-dialog__options" role="list">
               {option(0, ROOT_VALUE, 'Vault root', 0, '')}
               {targets.map((t, i) => option(i + 1, t.id, t.name, t.depth + 1, t.parentPath))}
             </ul>
           </fieldset>
           {error ? (
-            <p className="move-folder-dialog__error" role="alert">
+            <p id={`${uid}-error`} className="field__error move-folder-dialog__error" role="alert">
               {error}
             </p>
           ) : null}
           <div className="folder-name-dialog__actions">
-            <button type="button" className="folder-name-dialog__cancel" onClick={onClose}>
+            <button type="button" className="btn btn--ghost" onClick={onClose}>
               Cancel
             </button>
             <button
               type="submit"
-              className="folder-name-dialog__confirm"
+              className="btn btn--primary"
               disabled={pending || selected === current}
             >
               {pending ? 'Moving…' : 'Move'}

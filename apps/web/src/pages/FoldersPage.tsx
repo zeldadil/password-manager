@@ -129,13 +129,15 @@ export default function FoldersPage() {
         <h2 id={`${uid}-create`} className="folders-page__title">
           Create folder
         </h2>
-        <form className="folders-page__create" onSubmit={handleCreate} noValidate>
-          <div className="folders-page__field">
-            <label htmlFor={`${uid}-name`}>Folder name</label>
+        <form className="card folders-page__create" onSubmit={handleCreate} noValidate>
+          <div className="field folders-page__field">
+            <label className="field__label" htmlFor={`${uid}-name`}>
+              Folder name
+            </label>
             <input
               id={`${uid}-name`}
               type="text"
-              className="folders-page__input"
+              className="input"
               value={name}
               maxLength={255}
               autoComplete="off"
@@ -144,16 +146,18 @@ export default function FoldersPage() {
               onChange={(e) => setName(e.target.value)}
             />
             {nameError ? (
-              <p id={`${uid}-name-error`} className="folders-page__field-error">
+              <p id={`${uid}-name-error`} className="field__error folders-page__field-error">
                 {nameError}
               </p>
             ) : null}
           </div>
-          <div className="folders-page__field">
-            <label htmlFor={`${uid}-parent`}>Parent folder</label>
+          <div className="field folders-page__field">
+            <label className="field__label" htmlFor={`${uid}-parent`}>
+              Parent folder
+            </label>
             <select
               id={`${uid}-parent`}
-              className="folders-page__input"
+              className="input"
               value={parentId}
               onChange={(e) => setParentId(e.target.value)}
             >
@@ -171,11 +175,7 @@ export default function FoldersPage() {
             </p>
           ) : null}
           <div>
-            <button
-              type="submit"
-              className="folders-page__button folders-page__button--primary"
-              disabled={create.isPending}
-            >
+            <button type="submit" className="btn btn--primary" disabled={create.isPending}>
               {create.isPending ? 'Creating…' : 'Create folder'}
             </button>
           </div>
@@ -196,7 +196,7 @@ export default function FoldersPage() {
             <p>{FOLDER_MESSAGES.loadFailed}</p>
             <button
               type="button"
-              className="folders-page__button"
+              className="btn btn--sm"
               onClick={() => {
                 folders.refetch().catch(() => {})
               }}
@@ -214,7 +214,7 @@ export default function FoldersPage() {
           <p className="folders-page__muted">{FOLDER_MESSAGES.empty}</p>
         ) : null}
         {folders.isSuccess && paths.length > 0 ? (
-          <ul className="folders-page__list" aria-label="Your folders">
+          <ul className="card folders-page__list" aria-label="Your folders">
             {paths.map((p) => {
               const folderName = names.get(p.id) ?? ''
               return (
@@ -227,7 +227,7 @@ export default function FoldersPage() {
                       <input
                         id={`${uid}-rename`}
                         type="text"
-                        className="folders-page__input"
+                        className="input folders-page__rename-input"
                         value={renaming.value}
                         maxLength={255}
                         autoComplete="off"
@@ -244,14 +244,14 @@ export default function FoldersPage() {
                       />
                       <button
                         type="submit"
-                        className="folders-page__button folders-page__button--primary"
+                        className="btn btn--primary btn--sm"
                         disabled={rename.isPending}
                       >
                         Save name
                       </button>
                       <button
                         type="button"
-                        className="folders-page__button"
+                        className="btn btn--ghost btn--sm"
                         onClick={() => setRenaming(null)}
                       >
                         Cancel
@@ -259,7 +259,7 @@ export default function FoldersPage() {
                       {renaming.error ? (
                         <p
                           id={`${uid}-rename-error`}
-                          className="folders-page__field-error"
+                          className="field__error folders-page__field-error"
                           role="alert"
                         >
                           {renaming.error}
@@ -272,7 +272,7 @@ export default function FoldersPage() {
                       <span className="folders-page__actions">
                         <button
                           type="button"
-                          className="folders-page__button"
+                          className="btn btn--sm"
                           aria-label={`Rename folder ${folderName}`}
                           onClick={() =>
                             setRenaming({
@@ -287,7 +287,7 @@ export default function FoldersPage() {
                         </button>
                         <button
                           type="button"
-                          className="folders-page__button"
+                          className="btn btn--sm"
                           aria-label={`Move folder ${folderName}`}
                           onClick={() => {
                             const node = nodes.find((n) => n.id === p.id)
@@ -298,7 +298,7 @@ export default function FoldersPage() {
                         </button>
                         <button
                           type="button"
-                          className="folders-page__button folders-page__button--danger"
+                          className="btn btn--danger btn--sm"
                           aria-label={`Delete folder ${folderName}`}
                           disabled={remove.isPending && remove.variables === p.id}
                           onClick={() => {

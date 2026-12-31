@@ -227,29 +227,31 @@ export default function VaultPage() {
   const isSearching = trimmedSearch.length > 0
 
   const searchBar = (
-    <div className="vault-search">
-      <label htmlFor="vault-search-input" className="vault-search-label">
+    <div className="field vault-search">
+      <label htmlFor="vault-search-input" className="field__label">
         Search
       </label>
-      <input
-        id="vault-search-input"
-        ref={searchInputRef}
-        type="search"
-        className="vault-search-input"
-        placeholder="Search by name, username, or URI"
-        value={searchInput}
-        onChange={(e) => setSearchInput(e.target.value)}
-      />
-      {searchInput ? (
-        <button
-          type="button"
-          className="vault-search-clear"
-          onClick={handleClearSearch}
-          aria-label="Clear search"
-        >
-          Clear
-        </button>
-      ) : null}
+      <div className="field__row">
+        <input
+          id="vault-search-input"
+          ref={searchInputRef}
+          type="search"
+          className="input vault-search-input"
+          placeholder="Search by name, username, or URI"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+        />
+        {searchInput ? (
+          <button
+            type="button"
+            className="btn btn--ghost vault-search-clear"
+            onClick={handleClearSearch}
+            aria-label="Clear search"
+          >
+            Clear
+          </button>
+        ) : null}
+      </div>
     </div>
   )
 
@@ -261,7 +263,11 @@ export default function VaultPage() {
         <span className="vault-tag-filter-label">
           Tag: <span className="vault-tag-filter-name">{activeTagName}</span>
         </span>
-        <button type="button" className="vault-tag-filter-clear" onClick={handleClearTag}>
+        <button
+          type="button"
+          className="btn btn--sm vault-tag-filter-clear"
+          onClick={handleClearTag}
+        >
           Clear tag filter
         </button>
       </div>
@@ -294,7 +300,7 @@ export default function VaultPage() {
         <SaveNotices />
         <div className="vault-error" role="alert" aria-live="assertive">
           <p>Failed to load resources.</p>
-          <button type="button" className="vault-error-refresh" onClick={handleRefresh}>
+          <button type="button" className="btn vault-error-refresh" onClick={handleRefresh}>
             Retry
           </button>
         </div>

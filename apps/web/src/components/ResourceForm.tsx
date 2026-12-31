@@ -364,7 +364,7 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
         <p>{FORM_MESSAGES.loadFailed}</p>
         <button
           type="button"
-          className="resource-form__button"
+          className="btn"
           onClick={() => {
             resource.refetch().catch(() => {})
           }}
@@ -390,6 +390,8 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
     description: `${uid}-description`,
     type: `${uid}-type`,
     folder: `${uid}-folder`,
+    foldersError: `${uid}-folders-error`,
+    tagsError: `${uid}-tags-error`,
     password: `${uid}-password`,
     passwordError: `${uid}-password-error`,
     passwordHint: `${uid}-password-hint`,
@@ -407,13 +409,14 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
         </p>
       ) : null}
 
-      <div className="resource-form__field">
-        <label htmlFor={ids.name}>
+      <div className="field">
+        <label className="field__label" htmlFor={ids.name}>
           Name <span aria-hidden="true">*</span>
         </label>
         <input
           ref={nameRef}
           id={ids.name}
+          className="input"
           type="text"
           required
           autoComplete="off"
@@ -426,16 +429,19 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
           aria-describedby={nameError ? ids.nameError : undefined}
         />
         {nameError ? (
-          <p id={ids.nameError} className="resource-form__error">
+          <p id={ids.nameError} className="field__error">
             {FORM_MESSAGES.nameRequired}
           </p>
         ) : null}
       </div>
 
-      <div className="resource-form__field">
-        <label htmlFor={ids.username}>Username</label>
+      <div className="field">
+        <label className="field__label" htmlFor={ids.username}>
+          Username
+        </label>
         <input
           id={ids.username}
+          className="input"
           type="text"
           autoComplete="off"
           spellCheck={false}
@@ -444,10 +450,13 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
         />
       </div>
 
-      <div className="resource-form__field">
-        <label htmlFor={ids.uri}>URI</label>
+      <div className="field">
+        <label className="field__label" htmlFor={ids.uri}>
+          URI
+        </label>
         <input
           id={ids.uri}
+          className="input"
           type="text"
           inputMode="url"
           autoComplete="off"
@@ -457,8 +466,8 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
         />
       </div>
 
-      <div className="resource-form__field">
-        <label htmlFor={ids.password}>
+      <div className="field">
+        <label className="field__label" htmlFor={ids.password}>
           {isCreate ? (
             <>
               Password <span aria-hidden="true">*</span>
@@ -467,11 +476,11 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
             'New password'
           )}
         </label>
-        <div className="resource-form__password">
+        <div className="resource-form__password field__row">
           <input
             ref={passwordRef}
             id={ids.password}
-            className="resource-form__secret"
+            className="input input--mono resource-form__secret"
             type={showPassword ? 'text' : 'password'}
             autoComplete="new-password"
             autoCorrect="off"
@@ -492,7 +501,7 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
           />
           <button
             type="button"
-            className="resource-form__button"
+            className="btn"
             onClick={() => setShowPassword((s) => !s)}
             disabled={noKey}
           >
@@ -500,7 +509,7 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
           </button>
           <button
             type="button"
-            className="resource-form__button"
+            className="btn"
             aria-expanded={generatorOpen}
             aria-controls={ids.generator}
             onClick={() => setGeneratorOpen((o) => !o)}
@@ -510,12 +519,12 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
           </button>
         </div>
         {passwordError ? (
-          <p id={ids.passwordError} className="resource-form__error">
+          <p id={ids.passwordError} className="field__error">
             {FORM_MESSAGES.passwordRequired}
           </p>
         ) : null}
         {isCreate ? null : (
-          <p id={ids.passwordHint} className="resource-form__hint">
+          <p id={ids.passwordHint} className="field__hint">
             {FORM_MESSAGES.keepPassword}
           </p>
         )}
@@ -524,20 +533,26 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
         </div>
       </div>
 
-      <div className="resource-form__field">
-        <label htmlFor={ids.description}>Description</label>
+      <div className="field">
+        <label className="field__label" htmlFor={ids.description}>
+          Description
+        </label>
         <textarea
           id={ids.description}
+          className="input"
           rows={4}
           value={values.description}
           onChange={(e) => update('description', e.target.value)}
         />
       </div>
 
-      <div className="resource-form__field">
-        <label htmlFor={ids.type}>Resource type</label>
+      <div className="field">
+        <label className="field__label" htmlFor={ids.type}>
+          Resource type
+        </label>
         <select
           id={ids.type}
+          className="input"
           value={values.type}
           onChange={(e) => {
             if (isResourceType(e.target.value)) update('type', e.target.value)
@@ -551,12 +566,16 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
         </select>
       </div>
 
-      <div className="resource-form__field">
-        <label htmlFor={ids.folder}>Folder</label>
+      <div className="field">
+        <label className="field__label" htmlFor={ids.folder}>
+          Folder
+        </label>
         <select
           id={ids.folder}
+          className="input"
           value={values.folderId ?? ''}
           onChange={(e) => update('folderId', e.target.value === '' ? null : e.target.value)}
+          aria-describedby={folders.error ? ids.foldersError : undefined}
         >
           <option value="">No folder</option>
           {options.map((o) => (
@@ -568,42 +587,53 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
             <option value={values.folderId ?? ''}>Unknown folder</option>
           ) : null}
         </select>
-        {folders.isLoading ? <p className="resource-form__hint">Loading folders…</p> : null}
+        {folders.isLoading ? <p className="field__hint">Loading folders…</p> : null}
         {folders.error ? (
-          <p className="resource-form__error">
-            {FORM_MESSAGES.foldersFailed}{' '}
-            <button
-              type="button"
-              className="resource-form__button"
-              onClick={() => {
-                folders.refetch().catch(() => {})
-              }}
-            >
-              Retry loading folders
-            </button>
-          </p>
+          <>
+            <p id={ids.foldersError} className="field__error">
+              {FORM_MESSAGES.foldersFailed}
+            </p>
+            <div>
+              <button
+                type="button"
+                className="btn btn--sm"
+                onClick={() => {
+                  folders.refetch().catch(() => {})
+                }}
+              >
+                Retry loading folders
+              </button>
+            </div>
+          </>
         ) : null}
       </div>
 
-      <fieldset className="resource-form__tags">
-        <legend>Tags</legend>
-        {tags.isLoading ? <p className="resource-form__hint">Loading tags…</p> : null}
+      <fieldset
+        className="field resource-form__tags"
+        aria-describedby={tags.error ? ids.tagsError : undefined}
+      >
+        <legend className="field__label">Tags</legend>
+        {tags.isLoading ? <p className="field__hint">Loading tags…</p> : null}
         {tags.error ? (
-          <p className="resource-form__error">
-            {FORM_MESSAGES.tagsFailed}{' '}
-            <button
-              type="button"
-              className="resource-form__button"
-              onClick={() => {
-                tags.refetch().catch(() => {})
-              }}
-            >
-              Retry loading tags
-            </button>
-          </p>
+          <>
+            <p id={ids.tagsError} className="field__error">
+              {FORM_MESSAGES.tagsFailed}
+            </p>
+            <div>
+              <button
+                type="button"
+                className="btn btn--sm"
+                onClick={() => {
+                  tags.refetch().catch(() => {})
+                }}
+              >
+                Retry loading tags
+              </button>
+            </div>
+          </>
         ) : null}
         {tags.isSuccess && sortedTags.length === 0 ? (
-          <p className="resource-form__hint">{FORM_MESSAGES.noTags}</p>
+          <p className="field__hint">{FORM_MESSAGES.noTags}</p>
         ) : null}
         {sortedTags.length > 0 ? (
           <ul className="resource-form__tag-list">
@@ -613,7 +643,7 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
                     `label[for="null"]` against labels that have no `for`, so
                     axe saw every tag label as a second label of every
                     checkbox (t_a79d6edc). Browsers are unaffected either way. */}
-                <label className="resource-form__tag" htmlFor={`${uid}-tag-${tag.id}`}>
+                <label className="check resource-form__tag" htmlFor={`${uid}-tag-${tag.id}`}>
                   <input
                     id={`${uid}-tag-${tag.id}`}
                     type="checkbox"
@@ -629,12 +659,12 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
       </fieldset>
 
       {formError ? (
-        <p className="resource-form__error resource-form__form-error" role="alert">
+        <p className="field__error resource-form__form-error" role="alert">
           {formError}
         </p>
       ) : null}
       {saving ? (
-        <p className="resource-form__hint" role="status">
+        <p className="field__hint" role="status">
           Saving…
         </p>
       ) : null}
@@ -642,18 +672,18 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
       <div className="resource-form__actions">
         <button
           type="submit"
-          className="resource-form__button resource-form__primary"
+          className="btn btn--primary"
           disabled={saving || (isCreate && noKey)}
           aria-describedby={isCreate && noKey ? ids.noKey : undefined}
         >
           {isCreate ? 'Create resource' : 'Save changes'}
         </button>
-        <Link to="/vault" className="resource-form__cancel">
+        <Link to="/vault" className="btn btn--ghost resource-form__cancel">
           Cancel
         </Link>
       </div>
       {isCreate && noKey ? (
-        <p id={ids.noKey} className="resource-form__hint">
+        <p id={ids.noKey} className="field__hint">
           {FORM_MESSAGES.noKey}
         </p>
       ) : null}

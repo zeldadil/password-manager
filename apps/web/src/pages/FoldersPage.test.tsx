@@ -245,6 +245,9 @@ describe('FoldersPage — create', () => {
 
     expect(await screen.findByText(FOLDER_MESSAGES.nameRequired)).toBeInTheDocument()
     expect(screen.getByLabelText('Folder name')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Folder name')).toHaveAccessibleDescription(
+      FOLDER_MESSAGES.nameRequired,
+    )
     expect(writes()).toEqual([])
   })
 

@@ -131,36 +131,38 @@ export default function FolderNameDialog({
       tabIndex={-1}
       onKeyDown={handleTrapKeyDown}
     >
-      <div className="folder-name-dialog" role="document" ref={contentRef}>
+      <div className="card card--overlay folder-name-dialog" role="document" ref={contentRef}>
         <h2 id="folder-name-dialog-title" className="folder-name-dialog__title">
           {title}
         </h2>
-        <label className="folder-name-dialog__label" htmlFor="folder-name-input">
-          Name
-        </label>
-        <input
-          ref={inputRef}
-          id="folder-name-input"
-          className="folder-name-dialog__input"
-          type="text"
-          value={name}
-          onChange={(e) => handleInputChange(e.target.value)}
-          onKeyDown={handleKeyDown}
-          maxLength={255}
-          autoComplete="off"
-          spellCheck="false"
-          aria-describedby="folder-name-dialog-hint"
-        />
-        <p id="folder-name-dialog-hint" className="folder-name-dialog__hint">
-          {name.length}/255 characters
-        </p>
+        <div className="field folder-name-dialog__field">
+          <label className="field__label" htmlFor="folder-name-input">
+            Name
+          </label>
+          <input
+            ref={inputRef}
+            id="folder-name-input"
+            className="input"
+            type="text"
+            value={name}
+            onChange={(e) => handleInputChange(e.target.value)}
+            onKeyDown={handleKeyDown}
+            maxLength={255}
+            autoComplete="off"
+            spellCheck="false"
+            aria-describedby="folder-name-dialog-hint"
+          />
+          <p id="folder-name-dialog-hint" className="field__hint">
+            {name.length}/255 characters
+          </p>
+        </div>
         <div className="folder-name-dialog__actions">
-          <button type="button" className="folder-name-dialog__cancel" onClick={onClose}>
+          <button type="button" className="btn btn--ghost" onClick={onClose}>
             Cancel
           </button>
           <button
             type="button"
-            className="folder-name-dialog__confirm"
+            className="btn btn--primary"
             onClick={handleSubmit}
             disabled={name.trim().length === 0}
           >
