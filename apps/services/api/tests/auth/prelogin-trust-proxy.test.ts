@@ -22,7 +22,7 @@
  * 198.51.100.0/24 and 192.0.2.0/24 (RFC 5737), IPv6 in 2001:db8::/32 (RFC 3849).
  */
 
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import './test-env';
 import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -36,12 +36,17 @@ const LIMIT = 20;
 const PROXY_A = '203.0.113.10';
 const PROXY_B = '203.0.113.11';
 const API_DIR = join(import.meta.dirname, '..', '..');
+const SIGNING_ENV = 'JWT_SECRET';
 
 const saved = {
   trust: process.env.TRUST_PROXY,
   nodeEnv: process.env.NODE_ENV,
   key: process.env.PRELOGIN_FAKE_KEY,
+  signing: process.env[SIGNING_ENV],
 };
+/** Synthetic per-call signing value: since t_44832853 production refuses to
+ * start without the JWT signing variable. */
+const syntheticSigning = () => `synthetic-signing-${randomBytes(16).toString('hex')}`;
 function restore(name: string, value: string | undefined): void {
   if (value === undefined) delete process.env[name];
   else process.env[name] = value;
@@ -54,6 +59,7 @@ afterEach(async () => {
   restore('TRUST_PROXY', saved.trust);
   restore('NODE_ENV', saved.nodeEnv);
   restore('PRELOGIN_FAKE_KEY', saved.key);
+  restore(SIGNING_ENV, saved.signing);
 });
 
 /** Server with TRUST_PROXY set to `trust` (undefined = unset). */
@@ -146,6 +152,10 @@ describe('t_61eb3e4a AC1: TRUST_PROXY is validated at startup', () => {
 
 describe('t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY', () => {
   const WARNING = 'TRUST_PROXY is not set in production';
+  // t_44832853: production servers below must get past the JWT startup check.
+  beforeEach(() => {
+    process.env[SIGNING_ENV] = syntheticSigning();
+  });
 
   it('production, TRUST_PROXY unset: exactly one warning, at startup, not repeated per request', async () => {
     process.env.NODE_ENV = 'production';
@@ -207,6 +217,7 @@ describe('t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY'
       HOST: '127.0.0.1',
       DATABASE_URL: join(dir, 'main.db'),
       PRELOGIN_FAKE_KEY: randomBytes(32).toString('base64'),
+      [SIGNING_ENV]: syntheticSigning(),
     };
     if (trust === undefined) delete env.TRUST_PROXY;
     else env.TRUST_PROXY = trust;

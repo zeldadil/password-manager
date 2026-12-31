@@ -1,0 +1,5 @@
+ Test Files  50 passed (50)
+      Tests  1279 passed (1279)
+   Duration  68.97s (tests 60%, import 37%, transform 2%, setup 1%)
+
+pnpm typecheck exit=0
