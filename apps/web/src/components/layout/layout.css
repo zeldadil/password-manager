@@ -254,6 +254,18 @@
   cursor: pointer;
 }
 
+/* Tree keyboard focus (t_a79d6edc): ring the focused folder's own row, not the
+ * whole subtree its <li> contains. */
+.folder-tree__item:focus {
+  outline: none;
+}
+
+.folder-tree__item:focus-visible > .folder-tree__row {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
 /* --- Folder context menu --- */
 .folder-context-menu {
   min-width: 180px;
@@ -283,24 +295,6 @@
 .folder-context-menu__item--focused {
   background-color: var(--accent);
   color: var(--card);
-}
-
-/* --- Folder tree inline rename --- */
-.folder-tree__rename-row {
-  padding: 0;
-}
-
-.folder-tree__rename-input {
-  width: 120px;
-  max-width: 60vw;
-  padding: 2px 4px;
-  font: inherit;
-  font-size: 0.875rem;
-  color: var(--foreground);
-  background-color: var(--card);
-  border: 1px solid var(--accent);
-  border-radius: 3px;
-  outline: none;
 }
 
 /* --- Folder name dialog --- */
