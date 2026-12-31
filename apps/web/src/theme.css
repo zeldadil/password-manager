@@ -1,9 +1,11 @@
 /*
- * Theme system — FE-001d.
+ * Theme system — FE-001d, design tokens — FE redesign 1/4 (t_65a28799).
  *
- * Single source of truth for the Web UI palette. Every color used anywhere in
- * `src/` must reference one of these variables; hardcoding hex/rgb/hsl values in
- * components or stylesheets is forbidden (enforced by `theme.test.ts`).
+ * Single source of truth for the Web UI palette and design scales. Every color
+ * used anywhere in `src/` must reference one of these variables; hardcoding
+ * hex/rgb/hsl values in components or stylesheets is forbidden (enforced by
+ * `theme.test.ts`), and so is a hard-coded spacing step, radius, type size or
+ * font stack that has a token here.
  *
  * The token names and values map to the Hermes desktop theme. Dark mode is the
  * default — no class or attribute is required. The light variant activates on
@@ -23,6 +25,35 @@
  *                                    no direct desktop-theme mapping, chosen to sit
  *                                    alongside the existing palette at adequate
  *                                    contrast in both modes.
+ *
+ * Redesign additions (t_65a28799), from the approved mockup
+ * (design/ui-redesign-2026-12/redesign-mockup.html); the palette above is kept:
+ *
+ *   --border is for decorative separators only (cards, tables, dividers); it is
+ *   ~1.4–1.6:1 against the surfaces. --control-border is the boundary of
+ *   anything a user operates (inputs, selects, buttons drawn by their outline),
+ *   which WCAG 1.4.11 holds to 3:1 against the adjacent colours. Contrast is
+ *   (L1 + 0.05) / (L2 + 0.05), relative luminance per WCAG 2.x:
+ *
+ *     dark  --control-border #6e7681  L = 0.1786
+ *             on --background #0d1117 (L = 0.0055)  (0.2286 / 0.0555) = 4.12:1
+ *             on --card       #161b22 (L = 0.0107)  (0.2286 / 0.0607) = 3.77:1
+ *     light --control-border #818b98  L = 0.2540
+ *             on --background #ffffff (L = 1.0000)  (1.0500 / 0.3040) = 3.45:1
+ *             on --card       #f6f8fa (L = 0.9363)  (0.9863 / 0.3040) = 3.24:1
+ *
+ *   --success / --warning are the mockup's status colours. As text they reach
+ *   4.5:1 on both surfaces: dark 7.45 / 6.81 (success), 7.50 / 6.85 (warning);
+ *   light 5.08 / 4.77 (success), 4.87 / 4.57 (warning) — on --background / --card.
+ *
+ *   contrast.a11y.test.ts recomputes every one of these figures.
+ *
+ * Scales (theme-independent, defined once in :root): spacing in px, radius in
+ * px, type sizes in rem (the mockup's 12–28 px at the default 16 px root, so
+ * text follows the user's browser font size — WCAG 1.4.4). Values that are not
+ * on a scale yet (e.g. 6px/10px padding, a 4px radius) stay literal in the
+ * stylesheets: moving them onto the scale changes the look, which is the job of
+ * the next redesign cards, not of this one.
  */
 
 :root {
@@ -35,6 +66,40 @@
   --card: #161b22;
   --background: #0d1117;
   --danger: #f87171;
+
+  --control-border: #6e7681;
+  --success: #3fb950;
+  --warning: #d29922;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-3: 0 24px 60px rgba(0, 0, 0, 0.5);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.75rem;
 }
 
 :root[data-theme='light'] {
@@ -47,4 +112,12 @@
   --card: #f6f8fa;
   --background: #ffffff;
   --danger: #dc2626;
+
+  --control-border: #818b98;
+  --success: #1a7f37;
+  --warning: #9a6700;
+
+  --shadow-1: 0 1px 2px rgba(31, 35, 40, 0.08);
+  --shadow-2: 0 8px 24px rgba(31, 35, 40, 0.1);
+  --shadow-3: 0 24px 60px rgba(31, 35, 40, 0.18);
 }

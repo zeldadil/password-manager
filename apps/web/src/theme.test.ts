@@ -35,8 +35,108 @@ const LIGHT: Record<(typeof TOKENS)[number], string> = {
   '--background': '#ffffff',
 }
 
+/*
+ * Design scales (FE redesign 1/4, t_65a28799), taken from the approved mockup
+ * (design/ui-redesign-2026-12/redesign-mockup.html). They do not depend on the
+ * theme, so they live in the dark (default) block only. Type sizes are in rem
+ * (the mockup's px at the default 16px root) so text follows the user's
+ * browser font size (WCAG 1.4.4).
+ */
+const SCALES: Record<string, string> = {
+  '--space-1': '4px',
+  '--space-2': '8px',
+  '--space-3': '12px',
+  '--space-4': '16px',
+  '--space-5': '24px',
+  '--space-6': '32px',
+  '--space-7': '48px',
+  '--radius-sm': '6px',
+  '--radius-md': '10px',
+  '--radius-lg': '14px',
+  '--radius-xl': '20px',
+  '--radius-full': '999px',
+  '--text-xs': '0.75rem',
+  '--text-sm': '0.8125rem',
+  '--text-md': '0.875rem',
+  '--text-lg': '1rem',
+  '--text-xl': '1.25rem',
+  '--text-2xl': '1.75rem',
+}
+
+/** Status colours and control boundary, per theme (t_65a28799). */
+const DARK_ADDED: Record<string, string> = {
+  '--success': '#3fb950',
+  '--warning': '#d29922',
+  '--control-border': '#6e7681',
+}
+const LIGHT_ADDED: Record<string, string> = {
+  '--success': '#1a7f37',
+  '--warning': '#9a6700',
+  '--control-border': '#818b98',
+}
+
+const SHADOWS = ['--shadow-1', '--shadow-2', '--shadow-3'] as const
+
 function readThemeCss(): string {
   return readFileSync(join(srcDir, 'theme.css'), 'utf8')
+}
+
+/** Declarations of one theme block, comments removed: `{ '--token': 'value' }`. */
+function themeBlock(theme: 'dark' | 'light'): Record<string, string> {
+  const css = readThemeCss().replace(/\/\*[\s\S]*?\*\//g, '')
+  const selector =
+    theme === 'dark' ? /:root\s*\{([^}]*)\}/ : /:root\[data-theme='light'\]\s*\{([^}]*)\}/
+  const body = selector.exec(css)?.[1] ?? ''
+  return Object.fromEntries(
+    [...body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [
+      m[1],
+      m[2].trim().replace(/\s+/g, ' '),
+    ]),
+  )
+}
+
+const SPACE_PX: Record<string, string> = {
+  '4px': '--space-1',
+  '8px': '--space-2',
+  '12px': '--space-3',
+  '16px': '--space-4',
+  '24px': '--space-5',
+  '32px': '--space-6',
+  '48px': '--space-7',
+}
+const TEXT_REM = Object.fromEntries(
+  Object.entries(SCALES)
+    .filter(([token]) => token.startsWith('--text-'))
+    .map(([token, value]) => [value, token]),
+)
+
+/**
+ * A hard-coded value in a stylesheet that has an exact token: a spacing step in
+ * padding/margin/gap/offsets, the 6px radius, a type-scale font size, the mono
+ * font stack. Off-scale values (e.g. 6px padding, 4px radius) are not tokens
+ * yet — moving them onto the scale is a visual change, left to cards 2–4.
+ */
+function untokenizedValues(css: string): string[] {
+  const out: string[] = []
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  for (const m of clean.matchAll(/([a-z-]+)\s*:\s*([^;{}]+);/g)) {
+    const [, prop, raw] = m
+    const value = raw.trim()
+    if (
+      /^(padding|margin|gap|row-gap|column-gap|top|right|bottom|left|inset)(-[a-z]+)*$/.test(prop)
+    ) {
+      for (const px of value.match(/(?<![\w.-])\d+px\b/g) ?? []) {
+        if (SPACE_PX[px]) out.push(`${prop}: ${value} (${px} → ${SPACE_PX[px]})`)
+      }
+    } else if (prop === 'border-radius' && value === '6px') {
+      out.push(`${prop}: ${value} (→ --radius-sm)`)
+    } else if (prop === 'font-size' && TEXT_REM[value]) {
+      out.push(`${prop}: ${value} (→ ${TEXT_REM[value]})`)
+    } else if (prop === 'font-family' && /^ui-monospace/.test(value)) {
+      out.push(`${prop}: ${value} (→ --font-mono)`)
+    }
+  }
+  return out
 }
 
 function sourceFiles(): string[] {
@@ -96,6 +196,85 @@ describe('theme system', () => {
     for (const token of TOKENS) {
       expect(css, `light value for ${token}`).toContain(`${token}: ${LIGHT[token]}`)
     }
+  })
+
+  it('defines the spacing, radius and type scales and the font stacks (t_65a28799)', () => {
+    const dark = themeBlock('dark')
+    for (const [token, value] of Object.entries(SCALES)) {
+      expect(dark[token], token).toBe(value)
+    }
+    expect(dark['--font-sans']).toMatch(/^system-ui,/)
+    expect(dark['--font-mono']).toMatch(/^ui-monospace,.*monospace$/)
+  })
+
+  it('defines success, warning and --control-border in both themes (t_65a28799)', () => {
+    const dark = themeBlock('dark')
+    const light = themeBlock('light')
+    for (const [token, value] of Object.entries(DARK_ADDED)) expect(dark[token], token).toBe(value)
+    for (const [token, value] of Object.entries(LIGHT_ADDED))
+      expect(light[token], token).toBe(value)
+  })
+
+  it('defines an elevation scale for each theme (t_65a28799)', () => {
+    for (const theme of ['dark', 'light'] as const) {
+      const block = themeBlock(theme)
+      for (const token of SHADOWS) {
+        expect(block[token], `${token} (${theme})`).toMatch(/^0 \d+px \d+px rgba\(/)
+      }
+    }
+  })
+
+  it('every var(--token) used in src/ is defined in theme.css', () => {
+    const defined = new Set([
+      ...Object.keys(themeBlock('dark')),
+      ...Object.keys(themeBlock('light')),
+    ])
+    const missing: string[] = []
+    for (const file of sourceFiles()) {
+      const rel = relative(srcDir, file)
+      if (rel === 'theme.css' || /\.(test|spec)\.(ts|tsx)$/.test(rel)) continue
+      for (const m of readFileSync(file, 'utf8').matchAll(/var\((--[a-z0-9-]+)/g)) {
+        if (!defined.has(m[1])) missing.push(`${rel} ${m[1]}`)
+      }
+    }
+    expect(missing).toEqual([])
+  })
+
+  it('stylesheets use the token wherever one has the exact value (t_65a28799)', () => {
+    const left: string[] = []
+    for (const file of sourceFiles()) {
+      const rel = relative(srcDir, file)
+      if (rel === 'theme.css' || !rel.endsWith('.css')) continue
+      for (const v of untokenizedValues(readFileSync(file, 'utf8'))) left.push(`${rel} ${v}`)
+    }
+    expect(left).toEqual([])
+  })
+
+  it('the token-use check can fail (non-vacuity control)', () => {
+    expect(
+      untokenizedValues(
+        [
+          '.a { padding: 6px 12px; margin: 0 0 -1px; top: calc(100% + 4px); }',
+          '.b { border-radius: 6px; font-size: 0.875rem; font-family: ui-monospace, monospace; }',
+          '.c { padding: var(--space-2); border-radius: 4px; font-size: 0.9rem; width: 16px; }',
+        ].join('\n'),
+      ),
+    ).toEqual([
+      'padding: 6px 12px (12px → --space-3)',
+      'top: calc(100% + 4px) (4px → --space-1)',
+      'border-radius: 6px (→ --radius-sm)',
+      'font-size: 0.875rem (→ --text-md)',
+      'font-family: ui-monospace, monospace (→ --font-mono)',
+    ])
+  })
+
+  it('ends every transition and animation at once under prefers-reduced-motion (t_65a28799)', () => {
+    const css = readFileSync(join(srcDir, 'index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const block =
+      /@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?\})\s*\}/.exec(css)?.[1] ?? ''
+    expect(block).toMatch(/\*,\s*\*::before,\s*\*::after\s*\{/)
+    expect(block).toContain('transition-duration: 1ms !important')
+    expect(block).toContain('animation-duration: 1ms !important')
   })
 
   it('keeps every component and stylesheet free of hardcoded colors', () => {

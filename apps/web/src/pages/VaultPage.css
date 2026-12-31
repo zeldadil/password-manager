@@ -10,29 +10,29 @@
 .vault-heading {
   font-size: 1.5rem;
   font-weight: 600;
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-4);
 }
 
 .vault-loading,
 .vault-error,
 .vault-empty {
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-4);
   color: var(--muted-foreground);
 }
 
 .vault-error {
-  padding: 12px 16px;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background-color: var(--card);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .vault-error-refresh {
-  margin-top: 8px;
-  padding: 6px 12px;
+  margin-top: var(--space-2);
+  padding: 6px var(--space-3);
   font: inherit;
   color: var(--accent);
   background: transparent;
@@ -49,12 +49,12 @@
 .vault-search {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .vault-search-label {
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   color: var(--muted-foreground);
 }
 
@@ -65,7 +65,7 @@
   font: inherit;
   color: var(--foreground);
   background-color: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 4px;
 }
 
@@ -76,11 +76,11 @@
 
 .vault-search-clear,
 .vault-tag-filter-clear {
-  padding: 6px 12px;
+  padding: 6px var(--space-3);
   font: inherit;
   color: var(--foreground);
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 4px;
   cursor: pointer;
 }
@@ -100,9 +100,9 @@
 .vault-tag-filter {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  font-size: 0.875rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-md);
   color: var(--muted-foreground);
 }
 
@@ -115,20 +115,20 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 
 .vault-count {
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   color: var(--muted-foreground);
 }
 
 .vault-refresh-button {
-  padding: 6px 12px;
+  padding: 6px var(--space-3);
   font: inherit;
   color: var(--foreground);
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 4px;
   cursor: pointer;
 }
@@ -141,8 +141,8 @@
 /* FE-003e: entry point to the create form. */
 .vault-new-link {
   margin-left: auto;
-  margin-right: 8px;
-  padding: 6px 12px;
+  margin-right: var(--space-2);
+  padding: 6px var(--space-3);
   color: var(--foreground);
   text-decoration: none;
   border: 1px solid var(--accent);
@@ -161,7 +161,7 @@
 .vault-table-wrap {
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background-color: var(--card);
 }
 
@@ -173,7 +173,7 @@
 
 .vault-th {
   text-align: left;
-  padding: 10px 12px;
+  padding: 10px var(--space-3);
   font-weight: 600;
   color: var(--muted-foreground);
   border-bottom: 1px solid var(--border);
@@ -189,7 +189,7 @@
 }
 
 .vault-td {
-  padding: 10px 12px;
+  padding: 10px var(--space-3);
   color: var(--foreground);
   vertical-align: middle;
 }
@@ -252,11 +252,11 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .vault-tag {
-  padding: 2px 8px;
+  padding: 2px var(--space-2);
   font-size: 0.8rem;
   color: var(--foreground);
   background-color: var(--background);
@@ -266,7 +266,7 @@
 
 /* FE-003i: a row whose optimistic edit is still being saved. */
 .vault-saving {
-  margin-left: 8px;
+  margin-left: var(--space-2);
   font-size: 0.8rem;
   color: var(--muted-foreground);
 }
@@ -279,17 +279,17 @@
 .vault-save-notices {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 12px 0;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
 }
 
 .vault-save-notice {
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   color: var(--foreground);
   background-color: var(--card);
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .vault-save-notice p {
@@ -298,6 +298,6 @@
 
 .vault-save-notice__actions {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: center;
 }
