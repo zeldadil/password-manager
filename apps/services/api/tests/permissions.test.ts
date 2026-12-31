@@ -33,6 +33,7 @@ import {
   PERMISSION_VALUES,
   type PermissionLevel,
 } from '../src/services/permissions';
+import { openTestSqlite } from './helpers/test-sqlite';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be003f-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -91,14 +92,12 @@ describe('BE-003f: permission resolution service', () => {
   }
 
   beforeAll(async () => {
-    const setupDb = new Database(dbPath);
-    setupDb.exec('PRAGMA foreign_keys = ON;');
+    const setupDb = openTestSqlite(dbPath);
     const migratedDb = drizzle(setupDb, { schema });
     migrate(migratedDb, { migrationsFolder: `${import.meta.dirname}/../migrations` });
     setupDb.close();
 
-    sql = new Database(dbPath);
-    sql.exec('PRAGMA foreign_keys = ON;');
+    sql = openTestSqlite(dbPath);
     db = drizzle(sql, { schema });
 
     ownerId = await makeUser();

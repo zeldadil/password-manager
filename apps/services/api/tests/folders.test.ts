@@ -12,7 +12,6 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import './auth/test-env';
-import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import * as schema from '../src/schema';
@@ -23,6 +22,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { syntheticAccount } from './helpers/pm-v1-register';
+import { openTestSqlite } from './helpers/test-sqlite';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be003d-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -132,14 +132,12 @@ describe('BE-003d: POST/GET/PATCH/DELETE /api/v1/folders', () => {
   }
 
   beforeAll(async () => {
-    const setupDb = new Database(dbPath);
-    setupDb.exec('PRAGMA foreign_keys = ON;');
+    const setupDb = openTestSqlite(dbPath);
     const migratedDb = drizzle(setupDb, { schema });
     migrate(migratedDb, { migrationsFolder: `${import.meta.dirname}/../migrations` });
     setupDb.close();
 
-    const sql = new Database(dbPath);
-    sql.exec('PRAGMA foreign_keys = ON;');
+    const sql = openTestSqlite(dbPath);
     liveDb = drizzle(sql, { schema });
     setTestDbOverride(liveDb);
 

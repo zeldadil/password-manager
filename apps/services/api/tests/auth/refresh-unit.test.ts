@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq, and, isNull, desc } from 'drizzle-orm';
 import { createHmac } from 'node:crypto';
+import { openTestSqlite } from '../helpers/test-sqlite';
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -308,8 +309,7 @@ describe('BE-002f: token refresh — DB-backed token lifecycle', () => {
   beforeAll(async () => {
     tmpDir2 = mkdtempSync(join(tmpdir(), 'pm-be002f-refresh-'));
     const dbPath2 = join(tmpDir2, 'test.db');
-    dbSql = new Database(dbPath2);
-    dbSql.exec('PRAGMA foreign_keys = ON;');
+    dbSql = openTestSqlite(dbPath2);
     db = drizzle(dbSql, { schema });
     await migrate(db, { migrationsFolder: `${import.meta.dirname}/../../migrations` });
     // Create a user so refreshTokens FK constraint is satisfied.

@@ -1,0 +1,32 @@
+== ab-rest / before
+runs: 3, failed runs (rc!=0): 1
+assertions: 3837, non-passed: 1
+  FAIL run-3.json: tests/permissions.test.ts › is idempotent — applying the same mask twice does not create duplicate grant rows [failed] Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+    at t
+loadavg(1m) at run start: 10.27, 10.6, 10.38
+wall-clock s: 117.1, 95.8, 151.4 -> {"n":3,"min":95.8,"median":117.1,"max":151.4}
+vitest suite ms: {"n":3,"min":94813.2,"median":115680.3,"max":150325.2}
+LOCKOUT TEST ms: {"n":3,"min":68.2,"median":109.5,"max":289}
+slowest files (median ms / max ms):
+  7463.6	9705.3	tests/resources.test.ts
+  5585.5	6025.5	tests/auth/prelogin-trust-proxy.test.ts
+  4520.1	4531.5	tests/jwt-secret-startup.test.ts
+  4166.4	4232.7	tests/auth/unlock.test.ts
+  3719	6941	tests/folders.test.ts
+  3682.6	5074.8	tests/auth/change-password.test.ts
+  2304.7	4373.8	tests/auth/fullflow.integration.test.ts
+  1984.8	7283.9	tests/resources-client-id.test.ts
+  1878.9	12549.8	tests/permissions.test.ts
+  1518.3	1774.3	tests/auth/kdf-validation.unit.test.ts
+slowest tests by max (median ms / max ms):
+  93.8	8470.8	tests/permissions.test.ts › is idempotent — applying the same mask twice does not create duplicate grant rows
+  1414.3	1867.9	tests/auth/prelogin-trust-proxy.test.ts › real entry point, production, TRUST_PROXY unset: the warning is printed exactly once
+  167.4	1544.1	tests/auth/token-gen.test.ts › after a change, EVERY pre-change token is refused: access on /api/v1, /auth/status, /auth/lock; refresh on /a
+  62.6	1513	tests/permissions.test.ts › does NOT apply the mask when the acting user only has Update on the resource ("where possible")
+  1414.5	1496.5	tests/jwt-secret-startup.test.ts › production, JWT_SECRET set → listening
+  1290.6	1421.6	tests/auth/prelogin-trust-proxy.test.ts › real entry point, production, TRUST_PROXY set: no warning
+  1319.8	1416.5	tests/jwt-secret-startup.test.ts › production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening
+  1235.8	1366	tests/jwt-secret-startup.test.ts › production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening
+  860.8	1194.7	tests/auth/change-password.test.ts › the NEW password unlocks (prelogin → derive → unlock) and the client unwraps the SAME vault key
+  233.1	1024.3	tests/folders.test.ts › soft-deletes a folder; it then 404s on GET

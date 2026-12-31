@@ -15,7 +15,6 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
-import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import * as schema from '../../src/schema';
@@ -28,6 +27,7 @@ import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { syntheticAccount } from '../helpers/pm-v1-register';
+import { openTestSqlite } from '../helpers/test-sqlite';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-t1c17cfc8-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -66,13 +66,11 @@ describe('t_1c17cfc8: /auth/refresh signs via getJwtSecret()', () => {
   }
 
   beforeAll(async () => {
-    const setupDb = new Database(dbPath);
-    setupDb.exec('PRAGMA foreign_keys = ON;');
+    const setupDb = openTestSqlite(dbPath);
     migrate(drizzle(setupDb, { schema }), { migrationsFolder: `${import.meta.dirname}/../../migrations` });
     setupDb.close();
 
-    const sql = new Database(dbPath);
-    sql.exec('PRAGMA foreign_keys = ON;');
+    const sql = openTestSqlite(dbPath);
     setTestDbOverride(drizzle(sql, { schema }));
 
     server = createServer({ logger: false });
