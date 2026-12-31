@@ -1,0 +1,15 @@
+report-setup.json lan-ip-occurrences=0
+  chromium: status=expected result=passed duration_ms=6990
+  firefox: status=expected result=passed duration_ms=14491
+  stats: {"startTime": "2026-12-31T16:12:08.350Z", "duration": 28511.209, "expected": 2, "skipped": 0, "unexpected": 0, "flaky": 0}
+report-verify.json lan-ip-occurrences=0
+  chromium: status=expected result=passed duration_ms=3203
+  firefox: status=expected result=passed duration_ms=5709
+  stats: {"startTime": "2026-12-31T16:13:00.982Z", "duration": 14410.722, "expected": 2, "skipped": 0, "unexpected": 0, "flaky": 0}
+report-setup2.json lan-ip-occurrences=0
+  chromium: status=expected result=passed duration_ms=6804
+  firefox: status=expected result=passed duration_ms=10883
+  stats: {"startTime": "2026-12-31T16:15:17.755Z", "duration": 21845.691, "expected": 2, "skipped": 0, "unexpected": 0, "flaky": 0}
+report-control.json lan-ip-occurrences=5
+  chromium: status=unexpected result=failed duration_ms=61084
+  stats: {"startTime": "2026-12-31T16:16:35.485Z", "duration": 62643.349, "expected": 0, "skipped": 0, "unexpected": 1, "flaky": 0}
