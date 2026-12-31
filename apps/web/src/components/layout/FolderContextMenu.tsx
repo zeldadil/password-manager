@@ -1,12 +1,16 @@
 /** @fileoverview Folder context menu — right-click / keyboard-activated menu
  * for folder operations (create, rename, delete, move) in the sidebar.
  *
- * FE-003g. Opens on right-click or Shift+F10 on a folder row; closes on
- * Escape, outside click, or selection. Each item drives a callback the
- * parent (Sidebar / FolderTree) wires.
+ * FE-003g. Opens on right-click, Shift+F10 or the ContextMenu key on a folder
+ * row (FolderTree); closes on Escape, Tab, outside click, or selection. Each
+ * item drives a callback the parent (Sidebar / FolderTree) wires.
  *
- * ARIA: role="menu" with menuitem children, arrow-key navigation, Escape to
- * close. Focus is managed so screen readers announce the menu as a popup.
+ * ARIA (WAI-ARIA menu pattern, t_a79d6edc): role="menu" with menuitem
+ * children. Real DOM focus moves with ArrowUp/ArrowDown (wrapping) and
+ * Home/End, so screen readers announce the item that is current — a class
+ * alone moves nothing for them. Enter/Space activate. `onClose` says whether
+ * focus should go back to the folder the menu was opened from (Escape, Tab,
+ * selection) or stay where the user put it (a click outside).
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -24,8 +28,8 @@ export interface FolderContextMenuProps {
   onMove: () => void
   /** Called when "Delete" is chosen. */
   onDelete: () => void
-  /** Called when the menu should close. */
-  onClose: () => void
+  /** Called when the menu should close; `restoreFocus` is false for a click outside. */
+  onClose: (options?: { restoreFocus: boolean }) => void
 }
 
 const items = [
@@ -48,40 +52,12 @@ export default function FolderContextMenu({
 }: FolderContextMenuProps) {
   const [focusedIndex, setFocusedIndex] = useState(0)
   const menuRef = useRef<HTMLDivElement>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
 
-  // Keep focus inside the menu while open.
+  // DOM focus follows the current item (on open, and on every move).
   useEffect(() => {
-    triggerRef.current?.focus()
-  }, [])
-
-  // Close on Escape.
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose()
-      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault()
-        setFocusedIndex((prev) => {
-          const next =
-            e.key === 'ArrowDown'
-              ? (prev + 1) % items.length
-              : (prev - 1 + items.length) % items.length
-          return next
-        })
-      } else if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        handleAction(items[focusedIndex].action)
-      }
-    }
-    document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
-  }, [focusedIndex, onClose, onAddSubfolder, onRename, onMove, onDelete, folder.id])
-
-  // Clamp focus when items array changes (stable here, but defensive).
-  useEffect(() => {
-    setFocusedIndex((i) => Math.min(i, items.length - 1))
-  }, [items.length])
+    itemRefs.current[focusedIndex]?.focus()
+  }, [focusedIndex])
 
   const handleAction = useCallback(
     (action: MenuItemAction) => {
@@ -99,17 +75,55 @@ export default function FolderContextMenu({
           onDelete()
           break
       }
-      onClose()
+      onClose({ restoreFocus: true })
     },
     [onAddSubfolder, onRename, onMove, onDelete, onClose],
   )
 
-  // Close when clicking outside.
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      const last = items.length - 1
+      switch (e.key) {
+        case 'Escape':
+        case 'Tab':
+          // Tab leaves a context menu: close it and give focus back to the
+          // folder, from where the tab sequence continues.
+          e.preventDefault()
+          onClose({ restoreFocus: true })
+          break
+        case 'ArrowDown':
+          e.preventDefault()
+          setFocusedIndex((prev) => (prev + 1) % items.length)
+          break
+        case 'ArrowUp':
+          e.preventDefault()
+          setFocusedIndex((prev) => (prev - 1 + items.length) % items.length)
+          break
+        case 'Home':
+          e.preventDefault()
+          setFocusedIndex(0)
+          break
+        case 'End':
+          e.preventDefault()
+          setFocusedIndex(last)
+          break
+        case 'Enter':
+        case ' ':
+          e.preventDefault()
+          handleAction(items[focusedIndex].action)
+          break
+      }
+    }
+    document.addEventListener('keydown', handleKey)
+    return () => document.removeEventListener('keydown', handleKey)
+  }, [focusedIndex, onClose, handleAction])
+
+  // Close when clicking outside; focus stays where the user clicked.
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       const menu = menuRef.current
       if (menu && !menu.contains(e.target as Node)) {
-        onClose()
+        onClose({ restoreFocus: false })
       }
     }
     document.addEventListener('mousedown', handleClick)
@@ -134,14 +148,17 @@ export default function FolderContextMenu({
         return (
           <button
             key={item.action}
-            ref={isFocused ? triggerRef : undefined}
             type="button"
             role="menuitem"
             className={`folder-context-menu__item ${isFocused ? 'folder-context-menu__item--focused' : ''}`}
             onClick={() => handleAction(item.action)}
             onMouseEnter={() => setFocusedIndex(index)}
-            aria-selected={isFocused}
             tabIndex={-1}
+            // Last: buttonStyles.contract.test.ts reads the opening tag up to the
+            // first `>`, which this arrow function contains.
+            ref={(el) => {
+              itemRefs.current[index] = el
+            }}
           >
             {item.label}
           </button>

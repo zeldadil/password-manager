@@ -162,6 +162,9 @@ importers:
       axe-core:
         specifier: ^4.13.0
         version: 4.13.0
+      dom-accessibility-api:
+        specifier: ^0.6.3
+        version: 0.6.3
       eslint:
         specifier: ^9.0.0
         version: 9.39.5

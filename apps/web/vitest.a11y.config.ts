@@ -24,6 +24,9 @@ export default defineConfig({
     globals: true,
     // Fail fast on a Node major other than the pinned one (t_cf31ee46).
     globalSetup: ['./vitest.node-guard.ts'],
+    // Same setup as the unit lane, which also runs these specs (jest-dom
+    // matchers, argon2 under Node): one spec, one environment, in both lanes.
+    setupFiles: ['../../packages/crypto/tests/setup/argon2-browser-node.ts', './src/setupTests.ts'],
     include: ['src/**/*.a11y.test.{ts,tsx}'],
   },
 })

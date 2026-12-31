@@ -54,9 +54,11 @@ export default function Header({ appName = 'Password Manager', userName }: Heade
           type="button"
           className="app-header__theme-toggle"
           onClick={toggleTheme}
+          // The name says what a press does ("Switch to light mode") and changes
+          // with the theme, so no aria-pressed as well: "Switch to light mode,
+          // pressed" contradicts itself (APG button pattern; t_a79d6edc).
           aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-          aria-pressed={theme === 'dark'}
         >
           {theme === 'dark' ? 'Light' : 'Dark'}
         </button>

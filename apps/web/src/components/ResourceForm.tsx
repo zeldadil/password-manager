@@ -609,8 +609,13 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
           <ul className="resource-form__tag-list">
             {sortedTags.map((tag) => (
               <li key={tag.id}>
-                <label className="resource-form__tag">
+                {/* Explicit for/id as well as the wrapping label: jsdom matches
+                    `label[for="null"]` against labels that have no `for`, so
+                    axe saw every tag label as a second label of every
+                    checkbox (t_a79d6edc). Browsers are unaffected either way. */}
+                <label className="resource-form__tag" htmlFor={`${uid}-tag-${tag.id}`}>
                   <input
+                    id={`${uid}-tag-${tag.id}`}
                     type="checkbox"
                     checked={values.tagIds.includes(tag.id)}
                     onChange={() => toggleTag(tag.id)}

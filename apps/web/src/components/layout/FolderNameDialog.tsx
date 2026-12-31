@@ -34,11 +34,40 @@ export default function FolderNameDialog({
   const [name, setName] = useState(initialName.trim())
   const inputRef = useRef<HTMLInputElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
 
-  // Focus input on mount.
+  // Focus the input on mount; on unmount, give focus back to whatever had it
+  // when the dialog opened, if that element is still on the page (t_a79d6edc).
+  // A caller whose opener goes away with the dialog (the folder actions menu)
+  // restores focus itself.
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
     inputRef.current?.focus()
     inputRef.current?.select()
+    return () => {
+      if (opener && opener !== document.body && opener.isConnected) opener.focus()
+    }
+  }, [])
+
+  // Modal focus trap (WCAG 2.4.3, aria-modal): Tab and Shift+Tab cycle through
+  // the dialog's own controls and never reach the page behind it.
+  const handleTrapKeyDown = useCallback((e: React.KeyboardEvent) => {
+    const box = contentRef.current
+    if (e.key !== 'Tab' || !box) return
+    const stops = Array.from(
+      box.querySelectorAll<HTMLElement>('input:not([disabled]), button:not([disabled])'),
+    )
+    if (stops.length === 0) return
+    const first = stops[0]
+    const last = stops[stops.length - 1]
+    const current = document.activeElement
+    if (e.shiftKey && (current === first || !box.contains(current))) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && (current === last || !box.contains(current))) {
+      e.preventDefault()
+      first.focus()
+    }
   }, [])
 
   // Close on Escape anywhere in the document while the dialog is open.
@@ -100,8 +129,9 @@ export default function FolderNameDialog({
       aria-modal="true"
       aria-labelledby="folder-name-dialog-title"
       tabIndex={-1}
+      onKeyDown={handleTrapKeyDown}
     >
-      <div className="folder-name-dialog" role="document">
+      <div className="folder-name-dialog" role="document" ref={contentRef}>
         <h2 id="folder-name-dialog-title" className="folder-name-dialog__title">
           {title}
         </h2>

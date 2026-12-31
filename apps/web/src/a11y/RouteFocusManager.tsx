@@ -22,13 +22,18 @@ export const MAIN_CONTENT_ID = 'main-content'
  */
 export default function RouteFocusManager() {
   const { pathname } = useLocation()
-  const initialPath = useRef(pathname)
+  // The path focus was last managed for. Compared with the previous path, not
+  // the initial one: returning to the first screen is a navigation too
+  // (t_a79d6edc — /vault → /folders → /vault used to leave focus on the link).
+  // Unchanged on the first run, and on React StrictMode's effect replay.
+  const lastPath = useRef(pathname)
   const title = titleFor(pathname)
 
   useEffect(() => {
     document.title = title
 
-    if (pathname !== initialPath.current) {
+    if (pathname !== lastPath.current) {
+      lastPath.current = pathname
       const target = document.getElementById(MAIN_CONTENT_ID)
       target?.focus()
     }

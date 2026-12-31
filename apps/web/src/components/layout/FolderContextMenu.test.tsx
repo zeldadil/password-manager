@@ -157,23 +157,37 @@ describe('FolderContextMenu — close on outside click', () => {
   })
 })
 
-describe('FolderContextMenu — aria-selected on focused item', () => {
-  it('marks the initially focused item with aria-selected="true"', () => {
+describe('FolderContextMenu — DOM focus follows the current item (t_a79d6edc)', () => {
+  // aria-selected is not an allowed attribute on role="menuitem" (axe
+  // aria-allowed-attr); screen readers follow real focus, so that is what moves.
+  it('focuses the first item on open and never sets aria-selected', () => {
     renderMenu()
     const firstItem = screen.getByRole('menuitem', { name: /create subfolder/i })
-    expect(firstItem).toHaveAttribute('aria-selected', 'true')
+    expect(firstItem).toHaveFocus()
+    for (const item of screen.getAllByRole('menuitem')) {
+      expect(item).not.toHaveAttribute('aria-selected')
+    }
   })
 
-  it('updates aria-selected as focus moves', () => {
+  it('moves focus with ArrowDown / ArrowUp, Home and End', () => {
     renderMenu()
-    const firstItem = screen.getByRole('menuitem', { name: /create subfolder/i })
-    const secondItem = screen.getByRole('menuitem', { name: /rename/i })
-
-    expect(firstItem).toHaveAttribute('aria-selected', 'true')
-    expect(secondItem).toHaveAttribute('aria-selected', 'false')
+    const [first, second, , last] = screen.getAllByRole('menuitem')
 
     fireEvent.keyDown(document, { key: 'ArrowDown' })
-    expect(firstItem).toHaveAttribute('aria-selected', 'false')
-    expect(secondItem).toHaveAttribute('aria-selected', 'true')
+    expect(second).toHaveFocus()
+    fireEvent.keyDown(document, { key: 'End' })
+    expect(last).toHaveFocus()
+    fireEvent.keyDown(document, { key: 'Home' })
+    expect(first).toHaveFocus()
+  })
+
+  it('Tab and Escape close the menu and ask for focus to go back; a click outside does not', () => {
+    const { spies } = renderMenu()
+    fireEvent.keyDown(document, { key: 'Tab' })
+    expect(spies.onClose).toHaveBeenLastCalledWith({ restoreFocus: true })
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(spies.onClose).toHaveBeenLastCalledWith({ restoreFocus: true })
+    fireEvent.mouseDown(document.body)
+    expect(spies.onClose).toHaveBeenLastCalledWith({ restoreFocus: false })
   })
 })

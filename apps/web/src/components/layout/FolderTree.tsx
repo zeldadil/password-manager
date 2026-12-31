@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FolderNode } from './types'
 import FolderContextMenu from './FolderContextMenu'
 import FolderNameDialog from './FolderNameDialog'
@@ -43,6 +43,23 @@ function canAcceptDrop(
   return true
 }
 
+/** Folders a user can currently see (roots, plus children of expanded folders), in tree order. */
+function visibleOrder(
+  grouped: Map<string | null, FolderNode[]>,
+  expandedIds: Set<string>,
+): FolderNode[] {
+  const out: FolderNode[] = []
+  const walk = (parentId: string | null, seen: Set<string>) => {
+    for (const folder of grouped.get(parentId) ?? []) {
+      if (seen.has(folder.id)) continue // safety net against a cyclic parent chain
+      out.push(folder)
+      if (expandedIds.has(folder.id)) walk(folder.id, new Set(seen).add(folder.id))
+    }
+  }
+  walk(null, new Set())
+  return out
+}
+
 export interface FolderTreeProps {
   folders?: readonly FolderNode[]
   /** Called when a folder is dropped onto another folder (or the root). */
@@ -62,12 +79,15 @@ interface TreeNodeProps {
   grouped: Map<string | null, FolderNode[]>
   draggedId: string | null
   dropTargetId: string | null
+  /** The folder that is the tree's single tab stop (roving tabindex). */
+  tabStopId: string | null
   onToggle: (id: string) => void
   onDragStart: (id: string) => void
   onDragEnd: () => void
   onDragOver: (targetId: string | null) => void
   onDrop: (targetId: string | null) => void
   onContextMenu: (folder: FolderNode, e: React.MouseEvent) => void
+  onFocusItem: (id: string) => void
 }
 
 function TreeNode({
@@ -77,12 +97,14 @@ function TreeNode({
   grouped,
   draggedId,
   dropTargetId,
+  tabStopId,
   onToggle,
   onDragStart,
   onDragEnd,
   onDragOver,
   onDrop,
   onContextMenu,
+  onFocusItem,
 }: TreeNodeProps) {
   const isExpanded = expandedIds.has(folder.id)
   const children = grouped.get(folder.id) ?? []
@@ -117,8 +139,16 @@ function TreeNode({
       role="treeitem"
       aria-level={depth + 1}
       aria-labelledby={`folder-tree-item-${folder.id}`}
+      aria-expanded={hasChildren ? isExpanded : undefined}
+      // WAI-ARIA tree pattern: one tab stop for the whole tree, arrow keys inside.
+      tabIndex={folder.id === tabStopId ? 0 : -1}
+      data-folder-id={folder.id}
       className="folder-tree__row folder-tree__item"
       style={{ paddingLeft: `${depth * 16 + 4}px` }}
+      onFocus={(e) => {
+        // Only this item's own focus, not a descendant item bubbling up.
+        if (e.target === e.currentTarget) onFocusItem(folder.id)
+      }}
       onContextMenu={(e) => {
         e.stopPropagation()
         onContextMenu(folder, e)
@@ -150,6 +180,9 @@ function TreeNode({
             aria-label={isExpanded ? `Collapse ${folder.name}` : `Expand ${folder.name}`}
             aria-expanded={isExpanded}
             aria-controls={`folder-tree-children-${folder.id}`}
+            // Pointer affordance only: keyboard users expand/collapse with the
+            // arrow keys on the treeitem, so the chevron is not a tab stop.
+            tabIndex={-1}
           >
             <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable={false}>
               <path
@@ -180,12 +213,14 @@ function TreeNode({
               grouped={grouped}
               draggedId={draggedId}
               dropTargetId={dropTargetId}
+              tabStopId={tabStopId}
               onToggle={onToggle}
               onDragStart={onDragStart}
               onDragEnd={onDragEnd}
               onDragOver={onDragOver}
               onDrop={onDrop}
               onContextMenu={onContextMenu}
+              onFocusItem={onFocusItem}
             />
           ))}
         </ul>
@@ -216,8 +251,47 @@ export default function FolderTree({
   } | null>(null)
   const [createName, setCreateName] = useState('New folder')
   const [renameName, setRenameName] = useState('')
-  const grouped = groupFoldersByParent(folders)
+  /** Last folder that had focus — the roving tab stop. */
+  const [focusedId, setFocusedId] = useState<string | null>(null)
+  /** Folder to give focus back to once the menu / dialog it opened has closed. */
+  const [returnFocusId, setReturnFocusId] = useState<string | null>(null)
+  const grouped = useMemo(() => groupFoldersByParent(folders), [folders])
   const wasDraggedId = useRef<string | null>(null)
+  const treeRef = useRef<HTMLUListElement>(null)
+
+  const visible = useMemo(() => visibleOrder(grouped, expandedIds), [grouped, expandedIds])
+
+  // The tab stop: the last focused folder while it is visible, else its nearest
+  // visible ancestor (its parent was collapsed), else the first folder.
+  const tabStopId = useMemo(() => {
+    const visibleIds = new Set(visible.map((f) => f.id))
+    const byId = new Map(folders.map((f) => [f.id, f]))
+    let current = focusedId ? byId.get(focusedId) : undefined
+    const seen = new Set<string>()
+    while (current && !visibleIds.has(current.id) && !seen.has(current.id)) {
+      seen.add(current.id)
+      current = current.parentId ? byId.get(current.parentId) : undefined
+    }
+    return current && visibleIds.has(current.id) ? current.id : (visible[0]?.id ?? null)
+  }, [visible, folders, focusedId])
+
+  const focusItem = useCallback((id: string | null) => {
+    if (!id) return
+    treeRef.current?.querySelector<HTMLElement>(`[data-folder-id="${CSS.escape(id)}"]`)?.focus()
+  }, [])
+
+  // Give focus back to the folder once nothing it opened is still open.
+  useEffect(() => {
+    if (returnFocusId === null || contextMenu || createDialog || renameDialog) return
+    const target = treeRef.current?.querySelector<HTMLElement>(
+      `[data-folder-id="${CSS.escape(returnFocusId)}"]`,
+    )
+    // Gone (deleted, or its parent collapsed): fall back to the tree's tab stop.
+    ;(
+      target ?? treeRef.current?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')
+    )?.focus()
+    setReturnFocusId(null)
+  }, [returnFocusId, contextMenu, createDialog, renameDialog])
 
   const toggle = useCallback((id: string) => {
     setExpandedIds((prev) => {
@@ -262,30 +336,85 @@ export default function FolderTree({
     [grouped, onMove],
   )
 
-  // Close context menu on Escape.
-  const handleKeyDown = useCallback(
+  /** Opens the folder actions menu at viewport coordinates, clamped to the viewport. */
+  const openMenu = useCallback((folder: FolderNode, clientX: number, clientY: number) => {
+    const menuWidth = 180
+    const menuHeight = 120
+    const x = Math.min(clientX, window.innerWidth - menuWidth - 8)
+    const y = Math.min(clientY, window.innerHeight - menuHeight - 8)
+    setContextMenu({ folder, x: Math.max(8, x), y: Math.max(8, y) })
+  }, [])
+
+  const handleContextMenu = useCallback(
+    (folder: FolderNode, e: React.MouseEvent) => {
+      // Position menu below and to the right of the cursor.
+      openMenu(folder, e.clientX, e.clientY)
+    },
+    [openMenu],
+  )
+
+  /**
+   * WAI-ARIA tree keyboard pattern (t_a79d6edc): Up/Down move between visible
+   * folders, Home/End jump to the first/last, Right expands a collapsed folder
+   * or enters an expanded one, Left collapses an expanded folder or goes to the
+   * parent. Shift+F10 and the ContextMenu key open the folder actions menu —
+   * the keyboard way to the actions a right-click offers.
+   */
+  const handleTreeKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Escape' && contextMenu) {
-        setContextMenu(null)
+      const item = e.target as HTMLElement
+      if (item.getAttribute('role') !== 'treeitem') return
+      const id = item.dataset.folderId
+      const index = visible.findIndex((f) => f.id === id)
+      if (!id || index === -1) return
+      const folder = visible[index]
+      const hasChildren = (grouped.get(id)?.length ?? 0) > 0
+      const expanded = expandedIds.has(id)
+
+      if ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu') {
         e.preventDefault()
+        const rect = item.getBoundingClientRect()
+        openMenu(folder, rect.left + 16, rect.top + Math.min(rect.height, 28))
+        return
       }
+      let next: string | null | undefined
+      switch (e.key) {
+        case 'ArrowDown':
+          next = visible[index + 1]?.id
+          break
+        case 'ArrowUp':
+          next = visible[index - 1]?.id
+          break
+        case 'Home':
+          next = visible[0]?.id
+          break
+        case 'End':
+          next = visible[visible.length - 1]?.id
+          break
+        case 'ArrowRight':
+          if (hasChildren && !expanded) toggle(id)
+          else if (hasChildren) next = grouped.get(id)?.[0]?.id
+          break
+        case 'ArrowLeft':
+          if (hasChildren && expanded) toggle(id)
+          else next = folder.parentId
+          break
+        default:
+          return
+      }
+      e.preventDefault()
+      focusItem(next ?? null)
+    },
+    [visible, grouped, expandedIds, openMenu, toggle, focusItem],
+  )
+
+  const handleMenuClose = useCallback(
+    (options?: { restoreFocus: boolean }) => {
+      if (contextMenu && options?.restoreFocus) setReturnFocusId(contextMenu.folder.id)
+      setContextMenu(null)
     },
     [contextMenu],
   )
-
-  // Close rename inline input when clicking elsewhere in the tree.
-  const handleTreeClick = useCallback(() => {
-    // Rename is handled via dialog now; no inline rename state to clear.
-  }, [])
-
-  const handleContextMenu = useCallback((folder: FolderNode, e: React.MouseEvent) => {
-    // Position menu below and to the right of the cursor, clamped to viewport.
-    const menuWidth = 180
-    const menuHeight = 120
-    const x = Math.min(e.clientX, window.innerWidth - menuWidth - 8)
-    const y = Math.min(e.clientY, window.innerHeight - menuHeight - 8)
-    setContextMenu({ folder, x: Math.max(8, x), y: Math.max(8, y) })
-  }, [])
 
   const handleAddSubfolder = useCallback(() => {
     if (!contextMenu) return
@@ -326,39 +455,45 @@ export default function FolderTree({
   if (folders.length === 0) return null
 
   return (
-    <ul
-      className="folder-tree"
-      role="tree"
-      aria-label="Folders"
-      onKeyDown={handleKeyDown}
-      onClick={handleTreeClick}
-      onDragOver={(e) => {
-        e.preventDefault()
-        e.dataTransfer.dropEffect = 'move'
-      }}
-      onDrop={(e) => {
-        e.stopPropagation()
-        e.preventDefault()
-        handleDrop(null)
-      }}
-    >
-      {grouped.get(null)?.map((folder) => (
-        <TreeNode
-          key={folder.id}
-          folder={folder}
-          depth={0}
-          expandedIds={expandedIds}
-          grouped={grouped}
-          draggedId={draggedId}
-          dropTargetId={dropTargetId}
-          onToggle={toggle}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-          onDragOver={handleDragOver}
-          onDrop={handleDrop}
-          onContextMenu={handleContextMenu}
-        />
-      ))}
+    <>
+      <ul
+        ref={treeRef}
+        className="folder-tree"
+        role="tree"
+        aria-label="Folders"
+        onKeyDown={handleTreeKeyDown}
+        onDragOver={(e) => {
+          e.preventDefault()
+          e.dataTransfer.dropEffect = 'move'
+        }}
+        onDrop={(e) => {
+          e.stopPropagation()
+          e.preventDefault()
+          handleDrop(null)
+        }}
+      >
+        {grouped.get(null)?.map((folder) => (
+          <TreeNode
+            key={folder.id}
+            folder={folder}
+            depth={0}
+            expandedIds={expandedIds}
+            grouped={grouped}
+            draggedId={draggedId}
+            dropTargetId={dropTargetId}
+            tabStopId={tabStopId}
+            onToggle={toggle}
+            onDragStart={handleDragStart}
+            onDragEnd={handleDragEnd}
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
+            onContextMenu={handleContextMenu}
+            onFocusItem={setFocusedId}
+          />
+        ))}
+      </ul>
+
+      {/* The popups sit outside role="tree": a tree may only own treeitems and groups. */}
 
       {/* Context menu floating popup */}
       {contextMenu && (
@@ -369,7 +504,7 @@ export default function FolderTree({
           onRename={handleRename}
           onMove={() => onMove?.(contextMenu.folder.id, null)}
           onDelete={() => onDelete?.(contextMenu.folder.id)}
-          onClose={() => setContextMenu(null)}
+          onClose={handleMenuClose}
         />
       )}
 
@@ -400,6 +535,6 @@ export default function FolderTree({
           }}
         />
       )}
-    </ul>
+    </>
   )
 }

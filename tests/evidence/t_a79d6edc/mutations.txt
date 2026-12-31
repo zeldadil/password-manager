@@ -1,0 +1,39 @@
+# FE-003l mutation check — 2026-12-31T12:50:27.396Z
+
+CONTROL  no mutation, whole a11y lane  → PASS  (Tests  75 passed (75))
+M1  CAUGHT   folder name dialog: focus trap removed
+      src/a11y/keyboard.a11y.test.tsx -t "rename folder" → Tests  1 failed | 22 skipped (23)
+M2  CAUGHT   resource detail modal: focus trap removed
+      src/a11y/keyboard.a11y.test.tsx -t "resource detail: focus on open" → Tests  1 failed | 22 skipped (23)
+M3  CAUGHT   folder name dialog: opener focus not restored (and tree restore off)
+      src/a11y/keyboard.a11y.test.tsx -t "Escape restores the folder" → Tests  1 failed | 22 skipped (23)
+M4  CAUGHT   folder tree: no roving tab stop (every treeitem tabIndex -1)
+      src/a11y/keyboard.a11y.test.tsx -t "/folders" → Tests  1 failed | 22 skipped (23)
+M5  CAUGHT   folder tree: arrow keys ignored
+      src/a11y/keyboard.a11y.test.tsx -t "is one tab stop" → Tests  1 failed | 22 skipped (23)
+M6  CAUGHT   folder actions menu: DOM focus no longer follows the arrow keys
+      src/a11y/keyboard.a11y.test.tsx -t "opens the folder actions menu; arrows move real focus" → Tests  1 failed | 22 skipped (23)
+M7  CAUGHT   route focus: back to the initial screen no longer moves focus (pre-fix behaviour)
+      src/a11y/keyboard.a11y.test.tsx -t "primary navigation" → Tests  1 failed | 22 skipped (23)
+M8  CAUGHT   positive tabindex on the Lock button
+      src/a11y/keyboard.a11y.test.tsx -t "/settings" → Tests  2 failed | 21 skipped (23)
+M9  CAUGHT   vault row actions lose their row name ("View" for every row)
+      src/a11y/labels.a11y.test.tsx -t "distinct name" → Tests  1 failed | 17 skipped (18)
+M10  CAUGHT   theme toggle gets a contradictory aria-pressed back
+      src/a11y/labels.a11y.test.tsx -t "theme toggle" → Tests  1 failed | 17 skipped (18)
+M11  CAUGHT   masked password bullets exposed to screen readers
+      src/a11y/labels.a11y.test.tsx -t "masked password" → Tests  1 failed | 17 skipped (18)
+M12  CAUGHT   revealed secret placed inside a live region
+      src/a11y/labels.a11y.test.tsx -t "masked password" → Tests  1 failed | 17 skipped (18)
+M13  CAUGHT   folder actions menu rendered inside role="tree" again (axe aria-required-children)
+      src/a11y/labels.a11y.test.tsx -t "actions menu open" → Tests  1 failed | 17 skipped (18)
+M14  CAUGHT   dark --muted-foreground darkened below 4.5:1 on --card
+      src/a11y/contrast.a11y.test.ts -t "every text colour" → Tests  1 failed | 9 skipped (10)
+M15  CAUGHT   focus ring on a button set to the --border token (≈1.5:1)
+      src/a11y/contrast.a11y.test.ts -t "every text colour" → Tests  1 failed | 9 skipped (10)
+M16  CAUGHT   outline removed from the tree focus with no replacement
+      src/a11y/contrast.a11y.test.ts -t "never removes the focus outline" → Tests  1 failed | 9 skipped (10)
+
+source restored (git status apps/web/src after the run): clean
+
+RESULT: every probe caught, control green
