@@ -338,6 +338,24 @@ describe('ResourceForm — fields (AC)', () => {
     expect(writes()).toEqual([])
   })
 
+  it('keeps the name error while only spaces are typed, and clears it on the first real character (FE-003j)', async () => {
+    serveLists()
+    const user = userEvent.setup()
+    renderForm()
+    await user.click(screen.getByRole('button', { name: 'Create resource' }))
+    const name = screen.getByLabelText(/^Name/)
+    expect(name).toHaveAttribute('aria-invalid', 'true')
+
+    await user.type(name, '  ')
+    expect(name).toHaveAttribute('aria-invalid', 'true')
+    expect(name).toHaveAccessibleDescription(FORM_MESSAGES.nameRequired)
+
+    await user.type(name, 'G')
+    expect(name).not.toHaveAttribute('aria-invalid')
+    expect(screen.queryByText(FORM_MESSAGES.nameRequired)).toBeNull()
+    expect(writes()).toEqual([])
+  })
+
   // Architect decision on t_59303b60 (2026-12-30): password required and
   // non-empty on create; qa probe (attachment 338) kept as a regression test.
   it('requires a password on create: an empty password is refused before any request, on the field', async () => {

@@ -236,6 +236,95 @@ describe('entropyBits', () => {
   })
 })
 
+describe('entropyBits — the figure matches the output distribution (FE-003j, t_70373f4b)', () => {
+  const base = { mode: 'password' as const, length: 20, words: 6, separator: '-' }
+
+  /** Plug-in Shannon entropy (bits per symbol) of the characters of `text`. */
+  function measuredBitsPerChar(text: string): number {
+    const counts = new Map<string, number>()
+    for (const ch of text) counts.set(ch, (counts.get(ch) ?? 0) + 1)
+    let h = 0
+    for (const n of counts.values()) {
+      const p = n / text.length
+      h -= p * Math.log2(p)
+    }
+    return h
+  }
+
+  it('the full alphabet is 94 printable ASCII characters (32 symbols), so 20 chars ≈ 131.1 bits', () => {
+    expect(CHARACTER_CLASSES.symbols.chars).toHaveLength(32)
+    expect(alphabetFor(ALL_CLASSES)).toHaveLength(94)
+    expect(entropyBits({ ...base, classes: ALL_CLASSES })).toBeCloseTo(131.09, 2)
+  })
+
+  it('a class listed twice or in another order adds no entropy', () => {
+    const digits = entropyBits({ ...base, classes: ['digits'] })
+    expect(entropyBits({ ...base, classes: ['digits', 'digits'] })).toBe(digits)
+    expect(entropyBits({ ...base, classes: ['symbols', 'lowercase'] })).toBe(
+      entropyBits({ ...base, classes: ['lowercase', 'symbols'] }),
+    )
+    expect(entropyBits({ ...base, classes: ['lowercase', 'lowercase', 'uppercase'] })).toBeCloseTo(
+      20 * Math.log2(52),
+      10,
+    )
+  })
+
+  it('grows by exactly log2(alphabet) per extra character, across the whole 8..128 range', () => {
+    const perChar = Math.log2(alphabetFor(ALL_CLASSES).length)
+    for (let length = MIN_LENGTH; length < MAX_LENGTH; length++) {
+      const now = entropyBits({ ...base, length, classes: ALL_CLASSES })
+      const next = entropyBits({ ...base, length: length + 1, classes: ALL_CLASSES })
+      expect(next - now).toBeCloseTo(perChar, 10)
+    }
+  })
+
+  it('is 0 just outside the bounds and for a non-integer length or word count', () => {
+    for (const length of [MIN_LENGTH - 1, MAX_LENGTH + 1, 12.5]) {
+      expect(entropyBits({ ...base, length, classes: ALL_CLASSES })).toBe(0)
+    }
+    for (const words of [MIN_WORDS - 1, MAX_WORDS + 1, 4.5]) {
+      expect(entropyBits({ ...base, mode: 'passphrase', words, classes: [] })).toBe(0)
+    }
+  })
+
+  it('a passphrase figure ignores the separator and the password-only options', () => {
+    const ref = entropyBits({ ...base, mode: 'passphrase', classes: [] })
+    for (const separator of ['-', ' ', '.', '_']) {
+      expect(entropyBits({ ...base, mode: 'passphrase', separator, classes: [] })).toBe(ref)
+    }
+    // An invalid password length / no class does not zero a valid passphrase.
+    expect(entropyBits({ ...base, mode: 'passphrase', length: 2, classes: [] })).toBe(ref)
+    expect(ref).toBeCloseTo(77.55, 2)
+  })
+
+  it.each<[string, CharacterClass[]]>([
+    ['digits', ['digits']],
+    ['symbols', ['symbols']],
+    ['all four sets', ALL_CLASSES],
+  ])(
+    'measured per-character entropy of real output matches log2(alphabet) (%s)',
+    (_label, classes) => {
+      const size = alphabetFor(classes).length
+      // ~1,000 draws per symbol: the plug-in estimate sits within ~0.001 bit of
+      // the true value; a generator that drops or favours symbols falls far outside.
+      const draws = size * 1000
+      let text = ''
+      while (text.length < draws) text += generatePassword({ length: MAX_LENGTH, classes })
+      const measured = measuredBitsPerChar(text.slice(0, draws))
+      expect(measured).toBeGreaterThan(Math.log2(size) - 0.01)
+      expect(measured).toBeLessThanOrEqual(Math.log2(size) + 1e-9)
+    },
+  )
+
+  it('strength labels flip exactly at 50, 75 and 100 bits', () => {
+    expect(strengthLabel(74.999)).toBe('Fair')
+    expect(strengthLabel(99.999)).toBe('Strong')
+    // 8 digits ≈ 26.6 bits is Weak; the 20-character default (≈131 bits) is Very strong.
+    expect(strengthLabel(entropyBits({ ...base, length: 8, classes: ['digits'] }))).toBe('Weak')
+    expect(strengthLabel(entropyBits({ ...base, classes: ALL_CLASSES }))).toBe('Very strong')
+  })
+})
+
 describe('strengthLabel', () => {
   it('maps bits to labels at the documented thresholds', () => {
     expect(strengthLabel(0)).toBe('Weak')

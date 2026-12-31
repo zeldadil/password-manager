@@ -400,6 +400,52 @@ describe('TagsPage — resource tag assignment', () => {
     )
   })
 
+  it('resolves names case-insensitively across commas and spaces, skipping unknown ones (FE-003j)', async () => {
+    const server = statefulServer(
+      [
+        { id: 't1', name: 'Work' },
+        { id: 't2', name: 'Personal' },
+      ],
+      [{ id: 'r1', name: 'GitHub', tagIds: [] }],
+    )
+    const user = await openTagsScreen(server.stub)
+
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    await user.type(screen.getByLabelText(/add tags by name/i), ' work,  nosuch ,PERSONAL ')
+    await user.click(screen.getByRole('button', { name: /assign/i }))
+
+    await waitFor(() =>
+      expect(server.stub).toHaveBeenCalledWith(
+        expect.stringContaining('/resources/r1'),
+        expect.objectContaining({
+          method: 'PATCH',
+          body: JSON.stringify({ tagIds: ['t1', 't2'] }),
+        }),
+      ),
+    )
+  })
+
+  it.each([
+    ['only unknown names', 'nosuch, other'],
+    ['only separators and spaces', ' ,  , '],
+  ])('sends nothing when the input holds %s (FE-003j)', async (_label, input) => {
+    const server = statefulServer(
+      [{ id: 't1', name: 'Work' }],
+      [{ id: 'r1', name: 'GitHub', tagIds: [] }],
+    )
+    const user = await openTagsScreen(server.stub)
+
+    await user.click(await screen.findByRole('button', { name: /github/i }))
+    await user.type(screen.getByLabelText(/add tags by name/i), input)
+    await user.click(screen.getByRole('button', { name: /assign/i }))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    const patches = server.stub.mock.calls.filter(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'PATCH',
+    )
+    expect(patches).toEqual([])
+  })
+
   it('removes a tag from a resource', async () => {
     const server = statefulServer(
       [

@@ -297,6 +297,54 @@ describe('FoldersPage — rename', () => {
     expect(within(pageList()).getByText('Home')).toBeInTheDocument()
     expect(writes()).toEqual([])
   })
+
+  it('an unchanged name, even padded with spaces, closes the editor and sends nothing (FE-003j)', async () => {
+    const user = userEvent.setup()
+    renderAt('/folders')
+    await screen.findByRole('list', { name: 'Your folders' })
+    await user.click(screen.getByRole('button', { name: 'Rename folder Home' }))
+    const input = screen.getByLabelText('New name for Home')
+    await user.clear(input)
+    await user.type(input, '  Home  ')
+    await user.click(screen.getByRole('button', { name: 'Save name' }))
+
+    expect(screen.queryByLabelText('New name for Home')).not.toBeInTheDocument()
+    expect(writes()).toEqual([])
+  })
+
+  it('a padded new name is sent trimmed (FE-003j)', async () => {
+    const user = userEvent.setup()
+    renderAt('/folders')
+    await screen.findByRole('list', { name: 'Your folders' })
+    await user.click(screen.getByRole('button', { name: 'Rename folder Home' }))
+    const input = screen.getByLabelText('New name for Home')
+    await user.clear(input)
+    await user.type(input, '  Personal ')
+    await user.click(screen.getByRole('button', { name: 'Save name' }))
+
+    await waitFor(() =>
+      expect(writes()).toEqual([
+        { method: 'PATCH', path: '/folders/f-home', body: { name: 'Personal' } },
+      ]),
+    )
+  })
+
+  it('negative: a refused rename keeps the editor open with the reason and the typed name (FE-003j)', async () => {
+    overrides.set('PATCH /folders/f-home', () => failure(400, 'A folder with this name exists'))
+    const user = userEvent.setup()
+    renderAt('/folders')
+    await screen.findByRole('list', { name: 'Your folders' })
+    await user.click(screen.getByRole('button', { name: 'Rename folder Home' }))
+    const input = screen.getByLabelText('New name for Home')
+    await user.clear(input)
+    await user.type(input, 'Work')
+    await user.click(screen.getByRole('button', { name: 'Save name' }))
+
+    expect(await screen.findByText('A folder with this name exists')).toBeInTheDocument()
+    expect(screen.getByLabelText('New name for Home')).toHaveValue('Work')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(within(pageList()).getByText('Home')).toBeInTheDocument()
+  })
 })
 
 describe('FoldersPage — delete', () => {

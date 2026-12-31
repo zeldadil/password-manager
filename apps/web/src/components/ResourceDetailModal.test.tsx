@@ -303,6 +303,65 @@ describe('ResourceDetailModal — Reveal', () => {
   })
 })
 
+describe('ResourceDetailModal — decryption logic (FE-003j, t_70373f4b)', () => {
+  const DECRYPT_ERROR = 'Could not decrypt this password.'
+
+  async function revealWith(body: unknown) {
+    const { dialog } = await openWithMetadata()
+    fetchStub.mockResolvedValueOnce(envelope(body))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Reveal password' }))
+    return dialog
+  }
+
+  it('decrypts with the id it was opened for, not the id in the reply (AAD)', async () => {
+    // Sealed for RESOURCE_ID; the reply claims OTHER_ID. The AAD is the id the
+    // modal asked for, so the secret still opens.
+    const dialog = await revealWith(resourceDto(await sealFor(RESOURCE_ID), { id: OTHER_ID }))
+    expect(await within(dialog).findByText(PLAIN_PW)).toBeInTheDocument()
+  })
+
+  it('a reply that names the other resource cannot make its secret open here', async () => {
+    // Sealed for OTHER_ID and the reply says OTHER_ID: still refused under RESOURCE_ID.
+    const dialog = await revealWith(resourceDto(await sealFor(OTHER_ID), { id: OTHER_ID }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(DECRYPT_ERROR)
+    expect(document.body.textContent).not.toContain(PLAIN_PW)
+  })
+
+  it('a secret sealed under another vault key fails with the generic error', async () => {
+    const otherKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
+      'encrypt',
+      'decrypt',
+    ])
+    const foreign = await encryptResourceSecret(otherKey, RESOURCE_ID, { v: 1, password: PLAIN_PW })
+    const dialog = await revealWith(resourceDto(foreign))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(DECRYPT_ERROR)
+    expect(document.body.textContent).not.toContain(PLAIN_PW)
+    expect(within(dialog).getByText('Password hidden')).toBeInTheDocument()
+  })
+
+  it.each<[string, (b: Blob3) => Blob3]>([
+    ['a truncated IV', (b) => ({ ...b, iv: b.iv.slice(0, 8) })],
+    ['an empty tag', (b) => ({ ...b, tag: '' })],
+    ['a ciphertext that is not base64', (b) => ({ ...b, ciphertext: '%%%not-b64%%%' })],
+  ])('a malformed blob (%s) fails with the same generic error', async (_label, mangle) => {
+    const dialog = await revealWith(resourceDto(mangle(await sealFor(RESOURCE_ID))))
+    const alert = await within(dialog).findByRole('alert')
+    expect(alert).toHaveTextContent(DECRYPT_ERROR)
+    expect(alert.textContent).not.toMatch(/base64|iv|tag|length|operation/i)
+  })
+
+  it('a successful retry after a decryption error clears the error', async () => {
+    const dialog = await revealWith(resourceDto(await sealFor(OTHER_ID)))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(DECRYPT_ERROR)
+
+    fetchStub.mockResolvedValueOnce(envelope(resourceDto(await sealFor(RESOURCE_ID))))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Reveal password' }))
+
+    expect(await within(dialog).findByText(PLAIN_PW)).toBeInTheDocument()
+    expect(within(dialog).queryByRole('alert')).toBeNull()
+  })
+})
+
 describe('ResourceDetailModal — copy buttons', () => {
   it('copies the username and the URI', async () => {
     const user = userEvent.setup()

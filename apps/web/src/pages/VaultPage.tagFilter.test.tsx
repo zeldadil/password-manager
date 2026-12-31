@@ -170,6 +170,26 @@ describe('tag filter helpers', () => {
     expect(vaultTagFilterPath(WORK)).toBe(`/vault?tag=${WORK}`)
     expect(vaultTagFilterPath(null)).toBe('/vault')
   })
+
+  it('encodes a search term so it can neither add nor override a filter (FE-003j)', () => {
+    // A term carrying query syntax stays one filter[search] value.
+    const path = resourceListPath(`x&filter[tag]=${WORK}#frag+%`, null)
+    expect(path).toBe(`/resources?filter[search]=x%26filter%5Btag%5D%3D${WORK}%23frag%2B%25`)
+    const params = new URL(path, 'http://app.example.test').searchParams
+    expect([...params.keys()]).toEqual(['filter[search]'])
+    expect(params.get('filter[search]')).toBe(`x&filter[tag]=${WORK}#frag+%`)
+    // With a real tag filter, the term still cannot replace it.
+    const both = new URL(resourceListPath(`&filter[tag]=${HOME}`, WORK), 'http://app.example.test')
+      .searchParams
+    expect(both.getAll('filter[tag]')).toEqual([WORK])
+  })
+
+  it('ignores a ?tag= value with surrounding spaces or a trailing slash (FE-003j)', () => {
+    expect(parseTagFilter(undefined)).toBeNull()
+    expect(parseTagFilter(` ${WORK}`)).toBeNull()
+    expect(parseTagFilter(`${WORK} `)).toBeNull()
+    expect(parseTagFilter(`${WORK}/`)).toBeNull()
+  })
 })
 
 describe('sidebar TagsList', () => {
