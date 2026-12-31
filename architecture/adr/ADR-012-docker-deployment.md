@@ -4,8 +4,8 @@
   the qa fail in comment 1564 on `t_73621cf3`.
 - **Date:** 2026-12-31
 - **Card:** `t_73621cf3`. Implementation is `t_d91d323b` (backend), verification is `t_d8d4dcc4` (qa), and
-  documentation is `t_9153d518` (docs). The startup check of `JWT_SECRET` (§6) is backend card `t_44832853`, which comes before
-  `t_d91d323b`.
+  documentation is `t_9153d518` (docs). The startup check of `JWT_SECRET` (§6) is backend card `t_44832853`,
+  which comes before `t_d91d323b`.
 - **Decider:** architect (delegated by the project owner).
 - **Normative inputs:** ADR-002 §3 (the three runtime units), ADR-008 Part C §11 (`TRUST_PROXY`), SEC-001 Vector 3
   (the web CSP, value in `apps/web/csp.ts`), and the deployment diagram's open questions
