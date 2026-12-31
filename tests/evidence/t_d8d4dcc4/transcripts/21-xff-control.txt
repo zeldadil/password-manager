@@ -1,0 +1,9 @@
+429 429 429 429 429 429 429 429 429 429 429 429 429 429 429 429 429 429 429 429 429 429 <- host source, no XFF
+container source:   HTTP/1.1 200 OK
+-- what Caddy saw as remote_ip for the last requests:
+      2 "client_ip": "172.31.252.1"
+     62 "client_ip": "LAN-HOST"
+      2 "remote_ip": "172.31.252.1"
+     62 "remote_ip": "LAN-HOST"
+2026/12/31 16:14:38.752	[34mINFO[0m	http.log.access.log0	handled request	{"request": {"remote_ip": "LAN-HOST", "remote_port": "59822", "client_ip": "LAN-HOST", "proto": "HTTP/2.0", "method": "POST", "host": "LAN-HOST:28443", "uri": "/auth/prelogin", "headers": {"Content-Length": ["36"], "User-Agent": ["curl/8.5.0"], "Accept": ["*/*"], "Content-Type": ["application/json"]}, "tls": 
+2026/12/31 16:14:39.972	[34mINFO[0m	http.log.access.log0	handled request	{"request": {"remote_ip": "172.31.252.1", "remote_port": "54242", "client_ip": "172.31.252.1", "proto": "HTTP/1.1", "method": "POST", "host": "LAN-HOST:28443", "uri": "/auth/prelogin", "headers": {"User-Agent": ["Wget"], "Accept": ["*/*"], "Connection": ["close"], "Content-Type": ["application/json"], "Content-Length":

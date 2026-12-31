@@ -1,0 +1,29 @@
+
+Running 2 tests using 1 worker
+
+QA-LAN engine=chromium phase=setup base=https://LAN-HOST:28443
+QA-LAN GET /register status=200 csp-exact=true server=(absent) hsts=(absent)
+QA-LAN isSecureContext=true crypto.subtle.importKey=function
+QA-LAN registered
+QA-LAN signed in
+QA-LAN entries created
+QA-LAN entry folder = folder-chromium-31e35c
+QA-LAN folder created and assigned
+QA-LAN tag created and assigned
+QA-LAN tag filter: visible=["entry-chromium-31e35c"]
+QA-LAN csp violations=0 []
+  ✓  1 [chromium] › qa-lan/lan-flow.spec.ts:112:5 › LAN flow (7.0s)
+QA-LAN engine=firefox phase=setup base=https://LAN-HOST:28443
+QA-LAN GET /register status=200 csp-exact=true server=(absent) hsts=(absent)
+QA-LAN isSecureContext=true crypto.subtle.importKey=function
+QA-LAN registered
+QA-LAN signed in
+QA-LAN entries created
+QA-LAN entry folder = folder-firefox-bea970
+QA-LAN folder created and assigned
+QA-LAN tag created and assigned
+QA-LAN tag filter: visible=["entry-firefox-bea970"]
+QA-LAN csp violations=0 []
+  ✓  2 [firefox] › qa-lan/lan-flow.spec.ts:112:5 › LAN flow (14.5s)
+
+  2 passed (28.5s)
