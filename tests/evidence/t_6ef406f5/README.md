@@ -32,11 +32,15 @@ Transcripts produced by `bash tests/evidence/t_6ef406f5/reproduce.sh origin/mast
 |---|---|
 | `old-test-on-base-css.txt` | master's test on master's `layout.css`: `3 passed (3)` — the gap |
 | `hardened-test-on-base-css.txt` | hardened test on master's `layout.css`: `1 failed`, names `components/layout/layout.css:352` |
-| `hardened-test-on-worktree-css.txt` | hardened test on the branch's `layout.css` (re-generated after the CSS fix) |
+| `hardened-test-on-worktree-css.txt` | hardened test on the branch's `layout.css` after the CSS fix (commit 36a3f74): `4 passed (4)` |
 
 Host paths in the transcripts are replaced by `<repo>`.
 
 ## CSS fix
 
-Owned by `frontend` (layout.css is frontend code; qa does not patch it), pushed onto this
-same branch so the PR never turns `master` red. See the PR body for the card id.
+Owned by `frontend` (layout.css is frontend code; qa does not patch it), card `t_045af08a`, pushed
+onto this same branch (commit 36a3f74) so the PR never turns `master` red:
+`.folder-name-dialog__input:focus` now uses `box-shadow: 0 0 0 1px var(--accent)`; the input's
+`border-color: var(--accent)` already gives the focus indicator.
+
+All three transcripts were regenerated on the branch with `origin/master` (fd9ccb9) merged in.
