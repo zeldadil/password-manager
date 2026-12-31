@@ -1,0 +1,86 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/profiles/qa/cache/scratch/qa-t44832853/r1/apps/services/api
+
+stderr | tests/jwt-secret-startup.test.ts > t_44832853 AC1: production without JWT_SECRET refuses to start > JWT_SECRET empty → createServer() throws before any server exists
+[api] warning: TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP prelogin rate-limit bucket
+
+stderr | tests/jwt-secret-startup.test.ts > t_44832853 AC1: production without JWT_SECRET refuses to start > the refusal message names the variable only, never a value
+[api] warning: TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP prelogin rate-limit bucket
+
+ ❯ tests/jwt-secret-startup.test.ts (10 tests | 3 failed) 9818ms
+   ❯ t_44832853 AC1: production without JWT_SECRET refuses to start (3)
+     × JWT_SECRET empty → createServer() throws before any server exists 208ms
+     × the refusal message names the variable only, never a value 10ms
+   ❯ t_44832853 AC1: the real entry point exits 1 before listen() (3)
+     × production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening 3067ms
+(node:178185) [FSTWRN004] FastifyWarning: It seems that you are overriding an errorHandler in the same scope, which can lead to subtle bugs. To disable this behavior, set 'allowErrorHandlerOverride' to false. For more information, visit: https://fastify.dev/docs/latest/Reference/Server/#allowerrorhandleroverride
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jwt-secret-startup.test.ts > t_44832853 AC1: production without JWT_SECRET refuses to start > JWT_SECRET empty → createServer() throws before any server exists
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/jwt-secret-startup.test.ts:63:51
+     61|     setEnv(KEY_ENV, validPreloginKey());
+     62|     setEnv(SIGNING_ENV, value);
+     63|     expect(() => createServer({ logger: false })).toThrow(REFUSED);
+       |                                                   ^
+     64|   });
+     65|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/jwt-secret-startup.test.ts > t_44832853 AC1: production without JWT_SECRET refuses to start > the refusal message names the variable only, never a value
+AssertionError: expected '' to be 'JWT_SECRET must be set in production' // Object.is equality
+
+- Expected
++ Received
+
+- JWT_SECRET must be set in production
+
+ ❯ tests/jwt-secret-startup.test.ts:76:21
+     74|       message = (e as Error).message;
+     75|     }
+     76|     expect(message).toBe('JWT_SECRET must be set in production');
+       |                     ^
+     77|     expect(message).not.toContain('dev-jwt-secret');
+     78|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/jwt-secret-startup.test.ts > t_44832853 AC1: the real entry point exits 1 before listen() > production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening
+AssertionError: expected null to be 1 // Object.is equality
+
+- Expected:
+1
+
++ Received:
+null
+
+ ❯ tests/jwt-secret-startup.test.ts:169:22
+    167|   ])('production, JWT_SECRET %s → exit 1, "[api] startup refused: JWT_…
+    168|     const run = await bootEntryPoint(value);
+    169|     expect(run.code).toBe(1);
+       |                      ^
+    170|     expect(run.output).toContain('[api] startup refused: JWT_SECRET mu…
+    171|     expect(run.output).not.toContain(' listening at ');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 49 passed (50)
+      Tests  3 failed | 1276 passed (1279)
+   Start at  12:33:19
+   Duration  201.52s (tests 61%, import 36%, transform 2%, setup 1%)
+
+     Import  102 modules were evaluated 151 times · 65.13s total, 36% of tracked time
+             ~21.14s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

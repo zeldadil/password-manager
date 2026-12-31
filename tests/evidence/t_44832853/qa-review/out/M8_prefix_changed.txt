@@ -1,0 +1,42 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/profiles/qa/cache/scratch/qa-t44832853/r1/apps/services/api
+
+ ❯ tests/jwt-secret-startup.test.ts (10 tests | 2 failed) 3779ms
+   ❯ t_44832853 AC1: the real entry point exits 1 before listen() (3)
+     × production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening 1072ms
+     × production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening 964ms
+(node:200990) [FSTWRN004] FastifyWarning: It seems that you are overriding an errorHandler in the same scope, which can lead to subtle bugs. To disable this behavior, set 'allowErrorHandlerOverride' to false. For more information, visit: https://fastify.dev/docs/latest/Reference/Server/#allowerrorhandleroverride
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jwt-secret-startup.test.ts > t_44832853 AC1: the real entry point exits 1 before listen() > production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening
+ FAIL  tests/jwt-secret-startup.test.ts > t_44832853 AC1: the real entry point exits 1 before listen() > production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening
+AssertionError: expected '[api] startup failed: JWT_SECRET must…' to contain '[api] startup refused: JWT_SECRET mus…'
+
+- Expected
++ Received
+
+- [api] startup refused: JWT_SECRET must be set in production
++ [api] startup failed: JWT_SECRET must be set in production
++
+
+ ❯ tests/jwt-secret-startup.test.ts:170:24
+    168|     const run = await bootEntryPoint(value);
+    169|     expect(run.code).toBe(1);
+    170|     expect(run.output).toContain('[api] startup refused: JWT_SECRET mu…
+       |                        ^
+    171|     expect(run.output).not.toContain(' listening at ');
+    172|   }, 20_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 49 passed (50)
+      Tests  2 failed | 1277 passed (1279)
+   Start at  12:47:33
+   Duration  126.33s (tests 75%, import 23%, transform 2%)
+
+    Isolate  50 workers spawned · ~135ms startup each (spawn + environment, per file)
+             at least ~6.62s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,25 @@
+## production, JWT_SECRET unset
+[api] startup refused: JWT_SECRET must be set in production
+exit=1  GET /health at t+5s -> 000
+## production, JWT_SECRET empty
+[api] startup refused: JWT_SECRET must be set in production
+exit=1  GET /health at t+5s -> 000
+## production, JWT_SECRET whitespace-only (not in AC; observation)
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:<port> (production)
+exit=124  GET /health at t+5s -> 200
+## production, JWT_SECRET set (124 = still running at timeout)
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:<port> (production)
+exit=124  GET /health at t+5s -> 200
+## production, JWT_SECRET unset AND PRELOGIN_FAKE_KEY unset (which refusal wins)
+[api] startup refused: PRELOGIN_FAKE_KEY must be set in production
+exit=1  GET /health at t+5s -> 000
+## development, JWT_SECRET unset (124 = still running)
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:<port> (development)
+{"level":30,"msg":"Server listening at http://127.0.0.1:<port>"}
+exit=124  GET /health at t+5s -> 200
+## test, JWT_SECRET unset (124 = still running)
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:<port> (test)
+exit=124  GET /health at t+5s -> 200
+## secret value never in output
+occurrences of the synthetic signing value in all output: 0
+occurrences of the dev fallback constant in all output: 0

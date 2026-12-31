@@ -1,0 +1,42 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/profiles/qa/cache/scratch/qa-t44832853/r1/apps/services/api
+
+ ❯ tests/jwt-secret-startup.test.ts (10 tests | 2 failed) 4618ms
+   ❯ t_44832853 AC1: the real entry point exits 1 before listen() (3)
+     × production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening 1071ms
+     × production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening 1179ms
+(node:198092) [FSTWRN004] FastifyWarning: It seems that you are overriding an errorHandler in the same scope, which can lead to subtle bugs. To disable this behavior, set 'allowErrorHandlerOverride' to false. For more information, visit: https://fastify.dev/docs/latest/Reference/Server/#allowerrorhandleroverride
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jwt-secret-startup.test.ts > t_44832853 AC1: the real entry point exits 1 before listen() > production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening
+ FAIL  tests/jwt-secret-startup.test.ts > t_44832853 AC1: the real entry point exits 1 before listen() > production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jwt-secret-startup.test.ts:169:22
+    167|   ])('production, JWT_SECRET %s → exit 1, "[api] startup refused: JWT_…
+    168|     const run = await bootEntryPoint(value);
+    169|     expect(run.code).toBe(1);
+       |                      ^
+    170|     expect(run.output).toContain('[api] startup refused: JWT_SECRET mu…
+    171|     expect(run.output).not.toContain(' listening at ');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 49 passed (50)
+      Tests  2 failed | 1277 passed (1279)
+   Start at  12:45:49
+   Duration  103.39s (tests 70%, import 28%, transform 2%)
+
+     Import  102 modules were evaluated 151 times · 26.71s total, 28% of tracked time
+             ~8.67s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

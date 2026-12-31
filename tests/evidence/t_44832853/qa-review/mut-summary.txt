@@ -1,0 +1,59 @@
+### control (merged head, no mutation)
+== M0_control rc=0 timeouts=0 ::       Tests  1279 passed (1279)
+   
+== M1_check_removed rc=1 timeouts=0 ::       Tests  5 failed | 1274 passed (1279)
+   × JWT_SECRET absent → createServer() throws before any server exists 183ms
+   × JWT_SECRET empty → createServer() throws before any server exists 8ms
+   × production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening 3448ms
+   × production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening 3258ms
+   × the refusal message names the variable only, never a value 17ms
+== M2_empty_accepted rc=1 timeouts=0 ::       Tests  3 failed | 1276 passed (1279)
+   × JWT_SECRET empty → createServer() throws before any server exists 208ms
+   × production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening 3067ms
+   × the refusal message names the variable only, never a value 10ms
+== M3_no_dev_fallback rc=1 timeouts=0 ::       Tests  13 failed | 728 passed | 538 skipped (1279)
+   × 20 calls from ::ffff:198.51.100.21, 21st → 429; ::ffff:198.51.100.22 → 200 49ms
+   × a fixed leftmost value never becomes the key: different real clients behind it are not merged 434ms
+   × an IP/CIDR list is accepted and reaches Fastify trustProxy 224ms
+   × behind a listed proxy: 20 calls from 2001:db8:1:2::1, the 21st from 2001:db8:1:2:ffff::9 → 429 45ms
+   × behind a listed proxy, mapped XFF clients also keep one bucket each 334ms
+   × client A: calls 1..20 → 200, 21st → 429; client B through the same proxy → 200 42ms
+   × direct IPv6 sockets (no proxy): same /64 shares, another /64 does not 198ms
+   FAIL  tests/auth/identifier-hygiene.test.ts [ tests/auth/identifier-hygiene.test.ts ]
+   FAIL  tests/auth/prelogin.test.ts [ tests/auth/prelogin.test.ts ]
+   FAIL  tests/auth/register.test.ts [ tests/auth/register.test.ts ]
+   FAIL  tests/resources-client-id.test.ts [ tests/resources-client-id.test.ts ]
+   × leftmost entries vary on every call, the rightmost client is fixed → 21st call 429 61ms
+   × NODE_ENV=development without JWT_SECRET → starts, signs with the dev fallback 46ms
+   × NODE_ENV=test without JWT_SECRET → starts, signs with the dev fallback 217ms
+   × the mapped and the plain form of one IPv4 address share a bucket 46ms
+   × TRUST_PROXY set but the socket is not a listed proxy: forged XFF still ignored 39ms
+   × TRUST_PROXY unset: 20 calls with 20 different forged XFF, the 21st (another XFF) → 429 202ms
+== M4_error_swallowed rc=1 timeouts=0 ::       Tests  5 failed | 1274 passed (1279)
+   × JWT_SECRET absent → createServer() throws before any server exists 87ms
+   × JWT_SECRET empty → createServer() throws before any server exists 3ms
+   × production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening 1404ms
+   × production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening 1766ms
+   × the refusal message names the variable only, never a value 4ms
+== M5_prod_always_refused rc=1 timeouts=2 ::       Tests  11 failed | 1268 passed (1279)
+   × createServer() succeeds and /health answers 200 54ms
+   × default logger (as src/index.ts): production, TRUST_PROXY empty → 1 warning(s) on stderr, not repeated per request 36ms
+   × default logger (as src/index.ts): production, TRUST_PROXY set → 0 warning(s) on stderr, not repeated per request 32ms
+   × default logger (as src/index.ts): production, TRUST_PROXY unset → 1 warning(s) on stderr, not repeated per request 32ms
+   × production, JWT_SECRET set → listening 987ms
+   × production, TRUST_PROXY empty: the warning appears only when production has no trusted proxy 27ms
+   × production, TRUST_PROXY set: the warning appears only when production has no trusted proxy 27ms
+   × production, TRUST_PROXY unset: exactly one warning, at startup, not repeated per request 46ms
+   × production with a valid key: the server starts and serves prelogin 9ms
+   × real entry point, production, TRUST_PROXY set: no warning 20011ms
+   × real entry point, production, TRUST_PROXY unset: the warning is printed exactly once 20010ms
+== M6_after_listen rc=1 timeouts=0 ::       Tests  3 failed | 1276 passed (1279)
+   × JWT_SECRET absent → createServer() throws before any server exists 101ms
+   × JWT_SECRET empty → createServer() throws before any server exists 3ms
+   × the refusal message names the variable only, never a value 9ms
+== M7_exit_code_0 rc=1 timeouts=0 ::       Tests  2 failed | 1277 passed (1279)
+   × production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening 1071ms
+   × production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening 1179ms
+== M8_prefix_changed rc=1 timeouts=0 ::       Tests  2 failed | 1277 passed (1279)
+   × production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening 1072ms
+   × production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening 964ms

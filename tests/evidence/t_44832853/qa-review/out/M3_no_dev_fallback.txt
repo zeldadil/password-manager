@@ -1,0 +1,1001 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/profiles/qa/cache/scratch/qa-t44832853/r1/apps/services/api
+
+ ❯ tests/jwt-secret-startup.test.ts (10 tests | 2 failed) 8262ms
+   ❯ t_44832853 AC2: outside production the development fallback is unchanged (3)
+     × NODE_ENV=development without JWT_SECRET → starts, signs with the dev fallback 46ms
+     × NODE_ENV=test without JWT_SECRET → starts, signs with the dev fallback 217ms
+ ❯ tests/auth/change-password.test.ts (34 tests | 34 skipped) 77ms
+ ❯ tests/resources.test.ts (46 tests | 46 skipped) 88ms
+ ❯ tests/auth/prelogin-trust-proxy.test.ts (30 tests | 11 failed) 10283ms
+   ❯ t_61eb3e4a AC1: TRUST_PROXY is validated at startup (9)
+     × an IP/CIDR list is accepted and reaches Fastify trustProxy 224ms
+   ❯ t_61eb3e4a AC3 (a): a forged X-Forwarded-For from an unlisted socket is ignored (2)
+     × TRUST_PROXY unset: 20 calls with 20 different forged XFF, the 21st (another XFF) → 429 202ms
+     × TRUST_PROXY set but the socket is not a listed proxy: forged XFF still ignored 39ms
+   ❯ t_61eb3e4a AC3 (b): behind a listed proxy, two XFF clients have two buckets (1)
+     × client A: calls 1..20 → 200, 21st → 429; client B through the same proxy → 200 42ms
+   ❯ t_61eb3e4a AC3 (c): two IPv6 addresses of one /64 share a bucket (2)
+     × behind a listed proxy: 20 calls from 2001:db8:1:2::1, the 21st from 2001:db8:1:2:ffff::9 → 429 45ms
+     × direct IPv6 sockets (no proxy): same /64 shares, another /64 does not 198ms
+   ❯ t_61eb3e4a AC3 (d): IPv4 clients seen as ::ffff:… keep one bucket each (3)
+     × 20 calls from ::ffff:198.51.100.21, 21st → 429; ::ffff:198.51.100.22 → 200 49ms
+     × the mapped and the plain form of one IPv4 address share a bucket 46ms
+     × behind a listed proxy, mapped XFF clients also keep one bucket each 334ms
+   ❯ t_61eb3e4a AC3 (e): multi-entry XFF — the rightmost non-listed entry is the key (2)
+     × leftmost entries vary on every call, the rightmost client is fixed → 21st call 429 61ms
+     × a fixed leftmost value never becomes the key: different real clients behind it are not merged 434ms
+ ❯ tests/auth/unlock.test.ts (31 tests | 31 skipped) 442ms
+ ❯ tests/folders.test.ts (31 tests | 31 skipped) 751ms
+ ❯ tests/resources-client-id.test.ts (44 tests | 44 skipped) 84ms
+ ❯ tests/auth/fullflow.integration.test.ts (21 tests | 21 skipped) 249ms
+ ❯ tests/auth/wrong-password.test.ts (13 tests | 13 skipped) 74ms
+ ❯ tests/tags.test.ts (17 tests | 17 skipped) 76ms
+ ❯ tests/resources-filter-tag.test.ts (39 tests | 39 skipped) 252ms
+ ❯ tests/auth/change-password-security.test.ts (8 tests | 8 skipped) 53ms
+ ❯ tests/auth/prelogin.test.ts (38 tests | 38 skipped) 262ms
+ ❯ tests/resources-list-order.test.ts (14 tests | 14 skipped) 69ms
+ ❯ tests/security-be003.test.ts (10 tests | 10 skipped) 96ms
+ ❯ tests/auth/token-gen.test.ts (7 tests | 7 skipped) 249ms
+ ❯ tests/auth/unlock-security.test.ts (8 tests | 8 skipped) 186ms
+ ❯ tests/auth/refresh.test.ts (8 tests | 8 skipped) 42ms
+ ❯ tests/auth/register.test.ts (78 tests | 78 skipped) 41ms
+ ❯ tests/auth/security.test.ts (28 tests | 8 skipped) 54ms
+ ❯ tests/auth/lock.test.ts (11 tests | 11 skipped) 187ms
+ ❯ tests/auth/identifier-hygiene.test.ts (9 tests | 9 skipped) 209ms
+ ❯ tests/auth/refresh-jwt-secret.test.ts (2 tests | 2 skipped) 185ms
+ ❯ tests/auth/proof-strip-on-error.test.ts (10 tests | 10 skipped) 47ms
+ ❯ tests/be001h.integration.test.ts (18 tests | 18 skipped) 11ms
+ ❯ tests/envelope.test.ts (38 tests | 11 skipped) 33ms
+ ❯ tests/error-handler.test.ts (20 tests | 6 skipped) 22ms
+ ❯ tests/health.test.ts (8 tests | 8 skipped) 10ms
+ ❯ tests/openapi.test.ts (8 tests | 8 skipped) 9ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 28 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/be001h.integration.test.ts > BE-001h: integration
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/be001h.integration.test.ts:34:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/69]⎯
+
+ FAIL  tests/be001h.integration.test.ts > BE-001h: integration
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/be001h.integration.test.ts:56:18
+     54|
+     55|   afterAll(async () => {
+     56|     await server.close();
+       |                  ^
+     57|   });
+     58|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/69]⎯
+
+ FAIL  tests/envelope.test.ts > envelopePreSerialization hook (integration)
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/envelope.test.ts:225:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/69]⎯
+
+ FAIL  tests/envelope.test.ts > envelopePreSerialization hook (integration)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/envelope.test.ts:280:18
+    278|
+    279|   afterAll(async () => {
+    280|     await server.close();
+       |                  ^
+    281|   });
+    282|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/69]⎯
+
+ FAIL  tests/error-handler.test.ts > error handler (integration)
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/error-handler.test.ts:165:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/69]⎯
+
+ FAIL  tests/error-handler.test.ts > error handler (integration)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/error-handler.test.ts:195:18
+    193|
+    194|   afterAll(async () => {
+    195|     await server.close();
+       |                  ^
+    196|   });
+    197|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/69]⎯
+
+ FAIL  tests/folders.test.ts > BE-003d: POST/GET/PATCH/DELETE /api/v1/folders
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/folders.test.ts:146:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/69]⎯
+
+ FAIL  tests/folders.test.ts > BE-003d: POST/GET/PATCH/DELETE /api/v1/folders
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/folders.test.ts:151:18
+    149|
+    150|   afterAll(async () => {
+    151|     await server.close();
+       |                  ^
+    152|     try {
+    153|       rmSync(tmpDir, { recursive: true, force: true });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/69]⎯
+
+ FAIL  tests/health.test.ts > BE-001c: GET /health
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/health.test.ts:20:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/69]⎯
+
+ FAIL  tests/health.test.ts > BE-001c: GET /health
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/health.test.ts:25:18
+     23|
+     24|   afterAll(async () => {
+     25|     await server.close();
+       |                  ^
+     26|   });
+     27|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/69]⎯
+
+ FAIL  tests/openapi.test.ts > BE-001c: GET /openapi.json
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/openapi.test.ts:25:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/69]⎯
+
+ FAIL  tests/openapi.test.ts > BE-001c: GET /openapi.json
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/openapi.test.ts:30:18
+     28|
+     29|   afterAll(async () => {
+     30|     await server.close();
+       |                  ^
+     31|   });
+     32|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/69]⎯
+
+ FAIL  tests/resources-client-id.test.ts [ tests/resources-client-id.test.ts ]
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/resources-client-id.test.ts:93:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/69]⎯
+
+ FAIL  tests/resources-client-id.test.ts [ tests/resources-client-id.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/resources-client-id.test.ts:99:11
+     97|
+     98| afterAll(async () => {
+     99|   await t.close();
+       |           ^
+    100| });
+    101|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/69]⎯
+
+ FAIL  tests/resources-filter-tag.test.ts > t_6c134a63: GET /api/v1/resources?filter[tag]=<tagId>
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/resources-filter-tag.test.ts:121:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/69]⎯
+
+ FAIL  tests/resources-filter-tag.test.ts > t_6c134a63: GET /api/v1/resources?filter[tag]=<tagId>
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/resources-filter-tag.test.ts:147:13
+    145|
+    146|   afterAll(async () => {
+    147|     await t.close();
+       |             ^
+    148|   });
+    149|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/69]⎯
+
+ FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id)
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/resources-list-order.test.ts:139:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/69]⎯
+
+ FAIL  tests/resources-list-order.test.ts > t_86bf8a0d: GET /api/v1/resources default order (name NOCASE, id)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/resources-list-order.test.ts:195:13
+    193|
+    194|   afterAll(async () => {
+    195|     await t.close();
+       |             ^
+    196|   });
+    197|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/69]⎯
+
+ FAIL  tests/resources.test.ts > BE-003b: POST/GET/PATCH/DELETE /api/v1/resources
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/resources.test.ts:183:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/69]⎯
+
+ FAIL  tests/resources.test.ts > BE-003b: POST/GET/PATCH/DELETE /api/v1/resources
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/resources.test.ts:188:18
+    186|
+    187|   afterAll(async () => {
+    188|     await server.close();
+       |                  ^
+    189|     try {
+    190|       rmSync(tmpDir, { recursive: true, force: true });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/69]⎯
+
+ FAIL  tests/security-be003.test.ts > BE-003k: Security — resource/folder/permission domain
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/security-be003.test.ts:103:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/69]⎯
+
+ FAIL  tests/security-be003.test.ts > BE-003k: Security — resource/folder/permission domain
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/security-be003.test.ts:108:18
+    106|
+    107|   afterAll(async () => {
+    108|     await server.close();
+       |                  ^
+    109|     try {
+    110|       rmSync(tmpDir, { recursive: true, force: true });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/69]⎯
+
+ FAIL  tests/tags.test.ts > BE-003e: POST/GET/PATCH/DELETE /api/v1/tags
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/tags.test.ts:71:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/69]⎯
+
+ FAIL  tests/tags.test.ts > BE-003e: POST/GET/PATCH/DELETE /api/v1/tags
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/tags.test.ts:76:18
+     74|
+     75|   afterAll(async () => {
+     76|     await server.close();
+       |                  ^
+     77|     try {
+     78|       rmSync(tmpDir, { recursive: true, force: true });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/69]⎯
+
+ FAIL  tests/auth/change-password-security.test.ts > BE-OPB-6: change-password security (pm-v1)
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ Module.createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/auth/change-password-security.test.ts:105:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/69]⎯
+
+ FAIL  tests/auth/change-password-security.test.ts > BE-OPB-6: change-password security (pm-v1)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/change-password-security.test.ts:111:13
+    109|
+    110|   afterAll(async () => {
+    111|     await t.close();
+       |             ^
+    112|   });
+    113|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/69]⎯
+
+ FAIL  tests/auth/change-password.test.ts > BE-OPB-6: POST /auth/change-password (pm-v1)
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/auth/change-password.test.ts:74:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/69]⎯
+
+ FAIL  tests/auth/change-password.test.ts > BE-OPB-6: POST /auth/change-password (pm-v1)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/change-password.test.ts:78:13
+     76|
+     77|   afterAll(async () => {
+     78|     await t.close();
+       |             ^
+     79|   });
+     80|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/69]⎯
+
+ FAIL  tests/auth/fullflow.integration.test.ts > BE-002g: full flow + concurrent sessions + refresh rotation
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/auth/fullflow.integration.test.ts:68:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/69]⎯
+
+ FAIL  tests/auth/fullflow.integration.test.ts > BE-002g: full flow + concurrent sessions + refresh rotation
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/fullflow.integration.test.ts:90:18
+     88|
+     89|   afterAll(async () => {
+     90|     await server.close();
+       |                  ^
+     91|     try { rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+     92|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/69]⎯
+
+ FAIL  tests/auth/identifier-hygiene.test.ts [ tests/auth/identifier-hygiene.test.ts ]
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/auth/identifier-hygiene.test.ts:59:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/69]⎯
+
+ FAIL  tests/auth/identifier-hygiene.test.ts [ tests/auth/identifier-hygiene.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/identifier-hygiene.test.ts:63:11
+     61|
+     62| afterAll(async () => {
+     63|   await t.close();
+       |           ^
+     64| });
+     65|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/69]⎯
+
+ FAIL  tests/auth/lock.test.ts > BE-002c: POST /auth/lock + GET /auth/status
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/auth/lock.test.ts:39:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/69]⎯
+
+ FAIL  tests/auth/lock.test.ts > BE-002c: POST /auth/lock + GET /auth/status
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/lock.test.ts:67:18
+     65|
+     66|   afterAll(async () => {
+     67|     await server.close();
+       |                  ^
+     68|     try { rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+     69|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/69]⎯
+
+ FAIL  tests/auth/prelogin.test.ts [ tests/auth/prelogin.test.ts ]
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/auth/prelogin.test.ts:119:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/69]⎯
+
+ FAIL  tests/auth/prelogin.test.ts [ tests/auth/prelogin.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/prelogin.test.ts:135:16
+    133|
+    134| afterAll(async () => {
+    135|   await server.close();
+       |                ^
+    136|   if (savedEnv.key === undefined) delete process.env[KEY_ENV];
+    137|   else process.env[KEY_ENV] = savedEnv.key;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/69]⎯
+
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/auth/proof-strip-on-error.test.ts:39:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/69]⎯
+
+ FAIL  tests/auth/proof-strip-on-error.test.ts > t_85fbdb70: proofs are stripped from request.body before any 400 response
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/proof-strip-on-error.test.ts:67:13
+     65|
+     66|   afterAll(async () => {
+     67|     await t.close();
+       |             ^
+     68|   });
+     69|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/69]⎯
+
+ FAIL  tests/auth/refresh-jwt-secret.test.ts > t_1c17cfc8: /auth/refresh signs via getJwtSecret()
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/auth/refresh-jwt-secret.test.ts:78:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/69]⎯
+
+ FAIL  tests/auth/refresh-jwt-secret.test.ts > t_1c17cfc8: /auth/refresh signs via getJwtSecret()
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/refresh-jwt-secret.test.ts:96:18
+     94|   afterAll(async () => {
+     95|     restoreEnv();
+     96|     await server.close();
+       |                  ^
+     97|     try { rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+     98|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/69]⎯
+
+ FAIL  tests/auth/refresh.test.ts > BE-002d: POST /auth/refresh + auto-lock
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/auth/refresh.test.ts:55:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/69]⎯
+
+ FAIL  tests/auth/refresh.test.ts > BE-002d: POST /auth/refresh + auto-lock
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/refresh.test.ts:82:18
+     80|
+     81|   afterAll(async () => {
+     82|     await server.close();
+       |                  ^
+     83|     try { rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+     84|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/69]⎯
+
+ FAIL  tests/auth/register.test.ts [ tests/auth/register.test.ts ]
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ tests/auth/register.test.ts:93:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/69]⎯
+
+ FAIL  tests/auth/register.test.ts [ tests/auth/register.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/register.test.ts:100:16
+     98|
+     99| afterAll(async () => {
+    100|   await server.close();
+       |                ^
+    101|   try {
+    102|     rmSync(tmpDir, { recursive: true, force: true });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/69]⎯
+
+ FAIL  tests/auth/security.test.ts > BE-002h: Security — token replay protection
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/auth/security.test.ts:63:18
+ ❯ tests/auth/security.test.ts:132:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/69]⎯
+
+ FAIL  tests/auth/security.test.ts > BE-002h: Security — token replay protection
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/security.test.ts:137:18
+    135|
+    136|   afterAll(async () => {
+    137|     await server.close();
+       |                  ^
+    138|     rmTempDir(dir);
+    139|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/69]⎯
+
+ FAIL  tests/auth/token-gen.test.ts > BE-OPB-6: token_gen revocation (B §5)
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/auth/token-gen.test.ts:66:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/69]⎯
+
+ FAIL  tests/auth/token-gen.test.ts > BE-OPB-6: token_gen revocation (B §5)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/token-gen.test.ts:70:13
+     68|
+     69|   afterAll(async () => {
+     70|     await t.close();
+       |             ^
+     71|   });
+     72|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/69]⎯
+
+ FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1)
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ Module.createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/auth/unlock-security.test.ts:87:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/69]⎯
+
+ FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/unlock-security.test.ts:95:13
+     93|
+     94|   afterAll(async () => {
+     95|     await t.close();
+       |             ^
+     96|   });
+     97|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/69]⎯
+
+ FAIL  tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1)
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/auth/unlock.test.ts:50:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/69]⎯
+
+ FAIL  tests/auth/unlock.test.ts > BE-OPB-5: POST /auth/unlock (pm-v1)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/unlock.test.ts:60:13
+     58|
+     59|   afterAll(async () => {
+     60|     await t.close();
+       |             ^
+     61|   });
+     62|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/69]⎯
+
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/auth/unlock.test.ts:282:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/69]⎯
+
+ FAIL  tests/auth/unlock.test.ts > t_b14f6627: unlock resolves an email to its owner, never to a username squatter
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/unlock.test.ts:286:13
+    284|
+    285|   afterAll(async () => {
+    286|     await t.close();
+       |             ^
+    287|   });
+    288|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/69]⎯
+
+ FAIL  tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1)
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/auth/wrong-password.test.ts:57:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/69]⎯
+
+ FAIL  tests/auth/wrong-password.test.ts > BE-OPB-5: unlock lockout (pm-v1)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ tests/auth/wrong-password.test.ts:61:13
+     59|
+     60|   afterAll(async () => {
+     61|     await t.close();
+       |             ^
+     62|   });
+     63|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/69]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jwt-secret-startup.test.ts > t_44832853 AC2: outside production the development fallback is unchanged > NODE_ENV=development without JWT_SECRET → starts, signs with the dev fallback
+ FAIL  tests/jwt-secret-startup.test.ts > t_44832853 AC2: outside production the development fallback is unchanged > NODE_ENV=test without JWT_SECRET → starts, signs with the dev fallback
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/jwt-secret-startup.test.ts:97:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[57/69]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC1: TRUST_PROXY is validated at startup > an IP/CIDR list is accepted and reaches Fastify trustProxy
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:118:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[58/69]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (a): a forged X-Forwarded-For from an unlisted socket is ignored > TRUST_PROXY unset: 20 calls with 20 different forged XFF, the 21st (another XFF) → 429
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:268:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[59/69]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (a): a forged X-Forwarded-For from an unlisted socket is ignored > TRUST_PROXY set but the socket is not a listed proxy: forged XFF still ignored
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:276:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[60/69]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (b): behind a listed proxy, two XFF clients have two buckets > client A: calls 1..20 → 200, 21st → 429; client B through the same proxy → 200
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:285:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[61/69]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (c): two IPv6 addresses of one /64 share a bucket > behind a listed proxy: 20 calls from 2001:db8:1:2::1, the 21st from 2001:db8:1:2:ffff::9 → 429
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:300:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[62/69]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (c): two IPv6 addresses of one /64 share a bucket > direct IPv6 sockets (no proxy): same /64 shares, another /64 does not
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:308:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[63/69]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (d): IPv4 clients seen as ::ffff:… keep one bucket each > 20 calls from ::ffff:198.51.100.21, 21st → 429; ::ffff:198.51.100.22 → 200
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:317:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[64/69]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (d): IPv4 clients seen as ::ffff:… keep one bucket each > the mapped and the plain form of one IPv4 address share a bucket
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:324:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[65/69]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (d): IPv4 clients seen as ::ffff:… keep one bucket each > behind a listed proxy, mapped XFF clients also keep one bucket each
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:330:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[66/69]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (e): multi-entry XFF — the rightmost non-listed entry is the key > leftmost entries vary on every call, the rightmost client is fixed → 21st call 429
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:339:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[67/69]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC3 (e): multi-entry XFF — the rightmost non-listed entry is the key > a fixed leftmost value never becomes the key: different real clients behind it are not merged
+Error: JWT_SECRET must be set in production
+ ❯ getJwtSecret src/auth/jwt.ts:199:9
+    197|   const secret = process.env[JWT_SECRET];
+    198|   if (secret) return secret;
+    199|   throw new Error('JWT_SECRET must be set in production');
+       |         ^
+    200| }
+    201|
+ ❯ createServer src/server.ts:65:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:351:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[68/69]⎯
+
+
+ Test Files  29 failed | 21 passed (50)
+      Tests  13 failed | 728 passed | 538 skipped (1279)
+   Start at  12:36:42
+   Duration  90.51s (import 59%, tests 36%, transform 3%, setup 1%, worker 1%)
+
+     Import  102 modules were evaluated 151 times · 45.68s total, 59% of tracked time
+             ~14.82s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

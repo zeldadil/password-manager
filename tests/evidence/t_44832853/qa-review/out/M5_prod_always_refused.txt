@@ -1,0 +1,156 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/profiles/qa/cache/scratch/qa-t44832853/r1/apps/services/api
+
+ ❯ tests/jwt-secret-startup.test.ts (10 tests | 2 failed) 3511ms
+   ❯ t_44832853 AC3: production with JWT_SECRET starts (1)
+     × createServer() succeeds and /health answers 200 54ms
+   ❯ t_44832853 AC1: the real entry point exits 1 before listen() (3)
+     × production, JWT_SECRET set → listening 987ms
+ ❯ tests/auth/prelogin-trust-proxy.test.ts (30 tests | 8 failed) 41826ms
+   ❯ t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY (11)
+     × production, TRUST_PROXY unset: exactly one warning, at startup, not repeated per request 46ms
+     × production, TRUST_PROXY set: the warning appears only when production has no trusted proxy 27ms
+     × production, TRUST_PROXY empty: the warning appears only when production has no trusted proxy 27ms
+     × default logger (as src/index.ts): production, TRUST_PROXY unset → 1 warning(s) on stderr, not repeated per request 32ms
+     × default logger (as src/index.ts): production, TRUST_PROXY empty → 1 warning(s) on stderr, not repeated per request 36ms
+     × default logger (as src/index.ts): production, TRUST_PROXY set → 0 warning(s) on stderr, not repeated per request 32ms
+     × real entry point, production, TRUST_PROXY unset: the warning is printed exactly once 20010ms
+     × real entry point, production, TRUST_PROXY set: no warning 20011ms
+ ❯ tests/auth/prelogin.test.ts (38 tests | 1 failed) 1204ms
+   ❯ BE-OPB-4: preloginFakeKey configuration and secrecy (8)
+     × production with a valid key: the server starts and serves prelogin 9ms
+(node:190316) [FSTWRN004] FastifyWarning: It seems that you are overriding an errorHandler in the same scope, which can lead to subtle bugs. To disable this behavior, set 'allowErrorHandlerOverride' to false. For more information, visit: https://fastify.dev/docs/latest/Reference/Server/#allowerrorhandleroverride
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jwt-secret-startup.test.ts > t_44832853 AC3: production with JWT_SECRET starts > createServer() succeeds and /health answers 200
+Error: JWT_SECRET must be set in production
+ ❯ createServer src/server.ts:66:52
+     64|   // The value is not kept: every sign/verify call site re-resolves it.
+     65|   getJwtSecret();
+     66|   if (process.env.NODE_ENV === 'production') throw new Error('JWT_SECR…
+       |                                                    ^
+     67|
+     68|   // Off by default outside development — which includes production, w…
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/jwt-secret-startup.test.ts:87:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  tests/jwt-secret-startup.test.ts > t_44832853 AC1: the real entry point exits 1 before listen() > production, JWT_SECRET set → listening
+AssertionError: expected '[api] startup refused: JWT_SECRET mus…' to contain ' listening at '
+
+- Expected
++ Received
+
+-  listening at 
++ [api] startup refused: JWT_SECRET must be set in production
++
+
+ ❯ tests/jwt-secret-startup.test.ts:176:24
+    174|   it('production, JWT_SECRET set → listening', async () => {
+    175|     const run = await bootEntryPoint(synthetic());
+    176|     expect(run.output).toContain(' listening at ');
+       |                        ^
+    177|     expect(run.output).not.toContain('startup refused');
+    178|   }, 20_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > production, TRUST_PROXY unset: exactly one warning, at startup, not repeated per request
+Error: JWT_SECRET must be set in production
+ ❯ createServer src/server.ts:66:52
+     64|   // The value is not kept: every sign/verify call site re-resolves it.
+     65|   getJwtSecret();
+     66|   if (process.env.NODE_ENV === 'production') throw new Error('JWT_SECR…
+       |                                                    ^
+     67|
+     68|   // Off by default outside development — which includes production, w…
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:164:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > production, TRUST_PROXY set: the warning appears only when production has no trusted proxy
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > production, TRUST_PROXY empty: the warning appears only when production has no trusted proxy
+Error: JWT_SECRET must be set in production
+ ❯ createServer src/server.ts:66:52
+     64|   // The value is not kept: every sign/verify call site re-resolves it.
+     65|   getJwtSecret();
+     66|   if (process.env.NODE_ENV === 'production') throw new Error('JWT_SECR…
+       |                                                    ^
+     67|
+     68|   // Off by default outside development — which includes production, w…
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ serverWith tests/auth/prelogin-trust-proxy.test.ts:71:19
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:180:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > default logger (as src/index.ts): production, TRUST_PROXY unset → 1 warning(s) on stderr, not repeated per request
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > default logger (as src/index.ts): production, TRUST_PROXY empty → 1 warning(s) on stderr, not repeated per request
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > default logger (as src/index.ts): production, TRUST_PROXY set → 0 warning(s) on stderr, not repeated per request
+Error: JWT_SECRET must be set in production
+ ❯ createServer src/server.ts:66:52
+     64|   // The value is not kept: every sign/verify call site re-resolves it.
+     65|   getJwtSecret();
+     66|   if (process.env.NODE_ENV === 'production') throw new Error('JWT_SECR…
+       |                                                    ^
+     67|
+     68|   // Off by default outside development — which includes production, w…
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:199:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > real entry point, production, TRUST_PROXY unset: the warning is printed exactly once
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:252:3
+    250|   }
+    251|
+    252|   it('real entry point, production, TRUST_PROXY unset: the warning is …
+       |   ^
+    253|     const out = await bootEntryPoint(undefined);
+    254|     expect(out.split('\n').filter((l) => l.includes(WARNING))).toHaveL…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  tests/auth/prelogin-trust-proxy.test.ts > t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY > real entry point, production, TRUST_PROXY set: no warning
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/auth/prelogin-trust-proxy.test.ts:257:3
+    255|   }, 20_000);
+    256|
+    257|   it('real entry point, production, TRUST_PROXY set: no warning', asyn…
+       |   ^
+    258|     const out = await bootEntryPoint(PROXY_A);
+    259|     expect(out).toContain(' listening at ');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  tests/auth/prelogin.test.ts > BE-OPB-4: preloginFakeKey configuration and secrecy > production with a valid key: the server starts and serves prelogin
+Error: JWT_SECRET must be set in production
+ ❯ createServer src/server.ts:66:52
+     64|   // The value is not kept: every sign/verify call site re-resolves it.
+     65|   getJwtSecret();
+     66|   if (process.env.NODE_ENV === 'production') throw new Error('JWT_SECR…
+       |                                                    ^
+     67|
+     68|   // Off by default outside development — which includes production, w…
+ ❯ tests/auth/prelogin.test.ts:304:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+
+ Test Files  3 failed | 47 passed (50)
+      Tests  11 failed | 1268 passed (1279)
+   Start at  12:40:40
+   Duration  160.19s (tests 68%, import 29%, transform 2%)
+
+     Import  102 modules were evaluated 151 times · 42.54s total, 29% of tracked time
+             ~13.80s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
