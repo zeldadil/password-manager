@@ -35,8 +35,8 @@ body {
 
 /* --- Form buttons (t_2a31a1f1) ---
    Shared look for buttons that have no component stylesheet of their own: the
-   pre-auth submit/retry buttons, the change-password submit and the generator
-   actions. A <button> with no rule is drawn in the browser's default colours,
+   change-password submit (the pre-auth screens moved to the `.btn` primitive
+   in redesign 3/4, t_c712af2c). A <button> with no rule is drawn in the browser's default colours,
    which differ by engine; under `color-scheme: dark` WebKit's default failed
    WCAG 1.4.3 (1.81:1). Text and surface come from the theme tokens, so the
    ratio is the token pair in every engine: --foreground on --background is

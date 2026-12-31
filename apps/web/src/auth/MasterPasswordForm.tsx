@@ -6,7 +6,7 @@ import {
   type PasswordChangedState,
 } from './SessionProvider'
 import { AuthError, CRYPTO_UNAVAILABLE_MESSAGE, unlockAccount, type AuthPhase } from './pmV1'
-import { MAIN_CONTENT_ID } from '../a11y/RouteFocusManager'
+import AuthLayout, { AuthSecureNote } from './AuthLayout'
 
 type UnlockNavStateFields = PasswordChangedState & ChangePasswordLockedState
 
@@ -62,7 +62,7 @@ export interface MasterPasswordFormProps {
 const VARIANTS = {
   login: {
     heading: 'Login',
-    subtitle: null,
+    subtitle: 'Sign in to open your vault',
     submit: 'Sign in',
     busy: 'Signing in...',
   },
@@ -240,88 +240,110 @@ export default function MasterPasswordForm({ variant }: MasterPasswordFormProps)
   const isSubmitDisabled = loading || isRateLimited || !email || !masterPassword || isNetworkError
 
   return (
-    <main
-      id={MAIN_CONTENT_ID}
-      tabIndex={-1}
-      className={`${p}-page`}
-      ref={mainRef}
-      aria-live="polite"
+    <AuthLayout
+      variant={variant}
+      heading={text.heading}
+      subtitle={text.subtitle}
+      mainRef={mainRef}
+      footer={
+        variant === 'login' ? (
+          <>
+            No account yet? <Link to="/register">Create an account</Link>
+          </>
+        ) : null
+      }
     >
-      <form onSubmit={handleSubmit} className={`${p}-form`} noValidate aria-busy={loading}>
-        <h1 className={`${p}-heading`}>{text.heading}</h1>
-        {text.subtitle ? <p className={`${p}-subtitle`}>{text.subtitle}</p> : null}
+      <form
+        onSubmit={handleSubmit}
+        className={`auth-form ${p}-form`}
+        noValidate
+        aria-busy={loading}
+      >
         {justRegistered && !error ? (
-          <p className={`${p}-notice`} role="status">
+          <p className={`auth-message auth-message--success ${p}-notice`} role="status">
             Account created. Sign in to unlock your vault.
           </p>
         ) : null}
         {passwordChanged && !error ? (
-          <p className={`${p}-notice`} role="status">
+          <p className={`auth-message auth-message--success ${p}-notice`} role="status">
             {AUTH_MESSAGES.passwordChanged}
           </p>
         ) : null}
         {/* The unknown-outcome guidance stays up after a refused unlock: that
             is exactly when "use the old one" applies. */}
         {lockNotice && (!error || lockNotice === AUTH_MESSAGES.changePasswordUnknown) ? (
-          <p className={`${p}-notice`} role="status">
+          <p className={`auth-message auth-message--info ${p}-notice`} role="status">
             {lockNotice}
           </p>
         ) : null}
 
-        <label className={`${p}-label`} htmlFor="email">
-          Email
-        </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="username"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={`${p}-input`}
-          placeholder="you@example.test"
-          required
-          disabled={isInputDisabled}
-        />
+        <div className="field">
+          <label className={`field__label ${p}-label`} htmlFor="email">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={`input ${p}-input`}
+            placeholder="you@example.test"
+            required
+            disabled={isInputDisabled}
+          />
+        </div>
 
-        <label className={`${p}-label`} htmlFor="masterPassword">
-          Master password
-        </label>
-        <input
-          ref={masterPasswordRef}
-          id="masterPassword"
-          type="password"
-          autoComplete="off"
-          value={masterPassword}
-          onChange={(e) => setMasterPassword(e.target.value)}
-          className={`${p}-input`}
-          placeholder="Enter your master password"
-          required
-          disabled={isInputDisabled}
-          aria-describedby={
-            error
-              ? errorKind === 'rate-limited'
-                ? `${p}-rate-limit-countdown`
-                : `${p}-error`
-              : undefined
-          }
-        />
+        <div className="field">
+          <label className={`field__label ${p}-label`} htmlFor="masterPassword">
+            Master password
+          </label>
+          <input
+            ref={masterPasswordRef}
+            id="masterPassword"
+            type="password"
+            autoComplete="off"
+            value={masterPassword}
+            onChange={(e) => setMasterPassword(e.target.value)}
+            className={`input ${p}-input`}
+            placeholder="Enter your master password"
+            required
+            disabled={isInputDisabled}
+            aria-describedby={
+              error
+                ? errorKind === 'rate-limited'
+                  ? `${p}-rate-limit-countdown`
+                  : `${p}-error`
+                : undefined
+            }
+          />
+        </div>
 
         {isDeriving ? (
-          <p className={`${p}-deriving`} id={`${p}-deriving`} role="status">
+          <p
+            className={`auth-message auth-message--info ${p}-deriving`}
+            id={`${p}-deriving`}
+            role="status"
+          >
             {AUTH_MESSAGES.deriving}
           </p>
         ) : null}
 
         {error ? (
-          <div className={`${p}-error-container`}>
-            <p className={`${p}-error`} id={`${p}-error`} role="alert" aria-live="assertive">
+          <div className={`auth-message auth-message--danger ${p}-error-container`}>
+            <p
+              className={`field__error auth-message__error ${p}-error`}
+              id={`${p}-error`}
+              role="alert"
+              aria-live="assertive"
+            >
               {error}
             </p>
 
             {isNetworkError && !isRateLimited && (
               <button
                 type="button"
-                className={`form-button ${p}-retry-button`}
+                className={`btn btn--sm ${p}-retry-button`}
                 onClick={handleRetry}
                 disabled={loading}
               >
@@ -331,7 +353,7 @@ export default function MasterPasswordForm({ variant }: MasterPasswordFormProps)
 
             {isRateLimited && (
               <p
-                className={`${p}-rate-limit-countdown`}
+                className={`auth-message__meta ${p}-rate-limit-countdown`}
                 id={`${p}-rate-limit-countdown`}
                 aria-live="polite"
               >
@@ -343,18 +365,14 @@ export default function MasterPasswordForm({ variant }: MasterPasswordFormProps)
 
         <button
           type="submit"
-          className={`form-button form-button--primary ${p}-button`}
+          className={`btn btn--primary auth-submit ${p}-button`}
           disabled={isSubmitDisabled}
         >
           {loading ? (isDeriving ? 'Deriving key...' : text.busy) : text.submit}
         </button>
 
-        {variant === 'login' ? (
-          <p className={`${p}-alt`}>
-            No account yet? <Link to="/register">Create an account</Link>
-          </p>
-        ) : null}
+        <AuthSecureNote />
       </form>
-    </main>
+    </AuthLayout>
   )
 }
