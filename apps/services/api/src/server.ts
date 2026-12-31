@@ -28,6 +28,7 @@ import { openapiPlugin } from './routes/openapi';
 import { authPlugin } from './auth/index';
 import { loadPreloginFakeKey, PRELOGIN_FAKE_KEY_ENV } from './auth/prelogin-key';
 import { loadTrustProxy, TRUST_PROXY_ENV } from './client-ip';
+import { getJwtSecret } from './auth/jwt';
 import { foldersPlugin } from './routes/folders';
 import { resourcesPlugin } from './routes/resources';
 import { tagsPlugin } from './routes/tags';
@@ -54,6 +55,14 @@ export function createServer(opts?: CreateServerOptions): FastifyInstance {
   // ADR-008 C §11 (t_61eb3e4a): `TRUST_PROXY` is validated before the server
   // exists too — `true`, hop counts and malformed entries refuse to start.
   const trustProxy = loadTrustProxy();
+
+  // ADR-012 §6 (t_44832853): fail fast on the JWT signing variable too.
+  // getJwtSecret() throws in production when it is missing or empty; calling
+  // it here, before the server exists, makes src/index.ts exit 1 before
+  // listen() instead of serving /health 200 and failing at the first token
+  // signature. Outside production it returns the dev fallback (unchanged).
+  // The value is not kept: every sign/verify call site re-resolves it.
+  getJwtSecret();
 
   // Off by default outside development — which includes production, where
   // src/index.ts calls createServer() with no options.

@@ -40,7 +40,9 @@ const dbPath = join(tmpDir, 'test.db');
 
 /** Synthetic server key for this run (never a real deployment key). */
 const fakeKey = randomBytes(32);
-const savedEnv = { key: process.env[KEY_ENV], nodeEnv: process.env.NODE_ENV };
+/** t_44832853: production also refuses to start without the JWT signing variable. */
+const SIGNING_ENV = 'JWT_SECRET';
+const savedEnv = { key: process.env[KEY_ENV], nodeEnv: process.env.NODE_ENV, signing: process.env[SIGNING_ENV] };
 
 const logLines: string[] = [];
 let server: ReturnType<typeof createServer>;
@@ -125,6 +127,8 @@ afterEach(() => {
   if (savedEnv.nodeEnv === undefined) delete process.env.NODE_ENV;
   else process.env.NODE_ENV = savedEnv.nodeEnv;
   process.env[KEY_ENV] = fakeKey.toString('base64');
+  if (savedEnv.signing === undefined) delete process.env[SIGNING_ENV];
+  else process.env[SIGNING_ENV] = savedEnv.signing;
 });
 
 afterAll(async () => {
@@ -295,6 +299,8 @@ describe('BE-OPB-4: preloginFakeKey configuration and secrecy', () => {
     process.env.NODE_ENV = 'production';
     const prodKey = randomBytes(32);
     process.env[KEY_ENV] = prodKey.toString('base64');
+    // Synthetic, per run (t_44832853: production needs it to start).
+    process.env[SIGNING_ENV] = `synthetic-signing-${randomBytes(16).toString('hex')}`;
     const prod = createServer({ logger: false });
     await prod.ready();
     try {
