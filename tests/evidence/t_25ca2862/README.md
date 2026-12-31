@@ -135,4 +135,6 @@ bash tests/evidence/t_25ca2862/mutants.sh "$TMPDIR/mutants.txt"
 
 The scripts resolve paths relative to their own location, so they work in
 any clone. Output directories must be absolute paths. The raw vitest JSON
-reports, about 6 MB, are attached to the Kanban card rather than committed.
+reports and logs of every series (54 files) are in
+`data/raw-vitest-reports.tar.gz`: about 0.9 MB compressed, about 6 MB
+unpacked.
