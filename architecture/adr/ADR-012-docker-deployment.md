@@ -1,9 +1,11 @@
 # ADR-012: Docker deployment (pm-v1)
 
-- **Status:** Proposed. qa review required before any implementation card starts.
+- **Status:** Proposed (revision 2). qa review required before any implementation card starts. Revision 2 answers
+  the qa fail in comment 1564 on `t_73621cf3`.
 - **Date:** 2026-12-31
 - **Card:** `t_73621cf3`. Implementation is `t_d91d323b` (backend), verification is `t_d8d4dcc4` (qa), and
-  documentation is `t_9153d518` (docs).
+  documentation is `t_9153d518` (docs). The startup check of `JWT_SECRET` (§6) is backend card `t_44832853`, which comes before
+  `t_d91d323b`.
 - **Decider:** architect (delegated by the project owner).
 - **Normative inputs:** ADR-002 §3 (the three runtime units), ADR-008 Part C §11 (`TRUST_PROXY`), SEC-001 Vector 3
   (the web CSP, value in `apps/web/csp.ts`), and the deployment diagram's open questions
@@ -44,6 +46,12 @@ Facts on `master` (`e648b92`) that constrain the design:
   other path falls back to `index.html` (client-side routing).
 - `api` is reachable only through `web`. It sets `HOST=0.0.0.0` inside its container. That is safe there because the
   container has no published port.
+- Caddy sets **no** `trusted_proxies`, and must keep that default. With it, Caddy drops any `X-Forwarded-For` the
+  client sends and writes the real client address itself. So `TRUST_PROXY=<web address>` (§6) gives correct
+  per-client rate-limit buckets (ADR-008 C §11), and a client cannot spoof its address. `t_d8d4dcc4` tests a spoofed
+  `X-Forwarded-For`.
+- `/openapi.json` is **not** proxied, on purpose: the API contract is not served to LAN clients. `/health` is
+  proxied. It shows the API version, which is accepted.
 
 ### §2 TLS: Caddy is the only TLS end
 
@@ -51,6 +59,11 @@ Facts on `master` (`e648b92`) that constrain the design:
   (`caddy_data`), so the certificate survives restarts. The site address comes from `PM_SITE_ADDRESS`, for example
   `https://192.168.1.150:8443`. Users accept the browser warning once, or install Caddy's root certificate (the docs
   card explains how).
+- **An IP address as the site address needs `default_sni`.** Browsers send no SNI for an IP literal (RFC 6066).
+  Without a default, Caddy aborts the TLS handshake (qa reproduced this: curl exit 35, openssl "internal error").
+  Whenever `PM_SITE_ADDRESS` holds an IP, the Caddyfile sets the global option `default_sni <that IP>`. The §7 smoke
+  step connects to the IP itself, so no SNI is sent. (The working client of 2026-12-31 went through the Caddy CLI
+  `reverse-proxy` command, which handles this case on its own. The Caddyfile does not.)
 - **Option:** the operator mounts a certificate and key and sets `PM_TLS_CERT` and `PM_TLS_KEY`. In that case Caddy
   uses them instead of `tls internal`.
 - Plain HTTP is never served. An HTTP request gets a redirect to HTTPS, or no listener at all.
@@ -61,8 +74,13 @@ Facts on `master` (`e648b92`) that constrain the design:
 - `Content-Security-Policy`: the exact value of `WEB_CONTENT_SECURITY_POLICY` in `apps/web/csp.ts`, on every
   document response. The image build **generates** the Caddyfile header from `csp.ts`, or a CI check compares the two
   strings. The policy is never retyped by hand, so the two cannot drift apart.
-- `Strict-Transport-Security: max-age=31536000` (no `preload`, because certificates can be internal),
-  `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`.
+- `Strict-Transport-Security` **only when the operator provides the certificate** (`PM_TLS_CERT`/`PM_TLS_KEY`):
+  `max-age=31536000`, no `preload`. With `tls internal`, no HSTS is sent. Losing `caddy_data` creates a new local
+  certificate authority, and HSTS would then turn the bypassable warning into a certificate error that users cannot
+  get past for the whole max-age. On an IP literal, browsers ignore HSTS anyway.
+- `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`.
+- These headers, CSP included, are on every document response, deep links included (for example `GET /vault`
+  through the fallback to `index.html`).
 - `Server` header removed.
 
 ### §4 API image and runtime
@@ -74,6 +92,9 @@ Facts on `master` (`e648b92`) that constrain the design:
   `/tmp`.
 - **Migrations at startup:** the container command runs `tsx src/migrate.ts`, then starts the server only if the
   migrations succeed. A migration failure stops the container: it never starts on a half-migrated database.
+- Restart policy: `api` uses `restart: on-failure:5`, so a failing migration or a refused secret stops after 5
+  attempts instead of looping forever. Each attempt is safe, because the migrator rolls back. `web` uses
+  `restart: unless-stopped`.
 - `HEALTHCHECK` calls `GET /health`. `web` waits for `api` to be healthy (`depends_on: condition: service_healthy`).
 
 ### §5 Data
@@ -85,11 +106,22 @@ Facts on `master` (`e648b92`) that constrain the design:
 
 ### §6 Secrets and environment
 
-- `NODE_ENV=production` in `api`. The API then **refuses to start** without `JWT_SECRET` and `PRELOGIN_FAKE_KEY`.
-  That is existing behaviour, and it is relied on here.
+- `NODE_ENV=production` in `api`.
+  - **On `master` today**, the API refuses to start without a valid `PRELOGIN_FAKE_KEY`. **It still starts without
+    `JWT_SECRET`**: `/health` answers 200, and the error appears only at the first token signature (qa, comment
+    1564).
+  - **Decision: fail fast.** In production, the API must refuse to start when `JWT_SECRET` is missing or empty, with
+    the same kind of message as for `PRELOGIN_FAKE_KEY`. Backend card `t_44832853` makes this change before
+    `t_d91d323b`. Without it, the healthcheck would report healthy an API that cannot open a session.
 - Secrets come from a git-ignored `.env` file next to `compose.yaml`. A committed `.env.example` holds placeholders
-  only, never a usable value, and shows how to generate them (`openssl rand -hex 32`).
+  only, never a usable value, and shows how to generate them:
+  - `PRELOGIN_FAKE_KEY`: `openssl rand -base64 32`. The API requires the standard padded base64 encoding of exactly
+    32 bytes. A hex key is refused at startup, as setup.md §3 says.
+  - `JWT_SECRET`: `openssl rand -hex 32`. It has no format rule.
 - Secrets are never `ARG` or `ENV` in a Dockerfile, so they never appear in image layers. They are never logged.
+- **The build context excludes secrets.** A `.dockerignore` at the root excludes `.env*` (except `.env.example`),
+  `.git`, `node_modules` and `*.db`. Without it, a `COPY . .` would put an operator's local `.env` into a layer.
+  `t_d8d4dcc4` checks every layer.
 - `TRUST_PROXY` is set to the `web` container's address on a compose network with a **fixed subnet**, for example
   `172.31.250.0/29` with `web` at `.2`. Per ADR-008 C §11 it is an explicit address, never `true`, a hop count or
   `/0`.
@@ -98,8 +130,11 @@ Facts on `master` (`e648b92`) that constrain the design:
 ### §7 CI
 
 - One job builds both images (`docker build`, no push). A smoke step starts the stack with throw-away synthetic
-  secrets and checks three things through `web`: `GET /health` returns 200, `GET /login` returns 200 with the exact CSP
-  header, and the API port is not published.
+  secrets and connects to an **IP address**, so no SNI is sent (§2). Through `web`, it checks four things:
+  - `GET /health` returns 200;
+  - `GET /login` and the deep link `GET /vault` return 200 with the exact CSP header;
+  - the API port is not published;
+  - started **without** `JWT_SECRET`, `api` refuses to start and `web` does not become healthy (§6).
 - The new job is **not** added to the required checks until it has run green on master for a week, to avoid blocking
   merges on a new and possibly flaky job. architect adds it to branch protection afterwards.
 
@@ -128,6 +163,7 @@ Facts on `master` (`e648b92`) that constrain the design:
 
 | Card | Criteria driven by this ADR |
 |---|---|
-| `t_d91d323b` (backend) | §1, §2, §3, §4, §5, §6 and §7 |
-| `t_d8d4dcc4` (qa) | §1 (API not reachable from the LAN), §3 (exact CSP), §5 (data survives `down`/`up`), §6 (no secret in layers or logs) |
-| `t_9153d518` (docs) | §2 (certificate acceptance or root install), §5 (`down -v` warning), §6 (`.env` generation) |
+| `t_44832853` (backend, before `t_d91d323b`) | §6 fail fast |
+| `t_d91d323b` (backend) | §1, §2 (`default_sni`), §3, §4, §5, §6 (`.dockerignore`, key formats) and §7 |
+| `t_d8d4dcc4` (qa) | §1 (API not reachable from the LAN, spoofed `X-Forwarded-For` ignored), §3 (exact CSP, deep links included), §5 (data survives `down`/`up`), §6 (no secret in layers or logs, no `.env` in any layer) |
+| `t_9153d518` (docs) | §2 (certificate acceptance or root install), §3 (no HSTS with `tls internal`), §5 (`down -v` warning), §6 (`.env` generation, base64 for `PRELOGIN_FAKE_KEY`). It also closes the open questions of `deployment-diagram.md` (proxy, certificate, host layout, HSTS). |
