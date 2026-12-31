@@ -1,0 +1,18 @@
+== commit fd9ccb9 feat(ops): Docker deployment — api + web/Caddy images, compose.yaml (ADR-012) (t_d91d323b)
+600 .env
+== .env (secret values shown as their length only):
+PM_SITE_ADDRESS=https://<LAN-IP>:28543
+PM_HTTPS_PORT=28543
+PRELOGIN_FAKE_KEY=<43 chars>
+JWT_SECRET=<64 chars>
+PM_TLS_CERT=
+PM_TLS_KEY=
+.env is git-ignored
+== docker compose -p pm-docs -f compose.yaml -f ../pmv-net.override.yaml up -d --build
+up exit=0 after 12s
+ Container pm-docs-api-1 Waiting 
+ Container pm-docs-api-1 Healthy 
+ Container pm-docs-web-1 Starting 
+ Container pm-docs-web-1 Started 
+api Up 6 seconds (healthy) 3000/tcp
+web Up Less than a second (health: starting) 80/tcp, 2019/tcp, 443/udp, 0.0.0.0:28543->443/tcp, [::]:28543->443/tcp
