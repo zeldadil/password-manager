@@ -1,0 +1,74 @@
+# Caddy configuration of the `web` container — ADR-012 §1–§3 (t_d91d323b).
+#
+# Environment (set by docker-entrypoint.sh from compose.yaml / .env):
+#   PM_SITE_HOST  host part of PM_SITE_ADDRESS (IP or DNS name)
+#   PM_TLS_MODE   `internal` (default) or `operator` (PM_TLS_CERT + PM_TLS_KEY)
+#
+# Caddy listens on 443 inside the container only; compose publishes it on the
+# host port PM_HTTPS_PORT (default 8443). No plain-HTTP listener exists.
+{
+	# No admin API: nothing can reconfigure the proxy at run time.
+	admin off
+	# No HTTP→HTTPS redirect server either: plain HTTP is never served (§2).
+	auto_https disable_redirects
+	# Browsers send no SNI for an IP literal (RFC 6066): without a default the
+	# TLS handshake fails (§2). Harmless for a DNS name.
+	default_sni {$PM_SITE_HOST}
+	# The internal CA's root is NOT installed into the container's trust
+	# store (it is useless there and the attempt only logs errors).
+	skip_install_trust
+	servers {
+		# Only TCP 443 is published, so HTTP/3 (UDP) is not offered.
+		protocols h1 h2
+	}
+	# NOTE: no `trusted_proxies`, on purpose (§1). Caddy then ignores any
+	# X-Forwarded-For sent by a client and writes the real peer address, which
+	# the API trusts through TRUST_PROXY=<web address>.
+}
+
+https://{$PM_SITE_HOST}:443 {
+	import /etc/caddy/tls-{$PM_TLS_MODE}.caddy
+
+	# §3 security headers, on every response (documents, deep links, API).
+	import /etc/caddy/csp.caddy
+	header {
+		>X-Content-Type-Options "nosniff"
+		>Referrer-Policy "no-referrer"
+		-Server
+		-Via
+	}
+
+	# Only these paths reach the API. /openapi.json is NOT proxied (§1).
+	@api path /auth/* /api/v1/* /health
+	handle @api {
+		reverse_proxy api:3000
+	}
+
+	# Everything else: the built web app, with the client-side routing
+	# fallback to index.html (deep links such as /vault).
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
+
+# Container-internal health endpoint for the HEALTHCHECK only: bound to the
+# loopback interface and never published, so no LAN client can reach it. It
+# answers GET /health through the same API upstream; anything else is 404.
+# (The TLS site cannot be probed from inside: busybox wget sends an SNI even
+# for 127.0.0.1, which matches no certificate.)
+http://127.0.0.1:2080 {
+	bind 127.0.0.1
+	handle /health {
+		reverse_proxy api:3000
+	}
+	handle {
+		respond 404
+	}
+}
