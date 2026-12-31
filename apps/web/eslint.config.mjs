@@ -29,11 +29,43 @@ const restrictedImports = {
       ],
       message: ADR_013_MESSAGE,
     },
-    // Relative paths into the package source bypass the package `exports` map.
-    { group: ['**/packages/crypto/**'], message: ADR_013_MESSAGE },
+    // Relative paths into the package bypass the package `exports` map. The bare directory
+    // (`…/packages/crypto` or `…/packages/crypto/`) resolves through `main` to src/index.ts.
+    { group: ['**/packages/crypto', '**/packages/crypto/**'], message: ADR_013_MESSAGE },
     { group: ['argon2/*'], message: ARGON2_MESSAGE },
   ],
 }
+
+// Dynamic import() equivalents of the rules above, as esquery regexes (`\x2F` is `/`: esquery
+// regexes cannot contain a literal slash). Each regex is applied to a string-literal source and to
+// an expression-free template-literal source (`import(\`…\`)`). A template literal with
+// `${…}` expressions is checked on its leading text: any such import starting with a forbidden
+// prefix is rejected, since the final specifier cannot be known statically.
+const DYNAMIC_FORBIDDEN = [
+  // root, or any subpath other than exactly /client or /kdf-params
+  ['^@password-manager\\x2Fcrypto(\\x2F(?!(client|kdf-params)$).*)?$', ADR_013_MESSAGE],
+  // relative path to the package directory or anything inside it
+  ['(^|\\x2F)packages\\x2Fcrypto(\\x2F.*)?$', ADR_013_MESSAGE],
+  ['^argon2(\\x2F.*)?$', ARGON2_MESSAGE],
+]
+const DYNAMIC_FORBIDDEN_PREFIX = [
+  ['^@password-manager\\x2Fcrypto(\\x2F|$)', ADR_013_MESSAGE],
+  ['(^|\\x2F)packages\\x2Fcrypto(\\x2F|$)', ADR_013_MESSAGE],
+  ['^argon2(\\x2F|$)', ARGON2_MESSAGE],
+]
+const dynamicImportRestrictions = [
+  ...DYNAMIC_FORBIDDEN.flatMap(([re, message]) => [
+    { selector: `ImportExpression[source.value=/${re}/]`, message },
+    {
+      selector: `ImportExpression > TemplateLiteral.source[expressions.length=0][quasis.0.value.cooked=/${re}/]`,
+      message,
+    },
+  ]),
+  ...DYNAMIC_FORBIDDEN_PREFIX.map(([re, message]) => ({
+    selector: `ImportExpression > TemplateLiteral.source[expressions.length>0][quasis.0.value.cooked=/${re}/]`,
+    message,
+  })),
+]
 
 export default tseslint.config(
   { ignores: ['dist', 'node_modules', 'coverage'] },
@@ -59,20 +91,8 @@ export default tseslint.config(
     files: ['src/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': ['error', restrictedImports],
-      // no-restricted-imports does not see dynamic import(), which Vite bundles too. `\x2F` is `/`:
-      // esquery regexes cannot contain a literal slash.
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector:
-            'ImportExpression[source.value=/^@password-manager\\x2Fcrypto(\\x2F(?!(client|kdf-params)$).*)?$/]',
-          message: ADR_013_MESSAGE,
-        },
-        {
-          selector: 'ImportExpression[source.value=/^argon2(\\x2F.*)?$/]',
-          message: ARGON2_MESSAGE,
-        },
-      ],
+      // no-restricted-imports does not see dynamic import(), which Vite bundles too.
+      'no-restricted-syntax': ['error', ...dynamicImportRestrictions],
     },
   },
   prettier,
