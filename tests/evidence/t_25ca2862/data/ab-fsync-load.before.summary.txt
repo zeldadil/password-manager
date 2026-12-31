@@ -1,0 +1,35 @@
+== ab-fsync-load / before
+runs: 3, failed runs (rc!=0): 1
+assertions: 3837, non-passed: 2
+  FAIL run-1.json: tests/tags.test.ts › lists only the caller's own tags [failed] Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+    at t
+  FAIL run-1.json: tests/auth/unlock.test.ts › victim first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only [failed] Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+    at t
+loadavg(1m) at run start: 12.85, 11.88, 10.94
+wall-clock s: 234.6, 145.5, 157.3 -> {"n":3,"min":145.5,"median":157.3,"max":234.6}
+vitest suite ms: {"n":3,"min":144281.5,"median":156306.1,"max":231981.3}
+LOCKOUT TEST ms: {"n":3,"min":189.9,"median":240.3,"max":1172.4}
+slowest files (median ms / max ms):
+  14343.8	14344.6	tests/auth/prelogin-trust-proxy.test.ts
+  12554.2	19863.5	tests/auth/unlock.test.ts
+  11190.4	18156.6	tests/tags.test.ts
+  5491.1	13170.1	tests/auth/change-password.test.ts
+  5284.1	6625.5	tests/resources.test.ts
+  5241.5	6804	tests/jwt-secret-startup.test.ts
+  4279.7	32611.7	tests/auth/fullflow.integration.test.ts
+  3983.1	4695	tests/resources-client-id.test.ts
+  3415	3664.3	tests/folders.test.ts
+  2058.9	2389.5	tests/auth/wrong-password.test.ts
+slowest tests by max (median ms / max ms):
+  891.2	7828.5	tests/auth/unlock.test.ts › victim first: unlock(victim email, squatter proof) → 401, and the counter moves on the victim only
+  1100.8	5059.5	tests/tags.test.ts › lists only the caller's own tags
+  248.5	4810.6	tests/auth/fullflow.integration.test.ts › three consecutive refreshes each rotate; all prior tokens rejected
+  104.1	4258.4	tests/auth/security.test.ts › access token rejected by /auth/status after /auth/lock
+  618.1	3000.9	tests/auth/prelogin-trust-proxy.test.ts › an IP/CIDR list is accepted and reaches Fastify trustProxy
+  1942.6	2965.6	tests/auth/prelogin-trust-proxy.test.ts › real entry point, production, TRUST_PROXY unset: the warning is printed exactly once
+  90.4	2785.1	tests/auth/fullflow.integration.test.ts › status for unknown user returns same 401 as locked — no enumeration
+  81.2	2761.7	tests/auth/fullflow.integration.test.ts › locking session A does not revoke session B refresh token
+  269.4	2522.8	tests/auth/fullflow.integration.test.ts › rotation chain works under concurrent sessions — refreshing session A does not break session B
+  854.2	2193.7	tests/auth/fullflow.integration.test.ts › old access token rejected by GET /auth/status after re-unlock + lock
