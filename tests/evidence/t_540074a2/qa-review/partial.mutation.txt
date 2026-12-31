@@ -1,0 +1,2 @@
+dropped 0005_be_res2_resource_iv_unique; journal now 5 entries
+6

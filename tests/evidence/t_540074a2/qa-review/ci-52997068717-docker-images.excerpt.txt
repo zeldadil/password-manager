@@ -1,0 +1,39 @@
+2026-12-31T16:12:40.9910657Z == smoke target https://10.1.0.221:8443 (project pm-smoke)
+2026-12-31T16:12:40.9911284Z == phase 1: full stack with synthetic secrets
+2026-12-31T16:12:53.0199298Z PASS  GET /health → 200 {"status":"ok","version":"0.1.0","timestamp":"2026-12-31T16:12:53.005Z"}
+2026-12-31T16:12:53.0428508Z PASS  POST /auth/prelogin → 200 with salt (users table present: database migrated)
+2026-12-31T16:12:53.1454298Z PASS  api database records 6/6 migrations of the journal
+2026-12-31T16:12:53.1616690Z PASS  GET / → 200
+2026-12-31T16:12:53.1617551Z PASS  GET / CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+2026-12-31T16:12:53.1633023Z PASS  GET / nosniff
+2026-12-31T16:12:53.1648302Z PASS  GET / no-referrer
+2026-12-31T16:12:53.1662893Z PASS  GET / no Server header
+2026-12-31T16:12:53.1677524Z PASS  GET / no Via header
+2026-12-31T16:12:53.1691978Z PASS  GET / no HSTS (tls internal)
+2026-12-31T16:12:53.1835504Z PASS  GET /login → 200
+2026-12-31T16:12:53.1837072Z PASS  GET /login CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+2026-12-31T16:12:53.1850198Z PASS  GET /login nosniff
+2026-12-31T16:12:53.1865412Z PASS  GET /login no-referrer
+2026-12-31T16:12:53.1879838Z PASS  GET /login no Server header
+2026-12-31T16:12:53.1894134Z PASS  GET /login no Via header
+2026-12-31T16:12:53.1909534Z PASS  GET /login no HSTS (tls internal)
+2026-12-31T16:12:53.2060018Z PASS  GET /vault → 200
+2026-12-31T16:12:53.2061464Z PASS  GET /vault CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+2026-12-31T16:12:53.2074700Z PASS  GET /vault nosniff
+2026-12-31T16:12:53.2089538Z PASS  GET /vault no-referrer
+2026-12-31T16:12:53.2103920Z PASS  GET /vault no Server header
+2026-12-31T16:12:53.2118769Z PASS  GET /vault no Via header
+2026-12-31T16:12:53.2133124Z PASS  GET /vault no HSTS (tls internal)
+2026-12-31T16:12:53.2263148Z PASS  GET /health CSP exact (proxied response)
+2026-12-31T16:12:53.2278109Z PASS  GET /health no Via/Server header
+2026-12-31T16:12:53.2795795Z PASS  api has no published port ({})
+2026-12-31T16:12:53.3316006Z PASS  api runs as non-root 10001:10001
+2026-12-31T16:12:53.3844569Z PASS  web runs as non-root 10001:10001
+2026-12-31T16:12:53.3904634Z PASS  http://10.1.0.221:3000 does not reach the API (refused, or another host service)
+2026-12-31T16:12:53.3994319Z PASS  /openapi.json not proxied (SPA fallback, text/html; charset=utf-8)
+2026-12-31T16:12:53.4050615Z PASS  plain HTTP on :8443 not served (400)
+2026-12-31T16:12:53.7248810Z == phase 2: started without JWT_SECRET
+2026-12-31T16:12:54.9667665Z PASS  compose up fails without JWT_SECRET (dependency failed to start: container pm-smoke-api-1 is unhealthy)
+2026-12-31T16:12:55.0059751Z PASS  api log: startup refused: JWT_SECRET must be set in production
+2026-12-31T16:12:55.0752048Z PASS  web not healthy (created/none)
+2026-12-31T16:12:55.0766122Z == result: 0 failure(s)

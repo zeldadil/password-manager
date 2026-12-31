@@ -1,0 +1,8 @@
+--- <tmp>/qa540-520121/control/apps/services/api/Dockerfile	2026-12-31 16:10:52.000000000 +0000
++++ <tmp>/qa540-520121/m5/apps/services/api/Dockerfile	2026-12-31 16:25:35.178159112 +0000
+@@ -87,4 +87,4 @@
+ # failed migration exits non-zero, so the container never serves a
+ # half-migrated database. `exec` makes node PID 1, so SIGTERM reaches the
+ # server's graceful shutdown.
+-CMD ["sh", "-c", "node --import tsx src/migrate.ts && exec node --import tsx src/index.ts"]
++CMD ["sh", "-c", "exec node --import tsx src/index.ts"]

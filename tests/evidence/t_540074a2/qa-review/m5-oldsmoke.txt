@@ -1,0 +1,83 @@
+=== run m5-oldsmoke 2026-12-31T16:26:06Z commit=3b1385cae1d35be97e5ed94e453f6c0df3c5d2c7
+== smoke target https://LAN-HOST:19443 (project pm-qa540-m5-oldsmoke)
+== phase 1: full stack with synthetic secrets
+ Network pm-qa540-m5-oldsmoke_pm Creating 
+ Network pm-qa540-m5-oldsmoke_pm Creating 
+ Volume pm-qa540-m5-oldsmoke_pm_data Creating 
+ Volume pm-qa540-m5-oldsmoke_pm_data Creating 
+ Volume pm-qa540-m5-oldsmoke_caddy_data Creating 
+ Volume pm-qa540-m5-oldsmoke_caddy_data Creating 
+ Volume pm-qa540-m5-oldsmoke_pm_data Created 
+ Volume pm-qa540-m5-oldsmoke_pm_data Created 
+ Volume pm-qa540-m5-oldsmoke_caddy_data Created 
+ Volume pm-qa540-m5-oldsmoke_caddy_data Created 
+ Network pm-qa540-m5-oldsmoke_pm Created 
+ Network pm-qa540-m5-oldsmoke_pm Created 
+ Container pm-qa540-m5-oldsmoke-api-1 Creating 
+ Container pm-qa540-m5-oldsmoke-api-1 Created 
+ Container pm-qa540-m5-oldsmoke-web-1 Creating 
+ Container pm-qa540-m5-oldsmoke-web-1 Created 
+ Container pm-qa540-m5-oldsmoke-api-1 Starting 
+ Container pm-qa540-m5-oldsmoke-api-1 Started 
+ Container pm-qa540-m5-oldsmoke-api-1 Waiting 
+ Container pm-qa540-m5-oldsmoke-api-1 Healthy 
+ Container pm-qa540-m5-oldsmoke-web-1 Starting 
+ Container pm-qa540-m5-oldsmoke-web-1 Started 
+ Container pm-qa540-m5-oldsmoke-api-1 Waiting 
+ Container pm-qa540-m5-oldsmoke-web-1 Waiting 
+ Container pm-qa540-m5-oldsmoke-api-1 Healthy 
+ Container pm-qa540-m5-oldsmoke-web-1 Healthy 
+NAME                         IMAGE                COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+pm-qa540-m5-oldsmoke-api-1   pm-qa540-api:local   "docker-entrypoint.s…"   api       13 seconds ago   Up 11 seconds (healthy)   3000/tcp
+pm-qa540-m5-oldsmoke-web-1   pm-qa540-web:local   "/usr/local/bin/pm-w…"   web       12 seconds ago   Up 5 seconds (healthy)    80/tcp, 2019/tcp, 443/udp, 0.0.0.0:19443->443/tcp, [::]:19443->443/tcp
+PASS  GET /health → 200 {"status":"ok","version":"0.1.0","timestamp":"2026-12-31T16:26:19.174Z"}
+PASS  GET / → 200
+PASS  GET / CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+PASS  GET / nosniff
+PASS  GET / no-referrer
+PASS  GET / no Server header
+PASS  GET / no Via header
+PASS  GET / no HSTS (tls internal)
+PASS  GET /login → 200
+PASS  GET /login CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+PASS  GET /login nosniff
+PASS  GET /login no-referrer
+PASS  GET /login no Server header
+PASS  GET /login no Via header
+PASS  GET /login no HSTS (tls internal)
+PASS  GET /vault → 200
+PASS  GET /vault CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+PASS  GET /vault nosniff
+FAIL  GET /vault Referrer-Policy missing
+PASS  GET /vault no Server header
+PASS  GET /vault no Via header
+PASS  GET /vault no HSTS (tls internal)
+PASS  GET /health CSP exact (proxied response)
+PASS  GET /health no Via/Server header
+PASS  api has no published port ({})
+PASS  api runs as non-root 10001:10001
+PASS  web runs as non-root 10001:10001
+PASS  http://LAN-HOST:3000 does not reach the API (refused, or another host service)
+PASS  /openapi.json not proxied (SPA fallback, text/html; charset=utf-8)
+PASS  plain HTTP on :19443 not served (400)
+api-1  | [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3000 (production)
+ Container pm-qa540-m5-oldsmoke-web-1 Stopping 
+ Container pm-qa540-m5-oldsmoke-web-1 Stopped 
+ Container pm-qa540-m5-oldsmoke-web-1 Removing 
+ Container pm-qa540-m5-oldsmoke-web-1 Removed 
+ Container pm-qa540-m5-oldsmoke-api-1 Stopping 
+ Container pm-qa540-m5-oldsmoke-api-1 Stopped 
+ Container pm-qa540-m5-oldsmoke-api-1 Removing 
+ Container pm-qa540-m5-oldsmoke-api-1 Removed 
+ Network pm-qa540-m5-oldsmoke_pm Removing 
+ Volume pm-qa540-m5-oldsmoke_pm_data Removing 
+ Volume pm-qa540-m5-oldsmoke_caddy_data Removing 
+ Volume pm-qa540-m5-oldsmoke_pm_data Removed 
+ Volume pm-qa540-m5-oldsmoke_caddy_data Removed 
+ Network pm-qa540-m5-oldsmoke_pm Removed 
+== phase 2: started without JWT_SECRET
+PASS  compose up fails without JWT_SECRET (dependency failed to start: container pm-qa540-m5-oldsmoke-api-1 is unhealthy)
+PASS  api log: startup refused: JWT_SECRET must be set in production
+PASS  web not healthy (created/none)
+== result: 1 failure(s)
+=== exit 1

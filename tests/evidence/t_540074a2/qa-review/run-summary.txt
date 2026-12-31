@@ -1,0 +1,8 @@
+90:CMD ["sh", "-c", "node --import tsx src/migrate.ts && exec node --import tsx src/index.ts"]
+control: exit 0  PASS=35 FAIL=0
+m5: exit 1  PASS=33 FAIL=2
+m5-oldsmoke: exit 1  PASS=32 FAIL=1
+dropped 0005_be_res2_resource_iv_unique; journal now 5 entries
+partial-build: exit 0  PASS=35 FAIL=0
+partial: exit 1  PASS=34 FAIL=1
+done
