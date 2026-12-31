@@ -375,6 +375,85 @@ describe('FoldersPage — delete', () => {
   })
 })
 
+describe('FoldersPage — move (t_76129850)', () => {
+  it('"Move…" opens the destination dialog; one click + Move sends PATCH { parentId }', async () => {
+    const user = userEvent.setup()
+    renderAt('/folders')
+    await screen.findByRole('list', { name: 'Your folders' })
+    const opener = screen.getByRole('button', { name: 'Move folder Home' })
+    expect(opener).toHaveTextContent('Move…')
+    await user.click(opener)
+
+    const dialog = screen.getByRole('dialog', { name: 'Move folder “Home”' })
+    expect(writes()).toEqual([])
+    await user.click(within(dialog).getByRole('radio', { name: 'Work / Infra' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Move' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(writes()).toEqual([
+      { method: 'PATCH', path: '/folders/f-home', body: { parentId: 'f-infra' } },
+    ])
+    // Re-read from the server: the page and the sidebar show the new place.
+    expect(await within(pageList()).findByText('Work / Infra / Home')).toBeInTheDocument()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Move folder Home' }))
+  })
+
+  it('keyboard only: Enter on Move…, arrows to the vault root, Enter', async () => {
+    const user = userEvent.setup()
+    renderAt('/folders')
+    await screen.findByRole('list', { name: 'Your folders' })
+    screen.getByRole('button', { name: 'Move folder Infra' }).focus()
+    await user.keyboard('{Enter}')
+    const dialog = screen.getByRole('dialog', { name: 'Move folder “Infra”' })
+    expect(document.activeElement).toBe(
+      within(dialog).getByRole('radio', { name: 'Work (current location)' }),
+    )
+    await user.keyboard('{ArrowUp}{ArrowUp}') // Home, then Vault root
+    expect(within(dialog).getByRole('radio', { name: 'Vault root' })).toBeChecked()
+    await user.keyboard('{Enter}')
+
+    await waitFor(() =>
+      expect(writes()).toEqual([
+        { method: 'PATCH', path: '/folders/f-infra', body: { parentId: null } },
+      ]),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('does not offer the folder itself or its descendants', async () => {
+    const user = userEvent.setup()
+    renderAt('/folders')
+    await screen.findByRole('list', { name: 'Your folders' })
+    await user.click(screen.getByRole('button', { name: 'Move folder Work' }))
+    const dialog = screen.getByRole('dialog', { name: 'Move folder “Work”' })
+    expect(
+      within(dialog)
+        .getAllByRole('radio')
+        .map((r) => r.getAttribute('value')),
+    ).toEqual(['', 'f-home'])
+  })
+
+  it('negative: a refused move is shown in the dialog, which stays open; the list is unchanged', async () => {
+    overrides.set('PATCH /folders/f-home', () => failure(409, 'Folder move would create a cycle'))
+    const user = userEvent.setup()
+    renderAt('/folders')
+    await screen.findByRole('list', { name: 'Your folders' })
+    await user.click(screen.getByRole('button', { name: 'Move folder Home' }))
+    const dialog = screen.getByRole('dialog', { name: 'Move folder “Home”' })
+    await user.click(within(dialog).getByRole('radio', { name: 'Work' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Move' }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Folder move would create a cycle',
+    )
+    expect(screen.getByRole('dialog')).toBe(dialog)
+    expect(within(pageList()).getByText('Home')).toBeInTheDocument()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
 describe('sidebar FolderTree — wired to the folder API on every shell screen', () => {
   it('shows the vault folders on another screen (here /settings)', async () => {
     renderAt('/settings')
@@ -428,6 +507,53 @@ describe('sidebar FolderTree — wired to the folder API on every shell screen',
 
     await waitFor(() => expect(within(sidebarTree()!).queryByText('Home')).not.toBeInTheDocument())
     expect(writes()).toEqual([{ method: 'DELETE', path: '/folders/f-home', body: undefined }])
+  })
+
+  it('"Move…" from the context menu: dialog, then PATCH { parentId } (no immediate move to the root)', async () => {
+    const user = userEvent.setup()
+    renderAt('/settings')
+    await waitFor(() => expect(sidebarTree()).not.toBeNull())
+    await user.pointer({ keys: '[MouseRight]', target: within(sidebarTree()!).getByText('Home') })
+    await user.click(screen.getByRole('menuitem', { name: 'Move…' }))
+    const dialog = screen.getByRole('dialog', { name: 'Move folder “Home”' })
+    expect(writes()).toEqual([])
+    await user.click(within(dialog).getByRole('radio', { name: 'Work' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Move' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(writes()).toEqual([
+      { method: 'PATCH', path: '/folders/f-home', body: { parentId: 'f-work' } },
+    ])
+    // The new parent is expanded and the moved folder has focus again.
+    // (The re-read list can render after the dialog closed: focus follows the row.)
+    await waitFor(() =>
+      expect(within(sidebarTree()!).getByRole('treeitem', { name: 'Home' })).toHaveAttribute(
+        'aria-level',
+        '2',
+      ),
+    )
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(sidebarTree()!).getByRole('treeitem', { name: 'Home' }),
+      ),
+    )
+  })
+
+  it('negative: a refused sidebar move stays in the dialog, not in the sidebar alert', async () => {
+    overrides.set('PATCH /folders/f-home', () => failure(403, 'Not allowed'))
+    const user = userEvent.setup()
+    renderAt('/settings')
+    await waitFor(() => expect(sidebarTree()).not.toBeNull())
+    await user.pointer({ keys: '[MouseRight]', target: within(sidebarTree()!).getByText('Home') })
+    await user.click(screen.getByRole('menuitem', { name: 'Move…' }))
+    const dialog = screen.getByRole('dialog', { name: 'Move folder “Home”' })
+    await user.click(within(dialog).getByRole('radio', { name: 'Work' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Move' }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Not allowed')
+    // The dialog lives in the sidebar's DOM; the sidebar's own error line stays empty.
+    expect(document.querySelector('.app-sidebar__error')).toBeNull()
+    expect(screen.getByRole('dialog')).toBe(dialog)
   })
 
   it('negative: a refused sidebar rename is announced and the old name stays', async () => {

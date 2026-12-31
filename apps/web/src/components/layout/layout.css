@@ -403,6 +403,82 @@
   cursor: not-allowed;
 }
 
+/* --- Move folder dialog (t_76129850) — shares the folder-name-dialog frame --- */
+.move-folder-dialog {
+  max-width: 420px;
+}
+
+.move-folder-dialog__fieldset {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.move-folder-dialog__options {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 50vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background-color: var(--background);
+}
+
+.move-folder-dialog__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-right: 8px;
+  font-size: 0.9rem;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.move-folder-dialog__option:hover {
+  background-color: var(--card);
+}
+
+.move-folder-dialog__option input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.move-folder-dialog__option input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.move-folder-dialog__name {
+  overflow-wrap: anywhere;
+}
+
+.move-folder-dialog__current {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.move-folder-dialog__error {
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  color: var(--danger);
+}
+
+.move-folder-dialog__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* --- Main content --- */
 .app-main {
   grid-area: main;

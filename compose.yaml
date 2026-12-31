@@ -1,0 +1,90 @@
+# Password Manager — single-host Docker deployment (ADR-012, t_d91d323b).
+#
+#   cp .env.example .env    # then fill the "Docker" section (secrets!)
+#   docker compose up -d --build
+#   open https://<LAN-IP>:8443   (PM_SITE_ADDRESS)
+#
+# Two services. Only `web` (Caddy, TLS) publishes a port; `api` is reachable
+# only through it on the private `pm` network. Data lives on the named volume
+# `pm_data`: `docker compose down` keeps it, `down -v` DELETES it.
+#
+# Secrets (PRELOGIN_FAKE_KEY, JWT_SECRET) come from the git-ignored `.env`
+# next to this file, which compose reads for variable interpolation. They are
+# never build args and never baked into an image.
+
+name: password-manager
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/services/api/Dockerfile
+    image: password-manager-api:local
+    restart: on-failure:5
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATABASE_URL: /data/pm.db
+      # ADR-008 C §11: trust X-Forwarded-For only from the web container's
+      # fixed address (never `true`, a hop count or /0).
+      TRUST_PROXY: 172.31.250.2
+      # Empty or missing → the API refuses to start (production fail fast).
+      PRELOGIN_FAKE_KEY: ${PRELOGIN_FAKE_KEY:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      AUTO_LOCK_TIMEOUT_MS: ${AUTO_LOCK_TIMEOUT_MS:-}
+    volumes:
+      - pm_data:/data
+    networks:
+      pm:
+        ipv4_address: 172.31.250.3
+    # No `ports:` on purpose: the API is never published on the host or LAN.
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web/Dockerfile
+    image: password-manager-web:local
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /config
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      PM_SITE_ADDRESS: ${PM_SITE_ADDRESS:?set PM_SITE_ADDRESS in .env, for example https://192.0.2.10:8443}
+      # Optional operator certificate (paths inside the container, mount them
+      # read-only with a compose override). Unset → Caddy's internal CA.
+      PM_TLS_CERT: ${PM_TLS_CERT:-}
+      PM_TLS_KEY: ${PM_TLS_KEY:-}
+    ports:
+      - "${PM_HTTPS_PORT:-8443}:443"
+    volumes:
+      - caddy_data:/data
+    networks:
+      pm:
+        ipv4_address: 172.31.250.2
+
+networks:
+  pm:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.31.250.0/29
+
+volumes:
+  pm_data:
+  caddy_data:

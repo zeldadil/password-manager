@@ -1,0 +1,5 @@
+# TLS with a certificate and key provided by the operator (ADR-012 §2 option),
+# selected when both PM_TLS_CERT and PM_TLS_KEY are set. HSTS is sent only in
+# this mode (§3): max-age one year, no preload.
+tls {$PM_TLS_CERT} {$PM_TLS_KEY}
+header >Strict-Transport-Security "max-age=31536000"

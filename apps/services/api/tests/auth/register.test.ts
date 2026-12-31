@@ -33,6 +33,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { syntheticRegisterBody } from '../helpers/pm-v1-register';
+import { openTestSqlite } from '../helpers/test-sqlite';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be-opb3-'));
 const dbPath = join(tmpDir, 'test.db');
@@ -76,15 +77,13 @@ function encodings(bytes: Buffer): string[] {
 }
 
 beforeAll(async () => {
-  const setupDb = new Database(dbPath);
-  setupDb.exec('PRAGMA foreign_keys = ON;');
+  const setupDb = openTestSqlite(dbPath);
   migrate(drizzle(setupDb, { schema }), {
     migrationsFolder: `${import.meta.dirname}/../../migrations`,
   });
   setupDb.close();
 
-  const sql = new Database(dbPath);
-  sql.exec('PRAGMA foreign_keys = ON;');
+  const sql = openTestSqlite(dbPath);
   liveDb = drizzle(sql, { schema });
   setTestDbOverride(liveDb);
   raw = sql;

@@ -1,0 +1,47 @@
+# Docker build context filter — ADR-012 §6 (t_d91d323b).
+#
+# Both images build from the repository root (compose.yaml: `context: .`).
+# Without this file a `COPY` of a source folder could put an operator's local
+# `.env` (secrets), a SQLite database or the git history into an image layer.
+# The Dockerfiles only COPY what they need; this file is the second barrier.
+
+# Secrets and local environment files (the synthetic .env.example is allowed).
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+*.secret
+*.key
+*.pem
+secrets/
+
+# Databases (dev.db, test copies, WAL/journal files).
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# VCS, dependencies and build output (rebuilt inside the image).
+.git
+.github
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/*.tsbuildinfo
+.cache
+*.log
+
+# Test artefacts and evidence (not needed to build or run the app).
+test-results/
+playwright-report/
+blob-report/
+tests/evidence/
+apps/browser-firefox/web-ext-artifacts/
+
+# Editor / OS noise.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -19,7 +19,6 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import './test-env';
-import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import * as schema from '../../src/schema';
@@ -32,6 +31,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHmac } from 'node:crypto';
 import { syntheticAccount } from '../helpers/pm-v1-register';
+import { openTestSqlite } from '../helpers/test-sqlite';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 function mkTempDir(prefix: string) {
@@ -49,14 +49,12 @@ const ACCOUNT = syntheticAccount({ email: 'security.test@example.test', username
 
 // ─── Server factory (each suite passes its own db path) ───────────────────────
 async function createTestServer(dbPathParam: string): Promise<ReturnType<typeof createServer>> {
-  const setupDb = new Database(dbPathParam);
-  setupDb.exec('PRAGMA foreign_keys = ON;');
+  const setupDb = openTestSqlite(dbPathParam);
   const migratedDb = drizzle(setupDb, { schema });
   migrate(migratedDb, { migrationsFolder: `${import.meta.dirname}/../../migrations` });
   setupDb.close();
 
-  const sql = new Database(dbPathParam);
-  sql.exec('PRAGMA foreign_keys = ON;');
+  const sql = openTestSqlite(dbPathParam);
   const liveDb = drizzle(sql, { schema });
   setTestDbOverride(liveDb);
 

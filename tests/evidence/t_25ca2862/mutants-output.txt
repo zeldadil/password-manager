@@ -1,0 +1,77 @@
+=== G1 (must be RED) ===
+24a25
+>   client.exec('PRAGMA synchronous = OFF;');
+     × no file under src/ sets PRAGMA synchronous to OFF 43ms
+     × the production createDb() connection is not synchronous=OFF 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/test-db-pragmas.test.ts > production keeps durable commits (t_25ca2862 guard) > no file under src/ sets PRAGMA synchronous to OFF
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  tests/test-db-pragmas.test.ts > production keeps durable commits (t_25ca2862 guard) > the production createDb() connection is not synchronous=OFF
+AssertionError: expected +0 not to be +0 // Object.is equality
+      Tests  2 failed | 4 passed (6)
+exit=1
+G1 restored
+=== G2 (must be RED) ===
+27d26
+<   sql.exec('PRAGMA synchronous = OFF;');
+     × openTestSqlite() turns commit fsyncs off and keeps foreign keys on 12ms
+     × createTestServer(): the migration setup connection AND the live connection are both OFF 265ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/test-db-pragmas.test.ts > test DBs: PRAGMA synchronous = OFF (t_25ca2862) > openTestSqlite() turns commit fsyncs off and keeps foreign keys on
+AssertionError: expected 2 to be +0 // Object.is equality
+ FAIL  tests/test-db-pragmas.test.ts > test DBs: PRAGMA synchronous = OFF (t_25ca2862) > createTestServer(): the migration setup connection AND the live connection are both OFF
+AssertionError: expected [ …(2) ] to deeply equal [ { synchronous: +0, …(1) }, …(1) ]
+      Tests  2 failed | 4 passed (6)
+exit=1
+G2 restored
+=== G3 (must be RED) ===
+32c32
+<   const setup = openTestSqlite(dbPath);
+---
+>   const setup = drizzle(dbPath).$client;
+     × createTestServer(): the migration setup connection AND the live connection are both OFF 217ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/test-db-pragmas.test.ts > test DBs: PRAGMA synchronous = OFF (t_25ca2862) > createTestServer(): the migration setup connection AND the live connection are both OFF
+AssertionError: expected [ { synchronous: +0, foreignKeys: 1 } ] to deeply equal [ { synchronous: +0, …(1) }, …(1) ]
+      Tests  1 failed | 5 passed (6)
+exit=1
+G3 restored
+=== M1 (must be RED) ===
+91c91
+<     const lockedUntil = failedAttempts >= MAX_FAILED_ATTEMPTS ? new Date(nowMs + LOCKOUT_DURATION_MS) : null;
+---
+>     const lockedUntil = null;
+     × 5 wrong change attempts lock the account: then even the correct oldAuthProof gets the 401, at change-password and at unlock 58ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/change-password.test.ts > BE-OPB-6: POST /auth/change-password (pm-v1) > 5 wrong change attempts lock the account: then even the correct oldAuthProof gets the 401, at change-password and at unlock
+AssertionError: expected null not to be null
+      Tests  1 failed | 33 skipped (34)
+exit=1
+M1 restored
+=== M2 (must be RED) ===
+64c64
+<   if (user && lockedUntilMs > nowMs) {
+---
+>   if (false && user && lockedUntilMs > nowMs) {
+     × 5 wrong change attempts lock the account: then even the correct oldAuthProof gets the 401, at change-password and at unlock 59ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/change-password.test.ts > BE-OPB-6: POST /auth/change-password (pm-v1) > 5 wrong change attempts lock the account: then even the correct oldAuthProof gets the 401, at change-password and at unlock
+AssertionError: expected 200 to be 401 // Object.is equality
+      Tests  1 failed | 33 skipped (34)
+exit=1
+M2 restored
+=== T2 (must FAIL: lockout test is back on the global 5 s budget) ===
+258c258
+<     const a = await freshAccount();
+---
+>     await new Promise((r) => setTimeout(r, 6000)); const a = await freshAccount();
+     × 5 wrong change attempts lock the account: then even the correct oldAuthProof gets the 401, at change-password and at unlock 5015ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/change-password.test.ts > BE-OPB-6: POST /auth/change-password (pm-v1) > 5 wrong change attempts lock the account: then even the correct oldAuthProof gets the 401, at change-password and at unlock
+Error: Test timed out in 5000ms.
+    257|   it(`${MAX_FAILED_ATTEMPTS} wrong change attempts lock the account: t…
+    259|     for (let i = 0; i < MAX_FAILED_ATTEMPTS; i++) {
+      Tests  1 failed | 33 skipped (34)
+exit=1
+T2 restored
+tree clean if no line above this one starts with ' M '

@@ -1,4 +1,6 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import FolderTree from './FolderTree'
 import type { FolderNode } from './types'
@@ -97,14 +99,118 @@ describe('FolderTree — context menu integration', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('calls onMove with folder id and null parent when "Move" is chosen', () => {
+  it('"Move…" opens the destination dialog; nothing moves until a destination is confirmed', async () => {
     renderWithCallbacks()
     const workRow = screen.getByText('Work').closest('.folder-tree__row') as HTMLElement
     fireEvent.contextMenu(workRow)
 
     fireEvent.click(screen.getByRole('menuitem', { name: /move/i }))
 
-    expect(onMove).toHaveBeenCalledWith('root1', null)
+    // The old behaviour (immediate move to the vault root) is gone.
+    expect(onMove).not.toHaveBeenCalled()
+    const dialog = screen.getByRole('dialog', { name: 'Move folder “Work”' })
+    expect(
+      within(dialog).getByRole('radio', { name: 'Vault root (current location)' }),
+    ).toBeChecked()
+    // Work's subtree (Engineering, Frontend, Finance) and Work itself are not offered.
+    expect(
+      within(dialog)
+        .getAllByRole('radio')
+        .map((r) => r.getAttribute('value')),
+    ).toEqual(['', 'root2', 'child3'])
+
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Personal / Health' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Move' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(onMove).toHaveBeenCalledTimes(1)
+    expect(onMove).toHaveBeenCalledWith('root1', 'child3')
+  })
+
+  it('excludes the descendants of a nested folder too', () => {
+    renderWithCallbacks()
+    fireEvent.click(screen.getByRole('button', { name: /expand work/i }))
+    const engRow = screen.getByText('Engineering').closest('.folder-tree__row') as HTMLElement
+    fireEvent.contextMenu(engRow)
+    fireEvent.click(screen.getByRole('menuitem', { name: /move/i }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Move folder “Engineering”' })
+    const offered = within(dialog)
+      .getAllByRole('radio')
+      .map((r) => r.getAttribute('value'))
+    expect(offered).toEqual(['', 'root2', 'child3', 'root1', 'child2'])
+    expect(offered).not.toContain('grandchild1')
+    expect(within(dialog).getByRole('radio', { name: 'Work (current location)' })).toBeChecked()
+  })
+
+  it('uses onMoveConfirm when given; a rejection stays in the dialog', async () => {
+    const onMoveConfirm = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(undefined)
+    render(<FolderTree folders={sampleTree} onMove={onMove} onMoveConfirm={onMoveConfirm} />)
+    fireEvent.contextMenu(screen.getByText('Personal').closest('.folder-tree__row') as HTMLElement)
+    fireEvent.click(screen.getByRole('menuitem', { name: /move/i }))
+    const dialog = screen.getByRole('dialog', { name: 'Move folder “Personal”' })
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Work / Engineering / Frontend' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Move' }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Could not move the folder.')
+    expect(screen.getByRole('dialog')).toBe(dialog)
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Move' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(onMoveConfirm).toHaveBeenLastCalledWith('root2', 'grandchild1')
+    expect(onMove).not.toHaveBeenCalled()
+  })
+
+  it('keyboard only: Shift+F10 → Move… → arrows → Enter; the new parent opens and focus returns to the folder', async () => {
+    const user = userEvent.setup()
+    // A live parent: the tree re-renders with the moved folder, as after the API re-read.
+    function Live() {
+      const [folders, setFolders] = useState(sampleTree)
+      return (
+        <FolderTree
+          folders={folders}
+          onMoveConfirm={(id, parentId) =>
+            setFolders((prev) => prev.map((f) => (f.id === id ? { ...f, parentId } : f)))
+          }
+        />
+      )
+    }
+    render(<Live />)
+    const personal = screen.getByRole('treeitem', { name: 'Personal' })
+    personal.focus()
+    await user.keyboard('{Shift>}{F10}{/Shift}')
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}') // Move…
+
+    const dialog = screen.getByRole('dialog', { name: 'Move folder “Personal”' })
+    expect(document.activeElement).toBe(
+      within(dialog).getByRole('radio', { name: 'Vault root (current location)' }),
+    )
+    await user.keyboard('{ArrowDown}') // Work
+    await user.keyboard('{ArrowDown}') // Work / Engineering
+    expect(within(dialog).getByRole('radio', { name: 'Work / Engineering' })).toBeChecked()
+    await user.keyboard('{Enter}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    const moved = screen.getByRole('treeitem', { name: 'Personal' })
+    expect(moved).toHaveAttribute('aria-level', '3')
+    expect(screen.getByRole('treeitem', { name: 'Work' })).toHaveAttribute('aria-expanded', 'true')
+    expect(document.activeElement).toBe(moved)
+  })
+
+  it('Escape in the move dialog cancels and returns focus to the folder', async () => {
+    const user = userEvent.setup()
+    renderWithCallbacks()
+    const work = screen.getByRole('treeitem', { name: 'Work' })
+    work.focus()
+    await user.keyboard('{ContextMenu}')
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+    expect(screen.getByRole('dialog', { name: 'Move folder “Work”' })).toBeInTheDocument()
+    await user.keyboard('{ArrowDown}{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(onMove).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(work)
   })
 
   it('calls onDelete with the folder id when "Delete" is chosen', () => {

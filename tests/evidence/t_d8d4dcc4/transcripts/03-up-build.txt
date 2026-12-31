@@ -1,0 +1,221 @@
++ docker compose -p pm-qa -f compose.yaml -f ../ev/compose.qa.yaml up -d --build
+ Image password-manager-api:qa-t_d8d4dcc4 Building 
+ Image password-manager-web:qa-t_d8d4dcc4 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.07kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 3.94kB done
+#2 DONE 0.0s
+
+#3 [web internal] load build definition from Dockerfile
+#3 transferring dockerfile: 3.67kB done
+#3 DONE 0.0s
+
+#4 [web] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 ...
+
+#5 [web] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#5 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.1s done
+#5 CACHED
+
+#4 [web] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 DONE 0.2s
+
+#5 [api] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#5 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.1s done
+#5 CACHED
+
+#6 [web internal] load metadata for docker.io/library/node:22-bookworm-slim
+#6 DONE 0.2s
+
+#7 [web internal] load .dockerignore
+#7 transferring context: 1.03kB done
+#7 DONE 0.0s
+
+#8 [web internal] load metadata for docker.io/library/caddy:2.11-alpine
+#8 DONE 0.3s
+
+#9 [web internal] load build context
+#9 DONE 0.0s
+
+#10 [web deps  1/14] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#10 resolve docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e 0.1s done
+#10 DONE 0.1s
+
+#11 [web runtime 1/9] FROM docker.io/library/caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+#11 resolve docker.io/library/caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 0.0s done
+#11 DONE 0.0s
+
+#12 [api internal] load build context
+#12 transferring context: 4.47kB 0.0s done
+#12 DONE 0.0s
+
+#9 [web internal] load build context
+#9 transferring context: 12.00kB 0.0s done
+#9 DONE 0.1s
+
+#13 [api deps 14/14] COPY apps/services/api/openapi.json apps/services/api/openapi.json
+#13 CACHED
+
+#14 [api deps  9/14] COPY packages/crypto/package.json packages/crypto/
+#14 CACHED
+
+#15 [api deps  3/14] WORKDIR /app
+#15 CACHED
+
+#16 [api deps  8/14] COPY packages/shared/package.json packages/shared/
+#16 CACHED
+
+#17 [api deps  4/14] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+#17 CACHED
+
+#18 [api deps 12/14] COPY apps/services/api/src apps/services/api/src
+#18 CACHED
+
+#19 [api runtime 2/4] RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack       /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*  && groupadd --system --gid 10001 pm  && useradd --system --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent       --shell /usr/sbin/nologin pm  && mkdir -p /data  && chown 10001:10001 /data
+#19 CACHED
+
+#20 [api deps  5/14] COPY apps/services/api/package.json apps/services/api/
+#20 CACHED
+
+#21 [api deps 10/14] RUN pnpm install --frozen-lockfile --prod --filter "@password-manager/api..."  && rm -rf /root/.cache /root/.local/share/pnpm/store
+#21 CACHED
+
+#22 [api deps  2/14] RUN apt-get update  && apt-get install -y --no-install-recommends python3 make g++ ca-certificates  && rm -rf /var/lib/apt/lists/*  && npm install -g "pnpm@9.12.0"  && pnpm --version
+#22 CACHED
+
+#23 [api deps 13/14] COPY apps/services/api/migrations apps/services/api/migrations
+#23 CACHED
+
+#24 [api runtime 3/4] COPY --from=deps /app /app
+#24 CACHED
+
+#25 [api deps  6/14] COPY apps/web/package.json apps/web/
+#25 CACHED
+
+#26 [api deps  7/14] COPY apps/browser-firefox/package.json apps/browser-firefox/
+#26 CACHED
+
+#27 [api deps 11/14] COPY packages/crypto/src packages/crypto/src
+#27 CACHED
+
+#28 [api runtime 4/4] WORKDIR /app/apps/services/api
+#28 CACHED
+
+#29 [web runtime 7/9] COPY --from=build /app/apps/web/dist /srv
+#29 CACHED
+
+#30 [web build  5/14] COPY apps/services/api/package.json apps/services/api/
+#30 CACHED
+
+#31 [web runtime 4/9] COPY deploy/web/pm-site.sh /usr/local/lib/pm-site.sh
+#31 CACHED
+
+#32 [web runtime 5/9] COPY --chmod=0755 deploy/web/docker-entrypoint.sh /usr/local/bin/pm-web-entrypoint
+#32 CACHED
+
+#33 [web build 13/14] COPY deploy/web/csp-snippet.ts deploy/web/csp-snippet.ts
+#33 CACHED
+
+#34 [web build 14/14] RUN pnpm --filter @password-manager/web build  && node --experimental-strip-types --no-warnings deploy/web/csp-snippet.ts /app/csp.caddy  && cat /app/csp.caddy
+#34 CACHED
+
+#35 [web runtime 3/9] COPY --from=build /app/csp.caddy /etc/caddy/csp.caddy
+#35 CACHED
+
+#36 [web runtime 6/9] COPY --chmod=0755 deploy/web/healthcheck.sh /usr/local/bin/pm-web-healthcheck
+#36 CACHED
+
+#37 [web build  2/14] RUN npm install -g "pnpm@9.12.0" && pnpm --version
+#37 CACHED
+
+#38 [web build  4/14] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+#38 CACHED
+
+#39 [web build  6/14] COPY apps/web/package.json apps/web/
+#39 CACHED
+
+#40 [web build  3/14] WORKDIR /app
+#40 CACHED
+
+#41 [web runtime 2/9] COPY deploy/web/Caddyfile deploy/web/tls-internal.caddy deploy/web/tls-operator.caddy /etc/caddy/
+#41 CACHED
+
+#42 [web build  7/14] COPY apps/browser-firefox/package.json apps/browser-firefox/
+#42 CACHED
+
+#43 [web runtime 8/9] RUN addgroup -S -g 10001 pm  && adduser -S -D -H -u 10001 -G pm -s /sbin/nologin pm  && chown -R 10001:10001 /data /config  && cp /usr/bin/caddy /usr/bin/caddy.nocap && mv /usr/bin/caddy.nocap /usr/bin/caddy  && caddy version
+#43 CACHED
+
+#44 [web build  8/14] COPY packages/shared/package.json packages/shared/
+#44 CACHED
+
+#45 [web build 10/14] RUN pnpm install --frozen-lockfile --ignore-scripts --filter "@password-manager/web..."
+#45 CACHED
+
+#46 [web build  9/14] COPY packages/crypto/package.json packages/crypto/
+#46 CACHED
+
+#47 [web build 11/14] COPY packages/crypto packages/crypto
+#47 CACHED
+
+#48 [web build 12/14] COPY apps/web apps/web
+#48 CACHED
+
+#49 [web runtime 9/9] RUN PM_SITE_HOST=192.0.2.10 PM_TLS_MODE=internal       caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile > /dev/null  && test -z "$(find /data /config -type f)"
+#49 CACHED
+
+#50 [web] exporting to image
+#50 exporting layers 0.0s done
+#50 exporting manifest sha256:19759ecc510e84109644565796da9b3149098daf0b298279d695878a0a2f3f76 0.0s done
+#50 exporting config sha256:87a96a9286083e5fb6c96dd8b7f0c3a32a1f12be91bcc81653495c69f3384c8b
+#50 exporting config sha256:87a96a9286083e5fb6c96dd8b7f0c3a32a1f12be91bcc81653495c69f3384c8b 0.0s done
+#50 exporting attestation manifest sha256:490a0cdcefe657dc4753e6f2ded00743cf8e280a290256d6eade708efd7179d2
+#50 ...
+
+#51 [api] exporting to image
+#51 exporting layers 0.0s done
+#51 exporting manifest sha256:a5629a94903b1eead58fa8abbd6b152ea9b21e96dccdf43ea1dc5d74a132f106 done
+#51 exporting config sha256:dbc73d80bd136152d71481a346da966759a8e95b50a60872b0bd72f04bc92968 done
+#51 exporting attestation manifest sha256:e30ed33fd6fb34a1aea5fbd7569a6bf19a7dd340853bc7b74c5473d486a87b87 0.0s done
+#51 exporting manifest list sha256:47efd25373835b97a7d783475dea9e2f45f5bf60353630fc280dbfddb70a10bb 0.0s done
+#51 naming to docker.io/library/password-manager-api:qa-t_d8d4dcc4 0.1s done
+#51 unpacking to docker.io/library/password-manager-api:qa-t_d8d4dcc4 0.0s done
+#51 DONE 0.3s
+
+#50 [web] exporting to image
+#50 exporting attestation manifest sha256:490a0cdcefe657dc4753e6f2ded00743cf8e280a290256d6eade708efd7179d2 0.2s done
+#50 exporting manifest list sha256:b079db30b3694d638360cf17feb9108da0e05a552a72ff3a007c85913d454667
+#50 exporting manifest list sha256:b079db30b3694d638360cf17feb9108da0e05a552a72ff3a007c85913d454667 0.2s done
+#50 naming to docker.io/library/password-manager-web:qa-t_d8d4dcc4
+#50 naming to docker.io/library/password-manager-web:qa-t_d8d4dcc4 0.0s done
+#50 unpacking to docker.io/library/password-manager-web:qa-t_d8d4dcc4 0.1s done
+#50 DONE 0.7s
+
+#52 [api] resolving provenance for metadata file
+#52 DONE 0.0s
+
+#53 [web] resolving provenance for metadata file
+#53 DONE 0.2s
+ Image password-manager-api:qa-t_d8d4dcc4 Built 
+ Image password-manager-web:qa-t_d8d4dcc4 Built 
+ Network pm-qa_pm Creating 
+ Network pm-qa_pm Creating 
+ Network pm-qa_pm Created 
+ Network pm-qa_pm Created 
+ Container pm-qa-api-1 Creating 
+ Container pm-qa-api-1 Created 
+ Container pm-qa-web-1 Creating 
+ Container pm-qa-web-1 Created 
+ Container pm-qa-api-1 Starting 
+ Container pm-qa-api-1 Started 
+ Container pm-qa-api-1 Waiting 
+ Container pm-qa-api-1 Healthy 
+ Container pm-qa-web-1 Starting 
+ Container pm-qa-web-1 Started 
+
+real	0m12.053s
+user	0m0.256s
+sys	0m0.126s

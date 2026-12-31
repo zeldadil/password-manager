@@ -33,6 +33,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { syntheticRegisterBody, type PmV1RegisterBody } from '../helpers/pm-v1-register';
+import { openTestSqlite } from '../helpers/test-sqlite';
 
 const KEY_ENV = 'PRELOGIN_FAKE_KEY';
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be-opb4-'));
@@ -104,15 +105,13 @@ function userRow(email: string) {
 }
 
 beforeAll(async () => {
-  const setupDb = new Database(dbPath);
-  setupDb.exec('PRAGMA foreign_keys = ON;');
+  const setupDb = openTestSqlite(dbPath);
   migrate(drizzle(setupDb, { schema }), {
     migrationsFolder: `${import.meta.dirname}/../../migrations`,
   });
   setupDb.close();
 
-  raw = new Database(dbPath);
-  raw.exec('PRAGMA foreign_keys = ON;');
+  raw = openTestSqlite(dbPath);
   setTestDbOverride(drizzle(raw, { schema }));
 
   process.env[KEY_ENV] = fakeKey.toString('base64');

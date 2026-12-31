@@ -1,0 +1,8 @@
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t540-mut-469518/control/apps/services/api/Dockerfile	2026-12-31 16:07:54.000000000 +0000
++++ /home/sap/.hermes/profiles/backend/cache/scratch/t540-mut-469518/mutant/apps/services/api/Dockerfile	2026-12-31 16:09:07.731495767 +0000
+@@ -87,4 +87,4 @@
+ # failed migration exits non-zero, so the container never serves a
+ # half-migrated database. `exec` makes node PID 1, so SIGTERM reaches the
+ # server's graceful shutdown.
+-CMD ["sh", "-c", "node --import tsx src/migrate.ts && exec node --import tsx src/index.ts"]
++CMD ["sh", "-c", "exec node --import tsx src/index.ts"]

@@ -1,0 +1,8 @@
+2:name: pm-qa
+18:      TRUST_PROXY: 172.31.251.2
+19:    image: password-manager-api:qa-t_d8d4dcc4
+22:        ipv4_address: 172.31.251.3
+48:    image: password-manager-web:qa-t_d8d4dcc4
+51:        ipv4_address: 172.31.251.2
+55:        published: "28443"
+75:        - subnet: 172.31.251.0/29

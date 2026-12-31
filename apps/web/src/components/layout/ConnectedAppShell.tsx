@@ -76,6 +76,17 @@ export default function ConnectedAppShell(props: Pick<AppShellProps, 'appName' |
     },
     [folders, move, run],
   )
+  /**
+   * "Move…" dialog (t_76129850): the dialog shows a failure itself and stays
+   * open, so the promise is returned as-is instead of going through `run`.
+   */
+  const onMoveFolderConfirm = useCallback(
+    (id: string, parentId: string | null) => {
+      setFolderError(null)
+      return move.mutateAsync({ id, parentId })
+    },
+    [move],
+  )
   const onDeleteFolder = useCallback(
     (id: string) => {
       const name = folders.find((f) => f.id === id)?.name ?? ''
@@ -96,6 +107,7 @@ export default function ConnectedAppShell(props: Pick<AppShellProps, 'appName' |
       onAddSubfolder={onAddSubfolder}
       onRenameFolderConfirm={onRenameFolderConfirm}
       onMoveFolder={onMoveFolder}
+      onMoveFolderConfirm={onMoveFolderConfirm}
       onDeleteFolder={onDeleteFolder}
     />
   )
