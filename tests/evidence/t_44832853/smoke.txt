@@ -1,0 +1,15 @@
+## production, JWT_SECRET unset
+[api] startup refused: JWT_SECRET must be set in production
+exit=1
+## production, JWT_SECRET empty
+[api] startup refused: JWT_SECRET must be set in production
+exit=1
+## production, JWT_SECRET set (124 = killed by timeout after 5 s, i.e. still running)
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:38533 (production)
+
+[api] SIGTERM received — closing server
+exit=124
+## development, JWT_SECRET unset (124 = still running)
+[api] @password-manager/api v0.1.0 listening at http://127.0.0.1:41235 (development)
+{"level":30,"msg":"Server listening at http://127.0.0.1:41235"}
+exit=124

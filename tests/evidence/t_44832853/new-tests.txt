@@ -1,0 +1,11 @@
+ ✓ tests/jwt-secret-startup.test.ts > t_44832853 AC1: production without JWT_SECRET refuses to start > JWT_SECRET absent → createServer() throws before any server exists 3ms
+ ✓ tests/jwt-secret-startup.test.ts > t_44832853 AC1: production without JWT_SECRET refuses to start > JWT_SECRET empty → createServer() throws before any server exists 1ms
+ ✓ tests/jwt-secret-startup.test.ts > t_44832853 AC1: production without JWT_SECRET refuses to start > the refusal message names the variable only, never a value 1ms
+ ✓ tests/jwt-secret-startup.test.ts > t_44832853 AC3: production with JWT_SECRET starts > createServer() succeeds and /health answers 200 207ms
+ ✓ tests/jwt-secret-startup.test.ts > t_44832853 AC2: outside production the development fallback is unchanged > NODE_ENV=development without JWT_SECRET → starts, signs with the dev fallback 76ms
+ ✓ tests/jwt-secret-startup.test.ts > t_44832853 AC2: outside production the development fallback is unchanged > NODE_ENV=test without JWT_SECRET → starts, signs with the dev fallback 65ms
+ ✓ tests/jwt-secret-startup.test.ts > t_44832853 AC2: outside production the development fallback is unchanged > NODE_ENV=development with JWT_SECRET → that value is used 0ms
+ ✓ tests/jwt-secret-startup.test.ts > t_44832853 AC1: the real entry point exits 1 before listen() > production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening 791ms
+ ✓ tests/jwt-secret-startup.test.ts > t_44832853 AC1: the real entry point exits 1 before listen() > production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening 798ms
+ ✓ tests/jwt-secret-startup.test.ts > t_44832853 AC1: the real entry point exits 1 before listen() > production, JWT_SECRET set → listening 987ms
+      Tests  10 passed (10)
