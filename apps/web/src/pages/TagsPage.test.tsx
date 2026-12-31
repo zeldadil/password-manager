@@ -9,7 +9,7 @@
  * copy" (t_f14e9e6c). The query cache starts empty, as in a real session.
  */
 
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -233,8 +233,10 @@ describe('TagsPage', () => {
     )
     await openTagsScreen(server.stub)
 
-    expect(screen.getByText('Work')).toBeTruthy()
-    expect(screen.getByText('Personal')).toBeTruthy()
+    // Scoped to the page: the sidebar TagsList lists the same names (t_d52ceca9).
+    const page = within(screen.getByRole('main'))
+    expect(page.getByText('Work')).toBeTruthy()
+    expect(page.getByText('Personal')).toBeTruthy()
     expect(screen.getByRole('button', { name: /delete tag work/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /delete tag personal/i })).toBeTruthy()
   })
@@ -247,7 +249,7 @@ describe('TagsPage', () => {
     await user.type(nameInput, 'NewTag')
     await user.click(screen.getByRole('button', { name: /create tag/i }))
 
-    await waitFor(() => expect(screen.getByText('NewTag')).toBeTruthy())
+    await waitFor(() => expect(within(screen.getByRole('main')).getByText('NewTag')).toBeTruthy())
     expect(nameInput.value).toBe('')
     expect(server.tags.map((t) => t.name)).toEqual(['NewTag'])
   })
@@ -345,7 +347,7 @@ describe('TagsPage — resource tag assignment', () => {
 
     expect(await screen.findByText('GitHub')).toBeTruthy()
     expect(screen.getByText('Internal')).toBeTruthy()
-    expect(screen.getByText('Work')).toBeTruthy()
+    expect(within(screen.getByRole('main')).getByText('Work')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: /internal/i }))
     expect(screen.getByText('No tags assigned')).toBeTruthy()
   })

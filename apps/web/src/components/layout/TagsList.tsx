@@ -28,7 +28,8 @@ export default function TagsList({ tags = [], onFilter, activeTagId }: TagsListP
   if (tags.length === 0) return null
 
   return (
-    <ul className="tags-list" role="list" aria-label="Tags">
+    // Named apart from the Tags screen's own "Tags" list: these buttons filter the vault.
+    <ul className="tags-list" role="list" aria-label="Filter by tag">
       {tags.map((tag) => {
         const isActive = effectiveActive === tag.id
         return (

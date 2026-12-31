@@ -138,16 +138,19 @@ function mockError(status = 500): Response {
 }
 
 /**
- * The shell's sidebar reads GET /folders on every screen (t_37fc5ece). The
- * call-order stubs below script VaultPage's own requests only (none of their
- * rows has a folder), so the sidebar's folder read is answered here, with an
- * empty list, and never consumes one of the scripted replies.
+ * The shell's sidebar reads GET /folders (t_37fc5ece) and GET /tags
+ * (t_d52ceca9) on every screen. The call-order stubs below script VaultPage's
+ * own requests only (none of their rows has a folder or a tag, so the vault
+ * itself never reads either), so the sidebar's reads are answered here, with
+ * an empty list, and never consume one of the scripted replies.
  */
 function withShell(stub: FetchStub): FetchStub {
   return vi.fn((input: string, init?: RequestInit) =>
     String(input).startsWith('/api/v1/folders')
       ? Promise.resolve(listBody([], 'ListFolders'))
-      : stub(input, init),
+      : String(input).startsWith('/api/v1/tags')
+        ? Promise.resolve(listBody([], 'ListTags'))
+        : stub(input, init),
   )
 }
 
@@ -703,9 +706,10 @@ describe('VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3
     await Promise.resolve()
 
     const paths = calledPaths(stub)
-    // One folder read only: the sidebar tree's (t_37fc5ece), not a column lookup.
+    // One folder read and one tag read only: the sidebar's (t_37fc5ece,
+    // t_d52ceca9), not a column lookup.
     expect(paths.filter((p) => p.startsWith('/api/v1/folders'))).toHaveLength(1)
-    expect(paths.some((p) => p.startsWith('/api/v1/tags'))).toBe(false)
+    expect(paths.filter((p) => p.startsWith('/api/v1/tags'))).toHaveLength(1)
   })
 
   it('reads every page of folders and tags (beyond the API default page size)', async () => {

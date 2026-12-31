@@ -10,10 +10,16 @@ import type { SidebarProps } from './Sidebar'
 import type { FolderNode, TagNode } from './types'
 import './layout.css'
 
-/** The sidebar's folder callbacks and error, passed through as-is. */
+/** The sidebar's folder / tag callbacks and state, passed through as-is. */
 type FolderHandlers = Pick<
   SidebarProps,
-  'onAddSubfolder' | 'onRenameFolderConfirm' | 'onMoveFolder' | 'onDeleteFolder' | 'folderError'
+  | 'onAddSubfolder'
+  | 'onRenameFolderConfirm'
+  | 'onMoveFolder'
+  | 'onDeleteFolder'
+  | 'folderError'
+  | 'activeTagId'
+  | 'onFilterTag'
 >
 
 export interface AppShellProps extends FolderHandlers {
