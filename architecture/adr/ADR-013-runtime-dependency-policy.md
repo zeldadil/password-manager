@@ -58,7 +58,7 @@ raised the question for `motion`. The brief asks for "a small, safe surface rath
      `BroadcastChannel`). A private `MessageChannel` used inside the package as a scheduler is allowed, but the report
      must name it;
    - no hard-coded URLs. If one is found, the report shows it is unreachable
-   from the paths we use, or the package is refused.
+     from the paths we use, or the package is refused.
 5. **CSP:** the package works under the SEC-001 policy unchanged. No inline `<style>` or `<script>` injection on the
    paths we use, and no request to weaken `style-src` or `script-src`.
 6. **Supply chain:**
@@ -98,8 +98,8 @@ raised the question for `motion`. The brief asks for "a small, safe surface rath
   - no network access, `eval` or storage;
   - CSP-compatible if `AnimatePresence mode="popLayout"` and view transitions are avoided;
   - `motion-dom` uses a private `MessageChannel` as a repaint scheduler. This is allowed under §2.4, and any re-vet
-    must report it. 15.0.3 is past the
-  cool-down, and 15.1.0 and 15.0.4 are not.
+    must report it.
+  - 15.0.3 is past the cool-down, and 15.1.0 and 15.0.4 are not.
 - **§2.1 fails for now.** The diagnosis is that the redesign problem is the missing design system, not the absence
   of animation. The redesign cards (`t_65a28799`, `t_66e49b6d`, `t_c712af2c`, `t_f64ea39f`) use CSS transitions
   that respect `prefers-reduced-motion`.
