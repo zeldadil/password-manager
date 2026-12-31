@@ -1,0 +1,75 @@
+PASS F0 repository root passes the frozen check
+PASS F0b root list is exactly the ADR-013 §5 list
+PASS F0c ALLOWED_BUILDS is frozen
+PASS F1 extra name → exit 1, names it
+PASS F2 missing name → error
+PASS F3 duplicate → error
+PASS F4 list absent → exit 1
+PASS F5 onlyBuiltDependenciesFile → error
+PASS F6 neverBuiltDependencies → error
+PASS F7 .npmrc only-built-dependencies → exit 1 with line
+PASS F7b .npmrc ignore-scripts → error
+PASS F7c a comment mentioning the key is not a setting
+PASS F8 same names, other order → no error
+PASS F9 packageManager pnpm@11 → error (field no longer read)
+PASS F9b packageManager absent → error
+PASS F9c pnpm@10.x accepted
+PASS R0 unchanged → ok
+PASS R1 changed without mark → fail
+PASS R2 changed + label → ok
+PASS R3 changed + body mention → ok
+PASS R4 near-miss label → fail
+PASS R5 list removed → changed, fail
+PASS R6a CLI changed list, no mark → exit 1 + ::error
+PASS R6b CLI unchanged list → exit 0
+PASS R6c CLI unreadable base → exit 2
+PASS R6d CLI changed list + mention in PR_BODY → exit 0 + PASS review
+PASS R6e CLI changed list + label in PR_LABELS → exit 0 + PASS review
+PASS I0 verdicts: allowed run, others skipped, binding.gyp counted, plain ignored
+PASS I1 stale allow-list entry → exit 1
+PASS P- pnpm available
+pnpm 9.12.0
+--- pnpm install (control-no-list) exit=0 markers=["esbuild.postinstall","pm-hook-probe.install","pm-hook-probe.postinstall","pm-hook-probe.preinstall"]
+    Progress: resolved 2, reused 0, downloaded 2, added 2, done
+    .../node_modules/esbuild postinstall$ node mark.js esbuild postinstall
+    .../node_modules/pm-hook-probe preinstall$ node mark.js pm-hook-probe preinstall
+    .../node_modules/esbuild postinstall: Done
+    .../node_modules/pm-hook-probe preinstall: Done
+    .../node_modules/pm-hook-probe install$ node mark.js pm-hook-probe install
+    .../node_modules/pm-hook-probe install: Done
+    .../node_modules/pm-hook-probe postinstall$ node mark.js pm-hook-probe postinstall
+    .../node_modules/pm-hook-probe postinstall: Done
+    + esbuild 0.0.0-probe
+    + pm-hook-probe 0.0.0-probe
+    Done in 486ms
+PASS P0 control: without the list every hook runs (probe is live)
+--- pnpm install (root-list) exit=0 markers=["esbuild.postinstall"]
+    Progress: resolved 2, reused 0, downloaded 2, added 2, done
+    .../node_modules/esbuild postinstall$ node mark.js esbuild postinstall
+    .../node_modules/esbuild postinstall: Done
+    The following dependencies have build scripts that were ignored: pm-hook-probe
+    + esbuild 0.0.0-probe
+    + pm-hook-probe 0.0.0-probe
+    Done in 367ms
+PASS P1a with the root allow-list: install succeeds
+PASS P1b allow-listed name (esbuild) still runs its hook
+PASS P1c pm-hook-probe (not listed): preinstall/install/postinstall all skipped
+PASS P1d pm-hook-probe is still installed (only its scripts are skipped)
+PASS P1e pnpm reports the skipped build by name
+--- pnpm install (listed) exit=0 markers=["esbuild.postinstall","pm-hook-probe.install","pm-hook-probe.postinstall","pm-hook-probe.preinstall"]
+    Progress: resolved 2, reused 0, downloaded 2, added 2, done
+    .../node_modules/esbuild postinstall$ node mark.js esbuild postinstall
+    .../node_modules/pm-hook-probe preinstall$ node mark.js pm-hook-probe preinstall
+    .../node_modules/esbuild postinstall: Done
+    .../node_modules/pm-hook-probe preinstall: Done
+    .../node_modules/pm-hook-probe install$ node mark.js pm-hook-probe install
+    .../node_modules/pm-hook-probe install: Done
+    .../node_modules/pm-hook-probe postinstall$ node mark.js pm-hook-probe postinstall
+    .../node_modules/pm-hook-probe postinstall: Done
+    + esbuild 0.0.0-probe
+    + pm-hook-probe 0.0.0-probe
+    Done in 449ms
+PASS P2 once listed, pm-hook-probe hooks run
+
+37 passed, 0 failed
+EXIT=0

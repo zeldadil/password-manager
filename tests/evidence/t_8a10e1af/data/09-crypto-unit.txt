@@ -1,0 +1,15 @@
+# 2026-12-31T22:11:35Z
+
+> @password-manager/crypto@0.1.0 test:unit <repo>/packages/crypto
+> vitest run
+
+
+ RUN  v5.0.1 <repo>/packages/crypto
+
+
+ Test Files  5 passed (5)
+      Tests  150 passed (150)
+   Start at  22:11:36
+   Duration  10.48s (tests 94%, transform 3%, import 1%, setup 1%)
+
+EXIT=0

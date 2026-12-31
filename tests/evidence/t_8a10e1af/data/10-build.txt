@@ -1,0 +1,27 @@
+# 2026-12-31T22:11:47Z
+
+> password-manager@0.1.0 build <repo>
+> pnpm -r --parallel --filter '**' run build
+
+Scope: 5 of 6 workspace projects
+apps/services/api build$ node scripts/generate-openapi.mjs && tsc
+apps/web build$ tsc -b && vite build
+packages/crypto build$ tsc --noEmit && echo 'typecheck ok'
+apps/services/api build: [openapi] generated <repo>/apps/services/api/openapi.json (82629 bytes) from architecture/adr/ADR-004-api-contract.yaml
+packages/crypto build: typecheck ok
+packages/crypto build: Done
+apps/services/api build: Done
+apps/web build: vite v8.3.0 building client environment for production...
+apps/web build: transforming...
+apps/web build: ✓ 142 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                     0.40 kB │ gzip:   0.27 kB
+apps/web build: dist/assets/argon2-DGswqUG8.js     14.21 kB
+apps/web build: dist/assets/argon2-BUCifEKR.wasm   25.72 kB │ gzip:  11.73 kB
+apps/web build: dist/assets/index-CqxZ-BFw.css     24.97 kB │ gzip:   4.27 kB
+apps/web build: dist/assets/index-DzyGnTY3.js     444.93 kB │ gzip: 145.51 kB
+apps/web build: ✓ built in 482ms
+apps/web build: Done
+EXIT=0
+# 2026-12-31T22:12:03Z done

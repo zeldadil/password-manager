@@ -1,0 +1,47 @@
+name: install-script-allowlist-review
+
+# ADR-013 §5 (t_8a10e1af). Root package.json `pnpm.onlyBuiltDependencies` is the
+# list of packages allowed to run install scripts. A pull request that changes
+# that list must carry the label "ADR-013 §5 review" or say
+# "ADR-013 §5 review" in its body; otherwise this check fails.
+#
+# A separate workflow (not a job in ci.yml) on purpose: it re-runs when a label
+# is added or removed and when the PR body is edited, without re-running the
+# whole CI pipeline. The frozen-list check itself runs in ci.yml
+# `install-lockfile` (required).
+#
+# The PR body and labels reach the script through environment variables only —
+# never interpolated into a shell line (no script injection).
+# Actions pinned to commit SHAs (Semgrep github-actions-mutable-action-tag).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-script-allowlist-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  allowlist-review:
+    name: allowlist-review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Base branch package.json
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git show "$BASE_SHA:package.json" > "$RUNNER_TEMP/base-package.json"
+      - name: Allow-list change needs "ADR-013 §5 review"
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: node scripts/qa/install-script-allowlist.mjs --pr-review="$RUNNER_TEMP/base-package.json"

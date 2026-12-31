@@ -1,0 +1,8 @@
+PASS frozen: pnpm.onlyBuiltDependencies = ["argon2","better-sqlite3","esbuild"]
+Installed packages with an install hook:
+  argon2@0.45.1 [install] → ALLOWED (runs)
+  better-sqlite3@9.6.0 [install] → ALLOWED (runs)
+  esbuild@0.18.20 [postinstall] → ALLOWED (runs)
+  esbuild@0.25.12 [postinstall] → ALLOWED (runs)
+  esbuild@0.28.2 [postinstall] → ALLOWED (runs)
+EXIT=0

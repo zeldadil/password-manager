@@ -26,6 +26,13 @@
     "validate:coverage-thresholds": "node scripts/qa/validate-coverage-thresholds.mjs"
   },
   "packageManager": "pnpm@9.12.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "argon2",
+      "better-sqlite3",
+      "esbuild"
+    ]
+  },
   "engines": {
     "node": ">=22 <23",
     "pnpm": ">=9.0.0"

@@ -1,0 +1,13 @@
+# 2026-12-31T22:09:20Z
+
+> password-manager@0.1.0 typecheck <repo>
+> pnpm -r --parallel --filter '**' run typecheck
+
+Scope: 5 of 6 workspace projects
+apps/services/api typecheck$ tsc --noEmit
+apps/web typecheck$ tsc -b
+packages/crypto typecheck$ tsc --noEmit
+packages/crypto typecheck: Done
+apps/services/api typecheck: Done
+apps/web typecheck: Done
+EXIT=0
