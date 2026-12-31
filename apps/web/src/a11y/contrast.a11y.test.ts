@@ -18,6 +18,9 @@
  *   `border-color` set in a `:focus` rule, against both surfaces; a rule that
  *   removes the outline (`outline: none | 0`) must have a `:focus` /
  *   `:focus-visible` rule for the same class that draws a replacement.
+ * - **Control boundaries (WCAG 1.4.11, 3:1, t_65a28799)** — the border of an
+ *   input, select or button drawn by its outline, against both surfaces; that
+ *   is the `--control-border` token. `--border` stays for decorative frames.
  *
  * The checker is run against deliberately bad stylesheets first (`sensitivity`),
  * so a parser that matched nothing cannot report green.
@@ -116,9 +119,49 @@ interface Report {
   outlineRemovedWithoutReplacement: string[]
 }
 
+/**
+ * Controls whose border is their visible boundary (WCAG 1.4.11, 3:1 — the
+ * `--control-border` token, t_65a28799). A class is a control when any rule
+ * gives it `cursor: pointer` or `font: inherit` (form controls do not inherit
+ * the font, so the stylesheets set it on exactly those), and a BEM modifier
+ * (`.block--mod`) belongs to its block. Rules on bare `input` / `select` /
+ * `textarea` elements, and classes named `…-input` / `…-output` / `…__input`,
+ * are controls too. Decorative frames (cards, tables, fieldsets, badges) keep
+ * `--border` and are not measured.
+ */
+const lastCompound = (part: string) =>
+  part
+    .trim()
+    .split(/[\s>+~]+/)
+    .pop() ?? ''
+const blockOf = (cls: string) => cls.replace(/--[\w-]+$/, '')
+
+function controlClassSet(rules: readonly Rule[]): Set<string> {
+  const out = new Set<string>()
+  for (const rule of rules) {
+    if (rule.decls.cursor !== 'pointer' && rule.decls.font !== 'inherit') continue
+    for (const part of rule.selector.split(',')) {
+      const cls = /\.[\w-]+/.exec(lastCompound(part))?.[0]
+      if (cls) out.add(blockOf(cls))
+    }
+  }
+  return out
+}
+
+function isControl(rule: Rule, controlClasses: ReadonlySet<string>): boolean {
+  return rule.selector.split(',').some((part) => {
+    const last = lastCompound(part)
+    if (/^(input|select|textarea)\b/.test(last)) return true
+    const cls = /\.[\w-]+/.exec(last)?.[0]
+    if (cls !== undefined && /[-_](input|output)$/.test(cls)) return true
+    return cls !== undefined && controlClasses.has(blockOf(cls))
+  })
+}
+
 function checkStylesheets(rules: readonly Rule[], themes: Record<Theme, Tokens>): Report {
   const findings: Finding[] = []
   const undefinedTokens = new Set<string>()
+  const controlClasses = controlClassSet(rules)
   let measured = 0
 
   const measure = (where: string, fg: string, bgs: readonly string[], min: number) => {
@@ -149,6 +192,10 @@ function checkStylesheets(rules: readonly Rule[], themes: Record<Theme, Tokens>)
       ? tokenOf(rule.decls['border-color'])
       : undefined
     if (focusBorder) measure(`${where} (focus border)`, focusBorder, SURFACES, NON_TEXT_MIN)
+    else if (isControl(rule, controlClasses)) {
+      const boundary = tokenOf(rule.decls.border ?? rule.decls['border-color'])
+      if (boundary) measure(`${where} (control border)`, boundary, SURFACES, NON_TEXT_MIN)
+    }
   }
 
   // outline: none | 0 needs a drawn replacement in a :focus rule of the same class.
@@ -204,9 +251,41 @@ describe('colour contrast — every declared pairing, both themes', () => {
         '--muted-foreground',
         '--accent',
         '--danger',
+        '--success',
+        '--warning',
+        '--control-border',
         ...SURFACES,
       ]) {
         expect(themes[theme][token], `${token} (${theme})`).toMatch(/^#[0-9a-fA-F]{6}$/)
+      }
+    }
+  })
+
+  it('--control-border reaches 3:1 against --background and --card, both themes (WCAG 1.4.11)', () => {
+    // The pair the redesign card names explicitly (t_65a28799, ex t_49d62cbf);
+    // the figures are written next to the token in theme.css.
+    const ratios = (['dark', 'light'] as const).flatMap((theme) =>
+      SURFACES.map((bg) => ({
+        theme,
+        bg,
+        ratio: contrast(themes[theme]['--control-border'], themes[theme][bg]),
+      })),
+    )
+    expect(ratios).toHaveLength(4)
+    for (const { theme, bg, ratio } of ratios) {
+      expect(ratio, `--control-border on ${bg} (${theme})`).toBeGreaterThanOrEqual(NON_TEXT_MIN)
+    }
+  })
+
+  it('--success and --warning are legible as text on both surfaces, both themes (4.5:1)', () => {
+    for (const theme of ['dark', 'light'] as const) {
+      for (const token of ['--success', '--warning']) {
+        for (const bg of SURFACES) {
+          expect(
+            contrast(themes[theme][token], themes[theme][bg]),
+            `${token} on ${bg} (${theme})`,
+          ).toBeGreaterThanOrEqual(TEXT_MIN)
+        }
       }
     }
   })
@@ -269,5 +348,31 @@ describe('colour contrast — sensitivity (the checker can fail)', () => {
 
   it('exempts disabled controls only', () => {
     expect(check('.probe:disabled { color: var(--border); }').findings).toEqual([])
+  })
+
+  it('flags a control whose border is below 3:1, including its BEM modifiers', () => {
+    // --border is the decorative separator token (~1.4–1.6:1): fine on a card,
+    // not as the only boundary of an input or a button.
+    const css = [
+      '.probe-button { font: inherit; border: 1px solid var(--border); }',
+      '.probe-button--alt { border-color: var(--border); }',
+      '.probe-form select { border: 1px solid var(--border); }',
+      '.probe-output { border: 1px solid var(--border); }',
+    ].join('\n')
+    expect(check(css).findings.map((f) => f.where)).toEqual([
+      ...Array(4).fill('probe.css .probe-button (control border)'),
+      ...Array(4).fill('probe.css .probe-button--alt (control border)'),
+      ...Array(4).fill('probe.css .probe-form select (control border)'),
+      ...Array(4).fill('probe.css .probe-output (control border)'),
+    ])
+  })
+
+  it('accepts --control-border on controls and --border on decorative frames', () => {
+    const css = [
+      '.probe-input { font: inherit; border: 1px solid var(--control-border); }',
+      '.probe-link { cursor: pointer; border: 1px solid transparent; }',
+      '.probe-card { padding: 8px; border: 1px solid var(--border); }',
+    ].join('\n')
+    expect(check(css).findings).toEqual([])
   })
 })

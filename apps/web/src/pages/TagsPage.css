@@ -15,25 +15,25 @@
 
 .tags-loading,
 .tags-error {
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-4);
   color: var(--muted-foreground);
 }
 
 .tags-error {
-  padding: 12px 16px;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background-color: var(--card);
 }
 
 .tags-section {
-  margin-bottom: 32px;
+  margin-bottom: var(--space-6);
 }
 
 .tags-section-title {
   font-size: 1.125rem;
   font-weight: 600;
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   color: var(--foreground);
 }
 
@@ -47,21 +47,21 @@
 .tags-create-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: var(--space-3);
+  padding: var(--space-4);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background-color: var(--card);
 }
 
 .tags-create-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .tags-label {
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   color: var(--muted-foreground);
   min-width: 70px;
 }
@@ -72,7 +72,7 @@
   font: inherit;
   color: var(--foreground);
   background-color: var(--background);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 4px;
 }
 
@@ -85,7 +85,7 @@
   width: 40px;
   height: 32px;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 4px;
   cursor: pointer;
   background: none;
@@ -106,15 +106,15 @@
   font: inherit;
   color: var(--foreground);
   background-color: var(--background);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 4px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
 }
 
 .tags-form-error {
   margin: 0;
-  padding: 8px 12px;
-  font-size: 0.875rem;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-md);
   color: var(--danger);
   background-color: var(--card);
   border: 1px solid var(--border);
@@ -124,8 +124,8 @@
 .tags-create-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  margin-top: 4px;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 /* ── Buttons ── */
@@ -133,10 +133,10 @@
 .tags-button {
   padding: 6px 14px;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   color: var(--foreground);
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 4px;
   cursor: pointer;
   transition:
@@ -168,7 +168,7 @@
 
 .tags-button--secondary {
   color: var(--foreground);
-  border-color: var(--border);
+  border-color: var(--control-border);
 }
 
 .tags-button--danger {
@@ -182,8 +182,8 @@
 }
 
 .tags-button--ghost {
-  padding: 2px 8px;
-  font-size: 1rem;
+  padding: 2px var(--space-2);
+  font-size: var(--text-lg);
   line-height: 1;
   color: var(--muted-foreground);
   border: none;
@@ -200,7 +200,7 @@
 .tags-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -209,17 +209,17 @@
 .tags-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
+  gap: var(--space-2);
+  padding: var(--space-3);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background-color: var(--card);
 }
 
 .tags-card__header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .tags-card__color {
@@ -237,9 +237,9 @@
 }
 
 .tags-card__meta {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--muted-foreground);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
 }
 
 .tags-card__actions {
@@ -256,12 +256,12 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .tags-resource-item {
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background-color: var(--card);
   overflow: hidden;
 }
@@ -289,22 +289,22 @@
 }
 
 .tags-resource-toggle {
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
   color: var(--muted-foreground);
   line-height: 1;
 }
 
 .tags-resource-body {
-  padding: 12px 14px;
+  padding: var(--space-3) 14px;
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .tags-resource-current {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   color: var(--muted-foreground);
 }
 
@@ -339,7 +339,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 8px 2px 4px;
+  padding: 2px var(--space-2) 2px var(--space-1);
   font-size: 0.8rem;
   color: var(--foreground);
   background-color: var(--background);
