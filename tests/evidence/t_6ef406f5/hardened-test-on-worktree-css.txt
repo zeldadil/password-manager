@@ -1,0 +1,39 @@
+
+ RUN  v3.2.7 <repo>/apps/web
+
+ ❯ src/theme.test.ts (4 tests | 1 failed) 131ms
+   ✓ theme system > defines every token with the Hermes dark palette as the default 21ms
+   ✓ theme system > provides a light variant via <html data-theme="light"> 1ms
+   × theme system > keeps every component and stylesheet free of hardcoded colors 107ms
+     → hardcoded colors — use a theme token instead: expected [ Array(1) ] to deeply equal []
+   ✓ theme system > checks every colour in a file, not only the first one 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/theme.test.ts > theme system > keeps every component and stylesheet free of hardcoded colors
+AssertionError: hardcoded colors — use a theme token instead: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "components/layout/layout.css:352 \"rgba(/* accent */ var(--accent-rgb, 99, 102, 241)\"",
++ ]
+
+ ❯ src/theme.test.ts:111:72
+    109|       }
+    110|     }
+    111|     expect(violations, 'hardcoded colors — use a theme token instead')…
+       |                                                                        ^
+    112|   })
+    113| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  15:00:36
+   Duration  4.69s (transform 384ms, setup 655ms, collect 155ms, tests 131ms, environment 2.27s, prepare 451ms)
+
