@@ -1,0 +1,23 @@
+# QA override (t_d8d4dcc4) — ONLY what is needed to run beside the live stack
+# (project "password-manager", /home/sap/pm-deploy, which must not be touched):
+#  - own image tags (the base file tags :local, shared with the live stack);
+#  - own fixed subnet (172.31.250.0/29 is held by the live stack's network),
+#    with the same .2 (web) / .3 (api) layout, and TRUST_PROXY moved to match.
+services:
+  api:
+    image: password-manager-api:qa-t_d8d4dcc4
+    environment:
+      TRUST_PROXY: 172.31.252.2
+    networks:
+      pm:
+        ipv4_address: 172.31.252.3
+  web:
+    image: password-manager-web:qa-t_d8d4dcc4
+    networks:
+      pm:
+        ipv4_address: 172.31.252.2
+networks:
+  pm:
+    ipam:
+      config: !override
+        - subnet: 172.31.252.0/29

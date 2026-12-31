@@ -28,7 +28,6 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import * as schema from '../../src/schema';
@@ -40,6 +39,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq, and, isNull } from 'drizzle-orm';
 import { derivedAccount, type DerivedTestAccount } from '../helpers/pm-v1-register';
+import { openTestSqlite } from '../helpers/test-sqlite';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be002g-'));
 /** Synthetic master phrase, derived client-side only (BE-OPB-5). */
@@ -54,14 +54,12 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
   let registeredUserId: string;
 
   beforeAll(async () => {
-    const setupDb = new Database(dbPath);
-    setupDb.exec('PRAGMA foreign_keys = ON;');
+    const setupDb = openTestSqlite(dbPath);
     const migratedDb = drizzle(setupDb, { schema });
     migrate(migratedDb, { migrationsFolder: `${import.meta.dirname}/../../migrations` });
     setupDb.close();
 
-    const sql = new Database(dbPath);
-    sql.exec('PRAGMA foreign_keys = ON;');
+    const sql = openTestSqlite(dbPath);
     const liveDb = drizzle(sql, { schema });
     setTestDbOverride(liveDb);
 

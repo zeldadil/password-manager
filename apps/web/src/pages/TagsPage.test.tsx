@@ -12,9 +12,10 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
-import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import './TagsPage'
+import { whenQueriesSettled } from '../testQueryWaits'
 import { SessionProvider } from '../auth/SessionProvider'
 import { routes } from '../routes'
 import { FAKE_WRAPPED_FIELDS, withPrelogin } from '../auth/testPmV1'
@@ -194,23 +195,6 @@ async function signInAndNavigate(stub: FetchStub) {
   const { user, router } = await signIn(stub)
   router.navigate('/tags')
   return user
-}
-
-/**
- * Resolves once no query is fetching. Driven by query-cache events, not by a
- * clock, so a slow runner only makes it later, never wrong. The resolve goes
- * through notifyManager so it runs after the batched observer callbacks that
- * hand the settled result to React (useQuery subscribes via batchCalls).
- */
-function whenQueriesSettled(queryClient: QueryClient): Promise<void> {
-  return new Promise((resolve) => {
-    if (queryClient.isFetching() === 0) return notifyManager.schedule(resolve)
-    const unsubscribe = queryClient.getQueryCache().subscribe(() => {
-      if (queryClient.isFetching() > 0) return
-      unsubscribe()
-      notifyManager.schedule(resolve)
-    })
-  })
 }
 
 /**

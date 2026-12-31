@@ -1,7 +1,6 @@
 /** @fileoverview Throwaway Fastify server on a migrated temp SQLite file, for
  * the pm-v1 auth suites (BE-OPB-5, t_ee73a91a). Each call owns its DB file. */
 
-import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -10,6 +9,7 @@ import { join } from 'node:path';
 import * as schema from '../../src/schema';
 import { createServer, type CreateServerOptions } from '../../src/server';
 import { setTestDbOverride, type Db } from '../../src/db';
+import { openTestSqlite } from './test-sqlite';
 
 export interface TestServer {
   server: ReturnType<typeof createServer>;
@@ -27,13 +27,13 @@ export async function createTestServer(
   const dir = mkdtempSync(join(tmpdir(), prefix));
   const dbPath = join(dir, 'test.db');
 
-  const setup = new Database(dbPath);
-  setup.exec('PRAGMA foreign_keys = ON;');
+  // Both connections (migration setup + live) skip commit fsyncs: throwaway
+  // DB, see test-sqlite.ts (t_25ca2862).
+  const setup = openTestSqlite(dbPath);
   migrate(drizzle(setup, { schema }), { migrationsFolder: `${import.meta.dirname}/../../migrations` });
   setup.close();
 
-  const sql = new Database(dbPath);
-  sql.exec('PRAGMA foreign_keys = ON;');
+  const sql = openTestSqlite(dbPath);
   const db = drizzle(sql, { schema });
   setTestDbOverride(db);
 

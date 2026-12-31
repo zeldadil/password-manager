@@ -14,7 +14,6 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import * as schema from '../../src/schema';
@@ -26,6 +25,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq, and, desc, isNull } from 'drizzle-orm';
 import { syntheticAccount } from '../helpers/pm-v1-register';
+import { openTestSqlite } from '../helpers/test-sqlite';
 
 /** pm-v1 account (BE-OPB-5): opaque synthetic proof, enough to get tokens. */
 const ACCOUNT = syntheticAccount({ email: 'refresh.test@example.test', username: 'refreshtest' });
@@ -41,14 +41,12 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
   let refreshToken: string;
 
   beforeAll(async () => {
-    const setupDb = new Database(dbPath);
-    setupDb.exec('PRAGMA foreign_keys = ON;');
+    const setupDb = openTestSqlite(dbPath);
     const migratedDb = drizzle(setupDb, { schema });
     migrate(migratedDb, { migrationsFolder: `${import.meta.dirname}/../../migrations` });
     setupDb.close();
 
-    const sql = new Database(dbPath);
-    sql.exec('PRAGMA foreign_keys = ON;');
+    const sql = openTestSqlite(dbPath);
     const liveDb = drizzle(sql, { schema });
     setTestDbOverride(liveDb);
 
@@ -310,8 +308,7 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
 
     // Close current server, reopen fresh, try refresh on the new instance.
     await server.close();
-    const sql2 = new Database(dbPath);
-    sql2.exec('PRAGMA foreign_keys = ON;');
+    const sql2 = openTestSqlite(dbPath);
     const liveDb2 = drizzle(sql2, { schema });
     setTestDbOverride(liveDb2);
     const server2 = createServer({ logger: false });
@@ -330,8 +327,7 @@ describe('BE-002d: POST /auth/refresh + auto-lock', () => {
     await server2.close();
 
     // Reopen for remaining tests.
-    const sql3 = new Database(dbPath);
-    sql3.exec('PRAGMA foreign_keys = ON;');
+    const sql3 = openTestSqlite(dbPath);
     const liveDb3 = drizzle(sql3, { schema });
     setTestDbOverride(liveDb3);
     server = createServer({ logger: false });

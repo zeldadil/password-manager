@@ -1,0 +1,29 @@
+== ab-fsync-load / after
+runs: 3, failed runs (rc!=0): 0
+assertions: 3855, non-passed: 0
+loadavg(1m) at run start: 12.4, 13.03, 11
+wall-clock s: 83.4, 86.1, 83.2 -> {"n":3,"min":83.2,"median":83.4,"max":86.1}
+vitest suite ms: {"n":3,"min":81842.2,"median":82283.4,"max":84819.2}
+LOCKOUT TEST ms: {"n":3,"min":19.3,"median":20.5,"max":33.4}
+slowest files (median ms / max ms):
+  4988.4	5947.9	tests/auth/prelogin-trust-proxy.test.ts
+  4423.1	4588.9	tests/jwt-secret-startup.test.ts
+  2448	2492.3	tests/auth/unlock.test.ts
+  1866.9	1923.7	tests/auth/change-password.test.ts
+  1560.3	2002.4	tests/auth/kdf-validation.unit.test.ts
+  826.9	1698	tests/resources.test.ts
+  639.3	1418.7	tests/resources-client-id.test.ts
+  580.1	860.4	tests/folders.test.ts
+  513.7	629.7	tests/auth/prelogin.test.ts
+  513.2	595	tests/auth/change-password-security.test.ts
+slowest tests by max (median ms / max ms):
+  1614.5	1812.4	tests/auth/prelogin-trust-proxy.test.ts › real entry point, production, TRUST_PROXY unset: the warning is printed exactly once
+  1582.1	1588.9	tests/jwt-secret-startup.test.ts › production, JWT_SECRET set → listening
+  1516.3	1549	tests/auth/prelogin-trust-proxy.test.ts › real entry point, production, TRUST_PROXY set: no warning
+  1244	1360.9	tests/jwt-secret-startup.test.ts › production, JWT_SECRET empty → exit 1, "[api] startup refused: JWT_SECRET …", never listening
+  1182.9	1194.4	tests/jwt-secret-startup.test.ts › production, JWT_SECRET absent → exit 1, "[api] startup refused: JWT_SECRET …", never listening
+  666.1	826.9	tests/auth/unlock.test.ts › wrong master password (real derivation) → 401 Invalid credentials
+  707.3	795.9	tests/auth/unlock.test.ts › unknown account through the full client flow (fake prelogin params) → same 401
+  757.6	792.4	tests/auth/change-password.test.ts › the NEW password unlocks (prelogin → derive → unlock) and the client unwraps the SAME vault key
+  736.9	773.4	tests/auth/unlock.test.ts › full client flow: prelogin → derive → unlock → client unwraps its own vault key
+  673.9	762.8	tests/auth/change-password.test.ts › the OLD password no longer unlocks (generic 401)

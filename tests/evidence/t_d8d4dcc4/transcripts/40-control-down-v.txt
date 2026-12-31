@@ -1,0 +1,103 @@
++ docker compose -p pm-qa -f compose.yaml -f ../ev/compose.qa.yaml down -v
+ Container pm-qa-web-1 Stopping 
+ Container pm-qa-web-1 Stopped 
+ Container pm-qa-web-1 Removing 
+ Container pm-qa-web-1 Removed 
+ Container pm-qa-api-1 Stopping 
+ Container pm-qa-api-1 Stopped 
+ Container pm-qa-api-1 Removing 
+ Container pm-qa-api-1 Removed 
+ Volume pm-qa_caddy_data Removing 
+ Network pm-qa_pm Removing 
+ Volume pm-qa_pm_data Removing 
+ Volume pm-qa_pm_data Removed 
+ Volume pm-qa_caddy_data Removed 
+ Network pm-qa_pm Removed 
+down -v exit=0; pm-qa volumes left: 0
++ docker compose -p pm-qa -f compose.yaml -f ../ev/compose.qa.yaml up -d
+ Network pm-qa_pm Creating 
+ Network pm-qa_pm Creating 
+ Volume pm-qa_caddy_data Creating 
+ Volume pm-qa_caddy_data Creating 
+ Volume pm-qa_pm_data Creating 
+ Volume pm-qa_pm_data Creating 
+ Volume pm-qa_caddy_data Created 
+ Volume pm-qa_caddy_data Created 
+ Volume pm-qa_pm_data Created 
+ Volume pm-qa_pm_data Created 
+ Network pm-qa_pm Created 
+ Network pm-qa_pm Created 
+ Container pm-qa-api-1 Creating 
+ Container pm-qa-api-1 Created 
+ Container pm-qa-web-1 Creating 
+ Container pm-qa-web-1 Created 
+ Container pm-qa-api-1 Starting 
+ Container pm-qa-api-1 Started 
+ Container pm-qa-api-1 Waiting 
+ Container pm-qa-api-1 Healthy 
+ Container pm-qa-web-1 Starting 
+ Container pm-qa-web-1 Started 
+up exit=0
+
+Running 1 test using 1 worker
+
+QA-LAN engine=chromium phase=verify base=https://LAN-HOST:28443
+QA-LAN GET /vault (deep link) status=200 csp-exact=true server=(absent) hsts=(absent)
+QA-LAN GET /login status=200 csp-exact=true server=(absent) hsts=(absent)
+  ✘  1 [chromium] › qa-lan/lan-flow.spec.ts:112:5 › LAN flow (1.0m)
+
+
+  1) [chromium] › qa-lan/lan-flow.spec.ts:112:5 › LAN flow › deep link /vault serves the app with the CSP, then sign in 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/vault$/
+    Received string:  "https://LAN-HOST:28443/login"
+    Timeout: 60000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 60000ms
+        119 × locator resolved to <html lang="en">…</html>
+            - unexpected value "https://LAN-HOST:28443/login"
+
+
+      52 |   await page.locator('#masterPassword').fill(a.mp);
+      53 |   await page.locator('form button[type="submit"]').click();
+    > 54 |   await expect(page).toHaveURL(/\/vault$/, { timeout: DERIVE });
+         |                      ^
+      55 |   await expect(page.getByRole('heading', { level: 1, name: 'Vault' })).toBeVisible();
+      56 | }
+      57 |
+        at signIn (/home/sap/.hermes/kanban/workspaces/t_d8d4dcc4/repo/qa-lan/lan-flow.spec.ts:54:22)
+        at /home/sap/.hermes/kanban/workspaces/t_d8d4dcc4/repo/qa-lan/lan-flow.spec.ts:205:7
+        at /home/sap/.hermes/kanban/workspaces/t_d8d4dcc4/repo/qa-lan/lan-flow.spec.ts:200:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/lan-flow-LAN-flow-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/lan-flow-LAN-flow-chromium/error-context.md
+
+  1 failed
+    [chromium] › qa-lan/lan-flow.spec.ts:112:5 › LAN flow ──────────────────────────────────────────
+verify-after-down-v exit=1 (expected non-zero)
++ docker compose -p pm-qa -f compose.yaml -f ../ev/compose.qa.yaml down -v
+ Container pm-qa-web-1 Stopping 
+ Container pm-qa-web-1 Stopped 
+ Container pm-qa-web-1 Removing 
+ Container pm-qa-web-1 Removed 
+ Container pm-qa-api-1 Stopping 
+ Container pm-qa-api-1 Stopped 
+ Container pm-qa-api-1 Removing 
+ Container pm-qa-api-1 Removed 
+ Volume pm-qa_caddy_data Removing 
+ Volume pm-qa_pm_data Removing 
+ Network pm-qa_pm Removing 
+ Volume pm-qa_caddy_data Removed 
+ Volume pm-qa_pm_data Removed 
+ Network pm-qa_pm Removed 
+final teardown exit=0
+qa images removed
+0
+live stack untouched: password-manager-web-1 Up 12 minutes (healthy)
+live stack untouched: password-manager-api-1 Up 12 minutes (healthy)

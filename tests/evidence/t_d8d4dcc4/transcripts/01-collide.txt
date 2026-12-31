@@ -1,0 +1,5 @@
+ Volume pm-qa-collide_pm_data Error error during connect: Post "http://%2Fvar%2Frun%2Fdocker.sock/v1.55/volumes/create": failed to create network pm-qa-collide_pm: Error response from daemon: invalid pool request: Pool overlaps with other one on this address space
+ Volume pm-qa-collide_caddy_data Error error during connect: Post "http://%2Fvar%2Frun%2Fdocker.sock/v1.55/volumes/create": failed to create network pm-qa-collide_pm: Error response from daemon: invalid pool request: Pool overlaps with other one on this address space
+failed to create network pm-qa-collide_pm: Error response from daemon: invalid pool request: Pool overlaps with other one on this address space
+exit=0
+No stopped containers

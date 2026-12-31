@@ -19,6 +19,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq, and, isNull, desc } from 'drizzle-orm';
+import { openTestSqlite } from '../helpers/test-sqlite';
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -26,8 +27,7 @@ const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be002f-lock-'));
 
 function makeDb(): { db: ReturnType<typeof drizzle<typeof schema>>; sql: Database.Database } {
   const dbPath = join(tmpDir, `test-${Math.random().toString(36).slice(2)}.db`);
-  const sql = new Database(dbPath);
-  sql.exec('PRAGMA foreign_keys = ON;');
+  const sql = openTestSqlite(dbPath);
   const db = drizzle(sql, { schema });
   return { db, sql };
 }
