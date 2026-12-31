@@ -1,6 +1,6 @@
 # ADR-013: Runtime dependency policy for the web app and the extension
 
-- **Status:** Proposed. qa security review required before merge.
+- **Status:** Proposed (revision 2, answering the qa fail in comment 1604). qa security review required before merge.
 - **Date:** 2026-12-31
 - **Card:** `t_fd3ed2dc`
 - **Decider:** architect (delegated by the project owner).
@@ -25,10 +25,18 @@ raised the question for `motion`. The brief asks for "a small, safe surface rath
 
 ### §1 Scope
 
-The policy covers every package that ends up in the **shipped browser code**: `dependencies` of `apps/web` and
-`apps/browser-firefox`, and anything they bundle. `devDependencies` used only in tests or builds, and API
-dependencies, keep the existing controls (lockfile, `dependency-audit` required check, secret scan). The API is a
-separate process with no access to decrypted secrets.
+- **In scope:** every package whose code is in the **production build output** of `apps/web` or
+  `apps/browser-firefox`, whatever its `package.json` section. Vite bundles anything that browser source imports. A
+  `devDependency` imported from `apps/web/src` therefore ships, and it is covered.
+- **Out of §2:**
+  - the build toolchain (Vite, its plugins, esbuild, TypeScript);
+  - test-only packages;
+  - API dependencies. The API is a separate process with no access to decrypted secrets.
+
+  These keep the existing controls: lockfile, the `dependency-audit` required check, secret scan, and the
+  install-script allow-list of §5.
+- **How to check it:** a package is in scope when its code appears in the build output (`vite build`, then search
+  `dist/`), or when browser source imports it. When in doubt, it is in scope.
 
 ### §2 Admission criteria (all required)
 
@@ -36,38 +44,61 @@ separate process with no access to decrypted secrets.
    cost. Convenience or visual polish alone is not enough.
 2. **Licence:** an OSI-approved permissive licence (MIT, BSD, Apache-2.0, ISC). No Commons Clause, source-available
    or non-commercial terms. The repository is public.
-3. **Install behaviour:** no `preinstall`, `install` or `postinstall` scripts in the package and its transitive tree,
-   unless architect approves a named exception in the lockfile review.
-4. **Browser code:** a static scan of the shipped files finds no network calls (`fetch`, XHR, `sendBeacon`,
-   WebSocket), no dynamic code (`eval`, `new Function`), no storage access (`localStorage`, `sessionStorage`,
-   IndexedDB, cookies), no `postMessage` and no hard-coded URLs. If one is found, the report shows it is unreachable
+3. **Install behaviour:** no `preinstall`, `install` or `postinstall` script in the installed tree of the admitted
+   package (the package and the transitive packages it brings in), unless architect approves a named exception.
+   - **Existing approved exception:** `argon2` (the Node-side KDF used by `packages/crypto` for server-side code and
+     tests). It has an `install` hook (`node-gyp-build`). It reaches `apps/web`'s production tree through
+     `@password-manager/crypto`'s dependencies, but its code is never in the browser build output: the browser uses
+     `argon2-browser` (ADR-009). It is grandfathered under §5's allow-list. A change to it follows §3.5.
+4. **Browser code:** a static scan of the shipped files finds:
+   - no network calls (`fetch`, XHR, `sendBeacon`, WebSocket);
+   - no dynamic code (`eval`, `new Function`);
+   - no storage access (`localStorage`, `sessionStorage`, IndexedDB, cookies);
+   - no cross-context messaging (`window.postMessage`, `parent.postMessage`, `message` listeners on `window`,
+     `BroadcastChannel`). A private `MessageChannel` used inside the package as a scheduler is allowed, but the report
+     must name it;
+   - no hard-coded URLs. If one is found, the report shows it is unreachable
    from the paths we use, or the package is refused.
 5. **CSP:** the package works under the SEC-001 policy unchanged. No inline `<style>` or `<script>` injection on the
    paths we use, and no request to weaken `style-src` or `script-src`.
 6. **Supply chain:**
    - the version is pinned **exactly** (no `^` or `~`);
-   - the version has been published for at least **14 days** when it is added or upgraded;
-   - the maintainer and repository can be identified, with a public source repository that matches the npm tarball;
+   - the version has been published for at least **14 days** when it is added or upgraded. Nothing in pnpm 9.12
+     enforces this, so the report records the output of `npm view <pkg> time` for the chosen version;
+   - the maintainer and repository can be identified, with a public source repository. The report records the
+     output of `npm audit signatures`, plus the provenance attestation when the package publishes one;
    - the transitive tree is small, and the report lists every new transitive package.
 7. **Audit:** `pnpm audit --prod` (or `npm audit --omit=dev`) shows no known vulnerability of high or critical
    severity.
 
 ### §3 Procedure
 
-1. The implementer writes a vetting report against §2, attached to a card. It covers the method, results per
-   criterion, the transitive tree and the audit output. Frontend's `VETTING.md` is a good model.
+1. The implementer writes a vetting report against §2, attached to a card. A complete report contains:
+   - the method;
+   - the result for each criterion;
+   - **the list of every new transitive package**, with its licence and install hooks;
+   - **the raw scan output** of §2.4;
+   - the audit, signature and publish-time outputs of §2.6 and §2.7.
+
+   Frontend's `VETTING.md` is a good start for the method and per-criterion results, but it lacks the transitive
+   list and the scan output.
 2. architect decides on §2.1 (the need) and records the decision on the card. A package that changes the security
    boundary, for example by touching crypto, storage or messaging, needs an ADR of its own.
 3. qa security reviews the report and the lockfile diff, then gives an independent verdict.
 4. Only then does a card add the package, in its own PR, with no other change. The PR updates the lockfile and pins
    the exact version.
 5. An **upgrade** of an admitted package follows the same rule, minus the need question: 14-day cool-down, scan of
-   the diff between versions, audit, and qa verdict.
+   the diff between versions, audit, and qa verdict. At its next upgrade, a grandfathered dependency's specifier
+   becomes **exact**. Five of the six still use `^` today.
 
 ### §4 Decision on `motion` 15.0.3
 
-- §2.2 to §2.7 pass, according to frontend's report: MIT, no install hooks, no network, `eval` or storage, and
-  CSP-compatible if `AnimatePresence mode="popLayout"` and view transitions are avoided. 15.0.3 is past the
+- §2.2 to §2.7 pass, according to frontend's report and qa's independent re-vet (comment 1604):
+  - 4 packages, all MIT, with no install hooks, 0 vulnerabilities, and signatures verified;
+  - no network access, `eval` or storage;
+  - CSP-compatible if `AnimatePresence mode="popLayout"` and view transitions are avoided;
+  - `motion-dom` uses a private `MessageChannel` as a repaint scheduler. This is allowed under §2.4, and any re-vet
+    must report it. 15.0.3 is past the
   cool-down, and 15.1.0 and 15.0.4 are not.
 - **§2.1 fails for now.** The diagnosis is that the redesign problem is the missing design system, not the absence
   of animation. The redesign cards (`t_65a28799`, `t_66e49b6d`, `t_c712af2c`, `t_f64ea39f`) use CSS transitions
@@ -77,6 +108,16 @@ separate process with no access to decrypted secrets.
   re-vetted, because 15.0.3 may no longer be the right one.
 - `@dnd-kit` is not reviewed here. If drag-and-drop of resources into folders is planned as a feature, its card
   goes through §3. The keyboard path for folder moves is already covered by `t_76129850`, without a library.
+
+### §5 Install scripts across the repository
+
+- qa measured that 5 install hooks run on every `pnpm install`, on developer machines and in CI: `argon2`,
+  `better-sqlite3` (API), and `esbuild` three times (build). CI installs with hooks enabled. No current control
+  covers this, and it is a larger install-time vector than the browser bundle.
+- **Decision:** a repository-wide allow-list. Root `package.json` sets `pnpm.onlyBuiltDependencies` to `argon2`,
+  `better-sqlite3` and `esbuild` (supported by pnpm 9.12). Any other package's install script is then skipped, and a
+  new hook can only run after it is added to that list in a reviewed PR. Backend card `t_8a10e1af` implements this,
+  with a CI check that the list has not grown without review.
 
 ## Consequences
 
