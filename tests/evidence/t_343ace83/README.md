@@ -10,6 +10,7 @@ Test-only change. `apps/web/src/pages/TagsPage.tsx` is not modified.
 
 How the spec works: the stateful fake server applies the first `PATCH /resources/r1 {tagIds:['t1']}`, then the
 reply is replaced by a real `Response` with status 500. The spec then checks four things:
+
 - the server holds `['t1']`;
 - the "Tags for GitHub" list shows **Work** after the failure, which only happens if the screen re-read the server;
 - the next add ("Personal") sends `{tagIds:['t1','t2']}`;
@@ -20,10 +21,10 @@ This follows QA probe P2 (`tests/evidence/t_f14e9e6c/qa-review-r2/qa-probe-r2-ta
 
 ## RED / GREEN
 
-| Run | Code | Result | Transcript |
-|---|---|---|---|
-| GREEN | master `e648b92` + new spec | 23/23 pass | `green-current-code.txt` |
-| RED | same, with mutant Q5 applied (`mutant-q5.diff`: `if (!_e) await queryClient.invalidateQueries(…)`) | 1 failed / 22 passed. Only the new spec fails: `expected '' to contain 'Work'` | `red-mutant-q5.txt` |
+| Run   | Code                                                                                               | Result                                                                         | Transcript               |
+| ----- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------ |
+| GREEN | master `e648b92` + new spec                                                                        | 23/23 pass                                                                     | `green-current-code.txt` |
+| RED   | same, with mutant Q5 applied (`mutant-q5.diff`: `if (!_e) await queryClient.invalidateQueries(…)`) | 1 failed / 22 passed. Only the new spec fails: `expected '' to contain 'Work'` | `red-mutant-q5.txt`      |
 
 The mutant was reverted after the RED run (`git checkout -- apps/web/src/pages/TagsPage.tsx`). `git status` showed
 only the test file and this evidence folder.
