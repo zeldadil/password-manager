@@ -62,8 +62,9 @@ Facts on `master` (`e648b92`) that constrain the design:
 - **An IP address as the site address needs `default_sni`.** Browsers send no SNI for an IP literal (RFC 6066).
   Without a default, Caddy aborts the TLS handshake (qa reproduced this: curl exit 35, openssl "internal error").
   Whenever `PM_SITE_ADDRESS` holds an IP, the Caddyfile sets the global option `default_sni <that IP>`. The §7 smoke
-  step connects to the IP itself, so no SNI is sent. (The working client of 2026-12-31 went through the Caddy CLI
-  `reverse-proxy` command, which handles this case on its own. The Caddyfile does not.)
+  step connects to the IP itself, so no SNI is sent. qa reproduced the same failure with the Caddy CLI
+  `reverse-proxy` command, so the CLI does not remove this need. Why the 2026-12-31 client test succeeded is not
+  established, and this ADR does not rely on it.
 - **Option:** the operator mounts a certificate and key and sets `PM_TLS_CERT` and `PM_TLS_KEY`. In that case Caddy
   uses them instead of `tls internal`.
 - Plain HTTP is never served. An HTTP request gets a redirect to HTTPS, or no listener at all.
