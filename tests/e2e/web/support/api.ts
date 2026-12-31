@@ -394,16 +394,21 @@ export async function overwriteResourceSecretFields(
 export interface FolderDTO {
   id: string;
   name: string;
+  parentId?: string | null;
   permissionMask: { level: 'read' | 'update' | 'owner'; granteeType: 'user' | 'group'; granteeId: string } | null;
 }
 
 export async function createFolder(
   session: SeedSession,
-  input: { name: string; permissionMask?: FolderDTO['permissionMask'] },
+  input: { name: string; parentId?: string | null; permissionMask?: FolderDTO['permissionMask'] },
 ): Promise<FolderDTO> {
   const { json } = await call<Envelope<FolderDTO>>('POST', '/api/v1/folders', {
     auth: session.accessToken,
-    body: { name: input.name, permissionMask: input.permissionMask ?? null },
+    body: {
+      name: input.name,
+      ...(input.parentId ? { parentId: input.parentId } : {}),
+      permissionMask: input.permissionMask ?? null,
+    },
     expect: [201],
   });
   return json.body;

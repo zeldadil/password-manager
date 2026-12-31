@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FolderNode } from './types'
 import FolderContextMenu from './FolderContextMenu'
 import FolderNameDialog from './FolderNameDialog'
+import MoveFolderDialog from './MoveFolderDialog'
 
 /** Groups folders by `parentId` (`null` = vault root) so the tree can render level by level. */
 function groupFoldersByParent(folders: readonly FolderNode[]): Map<string | null, FolderNode[]> {
@@ -64,6 +65,12 @@ export interface FolderTreeProps {
   folders?: readonly FolderNode[]
   /** Called when a folder is dropped onto another folder (or the root). */
   onMove?: (sourceId: string, newParentId: string | null) => void
+  /**
+   * Called when the user confirms a destination in the "Move…" dialog
+   * (t_76129850). A rejection is shown inside the dialog, which stays open.
+   * Defaults to `onMove`.
+   */
+  onMoveConfirm?: (folderId: string, newParentId: string | null) => Promise<unknown> | void
   /** Called when user submits a new subfolder name — parentId is the target parent (null = root). */
   onAddSubfolder?: (parentId: string | null, name: string) => void
   /** Called when user confirms a rename with a new name. */
@@ -232,6 +239,7 @@ function TreeNode({
 export default function FolderTree({
   folders = [],
   onMove,
+  onMoveConfirm,
   onAddSubfolder,
   onRenameConfirm,
   onDelete,
@@ -249,6 +257,12 @@ export default function FolderTree({
     folderId: string
     currentName: string
   } | null>(null)
+  /** Folder whose "Move…" destination dialog is open. */
+  const [moveDialog, setMoveDialog] = useState<FolderNode | null>(null)
+  /** A confirmed move whose folder should get focus once the list shows it at its new place. */
+  const [movedFolder, setMovedFolder] = useState<{ id: string; parentId: string | null } | null>(
+    null,
+  )
   const [createName, setCreateName] = useState('New folder')
   const [renameName, setRenameName] = useState('')
   /** Last folder that had focus — the roving tab stop. */
@@ -282,7 +296,7 @@ export default function FolderTree({
 
   // Give focus back to the folder once nothing it opened is still open.
   useEffect(() => {
-    if (returnFocusId === null || contextMenu || createDialog || renameDialog) return
+    if (returnFocusId === null || contextMenu || createDialog || renameDialog || moveDialog) return
     const target = treeRef.current?.querySelector<HTMLElement>(
       `[data-folder-id="${CSS.escape(returnFocusId)}"]`,
     )
@@ -291,7 +305,31 @@ export default function FolderTree({
       target ?? treeRef.current?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')
     )?.focus()
     setReturnFocusId(null)
-  }, [returnFocusId, contextMenu, createDialog, renameDialog])
+  }, [returnFocusId, contextMenu, createDialog, renameDialog, moveDialog])
+
+  // After a move the folder's row is re-created under its new parent when the
+  // re-read list arrives, which can be a render after the dialog closed: focus
+  // follows the folder to its new row (it is visible: its ancestors were expanded).
+  useEffect(() => {
+    if (!movedFolder || contextMenu || createDialog || renameDialog || moveDialog) return
+    const folder = folders.find((f) => f.id === movedFolder.id)
+    if (!folder) {
+      setMovedFolder(null) // gone from the list: nothing to follow
+      return
+    }
+    if ((folder.parentId ?? null) !== movedFolder.parentId) return // list not re-read yet
+    focusItem(folder.id)
+    setMovedFolder(null)
+  }, [
+    movedFolder,
+    folders,
+    expandedIds,
+    contextMenu,
+    createDialog,
+    renameDialog,
+    moveDialog,
+    focusItem,
+  ])
 
   const toggle = useCallback((id: string) => {
     setExpandedIds((prev) => {
@@ -434,6 +472,35 @@ export default function FolderTree({
     setContextMenu(null)
   }, [contextMenu])
 
+  /** "Move…" opens the destination dialog (t_60cc8404) — it no longer moves to the root at once. */
+  const handleMoveRequest = useCallback(() => {
+    if (!contextMenu) return
+    setMoveDialog(contextMenu.folder)
+    setContextMenu(null)
+  }, [contextMenu])
+
+  const handleMoveConfirm = useCallback(
+    async (parentId: string | null) => {
+      if (!moveDialog) return
+      const move = onMoveConfirm ?? onMove
+      await move?.(moveDialog.id, parentId)
+      setMovedFolder({ id: moveDialog.id, parentId })
+      // Show the moved folder where it now lives, so focus can return to it:
+      // expand the new parent and its ancestors.
+      const byId = new Map(folders.map((f) => [f.id, f]))
+      setExpandedIds((prev) => {
+        const next = new Set(prev)
+        let current = parentId ? byId.get(parentId) : undefined
+        while (current && !next.has(current.id)) {
+          next.add(current.id)
+          current = current.parentId ? byId.get(current.parentId) : undefined
+        }
+        return next
+      })
+    },
+    [moveDialog, onMoveConfirm, onMove, folders],
+  )
+
   const handleCreateConfirm = useCallback(() => {
     const trimmed = createName.trim()
     if (trimmed && createDialog) {
@@ -502,7 +569,7 @@ export default function FolderTree({
           position={{ x: contextMenu.x, y: contextMenu.y }}
           onAddSubfolder={handleAddSubfolder}
           onRename={handleRename}
-          onMove={() => onMove?.(contextMenu.folder.id, null)}
+          onMove={handleMoveRequest}
           onDelete={() => onDelete?.(contextMenu.folder.id)}
           onClose={handleMenuClose}
         />
@@ -519,6 +586,16 @@ export default function FolderTree({
             setCreateDialog(null)
             setCreateName('New folder')
           }}
+        />
+      )}
+
+      {/* "Move…" destination dialog */}
+      {moveDialog && (
+        <MoveFolderDialog
+          folders={folders}
+          folder={moveDialog}
+          onConfirm={handleMoveConfirm}
+          onClose={() => setMoveDialog(null)}
         />
       )}
 

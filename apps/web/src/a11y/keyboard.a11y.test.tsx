@@ -436,6 +436,32 @@ describe('modal focus trap', () => {
     expect(active()).toBe(treeitem('Work'))
   })
 
+  it('move folder (t_76129850): focus on the current location, trapped, Escape restores the folder', async () => {
+    const vault = await createFakeVault()
+    const { user } = await vaultReady(vault)
+
+    await tabTo(user, treeitem('Work'))
+    await user.keyboard('{ArrowDown}')
+    await user.keyboard('{Shift>}{F10}{/Shift}')
+    await screen.findByRole('menu', { name: 'Actions for Personal' })
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}') // Move…
+
+    const dialog = await screen.findByRole('dialog', { name: 'Move folder “Personal”' })
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
+    expect(active()).toBe(
+      within(dialog).getByRole('radio', { name: 'Vault root (current location)' }),
+    )
+    // Choose another destination so Move is enabled, then check the trap.
+    await user.keyboard('{ArrowDown}')
+    expect(within(dialog).getByRole('button', { name: 'Move' })).toBeEnabled()
+    await expectFocusTrapped(user, dialog)
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(active()).toBe(treeitem('Personal'))
+    expect(vault.unexpectedRequests).toEqual([])
+  })
+
   function treeitem(name: string) {
     return within(screen.getByRole('tree', { name: 'Folders' })).getByRole('treeitem', { name })
   }
