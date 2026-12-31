@@ -1,0 +1,10 @@
+reports: 20 non-passed assertions: 0
+LOCK TEST {"n":20,"median":85.3,"max":184.3,"min":61.9}
+700.5	765.3	the NEW password unlocks (prelogin → derive → unlock) and the client unwraps the SAME vaul
+674	712.8	the OLD password no longer unlocks (generic 401)
+95	231.7	account locked by 5 wrong UNLOCKS → change-password with the CORRECT oldAuthProof gets the
+85.3	184.3	5 wrong change attempts lock the account: then even the correct oldAuthProof gets the 401,
+82.5	162.5	replay: after the change, the old oldAuthProof is refused at unlock AND at change-password
+78.9	235.6	two concurrent changes with the same old proof: exactly one succeeds; the stored record is
+77.6	309.5	a successful change after failures resets failed_attempts (B §4)
+76.4	154.4	unlock failures and change failures share ONE counter: 4 wrong unlocks + 1 wrong change → 

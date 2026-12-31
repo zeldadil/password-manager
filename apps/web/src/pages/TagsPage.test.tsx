@@ -9,10 +9,10 @@
  * copy" (t_f14e9e6c). The query cache starts empty, as in a real session.
  */
 
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import './TagsPage'
 import { SessionProvider } from '../auth/SessionProvider'
@@ -173,10 +173,11 @@ function statefulServer(
   return { stub, tags, resources, patches }
 }
 
-/** Sign in, then reach /tags by client-side navigation (as the app does). */
-async function signInAndNavigate(stub: FetchStub) {
+/** Sign in and land on /vault, as the app does. */
+async function signIn(stub: FetchStub) {
   vi.stubGlobal('fetch', withPrelogin(stub))
-  const router = createMemoryRouter(wrapRoutes(routes, makeQueryClient()), {
+  const queryClient = makeQueryClient()
+  const router = createMemoryRouter(wrapRoutes(routes, queryClient), {
     initialEntries: ['/login'],
   })
   render(<RouterProvider router={router} />)
@@ -185,14 +186,50 @@ async function signInAndNavigate(stub: FetchStub) {
   await user.type(screen.getByLabelText('Master password'), 'password')
   await user.click(screen.getByRole('button', { name: 'Sign in' }))
   await screen.findByRole('heading', { name: 'Vault', level: 1 })
+  return { user, router, queryClient }
+}
+
+/** Sign in, then reach /tags by client-side navigation (as the app does). */
+async function signInAndNavigate(stub: FetchStub) {
+  const { user, router } = await signIn(stub)
   router.navigate('/tags')
   return user
 }
 
-/** signInAndNavigate, then wait until the screen has loaded its tags. */
+/**
+ * Resolves once no query is fetching. Driven by query-cache events, not by a
+ * clock, so a slow runner only makes it later, never wrong. The resolve goes
+ * through notifyManager so it runs after the batched observer callbacks that
+ * hand the settled result to React (useQuery subscribes via batchCalls).
+ */
+function whenQueriesSettled(queryClient: QueryClient): Promise<void> {
+  return new Promise((resolve) => {
+    if (queryClient.isFetching() === 0) return notifyManager.schedule(resolve)
+    const unsubscribe = queryClient.getQueryCache().subscribe(() => {
+      if (queryClient.isFetching() > 0) return
+      unsubscribe()
+      notifyManager.schedule(resolve)
+    })
+  })
+}
+
+/**
+ * Sign in, open /tags and wait until every query on screen has settled: tags
+ * loaded, and every page of GET /resources read (listAllPages). No polling
+ * budget (t_a8ece031): the old 1 s `findByRole('Create tag')` also had to
+ * absorb rendering the vault's rows before /tags mounted, which a 120-row
+ * fixture on a loaded CI runner did not always fit in.
+ */
 async function openTagsScreen(stub: FetchStub) {
-  const user = await signInAndNavigate(stub)
-  await screen.findByRole('heading', { name: 'Create tag' })
+  const { user, router, queryClient } = await signIn(stub)
+  // act() commits the navigation and runs the screen's effects, so its
+  // queries have started before we wait for them to settle.
+  await act(async () => {
+    await router.navigate('/tags')
+  })
+  // React applies the settled results inside act(), so the DOM is final here.
+  await act(() => whenQueriesSettled(queryClient))
+  expect(screen.getByRole('heading', { name: 'Create tag' })).toBeTruthy()
   return user
 }
 
