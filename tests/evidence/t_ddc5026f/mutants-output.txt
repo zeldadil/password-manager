@@ -1,0 +1,10 @@
+G1 KILLED (guard red) — token-refresh: live connection back to a raw new Database(dbPath)
+    Tests  1 failed | 2 passed (3)
+    × web integration test DBs go through openTestSqlite() (t_ddc5026f) > every file that installs a test DB opens its setup and live connections with openTestSqlite() 10ms
+    FAIL  tests/integration/web/test-db-pragmas.test.ts > web integration test DBs go through openTestSqlite() (t_ddc5026f) > every file that installs a test DB opens its setup and live connections with openTestSqlite()
+G2 KILLED (guard red) — auth-flow: migration setup connection back to a raw new Database(dbPath)
+    Tests  2 failed | 1 passed (3)
+    × web integration test DBs go through openTestSqlite() (t_ddc5026f) > no file opens a temp-file DB with a raw new Database( 11ms
+    × web integration test DBs go through openTestSqlite() (t_ddc5026f) > every file that installs a test DB opens its setup and live connections with openTestSqlite() 2ms
+    FAIL  tests/integration/web/test-db-pragmas.test.ts > web integration test DBs go through openTestSqlite() (t_ddc5026f) > no file opens a temp-file DB with a raw new Database(
+    FAIL  tests/integration/web/test-db-pragmas.test.ts > web integration test DBs go through openTestSqlite() (t_ddc5026f) > every file that installs a test DB opens its setup and live connections with openTestSqlite()

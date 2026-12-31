@@ -1,0 +1,35 @@
+
+## branch-load: 3 run(s), failed runs 0
+suite wall-clock median 35.1 s (min 33.5, max 42.4); load avg 1m: 3.59, 4.61, 5.35
+tests per run: Tests 38 passed (38) | Tests 38 passed (38) | Tests 38 passed (38)
+  auth-flow.integration.test.tsx                                 median   6222 ms, max   6482 ms
+  pm-v1-change-password-bound.integration.test.tsx               median  22529 ms, max  29295 ms
+  pm-v1-change-password.integration.test.tsx                     median  17422 ms, max  22169 ms
+  pm-v1-register-unlock.integration.test.tsx                     median   9957 ms, max  12779 ms
+  rate-limit.integration.test.tsx                                median   9211 ms, max  11785 ms
+  resource-form.integration.test.tsx                             median   9519 ms, max  11729 ms
+  test-db-pragmas.test.ts                                        median      7 ms, max      8 ms
+  token-refresh.integration.test.ts                              median    402 ms, max    522 ms
+
+## branch-rest: 3 run(s), failed runs 0
+suite wall-clock median 28.2 s (min 28.2, max 28.8); load avg 1m: 1.33, 2.14, 2.37
+tests per run: Tests 38 passed (38) | Tests 38 passed (38) | Tests 38 passed (38)
+  auth-flow.integration.test.tsx                                 median   5075 ms, max   5122 ms
+  pm-v1-change-password-bound.integration.test.tsx               median  19162 ms, max  19516 ms
+  pm-v1-change-password.integration.test.tsx                     median  14909 ms, max  15232 ms
+  pm-v1-register-unlock.integration.test.tsx                     median   8274 ms, max   8329 ms
+  rate-limit.integration.test.tsx                                median   7629 ms, max   7701 ms
+  resource-form.integration.test.tsx                             median   7738 ms, max   7961 ms
+  test-db-pragmas.test.ts                                        median      7 ms, max     11 ms
+  token-refresh.integration.test.ts                              median    307 ms, max    316 ms
+
+## master-load: 3 run(s), failed runs 0
+suite wall-clock median 39.3 s (min 36.8, max 43.5); load avg 1m: 4.23, 5.77, 5.60
+tests per run: Tests 35 passed (35) | Tests 35 passed (35) | Tests 35 passed (35)
+  auth-flow.integration.test.tsx                                 median   8066 ms, max   9630 ms
+  pm-v1-change-password-bound.integration.test.tsx               median  22835 ms, max  24583 ms
+  pm-v1-change-password.integration.test.tsx                     median  18686 ms, max  19025 ms
+  pm-v1-register-unlock.integration.test.tsx                     median  12514 ms, max  13417 ms
+  rate-limit.integration.test.tsx                                median   8053 ms, max   8957 ms
+  resource-form.integration.test.tsx                             median  10813 ms, max  14192 ms
+  token-refresh.integration.test.ts                              median   1064 ms, max   1088 ms

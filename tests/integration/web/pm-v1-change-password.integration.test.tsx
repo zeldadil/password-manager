@@ -30,7 +30,7 @@ import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-rout
 import { QueryClientProvider } from '@tanstack/react-query';
 
 import { createServer } from '../../../apps/services/api/src/server';
-import Database from 'better-sqlite3';
+import { openTestSqlite } from '../../../apps/services/api/tests/helpers/test-sqlite';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import * as schema from '../../../apps/services/api/src/schema';
@@ -68,15 +68,13 @@ const LOCKED_PW = 'feopb2-Synthetic-Locked-Pässword';
 let serverInstance: ReturnType<typeof createServer>;
 
 beforeAll(async () => {
-  const setupDb = new Database(dbPath);
-  setupDb.exec('PRAGMA foreign_keys = ON;');
+  const setupDb = openTestSqlite(dbPath);
   migrate(drizzle(setupDb, { schema }), {
     migrationsFolder: `${import.meta.dirname}/../../../apps/services/api/migrations`,
   });
   setupDb.close();
 
-  const sql = new Database(dbPath);
-  sql.exec('PRAGMA foreign_keys = ON;');
+  const sql = openTestSqlite(dbPath);
   setTestDbOverride(drizzle(sql, { schema }));
 
   serverInstance = createServer({ logger: false });

@@ -31,7 +31,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 
 // ── Real API server (integration: real server + real DB + real crypto) ──────────
 import { createServer } from '../../../apps/services/api/src/server';
-import Database from 'better-sqlite3';
+import { openTestSqlite } from '../../../apps/services/api/tests/helpers/test-sqlite';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import * as schema from '../../../apps/services/api/src/schema';
@@ -86,15 +86,13 @@ let serverInstance: ReturnType<typeof createServer>;
 
 beforeAll(async () => {
   // 1. Setup DB with migrations.
-  const setupDb = new Database(dbPath);
-  setupDb.exec('PRAGMA foreign_keys = ON;');
+  const setupDb = openTestSqlite(dbPath);
   const migratedDb = drizzle(setupDb, { schema });
   migrate(migratedDb, { migrationsFolder: `${import.meta.dirname}/../../../apps/services/api/migrations` });
   setupDb.close();
 
   // 2. Live DB connection + override.
-  const sql = new Database(dbPath);
-  sql.exec('PRAGMA foreign_keys = ON;');
+  const sql = openTestSqlite(dbPath);
   const liveDb = drizzle(sql, { schema });
   setTestDbOverride(liveDb);
 
