@@ -4,7 +4,9 @@
 # Starts the compose stack with THROW-AWAY synthetic secrets (generated here,
 # never printed, deleted on exit), connects to an IP address (so no SNI is
 # sent, §2) and checks, through `web`:
-#   1. GET /health returns 200 {"status":"ok"};
+#   1. GET /health returns 200 {"status":"ok"}, and the startup migrations
+#      ran: POST /auth/prelogin returns 200 (it reads the `users` table) and
+#      the database records every migration of the journal;
 #   2. GET /login and the deep link GET /vault return 200 with the exact CSP
 #      of apps/web/csp.ts, plus nosniff / no-referrer, no Server, no HSTS;
 #   3. the API port is not published (no host binding, :3000 refused) and
@@ -82,6 +84,35 @@ if [ "$code" = 200 ] && printf '%s' "$body" | grep -q '"status":"ok"'; then
 	pass "GET /health → 200 ${body}"
 else
 	fail "GET /health → ${code} ${body}"
+fi
+
+# 1b. the startup migrations ran (ADR-012 §4, t_540074a2). /health never
+# touches the database, so it stays 200 on an empty one. POST /auth/prelogin
+# reads the `users` table: through the proxy it must return 200 with a salt
+# (an unknown identifier gets the deterministic fake parameters). On an
+# unmigrated database the lookup throws and the API answers 500.
+pl=$(curl -sk -X POST -H 'content-type: application/json' \
+	--data '{"identifier":"smoke@example.test"}' -w '\n%{http_code}' "${BASE}/auth/prelogin" || true)
+pl_code=$(printf '%s\n' "$pl" | tail -n 1)
+pl_body=$(printf '%s\n' "$pl" | sed '$d')
+if [ "$pl_code" = 200 ] && printf '%s' "$pl_body" | grep -q '"salt":"'; then
+	pass "POST /auth/prelogin → 200 with salt (users table present: database migrated)"
+else
+	fail "POST /auth/prelogin → ${pl_code} $(printf '%s' "$pl_body" | head -c 200) (database not migrated?)"
+fi
+# Every migration of the source journal is recorded in the container's
+# database: catches an image that ships an incomplete migrations folder.
+expected_migrations=$(grep -c '"tag":' apps/services/api/migrations/meta/_journal.json || true)
+# shellcheck disable=SC2016
+applied_migrations=$(compose exec -T api node -e '
+const Database = require("better-sqlite3");
+const db = new Database(process.env.DATABASE_URL, { readonly: true, fileMustExist: true });
+console.log(db.prepare("SELECT count(*) AS n FROM __drizzle_migrations").get().n);
+' 2>&1 || true)
+if [ "$(printf '%s\n' "$applied_migrations" | tail -n 1)" = "$expected_migrations" ]; then
+	pass "api database records ${expected_migrations}/${expected_migrations} migrations of the journal"
+else
+	fail "api database migrations, expected ${expected_migrations}: $(printf '%s\n' "$applied_migrations" | grep -m 1 -E 'Error|^[0-9]+$' || printf '%s\n' "$applied_migrations" | tail -n 1)"
 fi
 
 # 2. documents and deep link: status + exact CSP + other headers
