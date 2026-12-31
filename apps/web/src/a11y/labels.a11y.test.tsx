@@ -144,6 +144,15 @@ describe('axe on interactive states', () => {
     await screen.findByRole('dialog', { name: 'Rename folder' })
     await expectAxeClean('rename dialog', ['aria-dialog-name', 'label'])
   })
+
+  it('move folder dialog open (t_76129850)', async () => {
+    const { user } = await vaultReady()
+    screen.getByRole('treeitem', { name: 'Work' }).focus()
+    await user.keyboard('{Shift>}{F10}{/Shift}{ArrowDown}{ArrowDown}{Enter}')
+    const dialog = await screen.findByRole('dialog', { name: 'Move folder “Work”' })
+    expect(within(dialog).getByRole('group', { name: 'Destination' })).toBeInTheDocument()
+    await expectAxeClean('move dialog', ['aria-dialog-name', 'label'])
+  })
 })
 
 describe('name and state contracts axe has no rule for', () => {

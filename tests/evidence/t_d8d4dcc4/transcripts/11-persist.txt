@@ -1,0 +1,61 @@
+== before: pm-qa_pm_data created=2026-12-31T16:06:57Z
+pm-qa-web-1 dd5cef3f1209 Up 54 seconds (healthy)
+pm-qa-api-1 368fea9486a0 Up About a minute (healthy)
++ docker compose -p pm-qa -f compose.yaml -f ../ev/compose.qa.yaml down
+ Container pm-qa-web-1 Stopping 
+ Container pm-qa-web-1 Stopped 
+ Container pm-qa-web-1 Removing 
+ Container pm-qa-web-1 Removed 
+ Container pm-qa-api-1 Stopping 
+ Container pm-qa-api-1 Stopped 
+ Container pm-qa-api-1 Removing 
+ Container pm-qa-api-1 Removed 
+ Network pm-qa_pm Removing 
+ Network pm-qa_pm Removed 
+down exit=0
+== after down: containers=0 volume: pm-qa_pm_data created=2026-12-31T16:06:57Z
+live stack untouched: password-manager-web-1 Up 8 minutes (healthy)
+live stack untouched: password-manager-api-1 Up 8 minutes (healthy)
++ docker compose -p pm-qa -f compose.yaml -f ../ev/compose.qa.yaml up -d
+ Network pm-qa_pm Creating 
+ Network pm-qa_pm Creating 
+ Network pm-qa_pm Created 
+ Network pm-qa_pm Created 
+ Container pm-qa-api-1 Creating 
+ Container pm-qa-api-1 Created 
+ Container pm-qa-web-1 Creating 
+ Container pm-qa-web-1 Created 
+ Container pm-qa-api-1 Starting 
+ Container pm-qa-api-1 Started 
+ Container pm-qa-api-1 Waiting 
+ Container pm-qa-api-1 Healthy 
+ Container pm-qa-web-1 Starting 
+ Container pm-qa-web-1 Started 
+up exit=0
+== after up: pm-qa_pm_data created=2026-12-31T16:06:57Z
+pm-qa-web-1 2bb09acef5cc Up Less than a second (health: starting)
+pm-qa-api-1 4a1ac59c6b58 Up 6 seconds (healthy)
+
+Running 2 tests using 1 worker
+
+QA-LAN engine=chromium phase=verify base=https://LAN-HOST:28443
+QA-LAN GET /vault (deep link) status=200 csp-exact=true server=(absent) hsts=(absent)
+QA-LAN GET /login status=200 csp-exact=true server=(absent) hsts=(absent)
+QA-LAN signed in after restart
+QA-LAN entry folder = folder-chromium-31e35c
+QA-LAN tag filter: visible=["entry-chromium-31e35c"]
+QA-LAN data intact after restart
+QA-LAN csp violations=0 []
+  ✓  1 [chromium] › qa-lan/lan-flow.spec.ts:112:5 › LAN flow (3.2s)
+QA-LAN engine=firefox phase=verify base=https://LAN-HOST:28443
+QA-LAN GET /vault (deep link) status=200 csp-exact=true server=(absent) hsts=(absent)
+QA-LAN GET /login status=200 csp-exact=true server=(absent) hsts=(absent)
+QA-LAN signed in after restart
+QA-LAN entry folder = folder-firefox-bea970
+QA-LAN tag filter: visible=["entry-firefox-bea970"]
+QA-LAN data intact after restart
+QA-LAN csp violations=0 []
+  ✓  2 [firefox] › qa-lan/lan-flow.spec.ts:112:5 › LAN flow (5.7s)
+
+  2 passed (14.4s)
+verify exit=0

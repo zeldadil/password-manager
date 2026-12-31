@@ -7,12 +7,18 @@
  * followed by a re-read of the list, so the screen always shows the server's
  * state — e.g. after a delete, the subfolders the server moved to the root.
  *
+ * "Move…" opens the destination dialog shared with the sidebar tree
+ * (t_76129850): vault root or any folder except the folder itself and its
+ * descendants; the move PATCHes `parentId`, and a failure stays in the dialog.
+ *
  * Moving a resource into a folder is done from the resource form (its Folder
  * select PATCHes `folderId`); the vault list then shows the folder name.
  */
 
 import { useCallback, useId, useMemo, useState, type FormEvent } from 'react'
-import { folderPaths } from '../api/folders'
+import { folderPaths, toFolderNode } from '../api/folders'
+import MoveFolderDialog from '../components/layout/MoveFolderDialog'
+import type { FolderNode } from '../components/layout/types'
 import {
   FOLDER_MESSAGES,
   folderErrorMessage,
@@ -32,7 +38,7 @@ interface RenameState {
 export default function FoldersPage() {
   const uid = `folders-${useId().replace(/:/g, '')}`
   const folders = useFoldersQuery({ fresh: true })
-  const { create, rename, remove, confirmDelete } = useFolderMutations()
+  const { create, rename, move, remove, confirmDelete } = useFolderMutations()
 
   const [name, setName] = useState('')
   const [parentId, setParentId] = useState<string>('')
@@ -40,11 +46,22 @@ export default function FoldersPage() {
   const [createError, setCreateError] = useState<string | null>(null)
   const [renaming, setRenaming] = useState<RenameState | null>(null)
   const [listError, setListError] = useState<string | null>(null)
+  /** Folder whose "Move…" destination dialog is open. */
+  const [moving, setMoving] = useState<FolderNode | null>(null)
 
   const paths = useMemo(() => folderPaths(folders.data ?? []), [folders.data])
   const names = useMemo(
     () => new Map((folders.data ?? []).map((f) => [f.id, f.name])),
     [folders.data],
+  )
+  const nodes = useMemo(() => (folders.data ?? []).map(toFolderNode), [folders.data])
+  const closeMove = useCallback(() => setMoving(null), [])
+  const confirmMove = useCallback(
+    (parentId: string | null) => {
+      if (!moving) return Promise.resolve()
+      return move.mutateAsync({ id: moving.id, parentId })
+    },
+    [moving, move],
   )
 
   const handleCreate = useCallback(
@@ -270,6 +287,17 @@ export default function FoldersPage() {
                         </button>
                         <button
                           type="button"
+                          className="folders-page__button"
+                          aria-label={`Move folder ${folderName}`}
+                          onClick={() => {
+                            const node = nodes.find((n) => n.id === p.id)
+                            if (node) setMoving(node)
+                          }}
+                        >
+                          Move…
+                        </button>
+                        <button
+                          type="button"
                           className="folders-page__button folders-page__button--danger"
                           aria-label={`Delete folder ${folderName}`}
                           disabled={remove.isPending && remove.variables === p.id}
@@ -288,6 +316,15 @@ export default function FoldersPage() {
           </ul>
         ) : null}
       </section>
+
+      {moving ? (
+        <MoveFolderDialog
+          folders={nodes}
+          folder={moving}
+          onConfirm={confirmMove}
+          onClose={closeMove}
+        />
+      ) : null}
     </div>
   )
 }

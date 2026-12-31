@@ -1,0 +1,34 @@
+== .env rebuilt: mode 600, PRELOGIN_FAKE_KEY <44 chars>, JWT_SECRET <64 chars>
+== before
+commit fd9ccb9 feat(ops): Docker deployment — api + web/Caddy images, compose.yaml (ADR-012) (t_d91d323b)
+api Up 14 minutes (healthy) password-manager-api:local
+web Up 14 minutes (healthy) password-manager-web:local
+api container image sha256:7e6b7e69fd4b
+web container image sha256:7d118cc1bafb
+== $ git pull
+From https://github.com/zeldadil/password-manager
+ * [new branch]      backend/t_540074a2-smoke-migrations -> origin/backend/t_540074a2-smoke-migrations
+ * [new branch]      docs/t_9153d518-docker-setup -> origin/docs/t_9153d518-docker-setup
+ * [new branch]      qa/t_d8d4dcc4-docker-lan -> origin/qa/t_d8d4dcc4-docker-lan
+Already up to date.
+git pull exit=0
+commit fd9ccb9 feat(ops): Docker deployment — api + web/Caddy images, compose.yaml (ADR-012) (t_d91d323b)
+== $ docker compose -p pm-docs -f compose.yaml -f ../pmv-net.override.yaml up -d --build
+up exit=0 after 30s
+ Container pm-docs-web-1 Recreate 
+ Container pm-docs-web-1 Recreated 
+ Container pm-docs-api-1 Starting 
+ Container pm-docs-api-1 Started 
+ Container pm-docs-api-1 Waiting 
+ Container pm-docs-api-1 Healthy 
+ Container pm-docs-web-1 Starting 
+ Container pm-docs-web-1 Started 
+== after (waiting up to 90 s for healthy)
+api Up 13 seconds (healthy) password-manager-api:local
+web Up 7 seconds (healthy) password-manager-web:local
+api container image sha256:a9e495c5fe0c
+web container image sha256:328592c6b2cf
+pm-docs_caddy_data
+pm-docs_pm_data
+== health: {"status":"ok","version":"0.1.0","timest...
+== .env removed

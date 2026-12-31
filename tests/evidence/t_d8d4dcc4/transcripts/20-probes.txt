@@ -1,0 +1,59 @@
+== CSP in csp.ts == expected string?
+PASS csp.ts carries frame-ancestors 'none' (expected string transcribed from csp.ts)
+PASS [qa] GET / 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [qa] GET /login 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [qa] GET /register 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [qa] GET /vault 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [qa] GET /folders 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [qa] GET /tags 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [qa] GET /resources/abc/def 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [qa] GET /settings/change-password 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [qa] GET /index.html 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [qa] GET <asset js> 200 csp-count=1
+PASS [qa] GET /health via proxy 200: {"status":"ok","version":"0.1.0","timestamp":"2026-12-31T16:14:15.678Z"}
+PASS [qa] POST /auth/prelogin via proxy 200 (DB route)
+PASS [qa] /openapi.json not proxied (200, content-type: text/html; charset=utf-8 = SPA fallback)
+PASS [qa] GET /api/v1/resources without token -> 401
+PASS [live] GET / 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [live] GET /login 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [live] GET /register 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [live] GET /vault 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [live] GET /folders 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [live] GET /tags 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [live] GET /resources/abc/def 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [live] GET /settings/change-password 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [live] GET /index.html 200 csp-count=1 exact nosniff no-referrer no-Server no-HSTS (text/html; charset=utf-8)
+PASS [live] GET <asset js> 200 csp-count=1
+PASS [live] GET /health via proxy 200: {"status":"ok","version":"0.1.0","timestamp":"2026-12-31T16:14:16.297Z"}
+PASS [live] POST /auth/prelogin via proxy 200 (DB route)
+PASS [live] /openapi.json not proxied (200, content-type: text/html; charset=utf-8 = SPA fallback)
+PASS [live] GET /api/v1/resources without token -> 401
+== HTTPS only
+PASS plain HTTP on :28443 -> 400, body: Client sent an HTTP request to an HTTPS server. (no app content)
+PASS [live] plain HTTP on :8443 -> 400 (no app)
+PASS host :80 closed (000 exit=7)
+PASS host :2019 closed (000 exit=7)
+PASS host :2080 closed (000 exit=7)
+PASS host :443 closed (000 exit=7)
+  published: pm-qa-web-1 80/tcp, 2019/tcp, 443/udp, 0.0.0.0:28443->443/tcp, [::]:28443->443/tcp
+  published: pm-qa-api-1 3000/tcp
+  published: password-manager-web-1 80/tcp, 2019/tcp, 443/udp, 0.0.0.0:8443->443/tcp, [::]:8443->443/tcp
+  published: password-manager-api-1 3000/tcp
+== TLS without SNI (IP literal)
+PASS openssl -noservername :28443 handshake ok, subject=subject= X509v3 Subject Alternative Name: critical     IP Address:LAN-HOST 
+PASS openssl -noservername :8443 handshake ok, subject=subject= X509v3 Subject Alternative Name: critical     IP Address:LAN-HOST 
+PASS TLS 1.1 refused
+== API not reachable from outside its network
+PASS docker port pm-qa-api-1: (none published)
+  pm-qa-api-1 networks: pm-qa_pm=172.31.252.3  PortBindings={}
+PASS docker port password-manager-api-1: (none published)
+  password-manager-api-1 networks: password-manager_pm=172.31.250.3  PortBindings={}
+  host LAN :3000/health -> {"status":true} exit=0 (host :3000 = Open WebUI per architect, not this API)
+PASS LAN :3000 is not the PM API
+NETNS api-direct=unreachable
+{"status":"ok","version":"0.1.0","timestamp":"2026-12-31T16: <- NETNS via LAN IP :28443/health
+PASS other netns cannot reach api 172.31.252.3:3000
+PASS other netns reaches the app via the LAN IP
+== spoofed X-Forwarded-For does not create new rate-limit buckets (QA stack only)
+PASS 26 prelogins with 26 different spoofed XFF: first 429 at request #20 (limit 20/min, one bucket)
+pass=44 fail=0
