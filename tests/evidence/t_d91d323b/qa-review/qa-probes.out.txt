@@ -1,0 +1,21 @@
+== P1 persistence with a marker row
+inserted
+PASS  marker row survives down/up (qa-t_d91d323b)
+migrate runs logged (container lifetime): 1
+== P2 layer scan non-vacuity (positive control image with a planted needle and a .env)
+files scanned: 15, hits: 2
+PASS  scanner detects planted .env + needle (non-vacuous)
+password-manager-api:local layers: 8 size: 423309987
+password-manager-web:local layers: 13 size: 161567659
+== P3 migration failure: corrupt DB on a fresh volume → api never serves, bounded restarts, web never healthy
+PASS  compose up fails on corrupt DB: dependency failed to start: container password-manager-api-1 is unhealthy
+api: status=exited exit=1 restarts=5
+web: status=created
+      6 api-1  | [migrate] Migration failed: DrizzleError: Failed to run the query '
+      6 api-1  | 				id SERIAL PRIMARY KEY,
+      6 api-1  | 				hash text NOT NULL,
+      6 api-1  | 			CREATE TABLE IF NOT EXISTS "__drizzle_migrations" (
+      6 api-1  | 				created_at numeric
+/health via proxy: 000
+== teardown of the QA stack (own volumes)
+remaining password-manager volumes: 0

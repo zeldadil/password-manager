@@ -1,0 +1,63 @@
+== clean clone of qa-merge (e4908a4) = master eb307c4 + PR head 3aa8afb
+untracked/ignored before: 0
+PASS  .env is git-ignored
+secret fingerprints: PK sha256=ff01878d0e4c4f1e JS sha256=07dcd1320c7c4115
+== docker compose up -d --build
+PASS  compose up --build --wait (120s)
+api running healthy 3000/tcp
+web running healthy 80/tcp, 2019/tcp, 443/udp, 0.0.0.0:28443->443/tcp, [::]:28443->443/tcp
+expected CSP sha256 f05180aa29c014e8
+PASS  /health via proxy 200 {"status":"ok","version":"0.1.0","timestamp":"2026-12-31T15:33:23.961Z"}
+PASS  / 200, exactly one CSP header, exact
+PASS  /login 200, exactly one CSP header, exact
+PASS  /vault 200, exactly one CSP header, exact
+PASS  /vault/does/not/exist 200, exactly one CSP header, exact
+PASS  /vault serves index.html (module script)
+PASS  asset /assets/index-CktGeOFd.js → 200 text/javascript; charset=utf-8
+POST /auth/prelogin → 200
+PASS  /auth/prelogin proxied 200
+PASS  /api/v1/resources unauthenticated → 401 (proxied to API)
+PASS  /openapi.json not proxied (text/html; charset=utf-8)
+PASS  TLS without SNI OK (issuer=CN = Caddy Local Authority - ECC Intermediate)
+PASS  plain HTTP not served (400)
+PASS  api no PortBindings
+PASS  docker port api: none
+web ports: 443/tcp -> 0.0.0.0:28443 443/tcp -> [::]:28443 
+api: user=10001:10001 ro=true capdrop=[ALL] sec=[no-new-privileges:true] restart=on-failure:5
+web: user=10001:10001 ro=true capdrop=[ALL] sec=[no-new-privileges:true] restart=unless-stopped:0
+uid=10001(pm) gid=10001(pm) groups=10001(pm)
+uid=10001(pm) gid=10001(pm) groups=10001(pm)
+absent gcc
+absent g++
+absent cc
+absent make
+absent python3
+absent python
+absent npm
+absent npx
+absent corepack
+absent yarn
+absent pnpm
+present apt-get
+v22.24.0
+PASS  no toolchain / package manager in api image
+PASS  api image Node 22
+no-node
+assets
+index.html
+v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=
+tables 13
+api-1  | [migrate] All migrations applied successfully.
+api-1  | [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3000 (production)
+volume before down: total 212
+-rw-r--r--    1 10001    10001       217088 Dec 31 15:33 pm.db
+757694b1e6019c48
+PASS  pm_data survives down
+PASS  up again after down
+PASS  /health after down/up
+PASS  password-manager-api:local: no secret in history/inspect
+PASS  password-manager-api:local: no .env/.db/.git file and no secret bytes in any layer
+PASS  password-manager-web:local: no secret in history/inspect
+PASS  password-manager-web:local: no .env/.db/.git file and no secret bytes in any layer
+PASS  no secret in compose logs (20 lines)
+== result: 0 failure(s)

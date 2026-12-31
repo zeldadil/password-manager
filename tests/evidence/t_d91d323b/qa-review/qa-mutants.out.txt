@@ -1,0 +1,30 @@
+[C0] control (no edit) → rc=0 PASS=33 FAIL=0
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[M1] generated CSP drifts from csp.ts → rc=1 PASS=29 FAIL=4
+FAIL  GET / CSP 'default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'no
+FAIL  GET /login CSP 'default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-ur
+FAIL  GET /vault CSP 'default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-ur
+FAIL  GET /health CSP 'default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-u
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+[M2] api port published → rc=1 PASS=32 FAIL=1
+FAIL  api publishes {"3000/tcp":[{"HostIp":"","HostPort":"13000"}]}
+ 1 file changed, 1 deletion(-)
+[M3] Server header not removed → rc=1 PASS=30 FAIL=3
+FAIL  GET / Server header present
+FAIL  GET /login Server header present
+FAIL  GET /vault Server header present
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[M4] JWT_SECRET fallback default (fail-fast defeated) → rc=1 PASS=30 FAIL=3
+FAIL  stack came up without JWT_SECRET
+FAIL  api refusal message not found
+FAIL  web healthy (running/healthy)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[M5] migrations not run at startup → rc=0 PASS=33 FAIL=0
+ 1 file changed, 1 insertion(+)
+[M6] HSTS sent in tls internal mode → rc=1 PASS=30 FAIL=3
+FAIL  GET / HSTS sent with tls internal
+FAIL  GET /login HSTS sent with tls internal
+FAIL  GET /vault HSTS sent with tls internal
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[M7] openapi.json proxied → rc=1 PASS=32 FAIL=1
+FAIL  /openapi.json served as application/json; charset=utf-8
