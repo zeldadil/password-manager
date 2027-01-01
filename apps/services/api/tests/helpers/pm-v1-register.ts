@@ -28,6 +28,7 @@
 
 import { randomBytes } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
+import { nextClientIp } from './client-ip';
 import { KDF_PARAMS } from '@password-manager/crypto';
 import {
   deriveClientKeys,
@@ -139,7 +140,13 @@ export async function registerAccount(
   server: FastifyInstance,
   account: PmV1TestAccount,
 ): Promise<{ id: string; email: string; username: string }> {
-  const res = await server.inject({ method: 'POST', url: '/auth/register', payload: account.registerBody });
+  const res = await server.inject({
+    method: 'POST',
+    url: '/auth/register',
+    payload: account.registerBody,
+    // t_527182b2: own client address per registration (per-IP register limit).
+    remoteAddress: nextClientIp(),
+  });
   if (res.statusCode !== 201) throw new Error(`register failed: ${res.statusCode}`);
   return res.json();
 }

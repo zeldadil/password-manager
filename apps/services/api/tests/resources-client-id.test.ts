@@ -16,6 +16,7 @@ import * as schema from '../src/schema';
 import { eq } from 'drizzle-orm';
 import { createTestServer, type TestServer } from './helpers/test-server';
 import { syntheticAccount } from './helpers/pm-v1-register';
+import { nextClientIp } from './helpers/client-ip';
 import { freshIvB64, newResourceId } from './helpers/resource-fixtures';
 
 /** Every log line the server writes (pino JSON, level trace), since createServer. */
@@ -32,7 +33,12 @@ interface ErrorEnvelope {
 async function account(label: string) {
   seq += 1;
   const acct = syntheticAccount({ email: `res2-${label}-${seq}@example.test`, username: `res2u${seq}${label.slice(0, 8)}` });
-  const reg = await t.server.inject({ method: 'POST', url: '/auth/register', payload: acct.registerBody });
+  const reg = await t.server.inject({
+    method: 'POST',
+    url: '/auth/register',
+    payload: acct.registerBody,
+    remoteAddress: nextClientIp(),
+  });
   expect(reg.statusCode).toBe(201);
   const unlock = await t.server.inject({ method: 'POST', url: '/auth/unlock', payload: acct.unlockBody() });
   expect(unlock.statusCode).toBe(200);
