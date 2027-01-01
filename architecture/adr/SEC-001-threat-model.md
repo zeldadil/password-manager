@@ -86,7 +86,10 @@ folder/tag organization.
 **Current controls:**
 
 - All endpoints hardened: parameterized queries, input validation, no raw SQL
-- Metadata encryption opt-in from V1 (ADR-001) — reduces exposure even if endpoints are read
+- Metadata encryption opt-in from V1 (ADR-001) — reduces exposure even if endpoints are read. **Amended 2027-01-01
+  (decision t_42f00b99): not available in V1.** The API accepts the `metadataEncrypted` flag, but no client format
+  and no UI exist, so names, usernames and URIs are plaintext metadata in V1. It will be designed with the custom
+  fields work, in its own ADR.
 - Permission enforcement middleware on every access (BE-003f)
 - Short-lived JWT (15m) + refresh token rotation limits session token usefulness
 - Error handler strips stack traces in production (BE-001f)
@@ -238,13 +241,25 @@ loss**, not confidentiality breach.
   material that allows password reset without vault loss (ADR-001: server-side keyring recovery explicitly rejected)
 - **Recovery kit (planned):** User-generated backup kit — a printable/downloadable recovery code or key file that can
   unlock the vault without the master password. Storage and format per Crypto Decision 7. Not in MVP scope — must be
-  designed before V1 ships.
+  designed before V1 ships. **Amended 2027-01-01 (decision t_3238d0f3): V1 ships without a recovery kit**, in line
+  with Crypto Decision 7 and ADR-008 C §4. See the amended residual risk below.
 - **Warning at registration:** UI warns the user that losing the master password means losing the vault (no recovery available)
 
 **Residual risk:** **High — this is the single biggest user-facing risk.** If no recovery mechanism is built before V1
 ships, any user who forgets their password loses everything. This must be tracked as a blocking deliverable before V1
 launch. Acceptable for MVP if the warning is prominent and the recovery kit is designed (even if implementation is
 post-MVP).
+
+**Amended residual risk (2027-01-01, decision t_3238d0f3, accepted by architect on the project owner's delegation):**
+V1 ships **without** a recovery kit and without a recovery design. A forgotten master password means a lost vault.
+This is accepted for V1, on three conditions:
+
+1. Registration shows a prominent warning that the user must acknowledge (card t_3d558494).
+2. The user guide says it plainly (card t_d09c94a9).
+3. The client-side encrypted vault export (Crypto Decision 8, Phase 4) is the planned mitigation, and a recovery kit
+   needs its own ADR before any implementation.
+
+This amendment replaces the "blocking deliverable before V1" wording above.
 
 ---
 
@@ -648,6 +663,18 @@ They apply to all implementors (backend, frontend, browser, QA).
   - Be tested with a full up → verify → down cycle in CI
 - No migration may destroy data without a documented recovery path.
 
+**Amended 2027-01-01 (decision t_b92bb423, security review t_72879f5b).** Down scripts are replaced by a restore-based
+rollback, which the code can actually guarantee:
+
+1. **Forward-only migrations.** No down script is required.
+2. **Rollback plan = restore.** Before it applies any pending migration, the API start takes an ADR-015 backup (card
+   t_41f1c1ec). A failed or unwanted migration is rolled back by restoring that backup (ADR-015 §5). A migration that
+   fails partway is already rolled back by its transaction.
+3. **Tested on a copy.** Every migration is tested in CI on a database populated by the previous schema, including
+   encrypted data, and the test checks that the data reads back correctly afterwards.
+4. **Unchanged:** old ciphertext is retained until the new ciphertext is written and verified, and no migration
+   destroys data without that backup in place.
+
 ### AR-6: Code Review for Crypto Changes
 
 - Any change to code in the crypto boundary (KDF, AEAD, key handling, nonce, tag, lock/unlock, recovery, backup, bridge)
@@ -695,7 +722,8 @@ single-user primary). All 9 crypto decisions use established peer-reviewed const
 (Argon2id, AES-256-GCM) — no home-grown crypto. The absolute rules (AR-1 through AR-6) are appropriate and
 non-negotiable for a product that stores user secrets. Residual risks are documented and accepted at the correct level
 (server-side compromise out of scope for zero-knowledge model; physical access to unlocked device accepted; forgotten
-master password is the single biggest user-facing risk and must be addressed by the recovery kit before V1 ships). The
+master password is the single biggest user-facing risk and must be addressed by the recovery kit before V1 ships —
+amended 2027-01-01, decision t_3238d0f3: V1 ships without it, as an accepted risk; see Vector 6). The
 dependency graph correctly blocks all 5 downstream tasks.
 
 **Status:** Signed (Architect) — Gate closed by Architect signature (policy change: 2026-09-18). QA profile (`qa`)

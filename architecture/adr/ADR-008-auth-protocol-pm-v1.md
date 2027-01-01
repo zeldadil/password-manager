@@ -79,6 +79,22 @@ false positive on the word "secret" followed by a separator.
     longer than 254 characters is rejected with 400 on `/email`. `vaultKeyEncrypted` is exactly 32 bytes after
     decoding, the size of the random vault key (A §2.1). Existing development accounts that break these rules are
     test data and are not migrated.
+13. **Refresh token reuse detection (clarifies ADR-004 `POST /auth/refresh`, decision t_b2f8021e, security review
+    t_72879f5b, checklist AUTH-10).** Each unlock starts one session, the token family. Each successful refresh
+    replaces the family's refresh token.
+    - The server keeps a record of every token it has **replaced** (its hash only, never the token), bound to the
+      session, until the session ends.
+    - A request that presents a replaced token is a **replay**: either the token was stolen, or the legitimate client
+      and an attacker are both using it. The server then:
+      - revokes the whole session atomically, so the current refresh token and every access token of that session
+        stop working (through the same mechanism as a logout of that session);
+      - logs one security event `refresh_token_reuse` with the session id and client IP, without any token, hash or
+        secret (SEC-001 Vector 4);
+      - answers the **same 401 body** as any invalid refresh token, so the response tells nothing about the replay.
+    - Other sessions of the same user are not touched: a replay proves the theft of one family, not of the password.
+    - A token the server never issued, or one from an already revoked session, gets the plain 401, with no event.
+    - Implementation: t_b2f8021e. Tests: replay revokes the session and its access token; the event is logged without
+      secrets; other sessions keep working; a mutant that skips the revocation turns a test red.
 
 ## Part A — Unified protocol: registration, two-step unlock, storage, leak statement, rate limiting
 
