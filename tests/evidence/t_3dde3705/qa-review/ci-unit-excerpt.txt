@@ -1,0 +1,6 @@
+CI run 53143697517, job unit 164567167667, full log sha256 ff22e22fbf9635572d82a364ae551d4cf530655bac36f9554b24698ca2c2f546
+2027-01-01T13:16:35.9083496Z packages/crypto test:unit:       Tests  150 passed (150)
+2027-01-01T13:16:48.3300440Z apps/services/api test:unit:  ✓ tests/production-logging.test.ts (12 tests) 2462ms
+2027-01-01T13:16:58.1429770Z apps/services/api test:unit:  ✓ tests/auth/prelogin-trust-proxy.test.ts (30 tests) 4290ms
+2027-01-01T13:17:41.8058845Z apps/services/api test:unit:       Tests  1297 passed (1297)
+2027-01-01T13:17:52.3738621Z apps/web test:unit:       Tests  986 passed (986)

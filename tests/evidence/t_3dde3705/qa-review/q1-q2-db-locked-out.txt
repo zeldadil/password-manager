@@ -1,0 +1,15 @@
+Q1 status=401 elapsedMs=5036
+Q2 status=500
+stdout+stderr bytes=451 jsonLines=2 5xxLines=1
+contains resource name (body value): false
+contains secretIv bytes: false
+contains secretTag bytes: false
+contains secretCiphertext bytes: false
+contains register1 email: false
+contains register2 email: false
+contains register2 username: false
+contains access token: false
+contains "params:" (drizzle): false
+contains "Failed query": false
+5xx line: level=50 statusCode=500 route=/auth/register msgLength=18 U+FFFD=0
+  msg(first 700, non-ASCII?): database is locked

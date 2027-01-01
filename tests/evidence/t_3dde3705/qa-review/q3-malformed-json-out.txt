@@ -1,0 +1,12 @@
+Q3 unlock, trailing garbage: status=400
+Q3 unlock, truncated: status=400
+Q3 unlock, missing comma: status=400
+Q3 resources, bad token: status=400
+jsonLines=4
+capture contains authProof marker: false
+capture contains email marker: false
+capture contains name marker: false
+line: level=40 statusCode=400 route=/auth/unlock msg=Body is not valid JSON but content-type is set to 'application/json'
+line: level=40 statusCode=400 route=/auth/unlock msg=Body is not valid JSON but content-type is set to 'application/json'
+line: level=40 statusCode=400 route=/auth/unlock msg=Body is not valid JSON but content-type is set to 'application/json'
+line: level=40 statusCode=400 route=/api/v1/resources msg=Body is not valid JSON but content-type is set to 'application/json'

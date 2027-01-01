@@ -1,0 +1,21 @@
+# QA mutants t_3dde3705  2027-01-01T13:31:24Z  HEAD a51a1630d46f141875f49325e9d2270ac37e7619
+CONTROL: PASS
+QM1-iv-event-carries-secretIv: KILLED timedOut=0 failing=[IV reuse  warn JSON event on process.stdout; the capture holds no token, proof, IV, tag or ciphertext|second POST with the same secretIv  409, one warn JSON event on stdout, nothing secret in the capture|]
+QM2-iv-event-carries-auth-header: KILLED timedOut=0 failing=[IV reuse  warn JSON event on process.stdout; the capture holds no token, proof, IV, tag or ciphertext|second POST with the same secretIv  409, one warn JSON event on stdout, nothing secret in the capture|]
+QM3-iv-event-carries-ciphertext-hex: KILLED timedOut=0 failing=[IV reuse  warn JSON event on process.stdout; the capture holds no token, proof, IV, tag or ciphertext|second POST with the same secretIv  409, one warn JSON event on stdout, nothing secret in the capture|]
+QM4-drop-redact-req.headers.authorization: KILLED timedOut=0 failing=[NODE_ENV=prod, no option  pino JSON on process.stdout, level warn, redacted|NODE_ENV=production, no option  pino JSON on process.stdout, level warn, redacted|NODE_ENV=staging, no option  pino JSON on process.stdout, level warn, redacted|]
+QM5-drop-redact-req.headers.cookie: KILLED timedOut=0 failing=[NODE_ENV=prod, no option  pino JSON on process.stdout, level warn, redacted|NODE_ENV=production, no option  pino JSON on process.stdout, level warn, redacted|NODE_ENV=staging, no option  pino JSON on process.stdout, level warn, redacted|]
+QM6-drop-redact-req.body: KILLED timedOut=0 failing=[NODE_ENV=prod, no option  pino JSON on process.stdout, level warn, redacted|NODE_ENV=production, no option  pino JSON on process.stdout, level warn, redacted|NODE_ENV=staging, no option  pino JSON on process.stdout, level warn, redacted|]
+QM7-drop-redact-headers.authorization: KILLED timedOut=0 failing=[redaction paths hold: a future log of headers or a body is censored, not written|]
+QM8-drop-redact-headers.cookie: KILLED timedOut=0 failing=[redaction paths hold: a future log of headers or a body is censored, not written|]
+QM9-drop-redact-body: KILLED timedOut=0 failing=[NODE_ENV=prod, no option  pino JSON on process.stdout, level warn, redacted|NODE_ENV=production, no option  pino JSON on process.stdout, level warn, redacted|NODE_ENV=staging, no option  pino JSON on process.stdout, level warn, redacted|redaction paths hold: a future log of headers or a body is censored, not written|]
+QM10-drop-redact-request.paths: SURVIVED
+QM11-drop-redact-set-cookie: SURVIVED
+QM12-5xx-boundary-gt500: KILLED timedOut=0 failing=[5xx  one error-level JSON line with status, method and route pattern; no message secret, no stack, no body, no header|]
+QM13-4xx-at-error: KILLED timedOut=0 failing=[second POST with the same secretIv  409, one warn JSON event on stdout, nothing secret in the capture|]
+QM14-old-statusCode-source: KILLED timedOut=0 failing=[5xx  one error-level JSON line with status, method and route pattern; no message secret, no stack, no body, no header|]
+QM15-add-raw-url-field: KILLED timedOut=0 failing=[5xx  one error-level JSON line with status, method and route pattern; no message secret, no stack, no body, no header|]
+QM16-no-explicit-stream: KILLED timedOut=0 failing=[NODE_ENV=prod, no option  pino JSON on process.stdout, level warn, redacted|NODE_ENV=production, no option  pino JSON on process.stdout, level warn, redacted|NODE_ENV=staging, no option  pino JSON on process.stdout, level warn, redacted|second POST with the same secretIv  409, one warn JSON event on stdout, nothing secret in the capture|]
+QM17-test-env-logs: KILLED timedOut=0 failing=[NODE_ENV=test  off (suites that assert on lines pass their own stream)|]
+QM18-drop-method-field: KILLED timedOut=0 failing=[5xx  one error-level JSON line with status, method and route pattern; no message secret, no stack, no body, no header|second POST with the same secretIv  409, one warn JSON event on stdout, nothing secret in the capture|]
+src restored: identical
