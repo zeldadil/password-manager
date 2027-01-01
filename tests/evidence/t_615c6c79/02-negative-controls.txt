@@ -1,0 +1,15 @@
+OK   P0 unmodified checklist — exit 0, found: PASS — 
+OK   P1 run from / (root found via git) — exit 0
+OK   N1 revision 1 (master 19cf036) — exit 1, found: status problems
+OK   N2 covered row cites a missing file — exit 1, found: CRY-08: "apps/services/api/tests/auth/unlock-missing.test.ts" does not exist
+OK   N3 covered row cites a glob — exit 1, found: CRY-01: glob
+OK   N4 partial without a card — exit 1, found: AUTH-02: "partial" without a tracking card
+OK   N5 N/A without a reference — exit 1, found: LEAK-05: "N/A" without the ADR
+OK   N6 duplicate row — exit 1, found: CRY-01: 2 table rows
+OK   N7 unknown status — exit 1, found: WEB-05: status "done"
+OK   N8 non-N/A row without a path — exit 1, found: cases missing a test path — AUTH-04
+OK   N9 base64 blob still caught (path mask positive control) — exit 1, found: long base64 blob
+OK   N10 seven cells — exit 1, found: LEAK-05: 7 cells
+
+controls: 12 ok, 0 bad
+exit=0
