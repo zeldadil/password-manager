@@ -104,3 +104,31 @@ live run did not reach.
 Grepped `SECURITY.md`, `tests/e2e/**/README.md` and `docs/**` for "FE-OPB-1",
 "legacy body" and "no register page": no other stale statement. `README.md` line
 252 ("a legacy body 400") describes the API's answer to `curl` and is still true.
+
+## Round 2 (after the QA review, `master` merged at `77dab85`)
+
+`origin/master` (`77dab85`, t_3d558494: required "cannot be recovered"
+acknowledgement on `/register`) was merged into the branch (merge, no rebase).
+
+| Change | Source checked | Result |
+|---|---|---|
+| setup.md §7.3: "Every failed unlock shows one generic message" replaced. Only a wrong password and an unknown account share *"Invalid email or master password."*; lockout (countdown), 429, network (Retry), crypto unavailable and other errors have their own messages | `apps/web/src/auth/MasterPasswordForm.tsx` `AUTH_MESSAGES` and `handleSubmit`; `CRYPTO_UNAVAILABLE_MESSAGE` in `pmV1.ts` | matches the code; the other messages were read, not triggered |
+| Register steps (setup.md §7.3 and §8 step 5, README "Use the app in the browser") name Email, Username, Master password, Confirm master password and the acknowledgement checkbox; *Create account* disabled until all are set; redirect to `/login` with *"Account created. Sign in to unlock your vault."* | `apps/web/src/pages/RegisterPage.tsx` (labels, `isSubmitDisabled`, `navigate('/login')`), `MasterPasswordForm.tsx` line 264, `tests/e2e/web/support/fixtures.ts` `ui.register` | matches the code and the E2E fixture |
+| Status row "Playwright E2E … does not drive the app yet", §8 step 7 (`3 passed`, "does not start or drive the app") and the Planned item "App-level Playwright E2E flows (QA-002)" | `playwright.config.ts` (six projects, `webServer` API + `vite preview`), `tests/e2e/web/` | rewritten / removed |
+| Verification rows §7.3, §8 step 5, §8 step 7 | runs below | updated |
+
+Runs (2027-01-01, merged tree on `77dab85`, Node 22.23.4 from `/usr/bin`):
+
+```text
+$ npx playwright test tests/e2e/web/vault.spec.ts --project=web-chromium
+  ✓  1 [web-chromium] › tests/e2e/web/vault.spec.ts:17:5 › register → unlock → search → reveal → lock → unlock → reveal (6.1s)
+  1 passed (11.8s)
+
+$ npx playwright test --project=chromium
+  ...
+  ✓  10 [chromium] › tests/e2e/smoke.spec.ts:19:5 › matrix engine launches and renders a DOM (242ms)
+  10 passed (10.2s)
+```
+
+Not run: the full `pnpm test:e2e` (six projects), `pnpm test:e2e:install` (needs
+`sudo`), and the non-401 unlock failure messages in a browser.

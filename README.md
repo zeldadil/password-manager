@@ -279,12 +279,16 @@ The OpenAPI document is served at `http://127.0.0.1:3000/openapi.json`.
 `API_PROXY_TARGET` if set, else `http://HOST:PORT` (the API's own variables), else
 `http://127.0.0.1:3000`.
 
-**Use the app in the browser.** Open `http://localhost:5173/register`, create an
-account with a synthetic email (for example `alice@example.test`), then sign in at
-`http://localhost:5173/login`. Key derivation runs in the browser and takes a few
-seconds; meanwhile the page shows *"Deriving your encryption key… This can take a
-few seconds."* The master password is never sent to the API. You cannot use the
-test-only account above in the browser, because it has no master password.
+**Use the app in the browser.** Open `http://localhost:5173/register` and fill in
+**Email** (synthetic, for example `alice@example.test`), **Username**, **Master
+password** and **Confirm master password**, then tick *"I understand that my
+master password cannot be recovered"*. *Create account* stays disabled until all
+of them are set. The page then goes to `/login` with *"Account created. Sign in to
+unlock your vault."* Sign in there with the same email and master password. Key
+derivation runs in the browser and takes a few seconds; meanwhile the page shows
+*"Deriving your encryption key… This can take a few seconds."* The master
+password is never sent to the API. You cannot use the test-only account above in
+the browser, because it has no master password.
 Details: [`docs/development/setup.md`](docs/development/setup.md) §7.3 and §8,
 step 5.
 
