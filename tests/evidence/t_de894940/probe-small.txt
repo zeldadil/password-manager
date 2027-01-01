@@ -1,0 +1,5 @@
+bash=5.2.21(1)-release header_bytes=1045 refusal_bytes=250 runs=3000
+old printf|grep -q : L18 false_fail=1 L44 false_fail=0 L45 false_fail=0 L56 false_pass=0
+new grep -q <<<    : L18 false_fail=0 L44 false_fail=0 L45 false_fail=0 L56 false_pass=0
+sanity: new patterns report absent on blocks without HSTS / CSP / 'startup refused'
+rc=0
