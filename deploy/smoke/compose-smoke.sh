@@ -6,7 +6,10 @@
 # sent, §2) and checks, through `web`:
 #   1. GET /health returns 200 {"status":"ok"}, and the startup migrations
 #      ran: POST /auth/prelogin returns 200 (it reads the `users` table) and
-#      the database records every migration of the journal;
+#      the database records every migration of the journal; /data is 0700 and
+#      every file in it (pm.db, -journal/-wal/-shm) 0600, owner 10001, on a
+#      fresh volume and again after a restart on a volume loosened to the
+#      modes an older image left (0755 / 0644) — SEC-001 Vector 1;
 #   2. GET /login and the deep link GET /vault return 200 with the exact CSP
 #      of apps/web/csp.ts, plus nosniff / no-referrer, no Server, no HSTS;
 #   3. the API port is not published (no host binding, :3000 refused) and
@@ -118,6 +121,60 @@ if [ "$(printf '%s\n' "$applied_migrations" | tail -n 1)" = "$expected_migration
 else
 	fail "api database migrations, expected ${expected_migrations}: $(grep -m 1 -E 'Error|^[0-9]+$' <<<"$applied_migrations" || tail -n 1 <<<"$applied_migrations")"
 fi
+
+# 1c. SEC-001 Vector 1 (t_8ec891a1): the database is readable by the API user
+# only. /data is 0700 and owned by 10001; pm.db and every other file in /data
+# (-journal/-wal/-shm, copies) are 0600 and owned by 10001.
+check_data_modes() { # $1 = label
+	local label=$1 listing line mode owner name seen_db=0
+	# One `stat` line per entry: "<octal mode> <uid>:<gid> <path>".
+	# shellcheck disable=SC2016
+	listing=$(compose exec -T api sh -c 'stat -c "%a %u:%g %n" /data /data/* /data/.[!.]* 2>/dev/null; true' 2>&1 || true)
+	while IFS= read -r line; do
+		[ -n "$line" ] || continue
+		read -r mode owner name <<<"$line"
+		case "$name" in
+			/data)
+				if [ "$mode" = 700 ] && [ "$owner" = 10001:10001 ]; then
+					pass "${label}: /data mode ${mode} owner ${owner}"
+				else
+					fail "${label}: /data mode ${mode} owner ${owner} (expected 700 10001:10001)"
+				fi
+				;;
+			/data/*)
+				[ "$name" = /data/pm.db ] && seen_db=1
+				if [ "$mode" = 600 ] && [ "$owner" = 10001:10001 ]; then
+					pass "${label}: ${name} mode ${mode} owner ${owner}"
+				else
+					fail "${label}: ${name} mode ${mode} owner ${owner} (expected 600 10001:10001)"
+				fi
+				;;
+			*)
+				fail "${label}: unexpected stat output: ${line}"
+				;;
+		esac
+	done <<<"$listing"
+	[ "$seen_db" = 1 ] || fail "${label}: /data/pm.db not found ($(head -c 200 <<<"$listing"))"
+}
+check_data_modes "fresh volume"
+
+# 1d. A volume written by an older image (pm.db 0644 in a 0755 /data) is
+# tightened on the next start: loosen the modes from inside the container,
+# restart `api`, check again.
+compose exec -T api sh -c 'chmod 0755 /data && chmod 0644 /data/pm.db' >/dev/null 2>&1 || true
+loose=$(compose exec -T api sh -c 'stat -c %a /data /data/pm.db | tr "\n" " "' 2>&1 || true)
+if [ "$loose" = "755 644 " ]; then
+	pass "loosened the volume like an older image left it (/data 755, pm.db 644)"
+else
+	fail "could not loosen the volume modes for the upgrade check (${loose})"
+fi
+if compose restart api >/dev/null 2>&1 && compose up -d --wait --wait-timeout 120 >/dev/null 2>&1; then
+	pass "api restarted and healthy after the loosening"
+else
+	fail "api did not come back healthy after restart"
+	compose logs --no-color api | tail -n 5
+fi
+check_data_modes "after restart on a loosened volume"
 
 # 2. documents and deep link: status + exact CSP + other headers
 for path in / /login /vault; do
