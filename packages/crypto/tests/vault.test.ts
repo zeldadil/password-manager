@@ -9,6 +9,7 @@
  * AR-4 compliance: all data is synthetic — generated at test time.
  */
 
+import { randomBytes } from 'node:crypto';
 import { describe, it, expect, beforeAll } from 'vitest';
 import {
   encryptVaultData,
@@ -182,7 +183,7 @@ describe('Negative tests (AR-3)', () => {
 
 describe('End-to-end: register → encrypt vault → decrypt', () => {
   it('full flow with synthetic password', async () => {
-    const password = 'e2e-test-password-99';
+    const password = `test-password-${randomBytes(12).toString('hex')}`;
     const vaultId = 'vault-e2e-001';
 
     const regRecord = await registerMasterPassword(Buffer.from(password));

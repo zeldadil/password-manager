@@ -11,7 +11,7 @@ with a database, and with the tests passing.
   | Section | Latest verification | What was run |
   |---|---|---|
   | §1 Prerequisites, §2 Clone and install | `c587a89`, 2026-12-29 | System-wide Node 22.23.4 in `/usr/bin`, non-root user, `PATH=/usr/bin:/bin`, empty `HOME`, cold pnpm store: `corepack enable` and `npm install -g pnpm@9.12.0` fail with `EACCES`; each of the three rootless pnpm routes gives pnpm 9.12.0 and a working `pnpm install` (better-sqlite3 compiled by node-gyp); the same install with no C++ compiler fails. The first-call prompts of routes 1 and 3, and their non-interactive forms, were captured on a real terminal (pseudo-terminal) on 2026-12-29. The nvm route (`nvm use`): `b8e2c3d`, 2026-12-29. |
-  | §3 Environment variables | `dd7ec14`, 2026-10-10 | Table and `.env.local` loading. Later checks: the `JWT_SECRET` startup refusal at `fd9ccb9`, 2026-12-31 (API image built from that commit, `docker run` with `NODE_ENV=production`), and the `PRELOGIN_FAKE_KEY` row and pitfalls at `8433f69`, 2026-12-29. The `TRUST_PROXY` row and pitfalls at `af4e63c`, 2026-12-30, and the `/0` refusal at `cc354be`, 2026-12-30: every refused value in the pitfalls (exit 1 in `development`, `production`, and `true` in `test`), the production warning when unset or empty, and the per-IP prelogin limit behind a listed proxy (IPv4, IPv4-mapped, and IPv6 /64). |
+  | §3 Environment variables | `dd7ec14`, 2026-10-10 | Table and `.env.local` loading. Later checks: the `JWT_SECRET` startup refusal at `fd9ccb9`, 2026-12-31 (API image built from that commit, `docker run` with `NODE_ENV=production`), and the `PRELOGIN_FAKE_KEY` row and pitfalls at `8433f69`, 2026-12-29. The `TRUST_PROXY` row and pitfalls at `af4e63c`, 2026-12-30, and the `/0` refusal at `cc354be`, 2026-12-30: every refused value in the pitfalls (exit 1 in `development`, `production`, and `true` in `test`), the production warning when unset or empty, and the per-IP prelogin limit behind a listed proxy (IPv4, IPv4-mapped, and IPv6 /64). The production logger (`t_3dde3705`) at `aa80fa1`, 2027-01-01: the `TRUST_PROXY` warning is a JSON line of level 40 on stdout; the `PRELOGIN_FAKE_KEY` warning is written under `development` and `staging`. The `REGISTRATION_ENABLED` row and pitfall, and the new text of the `TRUST_PROXY` warning, at `aeca150`, 2027-01-01 (see §9.10). |
   | §4 Database, §5 Migrations, §6 Seed data | `c587a89`, 2026-12-29 | `migrate` twice, the table list, `rm dev.db` then `migrate`, `migrate:generate` on an unchanged tree, no `db:seed` script. |
   | §7.1 Everything at once | `b8e2c3d`, 2026-12-29 | `pnpm dev`, API `/health` 200, Web UI `/` 200. |
   | §7.2 One app at a time | `dd7ec14`, 2026-10-10 | `pnpm --filter` dev commands for each app. |
@@ -22,6 +22,8 @@ with a database, and with the tests passing.
   | §8 steps 6 and 7 (tests, E2E) | `dd7ec14`, 2026-10-10 | The test counts quoted in step 6 come from that run. |
   | §8 step 8 (documentation checks) | `e5be7ad`, 2026-12-30 | The four `docs-lint` checks, on this version of the guide. |
   | §9 Docker (LAN) | `fd9ccb9`, 2026-12-31 | `.env` from `.env.example` with `openssl rand` secrets, `docker compose up -d --build`, both services healthy, `/health` over HTTPS on the LAN address, root certificate copied and trusted by `curl --cacert`, `down` then `up -d` on the same data and authority, `git pull` + `up -d --build` (no newer commit), every `startup refused` message. Run next to an existing stack, with another project name, port and subnet (§9). Browser steps not run. |
+  | §9.9 Logs | `aa80fa1`, 2027-01-01 | API image built from that commit, run with `docker run` and `NODE_ENV=production`: three error lines of level 40, `route` a pattern, nothing from the `Authorization` header, the query string or the body; `LogConfig` `json-file` with no options, then with `max-size` and `max-file`; `docker compose config` with the override. `tsx src/index.ts` under `staging` and `development`. Not run: an IV collision through Docker, `daemon.json`, a real rotation. |
+  | §9.10 Close registration and the register limit | `aeca150`, 2027-01-01 | Throwaway compose stack through Caddy with `curl`: 201, 409, `false` then `up -d` 403 with unlock still 200, `flase` refused, 429 with `Retry-After`. `tsx src/index.ts` for every accepted and refused spelling and the separate prelogin budget. Not run: the web app's pages, IPv6 clients. |
 
 - **Example values:** all emails, passwords and secrets in this guide are
   **synthetic**. Never put real credentials into examples, `.env` files or issues.
@@ -44,6 +46,7 @@ with a database, and with the tests passing.
 > | OpenAPI document (`/openapi.json`) | Implemented |
 > | Swagger UI (interactive API docs page) | **Planned**. Not served. |
 > | Auth on protocol pm-v1 (`/auth/register`, `/auth/prelogin`, `/auth/unlock`; no master password on the wire) | Implemented in the API ([§8](#8-verification-checklist), step 3) |
+> | Registration switch `REGISTRATION_ENABLED` and the per-IP limit on `/auth/register` (card `t_527182b2`) | Implemented ([§9.10](#910-close-registration-and-the-register-limit)) |
 > | Web UI talking to the API under `pnpm dev` (Vite dev proxy) | Implemented ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)) |
 > | Browser login (Web UI register / unlock on pm-v1) | **Planned**, task FE-OPB-1 (`t_2d3834a5`). Today the login page sends the legacy body and gets HTTP 400 ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)) |
 > | Playwright E2E | Implemented as a browser-matrix smoke test. It does not drive the app yet. |
@@ -207,7 +210,8 @@ default. Skip this section unless you want to override a default.
 | `AUTO_LOCK_TIMEOUT_MS` | `900000` (15 min) | no | Vault auto-lock idle timeout, in milliseconds | `900000` |
 | `JWT_SECRET` | built-in development fallback | **yes when `NODE_ENV=production`** | Signing secret for access tokens | generate one: `openssl rand -hex 32` |
 | `PRELOGIN_FAKE_KEY` | random key per process (outside production only) | **yes when `NODE_ENV=production`** | Server secret for the fake parameters that `POST /auth/prelogin` returns for unknown accounts (ADR-008 A §3.1.1). Standard padded base64 of exactly 32 bytes. See the pitfalls below. | generate one: `openssl rand -base64 32` |
-| `TRUST_PROXY` | unset: no proxy is trusted and `X-Forwarded-For` is ignored | no (leave it unset in development and when the API is exposed directly) | Reverse proxies in front of the API (ADR-008 C §11): a comma-separated list of their IP addresses or CIDR ranges. When set, `request.ip` is the rightmost `X-Forwarded-For` entry that is not a listed proxy. The per-IP prelogin limit (20 requests per minute, A §6.3) keys on it: an IPv4-mapped address counts as IPv4, a native IPv6 address counts by its /64. Not a secret. See the pitfalls below. | `127.0.0.1,10.0.0.0/8,fd00::/8` |
+| `TRUST_PROXY` | unset: no proxy is trusted and `X-Forwarded-For` is ignored | no (leave it unset in development and when the API is exposed directly) | Reverse proxies in front of the API (ADR-008 C §11): a comma-separated list of their IP addresses or CIDR ranges. When set, `request.ip` is the rightmost `X-Forwarded-For` entry that is not a listed proxy. The per-IP limits on prelogin (20 requests per minute, A §6.3) and on register (20 requests per minute, card `t_527182b2`, §9.10) key on it: an IPv4-mapped address counts as IPv4, a native IPv6 address counts by its /64. Not a secret. See the pitfalls below. | `127.0.0.1,10.0.0.0/8,fd00::/8` |
+| `REGISTRATION_ENABLED` | unset: registration is open | no | Account registration, `POST /auth/register` (card `t_527182b2`). Unset, empty or `true`: open. `false`: every registration gets a generic HTTP 403. Any other value refuses startup. Read once at startup. Not a secret. See the pitfalls below and §9.10. | `false` |
 | `E2E_BASE_URL` | unset | no | Base URL for Playwright (only for future app-level E2E flows) | `http://localhost:5173` |
 | `API_PROXY_TARGET` | unset | no | Read by the **Web UI dev server** (Vite), not by the API. URL the dev proxy forwards `/auth/*` and `/api/v1/*` to. When unset, the proxy uses `http://HOST:PORT`, else `http://127.0.0.1:3000` (§7.3). | `http://127.0.0.1:4000` |
 
@@ -261,10 +265,12 @@ answered `/health` on port 3101.
   exit code 1. Watch for a trailing newline when you load the value from a file.
 - `PRELOGIN_FAKE_KEY` outside production: if it is unset, the API generates a
   random key for that process and logs a warning (the variable name only, never a
-  value; the request logger, and so the warning, is only on when
-  `NODE_ENV=development`). The fake prelogin parameters for unknown accounts are then stable while
-  the process runs, but **change on every restart**. That is fine for development
-  and tests, not for a deployment.
+  value). The API logger is off only under `NODE_ENV=test`, so the warning is
+  written under `development` (or `NODE_ENV` unset) and under any other value
+  except `production`, such as `staging`: one JSON line of level 40 on stdout
+  (§9.9). Under `test` it is written nowhere. The fake prelogin parameters for
+  unknown accounts are then stable while the process runs, but **change on every
+  restart**. That is fine for development and tests, not for a deployment.
 - `PRELOGIN_FAKE_KEY` handling: treat it like `JWT_SECRET`. Keep it in the
   environment or a secret store, never in the repository and never in logs.
   ADR-008 C §2: there is **no scheduled rotation**. Rotate it only on suspected
@@ -286,15 +292,35 @@ answered `/health` on port 3101.
 
   An empty value (`TRUST_PROXY=`, as in `.env.example`) is the same as unset.
 - `TRUST_PROXY` in production: if it is unset or empty when `NODE_ENV=production`,
-  the API **still starts**, and prints one warning at startup (verified):
+  the API **still starts**, and writes one warning at startup. Since `t_3dde3705` it
+  is a JSON line of level 40 on stdout, written by the production logger (§9.9),
+  before the `listening at` banner (verified; `time`, `pid` and `hostname` vary):
 
   ```text
-  [api] warning: TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP prelogin rate-limit bucket
+  {"level":40,"time":1798812412400,"pid":4242,"hostname":"pm-host","msg":"TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP rate-limit bucket (prelogin, register)"}
   ```
 
+  Only when the logger is off (an explicit `logger: false` option in a test) does
+  the API print the plain-text form, `[api] warning: TRUST_PROXY is not set in
+  production: …`, on stderr.
+
   Behind a proxy, that means all clients share the proxy's 20-per-minute prelogin
-  budget. List exactly the proxy addresses as the API sees them. The leftmost
-  `X-Forwarded-For` entries are written by the client and are never used.
+  budget, and its 20-per-minute register budget (§9.10). List exactly the proxy
+  addresses as the API sees them. The leftmost `X-Forwarded-For` entries are
+  written by the client and are never used.
+- `REGISTRATION_ENABLED` values: the API trims the value and ignores case. Unset,
+  empty (`REGISTRATION_ENABLED=`, as in `.env.example`) or `true` opens
+  registration; `false` closes it. Any other value, such as a typo (`flase`) or
+  `yes`, `no`, `1`, `0`, `off`, is refused **in every environment**, with exit
+  code 1, so that a typo never leaves registration open by mistake. The message
+  names the variable, never the value (verified):
+
+  ```text
+  [api] startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+  ```
+
+  The API reads the value **once, at startup**. A change takes effect only after a
+  restart of the API (Docker: §9.10).
 
 ---
 
@@ -836,6 +862,7 @@ with an empty secret, the API refuses to start.
 | `PRELOGIN_FAKE_KEY` | **yes** | `openssl rand -base64 32`: standard padded base64 of exactly 32 bytes (44 characters). A hex key is refused (§3). |
 | `JWT_SECRET` | **yes** | `openssl rand -hex 32`. No format rule. |
 | `PM_TLS_CERT`, `PM_TLS_KEY` | no | Empty: Caddy's internal certificate authority (§9.5). Set both or neither. |
+| `REGISTRATION_ENABLED` | no (empty: registration open) | Leave it empty for the first start, so that you can create your accounts. Then set it to `false` (§9.10). Only `true`, `false` or empty: any other value stops the API at startup. |
 
 The other API variables (`NODE_ENV`, `HOST`, `PORT`, `DATABASE_URL`, `TRUST_PROXY`)
 are set by `compose.yaml` itself. `AUTO_LOCK_TIMEOUT_MS` keeps its default unless you
@@ -1098,6 +1125,9 @@ port 28543, the override above). Without the override,
 | `required variable PM_SITE_ADDRESS is missing a value` | No `.env` next to `compose.yaml`, or the variable is empty (§9.2). |
 | `docker compose up` fails with `dependency failed to start: container <project>-api-1 is unhealthy`; `web` is created but not started. `docker compose logs api` shows `[api] startup refused: JWT_SECRET must be set in production` or `[api] startup refused: PRELOGIN_FAKE_KEY must be set in production` | A secret is empty in `.env` (§9.2). `api` retries at most 5 times (`restart: on-failure:5`), then stops. Fill the secret, then `docker compose up -d`. |
 | `[api] startup refused: PRELOGIN_FAKE_KEY must be the standard base64 encoding of exactly 32 bytes` | The key is hex, base64url, unpadded or the wrong length. Generate it with `openssl rand -base64 32` (§3). |
+| `[api] startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')` | `REGISTRATION_ENABLED` in `.env` holds another value, often a typo. Set `true`, `false` or nothing, then `docker compose up -d` (§9.10). |
+| `POST /auth/register` returns HTTP 403 | `REGISTRATION_ENABLED=false`: registration is closed on purpose. To add an account, open it again for a moment (§9.10). |
+| `POST /auth/register` returns HTTP 429 with a `Retry-After` header | More than 20 registration requests in one minute from the same client address. Wait the number of seconds in `Retry-After` (§9.10). |
 | `[web] startup refused: PM_SITE_ADDRESS must start with https:// (plain HTTP is never served)` | Fix the scheme in `PM_SITE_ADDRESS`. |
 | `[web] startup refused: set both PM_TLS_CERT and PM_TLS_KEY, or neither (Caddy's internal CA)` | Only one of the two is set (§9.5). |
 | `invalid pool request: Pool overlaps with other one on this address space` | Another network, often a second stack, uses `172.31.250.0/29` (§9.7). |
@@ -1115,6 +1145,236 @@ from the compose smoke evidence of `t_d91d323b`
 ([`compose-smoke.local.txt`](../../tests/evidence/t_d91d323b/compose-smoke.local.txt),
 phase 2), not re-run for this guide. The `port is already allocated` row is
 Docker's standard message and was not reproduced.
+
+### 9.9 Logs
+
+**Implemented** (card `t_3dde3705`, PR #276, `apps/services/api/src/logger.ts`). The
+API writes its log to **stdout**. Docker collects it; the API writes no log file.
+To read it:
+
+```bash
+docker compose logs api                  # add -f to follow, --since 1h to limit
+```
+
+Which logger the API uses depends on `NODE_ENV`:
+
+| `NODE_ENV` | API logger |
+|---|---|
+| `development`, or unset | Fastify default: pino JSON on stdout, level `info`. It includes one line per request and per response, with the URL and the client address. |
+| `test` | Off. |
+| any other value: `production` (the Docker stack), `staging`… | pino JSON on stdout, level **`warn`**, with redaction (below). |
+
+In the Docker stack (`NODE_ENV=production`), the `api` log holds two kinds of lines:
+
+- **Plain text**, not JSON: `[migrate] All migrations applied successfully.`, the
+  `[api] … listening at …` banner, `[api] startup refused: …` (§9.8), and
+  `[api] SIGTERM received — closing server` at shutdown.
+- **One JSON object per line**, at level 40 (`warn`) or 50 (`error`). Every line has
+  `level`, `time` (milliseconds since 1970), `pid`, `hostname` (the container ID)
+  and `msg`. The lines written today:
+
+| Line | Level | Fields |
+|---|---|---|
+| Security event, `"securityEvent":"resource_secret_iv_reuse"`: a resource secret was sent with an IV already used in that vault. The API refuses the write with 409 (ADR-010 §10, SEC-001 Decision 4). | 40 | `reqId`, `operation` (`create` or `update`), `userId`, `vaultId`, `resourceId`. Never the IV, the ciphertext or the tag. |
+| One line per error response | 40 for a 4xx, 50 for a 5xx | `statusCode`, `method`, `route`, and `msg`, the error message after redaction of secret-shaped values. `route` is the route **pattern**, for example `/api/v1/resources/:id`: never the URL, so no id and no query string. It is absent when no route matched (a 404 on an unknown path). No stack trace. |
+| `TRUST_PROXY is not set in production` warning, at startup (§3) | 40 | `msg` only. Not written by the Docker stack: `compose.yaml` sets `TRUST_PROXY`. |
+
+What the production logger does **not** write: the per-request `info` lines
+(`incoming request`, `request completed`, which carry the URL and the client
+address), request bodies, `Authorization` and `Cookie` headers, and secrets. As a
+second line of defence, the logger replaces these fields with `[REDACTED]` if a
+log call ever passes them: `req.headers.authorization`, `req.headers.cookie`,
+`req.body`, the same three under `request.`, `headers.authorization`,
+`headers.cookie`, `res.headers["set-cookie"]` and `body`.
+
+Example: a refused IV reuse, then its 409 line. The IDs are synthetic; `time` and
+`hostname` vary:
+
+```text
+{"level":40,"time":1798812487989,"pid":1,"hostname":"0123456789ab","reqId":"req-4","securityEvent":"resource_secret_iv_reuse","operation":"create","userId":"00000000-0000-4000-8000-000000000001","vaultId":"00000000-0000-4000-8000-000000000002","resourceId":"00000000-0000-4000-8000-000000000003","msg":"security event: resource secret IV reuse rejected (ADR-010 §10)"}
+{"level":40,"time":1798812487990,"pid":1,"hostname":"0123456789ab","statusCode":409,"method":"POST","route":"/api/v1/resources","msg":"secretIv already used in this vault"}
+```
+
+**Alert on an IV collision.** SEC-001 Decision 4 says to log **and alert on** any
+nonce collision. The API writes the event; the repository ships no alerting. Watch
+for it with a filter on the log, for example from a scheduled job or your log
+collector:
+
+```bash
+docker compose logs --no-log-prefix api | grep '"securityEvent":"resource_secret_iv_reuse"'
+```
+
+Any match is a security event to investigate. To catch security events added
+later too, filter on `"securityEvent":` alone.
+
+**Rotation is Docker's job.** The API does not rotate or trim its output.
+`compose.yaml` has no `logging:` block, so both containers use the Docker daemon's
+default log driver. Out of the box that is `json-file`, which keeps **everything,
+with no size limit and no rotation**, unless the daemon sets `log-opts`. To check:
+
+```bash
+docker info --format '{{.LoggingDriver}}'
+docker inspect --format '{{json .HostConfig.LogConfig}}' "$(docker compose ps -q api)"
+```
+
+`{"Type":"json-file","Config":{}}` means no limit. Two ways to set one:
+
+- **For every container of the host:** set `"log-opts": {"max-size": "10m",
+  "max-file": "3"}` in `/etc/docker/daemon.json`, then restart the Docker daemon.
+  The options apply only to containers created afterwards: run
+  `docker compose up -d --force-recreate`.
+- **For this stack only:** a compose override file (example values):
+
+  ```yaml
+  # logging.override.yaml (example values: pick the sizes that fit your disk)
+  services:
+    api:
+      logging:
+        driver: json-file
+        options:
+          max-size: "10m"
+          max-file: "3"
+  ```
+
+  ```bash
+  docker compose -f compose.yaml -f logging.override.yaml up -d
+  ```
+
+  Pass the same `-f` options on every later `docker compose` command of this stack.
+
+The `json-file` log belongs to the container: Docker deletes it with the container,
+so `docker compose down`, and an update that recreates the container (§9.6), drop
+the log written so far (Docker's documented behaviour; not reproduced for this
+guide). Sending the log elsewhere (another log driver, a collector) is the
+operator's choice; the repository decides none.
+
+**Verified:** 2027-01-01, `master` at `aa80fa1` (PR #276), Docker Engine 29.8.0 with
+no `/etc/docker/daemon.json`. The API image was built from that commit and run
+alone with `docker run` (`NODE_ENV=production`, `TRUST_PROXY` set as in
+`compose.yaml`, read-only root filesystem), not through `docker compose`. After a
+`GET /api/v1/resources/:id` with a `Bearer` header and a query string (401), a `GET`
+on an unknown path (404), `GET /health` (200) and a `POST /auth/prelogin` with an
+invalid body (400), `docker logs` held the two plain-text lines, then exactly three
+JSON lines of level 40: 401 with `route` `/api/v1/resources/:id`, 404 with no
+`route`, 400 with `route` `/auth/prelogin`. No line held `Authorization`, `Bearer`,
+the query string, the body or an `incoming request` line. `LogConfig` was
+`{"Type":"json-file","Config":{}}`; with `--log-opt max-size=10m --log-opt
+max-file=3` it listed both options. `docker compose config` with the override above
+showed the `logging:` block on `api`. The security-event example comes from the
+spawned-server test of `t_3dde3705` (`tests/production-logging.test.ts`, run for
+this guide with its lines printed), with the IDs replaced. The `staging` and
+`development` rows of the table were checked by running `tsx src/index.ts` with
+each value. Not run: a real IV collision through the Docker stack, the
+`daemon.json` route, and an actual rotation of a full log file.
+
+### 9.10 Close registration and the register limit
+
+**Implemented** (card `t_527182b2`, PR #279). Until you close it, **anyone who can
+reach the address can create an account** (`POST /auth/register`, the web app's
+*Create account* page). For an instance that only you use on your LAN, close
+registration once your accounts exist.
+
+**Procedure:**
+
+1. Start with `REGISTRATION_ENABLED` empty in `.env`, as in `.env.example`
+   (§9.2). Registration is open.
+2. Create your accounts in the web app (`https://<LAN-IP>:8443/register`).
+3. In `.env`, set:
+
+   ```dotenv
+   REGISTRATION_ENABLED=false
+   ```
+
+4. Apply it. The API reads the value **only at startup**, and `up -d` recreates
+   the `api` container when its environment changed:
+
+   ```bash
+   docker compose up -d
+   docker compose config | grep REGISTRATION_ENABLED   # -> REGISTRATION_ENABLED: "false"
+   ```
+
+From then on, every `POST /auth/register` gets HTTP 403, whatever the body holds.
+Existing accounts keep working: the switch gates only `POST /auth/register`
+(unlock checked, see *Verified*). To add
+an account later, empty the value (or set `true`), run `docker compose up -d`,
+create the account, then set `false` again and run `docker compose up -d`.
+
+**Accepted values.** Empty, unset or `true`: open (the default). `false`: closed.
+The API trims the value and ignores case (`FALSE` closes too). Any other value
+stops the API at startup, so that a typo never leaves registration open by
+mistake. `api` then fails its health check, retries at most 5 times and stops. An
+already running `web` stays up, with no API behind it:
+
+```text
+dependency failed to start: container <project>-api-1 is unhealthy
+```
+
+`docker compose logs api` shows the reason (the value itself is never printed):
+
+```text
+[api] startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+```
+
+Fix the value in `.env`, then run `docker compose up -d` again.
+
+**What a closed registration answers.** A generic 403, the same message as any
+other 403 of the API. It gives no reason. The IDs and time vary:
+
+```json
+{"header":{"id":"…","status":"error","servertime":"…","action":"CreateRegister","message":"You do not have permission to access this resource.","code":403},"body":{"errors":[{"code":"FORBIDDEN","field":":global","message":"You do not have permission to access this resource."}]}}
+```
+
+The check comes first: body validation, the rate limit and the database are never
+reached, so a closed registration never answers 400, 409 or 429. The web app keeps
+its *Create account* page and link; on a 403 the page shows *Registration failed.
+Please try again.* (read in `apps/web/src/pages/RegisterPage.tsx`, not run in a
+browser). The `api` log holds one line of level 40 for each refusal (§9.9):
+
+```text
+{"level":40,"time":…,"pid":1,"hostname":"…","statusCode":403,"method":"POST","route":"/auth/register","msg":"Registration is disabled"}
+```
+
+**The register limit.** While registration is open, the API accepts **20
+requests per minute per client IP** on `POST /auth/register`, whatever their
+outcome (201, 400 or 409): the count runs before the body is read. The 21st gets
+HTTP 429 with a `Retry-After` header: the seconds left until the one-minute window
+resets (`60` right after the first request, less later):
+
+```json
+{"header":{"id":"…","status":"error","servertime":"…","action":"CreateRegister","message":"Too many requests. Please try again later.","code":429},"body":{"errors":[{"code":"RATE_LIMITED","field":":global","message":"Too many requests. Please try again later."}]}}
+```
+
+The web app shows *Registration failed. Please try again.* on a 429 as well (read
+in the code, not run). The client IP is computed as for prelogin: `TRUST_PROXY`
+(§3; in the Docker stack, `compose.yaml` sets it to the `web` container), an
+IPv4-mapped address counts as IPv4, a native IPv6 address counts by its /64. The
+budget is **separate** from prelogin's: 20 register requests do not use up the
+prelogin limit, and the reverse. The counters live in the API's memory: a
+restart of the API resets them.
+
+**Accepted risk: account enumeration.** While registration is open, a 409 tells
+whether an email or a username is already taken (`A user with this email already
+exists`). The architecture decision of `t_527182b2` keeps this 409, so someone who
+can reach the address can test whether an account exists, at most 20 guesses per
+minute per client IP. Closing registration removes this answer: every request
+then gets the same 403.
+
+**Verified:** 2027-01-01, `master` at `aeca150` (PR #279), Docker Engine 29.8.0.
+On a throwaway stack (project `pm-docs-reg`, port `28544`, another subnet, see
+§9.7), through Caddy with `curl`: empty value, register 201, the same email again
+409; `REGISTRATION_ENABLED=false` then `docker compose up -d`, `docker compose
+config` showed `"false"`, register 403 with the body above and the log line above,
+and the existing account still unlocked (200); `flase` then `docker compose up
+-d`, the `dependency failed to start` error, `api` restarting and five
+`startup refused` lines in its log; empty again, register 201. Register with an
+empty body: 19 answers 400, then 429, with `Retry-After: 23`. With `tsx src/index.ts`
+(no Docker): `flase`, `yes`, `1`, `0`, `no`, `off` each exit 1 with the message
+above; empty, `true`, `TRUE`, ` True ` start open; `false`, `FALSE`, ` false `
+start closed; closed, 25 requests and a malformed JSON body all get 403; open, 20
+answers 400 then 429 with `Retry-After: 60`, and a prelogin from the same address
+right after still gets 200. The accounts were test-only accounts with random
+bytes (the README's `curl` example). Not run: the web app's pages, the limit
+behind a second proxy, and IPv6 clients.
 
 ---
 

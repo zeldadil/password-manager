@@ -1,0 +1,36 @@
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t8ec-mut-894601/control/apps/services/api/Dockerfile	2027-01-01 14:07:24.000000000 +0000
++++ /home/sap/.hermes/profiles/backend/cache/scratch/t8ec-mut-894601/m4-no-dir/apps/services/api/Dockerfile	2027-01-01 14:09:59.820341380 +0000
+@@ -64,8 +64,7 @@
+  && useradd --system --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent \
+       --shell /usr/sbin/nologin pm \
+  && mkdir -p /data \
+- && chown 10001:10001 /data \
+- && chmod 0700 /data
++ && chown 10001:10001 /data
+ # /data 0700: Docker copies this mode into a fresh named volume, so the
+ # database directory is private to uid 10001 from the first start
+ # (SEC-001 Vector 1, t_8ec891a1; the start command re-asserts it).
+--- /home/sap/.hermes/profiles/backend/cache/scratch/t8ec-mut-894601/control/apps/services/api/docker-start.sh	2027-01-01 14:07:24.000000000 +0000
++++ /home/sap/.hermes/profiles/backend/cache/scratch/t8ec-mut-894601/m4-no-dir/apps/services/api/docker-start.sh	2027-01-01 14:09:59.817341364 +0000
+@@ -21,21 +21,6 @@
+ 
+ umask 077
+ 
+-case "${DATABASE_URL:-}" in
+-/*)
+-	data_dir=$(dirname "$DATABASE_URL")
+-	if ! chmod 0700 "$data_dir"; then
+-		echo "startup refused: cannot restrict ${data_dir} to mode 0700 (must be owned by uid $(id -u))" >&2
+-		exit 1
+-	fi
+-	for f in "$DATABASE_URL" "$DATABASE_URL-journal" "$DATABASE_URL-wal" "$DATABASE_URL-shm"; do
+-		if [ -e "$f" ] && ! chmod 0600 "$f"; then
+-			echo "startup refused: cannot restrict ${f} to mode 0600" >&2
+-			exit 1
+-		fi
+-	done
+-	;;
+-esac
+ 
+ node --import tsx src/migrate.ts
+ exec node --import tsx src/index.ts

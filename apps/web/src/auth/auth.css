@@ -85,6 +85,7 @@
  * `.auth-message` frames a notice; the modifier sets the stripe:
  *   --success  confirmation (account created, password changed)
  *   --info     work in progress (key derivation) or guidance
+ *   --warning  a caution shown up front (register: no master password recovery)
  *   --danger   the error block (message, countdown, Retry)
  */
 .auth-message {
@@ -104,6 +105,12 @@
 
 .auth-message--info {
   border-left-color: var(--accent);
+}
+
+/* A standing caution (register: a lost master password cannot be recovered,
+   SEC-001 V6). The text stays --foreground; the stripe carries the kind. */
+.auth-message--warning {
+  border-left-color: var(--warning);
 }
 
 .auth-message--danger {

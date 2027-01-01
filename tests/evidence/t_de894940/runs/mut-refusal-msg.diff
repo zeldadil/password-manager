@@ -1,0 +1,11 @@
+--- file.orig	2027-01-01 12:01:47.342905452 +0000
++++ file	2027-01-01 12:01:47.351905528 +0000
+@@ -4,7 +4,7 @@
+ # non-zero with a message that names the variable (never a secret value).
+ 
+ pm_die() {
+-	echo "[web] startup refused: $*" >&2
++	echo "[web] startup rejected: $*" >&2
+ 	exit 1
+ }
+ 

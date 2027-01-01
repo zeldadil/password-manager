@@ -1,0 +1,12 @@
+M1 limiter never refuses: KILLED
+M2 REGISTRATION_ENABLED ignored: KILLED
+M3 key = raw request.ip (no IPv6 \/64): KILLED
+M4 checks moved after body parsing (preHandler): KILLED
+M5 limit 21: KILLED
+M6 invalid value fails open (true): KILLED
+M7 any non-true value closes: KILLED
+M8 value not lowercased: KILLED
+M9 403 reason leaks in message (custom reply): KILLED
+M10 server ignores env (always open): KILLED
+M11 key ignores TRUST_PROXY (socket address): KILLED
+src restored

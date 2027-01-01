@@ -21,6 +21,7 @@
 import type { FastifyInstance } from 'fastify';
 import Fastify from 'fastify';
 import { config } from './config';
+import { resolveLogger, type LoggerOverride } from './logger';
 import { envelopePreSerialization } from './middleware/envelope';
 import { createErrorHandler, notFoundHandler } from './middleware/error-handler';
 import { healthPlugin } from './routes/health';
@@ -29,6 +30,7 @@ import { authPlugin } from './auth/index';
 import { loadPreloginFakeKey, PRELOGIN_FAKE_KEY_ENV } from './auth/prelogin-key';
 import { loadTrustProxy, TRUST_PROXY_ENV } from './client-ip';
 import { getJwtSecret } from './auth/jwt';
+import { loadRegistrationEnabled } from './auth/registration-config';
 import { foldersPlugin } from './routes/folders';
 import { resourcesPlugin } from './routes/resources';
 import { tagsPlugin } from './routes/tags';
@@ -37,7 +39,7 @@ export interface CreateServerOptions {
   /** Override the logger (tests pass { logger: false } for clean output).
    * Security tests pass `{ level, stream }` to capture every log line and
    * assert that no secret is ever written (BE-OPB-3, ADR-008 A §2.2). */
-  logger?: boolean | { level?: string; stream?: { write(msg: string): void } };
+  logger?: LoggerOverride;
 }
 
 /**
@@ -64,9 +66,16 @@ export function createServer(opts?: CreateServerOptions): FastifyInstance {
   // The value is not kept: every sign/verify call site re-resolves it.
   getJwtSecret();
 
-  // Off by default outside development — which includes production, where
-  // src/index.ts calls createServer() with no options.
-  const logger = opts?.logger ?? config.nodeEnv === 'development';
+  // t_527182b2: `REGISTRATION_ENABLED=false` closes POST /auth/register (403).
+  // Any value other than unset/empty/true/false refuses to start, so a typo
+  // cannot silently leave registration open.
+  const registrationEnabled = loadRegistrationEnabled();
+
+  // t_3dde3705: production (src/index.ts passes no options) now logs pino
+  // JSON on stdout at level warn, redacted, so the SEC-001 D4 IV-reuse event
+  // and the 5xx lines are written somewhere. Off only under NODE_ENV=test.
+  // See src/logger.ts.
+  const logger = resolveLogger(opts?.logger);
 
   const server = Fastify({
     logger,
@@ -81,9 +90,11 @@ export function createServer(opts?: CreateServerOptions): FastifyInstance {
     // shares the proxy's per-IP prelogin bucket.
     const warning =
       `${TRUST_PROXY_ENV} is not set in production: X-Forwarded-For is ignored, so if the API runs behind a ` +
-      'reverse proxy every client shares one per-IP prelogin rate-limit bucket';
-    // With the logger off (the default production path), server.log.warn
-    // writes nowhere, so the warning goes to stderr instead (qa r1 D1).
+      'reverse proxy every client shares one per-IP rate-limit bucket (prelogin, register)';
+    // With the logger off (NODE_ENV=test without a logger option, or an
+    // explicit `logger: false`), server.log.warn writes nowhere, so the
+    // warning goes to stderr instead (qa r1 D1). In production the default
+    // logger is on (t_3dde3705): the warning is a pino JSON line on stdout.
     if (logger) server.log.warn(warning);
     else console.warn(`[api] warning: ${warning}`);
   }
@@ -121,7 +132,7 @@ export function createServer(opts?: CreateServerOptions): FastifyInstance {
 
   server.register(healthPlugin);
   server.register(openapiPlugin);
-  server.register(authPlugin, { preloginFakeKey: prelogin.key });
+  server.register(authPlugin, { preloginFakeKey: prelogin.key, registrationEnabled });
   server.register(foldersPlugin, { prefix: '/api/v1' });
   server.register(resourcesPlugin, { prefix: '/api/v1' });
   server.register(tagsPlugin, { prefix: '/api/v1' });

@@ -1,0 +1,45 @@
+source CI: ci/all.log sha256=3a2d102e6383d701a5b251316a543cade2b346d729f864936b52112bf0cd1145
+source local: local-all.txt sha256=0efe6d4ed4876da02872946418c4f99993b33407a61f50a0c64c0f0d4b99b857
+
+source | engine | metric | runs | n | min | median | p95 | max | per-run medians
+---|---|---|---|---|---|---|---|---|---
+CI | web-chromium | debounceWindowMs | 3 | 21 | 360.7 | 384.3 | 414.2 | 430.6 | 372 / 400.4 / 384.4
+CI | web-chromium | responseMs | 3 | 21 | 4.8 | 6.1 | 8.6 | 10.5 | 6.3 / 6.1 / 5.4
+CI | web-chromium | searchMs | 3 | 21 | 33.1 | 36.2 | 77.8 | 79.3 | 34.6 / 65.8 / 36.2
+CI | web-chromium | clickToFetchMs | 3 | 21 | 133.6 | 212.6 | 248.3 | 265.3 | 217.2 / 205.9 / 211.2
+CI | web-chromium | fetchToShownMs | 3 | 21 | 69.8 | 127.6 | 154.1 | 155.3 | 128.8 / 128.4 / 81.5
+CI | web-chromium | tagFilterMs | 3 | 21 | 256.2 | 338.1 | 379.9 | 400.9 | 348.2 / 338.1 / 296.3
+CI | web-chromium | listFetchMs | 3 | 21 | 268.6 | 308.7 | 397.4 | 398.4 | 349.7 / 323.9 / 292.3
+CI | web-chromium | vaultLoadMs | 3 | 21 | 781.8 | 908.9 | 1011.4 | 1368.3 | 965.5 / 970.1 / 877.8
+CI | web-firefox | debounceWindowMs | 3 | 21 | 395 | 430 | 501 | 554 | 448 / 426 / 430
+CI | web-firefox | responseMs | 3 | 21 | 5 | 6 | 12 | 20 | 7 / 6 / 6
+CI | web-firefox | searchMs | 3 | 21 | 53 | 86 | 101 | 101 | 86 / 89 / 86
+CI | web-firefox | clickToFetchMs | 3 | 21 | 241 | 269 | 370 | 486 | 274 / 258 / 270
+CI | web-firefox | fetchToShownMs | 3 | 21 | 117 | 159 | 268 | 274 | 178 / 156 / 152
+CI | web-firefox | tagFilterMs | 3 | 21 | 370 | 428 | 603 | 640 | 496 / 415 / 413
+CI | web-firefox | listFetchMs | 3 | 21 | 299 | 417 | 512 | 518 | 357 / 427 / 448
+CI | web-firefox | vaultLoadMs | 3 | 21 | 745 | 894 | 1006 | 1007 | 914 / 912 / 889
+CI | web-webkit | debounceWindowMs | 3 | 21 | 339 | 372 | 409 | 420 | 359 / 385 / 369
+CI | web-webkit | responseMs | 3 | 21 | 4 | 5 | 8 | 10 | 5 / 5 / 6
+CI | web-webkit | searchMs | 3 | 21 | 44 | 58 | 78 | 88 | 71 / 53 / 51
+CI | web-webkit | clickToFetchMs | 3 | 21 | 100 | 208 | 284 | 377 | 187 / 197 / 225
+CI | web-webkit | fetchToShownMs | 3 | 21 | 122 | 191 | 234 | 259 | 188 / 181 / 196
+CI | web-webkit | tagFilterMs | 3 | 21 | 275 | 412 | 487 | 550 | 352 / 385 / 426
+CI | web-webkit | listFetchMs | 3 | 21 | 272 | 325 | 379 | 381 | 362 / 317 / 308
+CI | web-webkit | vaultLoadMs | 3 | 21 | 1002 | 1097 | 1184 | 1257 | 1169 / 1090 / 1041
+local | web-chromium | debounceWindowMs | 3 | 17 | 376.3 | 411.2 | 442 | 442 | 399.7 / 411.2 / 422.5
+local | web-chromium | responseMs | 3 | 17 | 6.4 | 10.3 | 17.3 | 17.3 | 10.3 / 16.6 / 8.8
+local | web-chromium | searchMs | 3 | 17 | 70.1 | 74.1 | 85.9 | 85.9 | 72.8 / 75.9 / 73
+local | web-chromium | clickToFetchMs | 3 | 17 | 222.9 | 256.5 | 319.5 | 319.5 | 243.2 / 274.1 / 248.8
+local | web-chromium | fetchToShownMs | 3 | 17 | 147.8 | 170.7 | 261 | 261 | 161.3 / 176.5 / 170.7
+local | web-chromium | tagFilterMs | 3 | 17 | 370.7 | 435.7 | 532.1 | 532.1 | 415.8 / 473.6 / 433.7
+local | web-chromium | listFetchMs | 3 | 17 | 435.8 | 471.8 | 939.2 | 939.2 | 466.1 / 560.4 / 471.8
+local | web-chromium | vaultLoadMs | 3 | 17 | 1084 | 1236.6 | 2376.9 | 2376.9 | 1203.5 / 1461.8 / 1227.4
+local | web-firefox | debounceWindowMs | 3 | 17 | 432 | 494 | 608 | 608 | 498 / 505 / 468
+local | web-firefox | responseMs | 3 | 17 | 7 | 11 | 14 | 14 | 9 / 12 / 10
+local | web-firefox | searchMs | 3 | 17 | 100 | 107 | 171 | 171 | 103 / 116 / 104
+local | web-firefox | clickToFetchMs | 3 | 17 | 278 | 299 | 609 | 609 | 297 / 347 / 297
+local | web-firefox | fetchToShownMs | 3 | 17 | 144 | 183 | 275 | 275 | 186 / 180 / 183
+local | web-firefox | tagFilterMs | 3 | 17 | 422 | 493 | 779 | 779 | 490 / 527 / 482
+local | web-firefox | listFetchMs | 3 | 17 | 479 | 542 | 3187 | 3187 | 542 / 563 / 508
+local | web-firefox | vaultLoadMs | 3 | 17 | 1249 | 1355 | 9802 | 9802 | 1355 / 1396 / 1292

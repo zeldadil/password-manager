@@ -166,14 +166,16 @@ describe('pre-auth screens follow the redesign layout (t_c712af2c)', () => {
     await user.type(screen.getByLabelText('Username'), 'newuser')
     await user.type(screen.getByLabelText('Master password'), 'layout-test-password')
     await user.type(screen.getByLabelText('Confirm master password'), 'something-else')
+    await user.click(screen.getByRole('checkbox', { name: REGISTER_MESSAGES.acknowledge }))
     await user.click(screen.getByRole('button', { name: 'Create account' }))
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent(REGISTER_MESSAGES.mismatch)
     expect(alert).toHaveClass('field__error')
     expect(alert.parentElement).toHaveClass('auth-message', 'auth-message--danger')
+    // The error first, then the standing lost-password warning (SEC-001 V6, t_3d558494).
     expect(screen.getByLabelText('Master password')).toHaveAccessibleDescription(
-      REGISTER_MESSAGES.mismatch,
+      `${REGISTER_MESSAGES.mismatch} ${REGISTER_MESSAGES.lossWarning}`,
     )
   })
 })
@@ -214,6 +216,7 @@ describe('auth.css (t_c712af2c)', () => {
   it('gives each message kind its own status token', () => {
     expect(decls('.auth-message--success')['border-left-color']).toBe('var(--success)')
     expect(decls('.auth-message--info')['border-left-color']).toBe('var(--accent)')
+    expect(decls('.auth-message--warning')['border-left-color']).toBe('var(--warning)')
     expect(decls('.auth-message--danger')['border-left-color']).toBe('var(--danger)')
     expect(decls('.auth-message__error').color).toBe('var(--danger)')
   })
