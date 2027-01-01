@@ -25,6 +25,7 @@ spec). The vault holds 1 000 synthetic resources with real ADR-010 encrypted sec
 | local run 1 (qa host, Chromium + Firefox) | 1 | 5 | same |
 | local run 2 | 1 | 5 | same |
 | local run 3 | 1 | 7 | load 3000 every sample, search 200, tag 1000 |
+| CI run 53149447038, job 164585164022 (head `e00cb84`) | 1 | 7 | the frozen budgets (A1/A2/A3); confirmation run, not in the dispersion tables |
 
 All 3 CI runs passed the `e2e` job on all 3 engines. WebKit cannot be launched on the qa host, so
 it has CI figures only. The budgets in force do not affect the measurements: the numbers are
@@ -34,6 +35,10 @@ reported before any assertion runs.
   block header gives the sha256 of the full log (fetched with
   `gh api repos/zeldadil/password-manager/actions/jobs/<id>/logs`).
 - `local-qa-perf-lines.txt` holds the same lines for the 3 local runs.
+- `ci-run4-frozen-budgets.txt` holds the `QA-PERF` and result lines of CI run 53149447038, the
+  first run with the constants set to the budgets that were then frozen: 12 large-vault tests
+  passed, 0 failed, on the 3 engines. Medians (Chromium / Firefox / WebKit): vault load 841.5 / 601 /
+  753 ms, search 39.4 / 53 / 55 ms, tag filter 326.4 / 355 / 332 ms.
 - `dispersion.txt` is `node dispersion.mjs CI=ci-qa-perf-lines.txt local=local-qa-perf-lines.txt`.
   Re-running that command on the committed files gives the same table, line for line (checked).
 - `dispersion-per-run.txt` is the same table split per run.
@@ -51,21 +56,24 @@ About the 9802 ms local vault-load sample (local run 3, Firefox, sample 7): the 
 fetch took 3187 ms, against 489–588 ms. The host stalled (it is shared with other agents).
 The client did not regress.
 
-## Proposed budgets (AC2 — submitted to architect, not frozen)
+## Budgets (AC2 — frozen: architect decision A1, A2 and A3 on `t_a1ee8fa8`, 2027-01-01 14:32)
 
-| Budget | Proposed | Margin over the CI worst run median | Per-sample ceiling | Also asserted |
+| Budget | Frozen | Margin over the CI worst run median | Per-sample ceiling | Also asserted |
 |---|---|---|---|---|
 | Vault load (1 000 rows) | median of 7 < 2000 ms | 1.7× | 5000 ms (3.7× the CI max) | 11 list requests |
 | Search | median of 7 < 200 ms | 2.2× | 1000 ms (same as QA-002e) | 1 request per burst |
 | Tag filter | median of 7 < 1000 ms | 2.0× | 2000 ms (3.1× the CI max) | 2 list requests |
 
-Options the architect can pick instead:
+Options proposed and not chosen (architect decision, same comment):
 
 - **Vault load, every sample < 3000 ms** (the QA-002e style, with no median). The CI margin is 2.2×,
   but the local host stall above would fail it. The median + ceiling form absorbs such a stall.
 - **Search < 100 ms** (the same budget as at 100 resources). It holds on CI with a margin of only
   1.1× on Firefox (run medians 86 / 89 / 86), and it fails on Firefox locally in 3 of 3 runs
   (103 / 116 / 104). Keeping it means optimizing the render first (see the profile below).
+
+The search budget returns to 100 ms when the render optimization `t_87e6d6ca` (accepted, frontend,
+after the import work) is merged. That criterion is recorded on the optimization card.
 
 ## Performance profile (AC3 evidence, Chromium, qa host)
 
@@ -92,8 +100,8 @@ load budget. The 11 list pages go out one after the other between 779 and 1342 m
 page, long tasks of 135, 288, 187, 110, 112, 87, 50 and 55 ms (about 1 s in total) render the
 1 000 rows. On CI the list pages take 269–518 ms (`listFetchMs`).
 
-These two observations are filed as an optimization card in triage (see the card comment on
-`t_a1ee8fa8`). It becomes mandatory only if the architect keeps the 100-resource search budget.
+These two observations are filed as the optimization card `t_87e6d6ca`, which architect accepted
+(frontend, after the import work). Once it is merged, the search budget goes back to 100 ms.
 
 ## Reproduce
 

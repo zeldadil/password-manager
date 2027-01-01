@@ -261,7 +261,7 @@ Same page-clock probes as above, on a vault ten times larger. The 1 000 resource
 ADR-010 encrypted secrets (`support/api.ts`), and they are seeded once per file in `beforeAll`.
 Each sample uses its own search term or tag, so the query cache never answers it.
 
-| Budget (proposed, pending architect on `t_a1ee8fa8`) | Measured from → to (page clock) | Asserted on |
+| Budget (frozen, architect decision A1/A2/A3 on `t_a1ee8fa8`) | Measured from → to (page clock) | Asserted on |
 |---|---|---|
 | Vault load < 2000 ms, 1 000 resources | end of `POST /auth/unlock` → first painted frame listing all 1 000 rows, names resolved (11 sequential `GET /api/v1/resources` pages) | median of 7; each sample < 5000 ms; 11 list requests |
 | Search < 200 ms | debounced `fetch()` call → matching rows painted | median of 7; each sample < 1000 ms; 1 request per burst |

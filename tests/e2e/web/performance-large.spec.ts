@@ -23,8 +23,10 @@
  * below), never from the runner's wall clock.
  *
  * Budgets — see the constants. AC2 of t_a1ee8fa8: proposed from the dispersion
- * measured on CI (3 runs × 7 samples per engine) and locally, submitted to
- * architect before being frozen here (tests/evidence/t_a1ee8fa8/README.md).
+ * measured on CI (3 runs × 7 samples per engine) and locally, then frozen by
+ * the architect decision A1/A2/A3 on the card (2027-01-01
+ * 14:32; tests/evidence/t_a1ee8fa8/README.md). The search budget returns to
+ * 100 ms once the render optimization t_87e6d6ca is merged.
  * Over budget = the `e2e` job fails, like QA-002e.
  *
  * Data (AR-2/AR-4): one synthetic account, 1 000 synthetic resources seeded
@@ -43,7 +45,7 @@ import * as seedApi from './support/api';
 import { installPerfProbe, lastOf, median, readPerf, round, type PerfSnapshot } from './support/perf';
 import { syntheticAccount, syntheticLogin, syntheticName, syntheticUri, uniqueSuffix } from './support/synthetic';
 
-// ─── Budgets (AC2: proposed from the measurements, submitted to architect) ──
+// ─── Budgets (AC2: frozen, architect decision A1/A2/A3 on t_a1ee8fa8) ───────
 // CI reference (3 runs × 7 samples per engine, worst engine named):
 /** Median of the vault-load samples. CI worst run median 1169 ms (WebKit), local 1462 ms (Chromium). */
 const VAULT_LOAD_BUDGET_MS = 2_000;
@@ -54,7 +56,10 @@ const VAULT_LOAD_BUDGET_MS = 2_000;
  * so the tight bound sits on the median, as for the QA-002e search budget.
  */
 const VAULT_LOAD_SAMPLE_CEILING_MS = 5_000;
-/** Median of the search samples. CI worst run median 89 ms (Firefox), local 116 ms (Firefox). */
+/**
+ * Median of the search samples. CI worst run median 89 ms (Firefox), local 116 ms (Firefox).
+ * Back to 100 ms (the 100-resource budget) once t_87e6d6ca is merged.
+ */
 const SEARCH_BUDGET_MS = 200;
 /** No single search sample above this (same ceiling as QA-002e). CI max 101 ms. */
 const SEARCH_SAMPLE_CEILING_MS = 1_000;
