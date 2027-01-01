@@ -1,0 +1,12 @@
+01-crypto-unit exit=0
+02-api-unit exit=0
+03-web-unit exit=0
+04-integration exit=0
+05-audit-prod exit=0
+06-gitleaks exit=1
+07-validate-checklist exit=0
+08-scan-test-data exit=1
+09-web-lint exit=0
+10-typecheck exit=0
+done
+11-e2e-security exit=0

@@ -1,0 +1,38 @@
+
+    
+    
+     
+     
+        gitleaks
+
+Finding:     ...-base64 32)" -e JWT_REDACTED:local
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     4.164498
+Tags:        [key]
+File:        tests/evidence/t_9153d518/README.md
+Line:        42
+Commit:      3850f4ae67753081c4822305c705e2a3f2282885
+Author:      Docs (Hermes)
+Email:       docs@password-manager.dev
+Date:        2026-12-31T16:18:22Z
+Fingerprint: 3850f4ae67753081c4822305c705e2a3f2282885:tests/evidence/t_9153d518/README.md:generic-api-key:42
+Link:        https://github.com/zeldadil/password-manager/blob/3850f4ae67753081c4822305c705e2a3f2282885/tests/evidence/t_9153d518/README.md?plain=1#L42
+
+Finding:     ...rname,\n      masterREDACTED,\n      salt: toBas...
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     3.869577
+Tags:        [key]
+File:        tests/evidence/t_2d3834a5/qa-review/mutate.py
+Line:        35
+Commit:      35736cfa8c6c7a0c7c7fc780524b28d645b34389
+Author:      qa (Hermes)
+Email:       qa@example.test
+Date:        2026-12-29T21:15:48Z
+Fingerprint: 35736cfa8c6c7a0c7c7fc780524b28d645b34389:tests/evidence/t_2d3834a5/qa-review/mutate.py:generic-api-key:35
+Link:        https://github.com/zeldadil/password-manager/blob/35736cfa8c6c7a0c7c7fc780524b28d645b34389/tests/evidence/t_2d3834a5/qa-review/mutate.py#L35
+
+12:23PM INF 683 commits scanned.
+12:23PM INF scanned ~28418921 bytes (28.42 MB) in 1.57s
+12:23PM WRN leaks found: 2

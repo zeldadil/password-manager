@@ -1,0 +1,10 @@
+
+    
+    
+     
+     
+        gitleaks
+
+12:11PM INF 683 commits scanned.
+12:11PM INF scanned ~28418921 bytes (28.42 MB) in 1.53s
+12:11PM WRN leaks found: 2
