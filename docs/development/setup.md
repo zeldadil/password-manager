@@ -15,12 +15,14 @@ with a database, and with the tests passing.
   | §4 Database, §5 Migrations, §6 Seed data | `c587a89`, 2026-12-29 | `migrate` twice, the table list, `rm dev.db` then `migrate`, `migrate:generate` on an unchanged tree, no `db:seed` script. |
   | §7.1 Everything at once | `b8e2c3d`, 2026-12-29 | `pnpm dev`, API `/health` 200, Web UI `/` 200. |
   | §7.2 One app at a time | `dd7ec14`, 2026-10-10 | `pnpm --filter` dev commands for each app. |
-  | §7.3 Vite dev proxy, §7.4 Production mode | `e607256`, 2026-12-29 | pm-v1 auth through the proxy and in production mode. Not re-checked since `c587a89` (FE-OPB-1) changed the login page. |
+  | §7.3 Vite dev proxy | `9f7aaa4` and `77dab85`, 2027-01-01 | `pnpm dev` at `9f7aaa4` (`PORT=3107`): the browser form at `/register` sent `POST /auth/register` through the proxy, HTTP 201, and the account row was created. Signing in at `/login` sent `POST /auth/prelogin`, HTTP 200. Unlock was not completed in that manual run. At `77dab85`, `npx playwright test tests/e2e/web/vault.spec.ts --project=web-chromium` passed (1 passed): register (with the acknowledgement checkbox) → unlock → vault → lock → unlock, in Chromium, against `vite preview` and its proxy rather than `pnpm dev`. The shared message for a wrong password and an unknown account relies on `tests/integration/web/pm-v1-register-unlock.integration.test.tsx` and `auth-flow.integration.test.tsx` (16 of 16 passed at `9f7aaa4`). Evidence: `tests/evidence/t_e9174224/`. |
+  | §7.4 Production mode | `e607256`, 2026-12-29 | API-only production start and the §8 pm-v1 steps with `curl`. |
   | §7.5 Content-Security-Policy | `e5be7ad`, 2026-12-30 | `build`, then `preview` on port 4173: `curl -sI /login` returns 200 with one `Content-Security-Policy` header, equal to `WEB_CONTENT_SECURITY_POLICY` in `apps/web/csp.ts`; `/`, `/register`, `/unlock` and `/vault` carry it too. `pnpm dev` on port 5173: `/login` has no such header. The violation steps quote the QA-002b evidence; they were not re-run in a browser for this guide. |
   | §8 steps 1 to 4 | `b8e2c3d`, 2026-12-29 | health, OpenAPI, pm-v1 prelogin, register, unlock, folders. |
-  | §8 step 5 (Web UI) | `e607256`, 2026-12-29 | Not re-checked since `c587a89` (FE-OPB-1). |
-  | §8 steps 6 and 7 (tests, E2E) | `dd7ec14`, 2026-10-10 | The test counts quoted in step 6 come from that run. |
-  | §8 step 8 (documentation checks) | `e5be7ad`, 2026-12-30 | The four `docs-lint` checks, on this version of the guide. |
+  | §8 step 5 (Web UI) | `9f7aaa4` and `77dab85`, 2027-01-01 | Same runs as §7.3: manual register in the browser (201) and sign-in up to prelogin (200) at `9f7aaa4`; `tests/e2e/web/vault.spec.ts` (register → unlock → vault) passed in Chromium at `77dab85`. Form fields and messages read in `RegisterPage.tsx` and `MasterPasswordForm.tsx` at `77dab85`. |
+  | §8 step 6 (tests) | `dd7ec14`, 2026-10-10 | The test counts quoted in step 6 come from that run. |
+  | §8 step 7 (E2E) | `77dab85`, 2027-01-01 | `npx playwright test --project=chromium` (10 passed) and `npx playwright test tests/e2e/web/vault.spec.ts --project=web-chromium` (1 passed). The full `pnpm test:e2e` (all six projects) was **not** run for this guide. |
+  | §8 step 8 (documentation checks) | `77dab85` + this change (t_e9174224), 2027-01-01 | The four `docs-lint` checks, on this version of the guide. |
   | §9 Docker (LAN) | `fd9ccb9`, 2026-12-31 | `.env` from `.env.example` with `openssl rand` secrets, `docker compose up -d --build`, both services healthy, `/health` over HTTPS on the LAN address, root certificate copied and trusted by `curl --cacert`, `down` then `up -d` on the same data and authority, `git pull` + `up -d --build` (no newer commit), every `startup refused` message. Run next to an existing stack, with another project name, port and subnet (§9). Browser steps not run. |
   | §9.9 Logs | `aa80fa1`, 2027-01-01 | API image built from that commit, run with `docker run` and `NODE_ENV=production`: three error lines of level 40, `route` a pattern, nothing from the `Authorization` header, the query string or the body; `LogConfig` `json-file` with no options, then with `max-size` and `max-file`; `docker compose config` with the override. `tsx src/index.ts` under `staging` and `development`. Not run: an IV collision through Docker, `daemon.json`, a real rotation. |
   | §9.10 Close registration and the register limit | `aeca150`, 2027-01-01 | Throwaway compose stack through Caddy with `curl`: 201, 409, `false` then `up -d` 403 with unlock still 200, `flase` refused, 429 with `Retry-After`. `tsx src/index.ts` for every accepted and refused spelling and the separate prelogin budget. Not run: the web app's pages, IPv6 clients. |
@@ -48,8 +50,9 @@ with a database, and with the tests passing.
 > | Auth on protocol pm-v1 (`/auth/register`, `/auth/prelogin`, `/auth/unlock`; no master password on the wire) | Implemented in the API ([§8](#8-verification-checklist), step 3) |
 > | Registration switch `REGISTRATION_ENABLED` and the per-IP limit on `/auth/register` (card `t_527182b2`) | Implemented ([§9.10](#910-close-registration-and-the-register-limit)) |
 > | Web UI talking to the API under `pnpm dev` (Vite dev proxy) | Implemented ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)) |
-> | Browser login (Web UI register / unlock on pm-v1) | **Planned**, task FE-OPB-1 (`t_2d3834a5`). Today the login page sends the legacy body and gets HTTP 400 ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)) |
-> | Playwright E2E | Implemented as a browser-matrix smoke test. It does not drive the app yet. |
+> | Browser register and unlock on pm-v1 (Web UI `/register`, `/login`, `/unlock`; task FE-OPB-1, `t_2d3834a5`) | Implemented: prelogin, client derivation, unlock, vault key in memory only ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)) |
+> | Password change on pm-v1 (`POST /auth/change-password`, Web UI `/settings/change-password`; tasks BE-OPB-6 `t_b3c518e5`, FE-OPB-2 `t_a2cc6e9c`) | Implemented. Not covered by this guide's checks. |
+> | Playwright E2E | Implemented: engine-level checks in three browsers, and app-level flows in `tests/e2e/web/` that build the Web UI and drive it against a real API ([§8](#8-verification-checklist), step 7) |
 > | Web UI Content-Security-Policy (SEC-001 Vector 3) | Decided. Sent by the production reverse proxy and by `vite preview` (card `t_8e08359a`). Never from `pnpm dev` ([§7.5](#75-content-security-policy-in-local-runs)) |
 
 ---
@@ -456,18 +459,55 @@ Set `API_PROXY_TARGET` only when the API runs somewhere `HOST`/`PORT` in the Vit
 shell do not describe, for example when you start the Web UI on its own
 (`pnpm --filter @password-manager/web dev`) against an API on another port.
 
-**Browser login does not work on `master` today.** The login page
-(`apps/web/src/pages/LoginPage.tsx`) still sends the legacy
-`{ masterPassword, email }` body to `POST /auth/unlock`. The API is on protocol
-pm-v1 and rejects that body with HTTP 400 (`password fields are not accepted (pm-v1)`;
-verified with the same body through `curl`). The Web UI has no register page, and
-the test-only account from §8 has no master password, so no browser unlock is
-possible until task FE-OPB-1 (`t_2d3834a5`) wires the pm-v1 client into the Web UI.
-Until then, use the `curl` checks in §8 to work with folders and resources.
+**Browser register and unlock.** The Web UI runs protocol pm-v1 in the browser
+(`apps/web/src/auth/pmV1.ts`, task FE-OPB-1, `t_2d3834a5`):
+
+- `/register` derives the keys from the master password and sends the pm-v1
+  registration body to `POST /auth/register`. No request carries the master
+  password.
+- `/login` (and `/unlock` after a lock) calls `POST /auth/prelogin`, derives
+  `authProof` locally, calls `POST /auth/unlock` with `{ identifier, authProof }`,
+  then unwraps the vault key in the browser. The vault key is a non-extractable
+  `CryptoKey` held in memory only: reloading the page or signing out drops it.
+- Derivation takes a few seconds. Meanwhile the page shows *"Deriving your
+  encryption key… This can take a few seconds."*
+- A wrong master password and an unknown account show the same message,
+  *"Invalid email or master password."*, so the page does not reveal whether
+  an account exists. Other failures have their own message: too many failed
+  attempts (with a countdown), too many requests, a network error (with a
+  *Retry* button), key derivation unavailable in this browser, or any other
+  error (*"Unlock failed. Please try again."*).
+
+So, under `pnpm dev`: open `http://localhost:5173/register` and fill in every
+field: **Email** (synthetic), **Username**, **Master password** and **Confirm
+master password**. Then tick *"I understand that my master password cannot be
+recovered"*. *Create account* stays disabled until all of them are set. After
+the account is created, the page goes to `/login` and shows *"Account created.
+Sign in to unlock your vault."* Sign in there with the same email and master
+password. You cannot use the test-only account from §8 in the browser, because
+it has no master password.
+
+Verified (2027-01-01):
+
+- `master` at `9f7aaa4`, `PORT=3107 pnpm dev`: the browser form at `/register`
+  with `alice@example.test` sent `POST /auth/register` through the proxy and got
+  HTTP 201, and the account row appeared in the database. Signing in at `/login`
+  sent `POST /auth/prelogin` (HTTP 200). Unlock was not completed in that manual
+  run.
+- `master` at `77dab85`: `npx playwright test tests/e2e/web/vault.spec.ts
+  --project=web-chromium` passed. It registers through the form (every field and
+  the checkbox), unlocks, opens the vault, locks and unlocks again, in Chromium.
+  It runs against the production build under `vite preview`, which uses the same
+  proxy as `pnpm dev`.
+- The shared message for a wrong password and an unknown account is pinned by
+  the web integration tests
+  `tests/integration/web/pm-v1-register-unlock.integration.test.tsx` and
+  `auth-flow.integration.test.tsx` (16 of 16 passed at `9f7aaa4`). The other
+  failure messages were read in `apps/web/src/auth/MasterPasswordForm.tsx`, not
+  triggered for this guide.
 
 The earlier Vault-page limitation (unbound `fetch`, task `t_76755bb3`) was fixed on
-`master` by PR #150. It has not been re-checked in a browser since, because the
-Vault page cannot be reached without a browser login.
+`master` by PR #150. It was not re-checked in a browser for this guide.
 
 ### 7.4 Running in production mode (local check only)
 
@@ -615,8 +655,8 @@ unlock has three steps:
 client flow (prelogin, derive, unlock, local unwrap) is `clientUnlock()` in
 [`apps/services/api/tests/helpers/pm-v1-register.ts`](../../apps/services/api/tests/helpers/pm-v1-register.ts),
 and `derivedAccount()` in the same file builds a real pm-v1 registration body.
-They run inside the API test suites. No command-line pm-v1 client exists, and the
-Web UI does not use pm-v1 yet (FE-OPB-1).
+They run inside the API test suites. No command-line pm-v1 client exists. The Web
+UI runs the same flow in the browser (`apps/web/src/auth/pmV1.ts`, §7.3).
 
 Prelogin works with `curl`:
 
@@ -687,11 +727,15 @@ HTTP 401.
 
 **5. Web UI**
 
-Open `http://localhost:5173/login`. Expected today: the page loads, but unlock
-fails. The login page still sends the legacy `{ masterPassword, email }` body, and
-the API answers HTTP 400 (`password fields are not accepted (pm-v1)`). This is a
-known gap, not a setup error: Web UI register and unlock on pm-v1 are task
-FE-OPB-1 (`t_2d3834a5`) ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)). The
+Open `http://localhost:5173/register` and fill in **Email** (synthetic, for
+example `alice@example.test`), **Username**, **Master password** and **Confirm
+master password**. Then tick *"I understand that my master password cannot be
+recovered"*. *Create account* stays disabled until every field is filled and the
+box is ticked. Expected: after a few seconds of key derivation, the page goes to
+`/login` and shows *"Account created. Sign in to unlock your vault."* Sign in
+there with the same email and master password. Expected: the page shows
+*"Deriving your encryption key…"* for a few seconds, then
+opens the Vault page ([§7.3](#73-web-ui--api-in-local-dev-vite-dev-proxy)). The
 test-only account from step 3 cannot be used in the browser: it has no master
 password.
 
@@ -734,19 +778,30 @@ pnpm test:e2e:install
 pnpm test:e2e
 ```
 
-Expected: `3 passed`, one per engine (chromium, firefox, webkit). On the
-verification machine, `pnpm test:e2e:install` was **not** run because it needs
-`sudo`. chromium and firefox passed. webkit failed only because of missing system
-libraries (see below), which is exactly what `--with-deps` installs. The current
-smoke test (`tests/e2e/smoke.spec.ts`) only proves that each browser engine
-launches and renders a DOM. It does **not** start or drive the app. App-level E2E
-flows are planned (QA-002), and so is `E2E_BASE_URL`.
+`pnpm test:e2e` runs six Playwright projects (`playwright.config.ts`):
+
+- `chromium`, `firefox`, `webkit`: engine-level checks in `tests/e2e/*.spec.ts`
+  (browser smoke test, Argon2id conformance). They need no server.
+- `web-chromium`, `web-firefox`, `web-webkit`: the app-level flows in
+  `tests/e2e/web/` (register, unlock, vault, folders, tags, lockout, session
+  expiry, security, accessibility, visual and performance checks). Playwright
+  starts an API on a fresh SQLite file and a production build of the Web UI
+  under `vite preview`, then drives the app in the browser. `E2E_BASE_URL`
+  points these projects at another Web UI. Details:
+  [`tests/e2e/web/README.md`](../../tests/e2e/web/README.md).
+
+On the verification run (`77dab85`), `pnpm test:e2e:install` was **not** run
+because it needs `sudo`, and the full `pnpm test:e2e` was **not** run. What ran:
+`npx playwright test --project=chromium` (`10 passed`) and
+`npx playwright test tests/e2e/web/vault.spec.ts --project=web-chromium`
+(`1 passed`). An engine whose system libraries are missing fails as described
+below; `--with-deps` installs them.
 
 If you cannot use `sudo`, install only the browsers with
 `pnpm exec playwright install chromium` and run one engine:
 
 ```bash
-pnpm test:e2e --project=chromium   # verified: "1 passed"
+pnpm test:e2e --project=chromium   # verified: "10 passed" (77dab85)
 ```
 
 If the system libraries are missing, an engine fails with *"Host system is missing
@@ -1395,7 +1450,7 @@ behind a second proxy, and IPv6 clients.
 | API exits at startup with `[api] startup refused: PRELOGIN_FAKE_KEY must be set in production` | `NODE_ENV=production` and `PRELOGIN_FAKE_KEY` is not set. Set it to the output of `openssl rand -base64 32`, from your env or secret store (§3). |
 | API exits at startup with `PRELOGIN_FAKE_KEY must be the standard base64 encoding of exactly 32 bytes` | The value is malformed: wrong length, hex, base64url, missing `=` padding or extra whitespace. This check applies in every environment. Generate a new value with `openssl rand -base64 32` (§3). |
 | Browser unlock fails under `pnpm dev`: POST `/auth/unlock` (or any `/api/v1/*` request) returns HTTP 502 `text/plain`, and the Vite log shows `[vite] http proxy error: /auth/unlock` | The request is not reaching the API through the dev proxy. Check that the API is running, and that the proxy target matches it: `HOST`/`PORT` in the shell that runs `pnpm dev`, or `API_PROXY_TARGET` (§7.3). |
-| Browser unlock returns HTTP 400 with `password fields are not accepted (pm-v1)` | Known gap: the login page still sends the legacy master-password body. Fixed by task FE-OPB-1 (`t_2d3834a5`). Use `curl` (§8) until then (§7.3). |
+| Browser unlock returns HTTP 400 with `password fields are not accepted (pm-v1)` | The browser is running a Web UI build older than FE-OPB-1 (`c587a89`), which sent the legacy master-password body. The current login page sends only `{ identifier, authProof }`. Pull `master`, restart `pnpm dev` (or rebuild the `web` image, §9), and reload the page without the cache. |
 | `curl` register or unlock returns HTTP 400 naming `/masterPassword`, `/email` or another field | The body is not a pm-v1 body. Register takes the A §2.1 fields, unlock takes only `identifier` and `authProof`, all binary values in standard padded base64 of the exact size (§8, step 3). |
 | Unlock returns HTTP 401 `{"error":"Invalid credentials"}` | Unknown identifier, wrong `authProof` (for example `AUTH_PROOF` from another shell), or the account is locked for 15 minutes after five failures. The body is the same for every cause, by design (§8, step 3). |
 | `POST /auth/prelogin` returns HTTP 429 | More than 20 prelogin requests per minute from your IP. Wait a minute. |
@@ -1415,11 +1470,4 @@ the owning tasks land:
 - **Dev seed command** (`pnpm db:seed` or similar) to load synthetic demo data into
   `dev.db`.
 - **Swagger UI** page for the API. Only `/openapi.json` is served today.
-- **Web UI register and unlock on pm-v1** (task FE-OPB-1, `t_2d3834a5`): prelogin,
-  client derivation and the vault key in memory only. Until it lands, browser login
-  fails with HTTP 400 (§7.3).
-- **Password change on pm-v1** (API: BE-OPB-6, `t_b3c518e5`; Web UI: FE-OPB-2,
-  `t_a2cc6e9c`).
-- **App-level Playwright E2E flows** (QA-002) that start the app and use
-  `E2E_BASE_URL`.
 - **Browser extension** (`apps/browser-firefox` is a scaffold only).
