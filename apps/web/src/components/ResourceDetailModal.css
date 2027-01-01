@@ -11,6 +11,19 @@
   z-index: 900;
 }
 
+/* The delete confirmation (t_21e1cd4b) is open: it replaces the window on
+   screen (its own overlay dims the page) and the window comes back on Cancel.
+   Only one dialog is ever drawn: a dialog stacked over another one left axe
+   unable to resolve the confirmation's text background (its text lines lay
+   over different parts of the window). */
+.resource-detail-overlay--behind {
+  background-color: transparent;
+}
+
+.resource-detail-overlay--behind .resource-detail {
+  visibility: hidden;
+}
+
 /* The dialog is a `.card.card--overlay` (primitives.css, FE redesign 2/4,
    t_66e49b6d); this rule only sizes it. */
 .resource-detail {
@@ -124,6 +137,15 @@
   min-height: 1.25em;
   margin: var(--space-3) 0 0;
   font-size: var(--text-md);
+}
+
+/* Destructive action (t_21e1cd4b), set apart from the field tools under a rule. */
+.resource-detail__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
 }
 
 .resource-detail__sr-only {

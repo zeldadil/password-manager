@@ -4,8 +4,8 @@
  * Screens: the vault (dark and light, and at 360 px with the navigation collapsed
  * and open), the forms (login, register, unlock — dark and
  * light —, new and
- * edit resource, change master password, generator, tags) and the resource detail
- * modal. Each is compared with `toHaveScreenshot` against a baseline COMMITTED in
+ * edit resource, change master password, generator, tags), the resource detail
+ * modal and its delete confirmation (t_21e1cd4b). Each is compared with `toHaveScreenshot` against a baseline COMMITTED in
  * `visual.spec.ts-snapshots/` (one PNG per screen and engine), never generated on
  * the fly: a missing baseline fails the run.
  *
@@ -154,6 +154,13 @@ test.describe('visual regression — committed baselines', () => {
     await expect(dialog.getByRole('heading', { name: first.name })).toBeVisible();
     await expect(dialog.getByText('Password hidden')).toBeAttached();
     await snap(page, 'modal-resource-detail', [dialog.locator('dd:has(time)')]);
+    // t_21e1cd4b: the delete confirmation over the detail window (cancelled).
+    await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+    const confirm = page.getByRole('alertdialog', { name: `Delete “${first.name}”?` });
+    await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await snap(page, 'modal-resource-delete');
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirm).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(dialog).toHaveCount(0);
 

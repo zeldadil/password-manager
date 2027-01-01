@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useSession } from '../auth/SessionProvider'
@@ -227,6 +227,36 @@ export default function VaultPage() {
     setDetailId(null)
   }, [])
 
+  // Deleted from the detail window (t_21e1cd4b): the row that opened it is
+  // gone, so the focus goes to the page heading rather than the body.
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const [focusHeading, setFocusHeading] = useState(false)
+  const handleDeleted = useCallback(() => {
+    setDetailId(null)
+    setFocusHeading(true)
+  }, [])
+  useEffect(() => {
+    if (!focusHeading) return
+    setFocusHeading(false)
+    headingRef.current?.focus()
+  }, [focusHeading])
+
+  // "“X” was deleted." (t_21e1cd4b), queued in the store by the detail window
+  // or the edit form. Copied into the live region AFTER it is on the page:
+  // text already present when a live region appears is not announced.
+  const announcement = useResourceSaveStore((s) => s.announcement)
+  const [status, setStatus] = useState('')
+  useEffect(() => {
+    if (announcement === null) return
+    setStatus(announcement)
+    useResourceSaveStore.getState().clearAnnouncement()
+  }, [announcement])
+  const statusRegion = (
+    <div className="vault-status" role="status" aria-live="polite">
+      {status ? <p className="vault-status__message">{status}</p> : null}
+    </div>
+  )
+
   const isSearching = trimmedSearch.length > 0
 
   const searchBar = (
@@ -294,6 +324,7 @@ export default function VaultPage() {
         <div className="vault-loading" role="status" aria-live="polite">
           Loading resources…
         </div>
+        {statusRegion}
       </div>
     )
   }
@@ -305,6 +336,7 @@ export default function VaultPage() {
         {searchBar}
         {tagFilter}
         <SaveNotices />
+        {statusRegion}
         <div className="vault-error" role="alert" aria-live="assertive">
           <p>Failed to load resources.</p>
           <button type="button" className="btn vault-error-refresh" onClick={handleRefresh}>
@@ -317,13 +349,17 @@ export default function VaultPage() {
 
   return (
     <div className="vault-page" data-theme={theme}>
-      <h1 className="vault-heading">Vault</h1>
+      <h1 className="vault-heading" ref={headingRef} tabIndex={-1}>
+        Vault
+      </h1>
 
       {searchBar}
 
       {tagFilter}
 
       <SaveNotices />
+
+      {statusRegion}
 
       <div className="vault-toolbar">
         <span className="vault-count" aria-live="polite">
@@ -472,7 +508,11 @@ export default function VaultPage() {
       )}
 
       {detailId !== null ? (
-        <ResourceDetailModal resourceId={detailId} onClose={handleCloseDetail} />
+        <ResourceDetailModal
+          resourceId={detailId}
+          onClose={handleCloseDetail}
+          onDeleted={handleDeleted}
+        />
       ) : null}
     </div>
   )

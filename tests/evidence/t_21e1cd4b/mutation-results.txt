@@ -1,0 +1,158 @@
+A1 403 reported as a generic failure: KILLED — Tests  4 failed | 68 passed (72)
+    × DeleteResourceDialog — confirm > a 403 stays open with its message, then a retry may succeed
+    × ResourceForm — confirmed delete > a 403 stays on the form with its message; typed values are kept
+    × describeDeleteError > 403: no permission, nothing deleted
+    × ResourceDetailModal — confirmed delete > a 403 is shown in the confirmation; the window and its state are kept
+A2 404 reported as a generic failure: KILLED — Tests  4 failed | 68 passed (72)
+    × DeleteResourceDialog — confirm > a 404 stays open with its message, then a retry may succeed
+    × ResourceDetailModal — confirmed delete > a 404 is shown in the confirmation; the window and its state are kept
+    × ResourceForm — confirmed delete > a 404 stays on the form with its message; typed values are kept
+    × describeDeleteError > 404: the entry no longer exists
+A3 5xx reported as 'nothing deleted': KILLED — Tests  4 failed | 68 passed (72)
+    × DeleteResourceDialog — confirm > a 500 stays open with its message, then a retry may succeed
+    × ResourceDetailModal — confirmed delete > a 502 is shown in the confirmation; the window and its state are kept
+    × ResourceForm — confirmed delete > a 500 stays on the form with its message; typed values are kept
+    × describeDeleteError > network, 5xx, envelope or unknown throw: unconfirmed (may have been deleted)
+A4 cached lists keep the deleted row: KILLED — Tests  1 failed | 71 passed (72)
+    × forgetDeletedResource > removes the entry from every cached resource list at once
+A5 lists not refetched after the delete: KILLED — Tests  1 failed | 71 passed (72)
+    × forgetDeletedResource > refetches the active lists (count and rows from the server)
+A6 deleted entry's detail read refetched (GET of a deleted id): KILLED — Tests  1 failed | 71 passed (72)
+    × ResourceDetailModal — confirmed delete > sends one DELETE, announces, calls onDeleted (not onClose), drops the plaintext
+A7 Delete never offered: KILLED — Tests  27 failed | 45 passed (72)
+    × ResourceDetailModal — Delete button > appears once the entry has loaded, in the danger style, announcing a dialog
+    × ResourceDetailModal — confirmation > opens over the window, names the entry, and makes the window inert
+    × ResourceDetailModal — confirmation > Escape closes the confirmation only; the window stays, nothing is sent
+    × ResourceDetailModal — confirmation > an Escape that does not come from the confirmation (focus on the body) closes nothing
+    × ResourceDetailModal — confirmation > Cancel sends nothing and keeps a revealed password on screen
+    × ResourceDetailModal — confirmed delete > sends one DELETE, announces, calls onDeleted (not onClose), drops the plaintext
+    × ResourceDetailModal — confirmed delete > without onDeleted, closes through onClose
+    × ResourceDetailModal — confirmed delete > a 403 is shown in the confirmation; the window and its state are kept
+    × ResourceDetailModal — confirmed delete > a 404 is shown in the confirmation; the window and its state are kept
+    × ResourceDetailModal — confirmed delete > a 502 is shown in the confirmation; the window and its state are kept
+    × ResourceDetailModal — confirmed delete > a network failure is shown too (no reply)
+    × ResourceDetailModal — confirmed delete > a session that ended while the DELETE ran announces nothing (SEC-001 D6)
+    × ResourceForm — Delete button > is offered in edit mode, in the danger style
+    × ResourceForm — confirmation > names the stored entry, not a rename being typed; axe clean
+    × ResourceForm — confirmation > Escape cancels: nothing sent, typed values kept, focus back on Delete
+    × ResourceForm — confirmation > Enter in the confirmation does not submit the form
+    × ResourceForm — confirmed delete > sends one DELETE, announces with the stored name and returns to /vault
+    × ResourceForm — confirmed delete > a 403 stays on the form with its message; typed values are kept
+    × ResourceForm — confirmed delete > a 404 stays on the form with its message; typed values are kept
+    × ResourceForm — confirmed delete > a 500 stays on the form with its message; typed values are kept
+    × ResourceForm — confirmed delete > a network failure is shown without leaving the form
+    × VaultPage — delete from the detail window > removes the row, updates the count, announces, and focuses the heading
+    × VaultPage — delete from the detail window > with a search term: gone from the results, and from the whole vault once cleared
+    × VaultPage — delete from the detail window > with a tag filter: the filtered count drops too
+    × VaultPage — delete from the detail window > Cancel deletes nothing
+    × VaultPage — delete from the edit form > returns to /vault, announces, and the row is gone
+    × canDeleteResource > offers Delete for an entry that loaded, not before
+A8 DELETE sent to the wrong path: KILLED — Tests  8 failed | 64 passed (72)
+    × ResourceDetailModal — confirmed delete > sends one DELETE, announces, calls onDeleted (not onClose), drops the plaintext
+    × ResourceForm — confirmed delete > sends one DELETE, announces with the stored name and returns to /vault
+    × deleteResource > sends DELETE /resources/<id> and nothing else
+    × deleteResource > encodes the id into the path
+    × VaultPage — delete from the detail window > removes the row, updates the count, announces, and focuses the heading
+    × VaultPage — delete from the detail window > with a search term: gone from the results, and from the whole vault once cleared
+    × VaultPage — delete from the detail window > with a tag filter: the filtered count drops too
+    × VaultPage — delete from the edit form > returns to /vault, announces, and the row is gone
+D1 focus not moved to Cancel on open: KILLED — Tests  9 failed | 63 passed (72)
+    × ResourceDetailModal — confirmation > opens over the window, names the entry, and makes the window inert
+    × ResourceDetailModal — confirmation > Escape closes the confirmation only; the window stays, nothing is sent
+    × ResourceForm — confirmation > names the stored entry, not a rename being typed; axe clean
+    × ResourceForm — confirmation > Escape cancels: nothing sent, typed values kept, focus back on Delete
+    × ResourceForm — confirmation > Enter in the confirmation does not submit the form
+    × DeleteResourceDialog — content > opens with the focus on Cancel (a stray Enter cancels)
+    × DeleteResourceDialog — cancel > Escape cancels without confirming, and the focus returns to the opener
+    × DeleteResourceDialog — cancel > Escape does not reach document listeners behind (the detail window)
+    × DeleteResourceDialog — focus trap > Tab and Shift+Tab cycle between Cancel and Delete
+D2 Escape does not cancel: KILLED — Tests  3 failed | 69 passed (72)
+    × DeleteResourceDialog — cancel > Escape cancels without confirming, and the focus returns to the opener
+    × ResourceDetailModal — confirmation > Escape closes the confirmation only; the window stays, nothing is sent
+    × ResourceForm — confirmation > Escape cancels: nothing sent, typed values kept, focus back on Delete
+D3 keyboard events leak to the window behind: KILLED — Tests  1 failed | 71 passed (72)
+    × DeleteResourceDialog — cancel > Escape does not reach document listeners behind (the detail window)
+D4 no focus trap: KILLED — Tests  3 failed | 69 passed (72)
+    × DeleteResourceDialog — focus trap > Tab and Shift+Tab cycle between Cancel and Delete
+    × DeleteResourceDialog — focus trap > Tab from the dialog box itself (after a click on its text) stays inside
+    × DeleteResourceDialog — confirm > Delete calls onConfirm once; while it runs both buttons are disabled and Escape is ignored
+D5 cancel allowed while the DELETE runs: KILLED — Tests  1 failed | 71 passed (72)
+    × DeleteResourceDialog — confirm > Delete calls onConfirm once; while it runs both buttons are disabled and Escape is ignored
+D6 failure not shown: KILLED — Tests  13 failed | 59 passed (72)
+    × ResourceForm — confirmed delete > a 403 stays on the form with its message; typed values are kept
+    × ResourceForm — confirmed delete > a 404 stays on the form with its message; typed values are kept
+    × ResourceForm — confirmed delete > a 500 stays on the form with its message; typed values are kept
+    × ResourceForm — confirmed delete > a network failure is shown without leaving the form
+    × DeleteResourceDialog — content > has no axe violation, and none with an error shown
+    × DeleteResourceDialog — confirm > a 403 stays open with its message, then a retry may succeed
+    × DeleteResourceDialog — confirm > a 404 stays open with its message, then a retry may succeed
+    × DeleteResourceDialog — confirm > a 500 stays open with its message, then a retry may succeed
+    × DeleteResourceDialog — confirm > a network failure says the outcome is unknown
+    × ResourceDetailModal — confirmed delete > a 403 is shown in the confirmation; the window and its state are kept
+    × ResourceDetailModal — confirmed delete > a 404 is shown in the confirmation; the window and its state are kept
+    × ResourceDetailModal — confirmed delete > a 502 is shown in the confirmation; the window and its state are kept
+    × ResourceDetailModal — confirmed delete > a network failure is shown too (no reply)
+D7 focus not given back to the opener: KILLED — Tests  3 failed | 69 passed (72)
+    × DeleteResourceDialog — cancel > Escape cancels without confirming, and the focus returns to the opener
+    × ResourceDetailModal — confirmation > Escape closes the confirmation only; the window stays, nothing is sent
+    × ResourceForm — confirmation > Escape cancels: nothing sent, typed values kept, focus back on Delete
+D8 confirm button not in the danger style: KILLED — Tests  1 failed | 71 passed (72)
+    × DeleteResourceDialog — content > is a modal alertdialog named after the entry, described by what happens
+D9 entry name not recalled: KILLED — Tests  6 failed | 66 passed (72)
+    × DeleteResourceDialog — content > is a modal alertdialog named after the entry, described by what happens
+    × ResourceForm — confirmation > names the stored entry, not a rename being typed; axe clean
+    × VaultPage — delete from the detail window > removes the row, updates the count, announces, and focuses the heading
+    × VaultPage — delete from the detail window > with a search term: gone from the results, and from the whole vault once cleared
+    × VaultPage — delete from the detail window > with a tag filter: the filtered count drops too
+    × ResourceDetailModal — confirmation > opens over the window, names the entry, and makes the window inert
+D10 focus dropped to the body while pending: KILLED — Tests  1 failed | 71 passed (72)
+    × DeleteResourceDialog — confirm > Delete calls onConfirm once; while it runs both buttons are disabled and Escape is ignored
+M1 window's Escape still active under the confirmation: KILLED — Tests  1 failed | 71 passed (72)
+    × ResourceDetailModal — confirmation > an Escape that does not come from the confirmation (focus on the body) closes nothing
+M2 onDeleted not called (onClose instead): KILLED — Tests  2 failed | 70 passed (72)
+    × ResourceDetailModal — confirmed delete > sends one DELETE, announces, calls onDeleted (not onClose), drops the plaintext
+    × VaultPage — delete from the detail window > removes the row, updates the count, announces, and focuses the heading
+M3 no announcement from the window: KILLED — Tests  2 failed | 70 passed (72)
+    × ResourceDetailModal — confirmed delete > sends one DELETE, announces, calls onDeleted (not onClose), drops the plaintext
+    × VaultPage — delete from the detail window > removes the row, updates the count, announces, and focuses the heading
+M4 late answer of an ended session still announced: KILLED — Tests  1 failed | 71 passed (72)
+    × ResourceDetailModal — confirmed delete > a session that ended while the DELETE ran announces nothing (SEC-001 D6)
+M5 revealed password kept after the delete: KILLED — Tests  1 failed | 71 passed (72)
+    × ResourceDetailModal — confirmed delete > sends one DELETE, announces, calls onDeleted (not onClose), drops the plaintext
+M6 window not inert under the confirmation: KILLED — Tests  1 failed | 71 passed (72)
+    × ResourceDetailModal — confirmation > opens over the window, names the entry, and makes the window inert
+M7 cache not updated by the window: KILLED — Tests  3 failed | 69 passed (72)
+    × VaultPage — delete from the detail window > removes the row, updates the count, announces, and focuses the heading
+    × VaultPage — delete from the detail window > with a search term: gone from the results, and from the whole vault once cleared
+    × VaultPage — delete from the detail window > with a tag filter: the filtered count drops too
+F1 confirmation names the typed rename, not the stored entry: KILLED — Tests  4 failed | 68 passed (72)
+    × ResourceForm — confirmation > names the stored entry, not a rename being typed; axe clean
+    × ResourceForm — confirmed delete > a 403 stays on the form with its message; typed values are kept
+    × ResourceForm — confirmed delete > a 404 stays on the form with its message; typed values are kept
+    × ResourceForm — confirmed delete > a 500 stays on the form with its message; typed values are kept
+F2 no return to /vault after the delete: KILLED — Tests  2 failed | 70 passed (72)
+    × ResourceForm — confirmed delete > sends one DELETE, announces with the stored name and returns to /vault
+    × VaultPage — delete from the edit form > returns to /vault, announces, and the row is gone
+F3 no announcement from the form: KILLED — Tests  2 failed | 70 passed (72)
+    × ResourceForm — confirmed delete > sends one DELETE, announces with the stored name and returns to /vault
+    × VaultPage — delete from the edit form > returns to /vault, announces, and the row is gone
+F4 Delete offered on create: KILLED — Tests  1 failed | 71 passed (72)
+    × ResourceForm — Delete button > is not offered on create
+V1 announcement not shown in the live region: KILLED — Tests  2 failed | 70 passed (72)
+    × VaultPage — delete from the detail window > removes the row, updates the count, announces, and focuses the heading
+    × VaultPage — delete from the edit form > returns to /vault, announces, and the row is gone
+V2 focus not moved to the heading after a delete: KILLED — Tests  1 failed | 71 passed (72)
+    × VaultPage — delete from the detail window > removes the row, updates the count, announces, and focuses the heading
+V3 announcement left in the store: KILLED — Tests  1 failed | 71 passed (72)
+    × VaultPage — delete from the edit form > returns to /vault, announces, and the row is gone
+V4 onDeleted not wired: KILLED — Tests  1 failed | 71 passed (72)
+    × VaultPage — delete from the detail window > removes the row, updates the count, announces, and focuses the heading
+S1 reset keeps the announcement: KILLED — Tests  8 failed | 64 passed (72)
+    × ResourceDetailModal — confirmed delete > a 403 is shown in the confirmation; the window and its state are kept
+    × ResourceDetailModal — confirmed delete > a 404 is shown in the confirmation; the window and its state are kept
+    × ResourceDetailModal — confirmed delete > a 502 is shown in the confirmation; the window and its state are kept
+    × ResourceDetailModal — confirmed delete > a session that ended while the DELETE ran announces nothing (SEC-001 D6)
+    × ResourceForm — confirmed delete > a 403 stays on the form with its message; typed values are kept
+    × ResourceForm — confirmed delete > a 404 stays on the form with its message; typed values are kept
+    × ResourceForm — confirmed delete > a 500 stays on the form with its message; typed values are kept
+    × useResourceSaveStore — announcement (t_21e1cd4b) > reset() drops it: the next session never hears about the last one (SEC-001 D6)

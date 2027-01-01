@@ -48,6 +48,12 @@ import { ApiError } from '../api/errors'
 import { folderPaths, listFolders } from '../api/folders'
 import { startOptimisticEdit } from '../api/optimisticEdit'
 import {
+  DELETE_MESSAGES,
+  canDeleteResource,
+  deleteResource,
+  forgetDeletedResource,
+} from '../api/resourceDelete'
+import {
   RESOURCE_TYPES,
   createResource,
   isResourceId,
@@ -62,6 +68,8 @@ import {
 import { useSession } from '../auth/SessionProvider'
 import { useSessionRequest } from '../auth/useSessionRequest'
 import { RESOURCE_FORM_FOLDERS_KEY } from '../hooks/useFolders'
+import { useResourceSaveStore } from '../stores/resourceSaveStore'
+import DeleteResourceDialog from './DeleteResourceDialog'
 import PasswordGeneratorPanel from './PasswordGeneratorPanel'
 import './ResourceForm.css'
 
@@ -348,6 +356,22 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
       resourceId,
     ],
   )
+
+  // ── Edit: delete the entry (t_21e1cd4b) ──────────────────────────────────
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const handleConfirmDelete = useCallback(async () => {
+    const id = resourceId as string
+    // The stored name (what the vault lists), not a rename still being typed.
+    const name = initialRef.current.name
+    const { generation } = useResourceSaveStore.getState()
+    await sessionRequest((c) => deleteResource(c, id))
+    // The session that asked for it ended meanwhile: say nothing (SEC-001 D6).
+    if (useResourceSaveStore.getState().generation !== generation) return
+    useResourceSaveStore.getState().announce(DELETE_MESSAGES.deleted(name))
+    if (mountedRef.current) navigate('/vault')
+    void forgetDeletedResource(queryClient, id)
+  }, [resourceId, sessionRequest, navigate, queryClient])
+  const handleCancelDelete = useCallback(() => setConfirmingDelete(false), [])
 
   // ── Edit: loading / not found / failure ──────────────────────────────────
   if (!validId || (resource.error instanceof ApiError && resource.error.httpStatus === 404)) {
@@ -681,11 +705,29 @@ export default function ResourceForm({ resourceId }: ResourceFormProps) {
         <Link to="/vault" className="btn btn--ghost resource-form__cancel">
           Cancel
         </Link>
+        {!isCreate && canDeleteResource(resource.data ? { id: resourceId as string } : null) ? (
+          <button
+            type="button"
+            className="btn btn--danger resource-form__delete"
+            aria-haspopup="dialog"
+            disabled={saving}
+            onClick={() => setConfirmingDelete(true)}
+          >
+            Delete
+          </button>
+        ) : null}
       </div>
       {isCreate && noKey ? (
         <p id={ids.noKey} className="field__hint">
           {FORM_MESSAGES.noKey}
         </p>
+      ) : null}
+      {confirmingDelete ? (
+        <DeleteResourceDialog
+          resourceName={initialRef.current.name}
+          onConfirm={handleConfirmDelete}
+          onCancel={handleCancelDelete}
+        />
       ) : null}
     </form>
   )
