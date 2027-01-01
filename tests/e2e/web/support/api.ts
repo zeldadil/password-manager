@@ -471,3 +471,12 @@ export async function listResources(session: SeedSession, query = ''): Promise<R
   });
   return json.body.data;
 }
+
+/** `DELETE /api/v1/resources/:id` (soft delete) through a second client, returning the HTTP status. */
+export async function deleteResource(session: SeedSession, id: string): Promise<number> {
+  const { status } = await call<unknown>('DELETE', `/api/v1/resources/${id}`, {
+    auth: session.accessToken,
+    expect: [200, 403, 404],
+  });
+  return status;
+}

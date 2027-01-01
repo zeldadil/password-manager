@@ -11,10 +11,10 @@
  *
  * Flows (FE-003k acceptance criterion):
  *   1. Resource CRUD — create in the form, read in the list and the detail
- *      modal (Reveal decrypts), update in the edit form, delete. The web UI has
- *      no "delete resource" action (FE-003 specifies none), so the delete is
- *      made by another client through the API, and the test pins what the UI
- *      must do about it: the row goes on refresh, the edit page says not found.
+ *      modal (Reveal decrypts), update in the edit form, delete. Here the delete
+ *      is made by another client through the API (the UI delete is flow 7),
+ *      and the test pins what the UI must do about it: the row goes on
+ *      refresh, the edit page says not found.
  *   2. Folder CRUD on /folders — create (root + nested), rename, delete; the
  *      server re-parents the subfolders and the sidebar tree follows.
  *   3. Folder drag-drop in the sidebar tree — drop on a folder, drop on the
@@ -26,6 +26,10 @@
  *   6. Generator → create — passphrase and custom-password options, "Fill
  *      form", and the stored ciphertext decrypts to the generated value; the
  *      generator in the edit form replaces the password.
+ *   7. Delete in the UI (t_21e1cd4b) — cancel sends nothing; confirm from the
+ *      detail window (tag filter on) and from the edit form; the server no
+ *      longer lists the entries and the list, search and counts follow. Flow 1
+ *      keeps the "deleted by another client" case.
  *
  * Each flow signs in as its own account, so the flows do not share vault data
  * and do not depend on their order. A second client of the same account (its
@@ -82,6 +86,7 @@ const ACCOUNTS = {
   tags: 'fe003k-tags@example.test',
   search: 'fe003k-search@example.test',
   generator: 'fe003k-generator@example.test',
+  delete: 'fe003k-delete@example.test',
 } as const;
 type Account = keyof typeof ACCOUNTS;
 
@@ -432,7 +437,7 @@ describe('FE-003k: vault flows against the real API', () => {
       expect((await getResource(id)).name).toBe('Forum (old)');
       expect(await decryptStored(id)).toEqual({ v: 1, password: EDITED_PW });
 
-      // ── Delete (by another client: the web UI has no delete action) ──
+      // ── Delete by another client (the UI's own delete is flow 7) ──
       expect((await api('DELETE', `/api/v1/resources/${id}`)).status).toBe(200);
       await user.click(screen.getByRole('button', { name: 'Refresh resource list' }));
       expect(await screen.findByText('No resources yet.')).toBeInTheDocument();
@@ -742,6 +747,84 @@ describe('FE-003k: vault flows against the real API', () => {
       expect(await decryptStored(serverId)).toEqual({ v: 1, password: replacement });
 
       expectWireFreeOf(passphrase, password, replacement);
+      expect(localStorage.length + sessionStorage.length).toBe(0);
+    },
+    SLOW,
+  );
+
+  it(
+    '7. delete in the UI (t_21e1cd4b): cancel sends nothing; confirm from the detail window and from the edit form deletes server-side; list, search, tag filter and count follow without a reload',
+    async () => {
+      await connectOtherClient('delete');
+      const work = await createTag('work');
+      const mail = await seedResource('Mail', { username: 'mail-user', tagIds: [work] });
+      const maps = await seedResource('Maps', { username: 'maps-user', tagIds: [work] });
+      const wiki = await seedResource('Wiki', { username: 'wiki-user' });
+      const { user } = await signIn('delete');
+      expect(vaultNames()).toEqual(['Mail', 'Maps', 'Wiki']);
+      const count = () => document.querySelector('.vault-count')!;
+      const status = () => document.querySelector('.vault-status')!;
+
+      // ── Cancel (Escape) in the detail window: nothing is sent ──
+      await user.click(screen.getByRole('button', { name: 'View Wiki' }));
+      const detail = await screen.findByRole('dialog', { name: 'Wiki' });
+      await user.click(within(detail).getByRole('button', { name: 'Delete' }));
+      expect(screen.getByRole('alertdialog', { name: 'Delete “Wiki”?' })).toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      await user.click(within(detail).getByRole('button', { name: 'Close' }));
+      await settle();
+      expect(writes()).toEqual([]);
+      expect((await api('GET', `/api/v1/resources/${wiki}`)).status).toBe(200);
+
+      // ── Confirm in the detail window, with the tag filter on ──
+      await user.click(within(sidebar()).getByRole('button', { name: 'work' }));
+      await waitFor(() => expect(count()).toHaveTextContent('2 resources tagged “work”'));
+      wire = [];
+      await user.click(screen.getByRole('button', { name: 'View Mail' }));
+      const mailDetail = await screen.findByRole('dialog', { name: 'Mail' });
+      await user.click(within(mailDetail).getByRole('button', { name: 'Delete' }));
+      await user.click(
+        within(screen.getByRole('alertdialog', { name: 'Delete “Mail”?' })).getByRole('button', {
+          name: 'Delete',
+        }),
+      );
+      await waitFor(() => expect(count()).toHaveTextContent('1 resource tagged “work”'));
+      expect(vaultNames()).toEqual(['Maps']);
+      expect(status()).toHaveTextContent('“Mail” was deleted.');
+      expect(writes()).toEqual([`DELETE /api/v1/resources/${mail} 200`]);
+      expect((await api('GET', `/api/v1/resources/${mail}`)).status).toBe(404);
+      // The server no longer lists it, with or without the filter.
+      expect((await listResources()).map((r) => r.name)).toEqual(['Maps', 'Wiki']);
+
+      // ── Search: the deleted entry is not found ──
+      await user.click(screen.getByRole('button', { name: 'Clear tag filter' }));
+      await waitFor(() => expect(vaultNames()).toEqual(['Maps', 'Wiki']));
+      await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'ma');
+      await waitFor(() => expect(count()).toHaveTextContent('1 resource matching “ma”'));
+      expect(vaultNames()).toEqual(['Maps']);
+      await user.click(screen.getByRole('button', { name: 'Clear search' }));
+      await vaultSettled();
+
+      // ── Confirm from the edit form ──
+      await user.click(await screen.findByRole('link', { name: 'Edit Maps' }));
+      await screen.findByDisplayValue('Maps');
+      wire = [];
+      await user.click(screen.getByRole('button', { name: 'Delete' }));
+      await user.click(
+        within(screen.getByRole('alertdialog', { name: 'Delete “Maps”?' })).getByRole('button', {
+          name: 'Delete',
+        }),
+      );
+      await screen.findByRole('heading', { name: 'Vault', level: 1 });
+      await vaultSettled();
+      await waitFor(() => expect(status()).toHaveTextContent('“Maps” was deleted.'));
+      await waitFor(() => expect(vaultNames()).toEqual(['Wiki']));
+      expect(count()).toHaveTextContent('1 resource');
+      expect(writes()).toEqual([`DELETE /api/v1/resources/${maps} 200`]);
+      expect((await listResources()).map((r) => r.name)).toEqual(['Wiki']);
+
+      expectWireFreeOf(SEEDED_PW);
       expect(localStorage.length + sessionStorage.length).toBe(0);
     },
     SLOW,

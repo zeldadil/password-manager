@@ -108,7 +108,7 @@ test.describe('axe-core in the browser — full default rule set + target-size',
       tagIds: [tag.id],
       description: 'Synthetic description for the accessibility sweep.',
     });
-    await seed.createResource(session, { name: syntheticName('a11y-b'), username: syntheticLogin() });
+    const spare = await seed.createResource(session, { name: syntheticName('a11y-b'), username: syntheticLogin() });
 
     try {
       await page.goto('/login');
@@ -130,12 +130,27 @@ test.describe('axe-core in the browser — full default rule set + target-size',
       await dialog.getByRole('button', { name: 'Reveal password' }).click();
       await expect(dialog.locator('code.resource-detail__secret')).toHaveText(resource.password);
       await gradeRoute(page, info, { route: '/vault', theme: 'dark', state: 'detail modal, password revealed' }, records);
+      // t_21e1cd4b: the delete confirmation over the detail window.
+      await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+      const confirm = page.getByRole('alertdialog');
+      await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+      await gradeRoute(page, info, { route: '/vault', theme: 'dark', state: 'delete confirmation' }, records);
+      await confirm.getByRole('button', { name: 'Cancel' }).click();
+      await expect(confirm).toHaveCount(0);
       await dialog.getByRole('button', { name: 'Close', exact: true }).click();
       await expect(dialog).toHaveCount(0);
 
       await page.getByRole('button', { name: 'Account' }).click();
       await expect(page.getByRole('banner').getByRole('link', { name: 'Settings' })).toBeVisible();
       await gradeRoute(page, info, { route: '/vault', theme: 'dark', state: 'account disclosure open' }, records);
+      await page.keyboard.press('Escape');
+
+      // t_21e1cd4b: the vault after a delete, with its status message.
+      await page.getByRole('button', { name: `View ${spare.name}`, exact: true }).click();
+      await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click();
+      await expect(page.locator('.vault-status')).toHaveText(`“${spare.name}” was deleted.`);
+      await gradeRoute(page, info, { route: '/vault', theme: 'dark', state: 'after a delete, status shown' }, records);
     } finally {
       await attachRecords(info, records);
     }
@@ -169,6 +184,10 @@ test.describe('axe-core in the browser — full default rule set + target-size',
       await page.getByRole('button', { name: `View ${resource.name}`, exact: true }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await gradeRoute(page, info, { route: '/vault', theme: 'light', state: 'detail modal' }, records);
+      await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+      await expect(page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' })).toBeFocused();
+      await gradeRoute(page, info, { route: '/vault', theme: 'light', state: 'delete confirmation' }, records);
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
 
       // The theme is in-memory state that outlives the shell: after Lock the

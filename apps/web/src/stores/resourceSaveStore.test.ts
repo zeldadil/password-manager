@@ -134,3 +134,19 @@ describe('useResourceSaveStore — notices', () => {
     expect(useResourceSaveStore.getState().generation).toBe(before + 1)
   })
 })
+
+describe('useResourceSaveStore — announcement (t_21e1cd4b)', () => {
+  it('announce() sets it, clearAnnouncement() drops it', () => {
+    expect(useResourceSaveStore.getState().announcement).toBeNull()
+    useResourceSaveStore.getState().announce('“GitHub” was deleted.')
+    expect(useResourceSaveStore.getState().announcement).toBe('“GitHub” was deleted.')
+    useResourceSaveStore.getState().clearAnnouncement()
+    expect(useResourceSaveStore.getState().announcement).toBeNull()
+  })
+
+  it('reset() drops it: the next session never hears about the last one (SEC-001 D6)', () => {
+    useResourceSaveStore.getState().announce('“GitHub” was deleted.')
+    useResourceSaveStore.getState().reset()
+    expect(useResourceSaveStore.getState().announcement).toBeNull()
+  })
+})

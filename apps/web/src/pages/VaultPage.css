@@ -254,6 +254,19 @@
   margin: 0 0 var(--space-2);
 }
 
+/* "“X” was deleted." (t_21e1cd4b). The live region itself is empty (0 px) until
+   a message arrives; the message reads as a success notice. */
+.vault-status__message {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--foreground);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--success);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
 .vault-save-notice__actions {
   display: flex;
   align-items: center;

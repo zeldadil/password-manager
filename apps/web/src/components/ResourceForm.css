@@ -35,6 +35,11 @@
   gap: var(--space-3);
 }
 
+/* Edit only (t_21e1cd4b): the destructive action sits apart, at the far end. */
+.resource-form__delete {
+  margin-left: auto;
+}
+
 .resource-form__state {
   margin: 0;
   font-size: var(--text-md);

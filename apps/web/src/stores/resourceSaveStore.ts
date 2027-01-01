@@ -11,7 +11,9 @@ import { create } from 'zustand'
  * and a rollback is just removing the entry.
  *
  * It also holds the notices shown on /vault when an edit fails and is rolled
- * back (the form is gone by then).
+ * back (the form is gone by then), and the status line announced on /vault
+ * after an entry is deleted (t_21e1cd4b): the delete may be confirmed on the
+ * edit form, which has unmounted by the time /vault renders.
  *
  * Security (SEC-001, AR-2): plaintext METADATA only. `sanitizePatch` keeps an
  * allow-list of metadata fields, so a password or the secret triple can never
@@ -94,6 +96,10 @@ export interface ResourceSaveState {
   settle: (resourceId: string, token: number) => void
   notify: (notice: Omit<SaveNotice, 'id'>) => void
   dismiss: (noticeId: number) => void
+  /** Status line for /vault (polite live region), e.g. after a delete; null = none. */
+  announcement: string | null
+  announce: (message: string) => void
+  clearAnnouncement: () => void
   reset: () => void
 }
 
@@ -106,6 +112,7 @@ function merge(edits: readonly InFlightEdit[]): ResourceMetadataPatch {
 export const useResourceSaveStore = create<ResourceSaveState>()((set) => ({
   pending: {},
   notices: [],
+  announcement: null,
   generation: 0,
   begin: (resourceId, patch) => {
     const ticket = ++counter
@@ -135,7 +142,15 @@ export const useResourceSaveStore = create<ResourceSaveState>()((set) => ({
     set((state) => ({ notices: [...state.notices, { ...notice, id: ++counter }] })),
   dismiss: (noticeId) =>
     set((state) => ({ notices: state.notices.filter((n) => n.id !== noticeId) })),
-  reset: () => set((state) => ({ pending: {}, notices: [], generation: state.generation + 1 })),
+  announce: (message) => set({ announcement: message }),
+  clearAnnouncement: () => set({ announcement: null }),
+  reset: () =>
+    set((state) => ({
+      pending: {},
+      notices: [],
+      announcement: null,
+      generation: state.generation + 1,
+    })),
 }))
 
 /** `row` with its pending edit applied (and `pendingSave: true`), or `row` itself. */
