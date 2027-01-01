@@ -20,10 +20,12 @@ import { changePasswordPlugin } from './change-password';
 export interface AuthPluginOptions {
   /** 32-byte server key for unknown-account prelogin (prelogin-key.ts). */
   preloginFakeKey: Buffer;
+  /** `REGISTRATION_ENABLED` (registration-config.ts, t_527182b2). Default true. */
+  registrationEnabled?: boolean;
 }
 
 export function authPlugin(server: FastifyInstance, opts: AuthPluginOptions): void {
-  registerPlugin(server);
+  registerPlugin(server, { registrationEnabled: opts.registrationEnabled ?? true });
   preloginPlugin(server, { preloginFakeKey: opts.preloginFakeKey });
   unlockPlugin(server);
   lockPlugin(server);

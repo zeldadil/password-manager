@@ -40,6 +40,10 @@ services:
       PRELOGIN_FAKE_KEY: ${PRELOGIN_FAKE_KEY:-}
       JWT_SECRET: ${JWT_SECRET:-}
       AUTO_LOCK_TIMEOUT_MS: ${AUTO_LOCK_TIMEOUT_MS:-}
+      # t_527182b2: set REGISTRATION_ENABLED=false in .env once your accounts
+      # exist → POST /auth/register answers 403. Unset/empty → open. Any
+      # other value than true/false → the API refuses to start.
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-}
     volumes:
       - pm_data:/data
     networks:

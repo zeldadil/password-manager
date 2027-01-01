@@ -1,0 +1,11 @@
+run 1:       Tests  6 passed (6) |   Duration  34.52s (transform 1.40s, setup 202ms, collect 2.67s, tests 30.47s, environment 578ms, prepare 159ms) | act-warnings=0
+run 2:       Tests  6 passed (6) |   Duration  34.13s (transform 1.38s, setup 269ms, collect 3.01s, tests 29.60s, environment 627ms, prepare 201ms) | act-warnings=0
+run 3:       Tests  6 passed (6) |   Duration  33.76s (transform 1.44s, setup 168ms, collect 2.83s, tests 29.36s, environment 643ms, prepare 196ms) | act-warnings=0
+run 4:       Tests  6 passed (6) |   Duration  34.10s (transform 1.43s, setup 176ms, collect 3.32s, tests 29.37s, environment 710ms, prepare 190ms) | act-warnings=0
+run 5:       Tests  6 passed (6) |   Duration  33.93s (transform 1.43s, setup 297ms, collect 2.99s, tests 29.40s, environment 644ms, prepare 156ms) | act-warnings=0
+run 6:       Tests  6 passed (6) |   Duration  34.47s (transform 1.48s, setup 272ms, collect 2.75s, tests 30.33s, environment 585ms, prepare 135ms) | act-warnings=0
+run 7:       Tests  6 passed (6) |   Duration  33.23s (transform 1.23s, setup 267ms, collect 2.52s, tests 29.24s, environment 576ms, prepare 169ms) | act-warnings=0
+run 8:       Tests  6 passed (6) |   Duration  33.86s (transform 1.51s, setup 185ms, collect 3.08s, tests 29.40s, environment 583ms, prepare 171ms) | act-warnings=0
+run 9:       Tests  6 passed (6) |   Duration  33.10s (transform 1.48s, setup 175ms, collect 2.84s, tests 28.80s, environment 681ms, prepare 198ms) | act-warnings=0
+run 10:       Tests  6 passed (6) |   Duration  33.64s (transform 1.58s, setup 292ms, collect 3.12s, tests 28.97s, environment 656ms, prepare 168ms) | act-warnings=0
+TOTAL: 0 failed / 10 runs (hogs=4, nproc=4)
