@@ -16,6 +16,10 @@ import AuthLayout, { AuthSecureNote } from '../auth/AuthLayout'
  * and POSTs the A §2.1 body. The master password never appears in any request.
  * On success the user signs in on /login (two-step unlock); nothing from the
  * registration is kept in memory or storage.
+ *
+ * t_b60f309d: a 403 (operator set REGISTRATION_ENABLED=false) says registration
+ * is closed and keeps the submit disabled; a 429 (per-IP limit) shows the wait
+ * from Retry-After, or a generic throttle message without a usable header.
  */
 
 export const REGISTER_MESSAGES = Object.freeze({
@@ -24,6 +28,11 @@ export const REGISTER_MESSAGES = Object.freeze({
   invalid: 'Registration failed — check the email and username.',
   network: 'Network error — please try again.',
   failed: 'Registration failed. Please try again.',
+  // 403 (REGISTRATION_ENABLED=false, t_527182b2): no "try again" on purpose.
+  closed: 'Registration is closed on this instance. Ask the administrator.',
+  // 429 (per-IP limit): N from Retry-After, generic text when it is unusable.
+  throttled: 'Too many attempts — wait a moment, then try again.',
+  throttledIn: (seconds: number) => `Too many attempts — try again in ${seconds} s.`,
   deriving: 'Deriving your encryption key… This can take a few seconds.',
   cryptoUnavailable: CRYPTO_UNAVAILABLE_MESSAGE,
 })
@@ -35,6 +44,14 @@ function messageFor(err: unknown): string {
       return REGISTER_MESSAGES.conflict
     case 'bad-request':
       return REGISTER_MESSAGES.invalid
+    case 'registration-closed':
+      return REGISTER_MESSAGES.closed
+    case 'rate-limited': {
+      const seconds = (err as AuthError).retryAfterSec
+      return seconds === undefined
+        ? REGISTER_MESSAGES.throttled
+        : REGISTER_MESSAGES.throttledIn(seconds)
+    }
     case 'network':
       return REGISTER_MESSAGES.network
     case 'crypto-unavailable':
@@ -57,6 +74,9 @@ export default function RegisterPage() {
   const [phase, setPhase] = useState<AuthPhase | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [errorField, setErrorField] = useState<'identity' | 'password' | null>(null)
+  // A 403 means the operator closed registration: the submit stays disabled
+  // until the page is reloaded, so the form does not invite a retry.
+  const [closed, setClosed] = useState(false)
 
   // Move focus to the field the error is about (keyboard + screen-reader users).
   useEffect(() => {
@@ -67,7 +87,7 @@ export default function RegisterPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!email || !username || !masterPassword || !confirmPassword) return
+    if (closed || !email || !username || !masterPassword || !confirmPassword) return
 
     if (masterPassword !== confirmPassword) {
       setError(REGISTER_MESSAGES.mismatch)
@@ -90,6 +110,7 @@ export default function RegisterPage() {
     } catch (err) {
       setError(messageFor(err))
       const kind = err instanceof AuthError ? err.kind : 'protocol'
+      if (kind === 'registration-closed') setClosed(true)
       setErrorField(kind === 'conflict' || kind === 'bad-request' ? 'identity' : 'password')
       // Security: drop the typed master password after a failed attempt.
       setMasterPassword('')
@@ -101,7 +122,8 @@ export default function RegisterPage() {
   }
 
   const isDeriving = phase === 'deriving'
-  const isSubmitDisabled = loading || !email || !username || !masterPassword || !confirmPassword
+  const isSubmitDisabled =
+    closed || loading || !email || !username || !masterPassword || !confirmPassword
 
   return (
     <AuthLayout
