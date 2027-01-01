@@ -12,7 +12,8 @@
 #      archive holds no clear data, decrypts to the SQLite database and holds
 #      no .env value; retention prunes an older same-day archive only after a
 #      new one is verified, and a failed backup prunes nothing;
-#   3. refusals: restore while `api` runs; after `down -v`: a wrong
+#   3. refusals: restore while `api` runs, while it is paused, and when
+#      `docker compose ps` fails (fail closed); after `down -v`: a wrong
 #      --expect-sha256, a modified archive (with the recorded SHA-256, and with
 #      its own SHA-256: age refuses), a wrong private key — none of them
 #      creates a database;
@@ -176,6 +177,16 @@ echo "== 2. backup"
 out=$(pmb restore --archive x.db.age --identity "$WORK/id1.txt" --expect-sha256 "$(printf '0%.0s' {1..64})" 2>&1) && rc=0 || rc=$?
 echo "$out"
 if [ "$rc" = 1 ] && has 'api container is running' "$out"; then pass "§5 step 5: restore refused while api runs"; else fail "restore while api runs: rc=${rc}"; fi
+# A paused api is not stopped: unpaused, it would keep serving the moved-aside inode.
+compose pause api >/dev/null 2>&1
+out=$(pmb restore --archive x.db.age --identity "$WORK/id1.txt" --expect-sha256 "$(printf '0%.0s' {1..64})" 2>&1) && rc=0 || rc=$?
+compose unpause api >/dev/null 2>&1
+echo "$out"
+if [ "$rc" = 1 ] && has 'api container is paused' "$out"; then pass "§5 step 5: restore refused while api is paused"; else fail "restore while api is paused: rc=${rc}"; fi
+# Fail closed: if `docker compose ps` itself fails, the restore is refused.
+out=$(COMPOSE_FILE="$WORK/no-such-compose.yaml" pmb restore --archive x.db.age --identity "$WORK/id1.txt" --expect-sha256 "$(printf '0%.0s' {1..64})" 2>&1) && rc=0 || rc=$?
+echo "$out"
+if [ "$rc" = 1 ] && has 'cannot check whether the api container runs' "$out"; then pass "§5 step 5: restore refused when docker compose ps fails"; else fail "restore with a failing compose ps: rc=${rc}"; fi
 
 out=$(pmb backup 2>&1) && rc=0 || rc=$?
 echo "$out"

@@ -7,8 +7,11 @@
  *   3. integrity_check + foreign_key_check, or no archive and exit non-zero;
  *   4. gzip, then encrypt with `age` to the recipient PUBLIC key(s) — a
  *      standard tool, no project cryptography; the private key is offline;
- *   5. write `<archive>.partial`, rename to the final name, write `.sha256`,
- *      then verify (re-read: SHA-256 and age header);
+ *   5. age's output is written by this process to `<archive>.partial`
+ *      (exclusive create) and hashed on the way — the printed SHA-256 is the
+ *      hash of the bytes age produced, never of a path re-read from the
+ *      backup directory; rename to the final name, write `.sha256`, then
+ *      verify what is on disk (re-read: SHA-256 and age header);
  *   6. only then apply retention; the clear snapshot is deleted in every case.
  *
  * Prints the archive name and its SHA-256 for the operator to record OFF the
@@ -22,6 +25,7 @@ import {
   chmodSync,
   closeSync,
   createReadStream,
+  createWriteStream,
   fsyncSync,
   openSync,
   readdirSync,
@@ -33,6 +37,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
+import { Transform, type TransformCallback } from 'node:stream';
 import { createGzip } from 'node:zlib';
 import { SHA256_SUFFIX, archiveName, selectArchivesToPrune } from './archive';
 import { expirePreMigrationSnapshots } from './pre-migration';
@@ -64,7 +69,7 @@ export async function sha256File(path: string): Promise<string> {
   return h.digest('hex');
 }
 
-function assertPrivateDir(dir: string): void {
+export function assertPrivateDir(dir: string): void {
   let st;
   try {
     st = statSync(dir);
@@ -79,10 +84,16 @@ function assertPrivateDir(dir: string): void {
   }
 }
 
-/** Run age, feeding `input` on stdin; resolves when age exits 0. */
-async function ageEncrypt(ageBin: string, recipients: string[], input: NodeJS.ReadableStream, out: string): Promise<void> {
-  const args = ['--encrypt', ...recipients.flatMap((r) => ['-r', r]), '-o', out];
-  const child = spawn(ageBin, args, { stdio: ['pipe', 'ignore', 'pipe'] });
+/**
+ * Run age, feeding `input` on stdin; age's output (stdout) is written by THIS
+ * process to `out` (created exclusively, mode 0600) and hashed on the way.
+ * Resolves with the SHA-256 of exactly the bytes age produced, so the value
+ * printed for the operator never comes from re-reading a path in the backup
+ * directory (which an attacker with write access there could have replaced).
+ */
+async function ageEncrypt(ageBin: string, recipients: string[], input: NodeJS.ReadableStream, out: string): Promise<string> {
+  const args = ['--encrypt', ...recipients.flatMap((r) => ['-r', r])];
+  const child = spawn(ageBin, args, { stdio: ['pipe', 'pipe', 'pipe'] });
   let stderr = '';
   child.stderr.setEncoding('utf8');
   child.stderr.on('data', (d: string) => {
@@ -92,15 +103,27 @@ async function ageEncrypt(ageBin: string, recipients: string[], input: NodeJS.Re
     child.on('error', reject);
     child.on('close', (code) => resolve(code ?? 1));
   });
-  try {
-    await pipeline(input, child.stdin);
-  } catch (err: unknown) {
+  const hash = createHash('sha256');
+  const tap = new Transform({
+    transform(chunk: Buffer, _enc: BufferEncoding, cb: TransformCallback) {
+      hash.update(chunk);
+      cb(null, chunk);
+    },
+  });
+  const results = await Promise.allSettled([
+    pipeline(input, child.stdin),
+    pipeline(child.stdout, tap, createWriteStream(out, { flags: 'wx', mode: 0o600 })),
+  ]);
+  const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+  if (failed) {
     child.kill();
-    await exited.catch(() => 1);
-    throw new OpsError(`age encryption failed: ${firstLine(stderr) || (err instanceof Error ? err.message : 'pipe error')}`);
+    const code = await exited.catch(() => 1);
+    const reason = firstLine(stderr) || (code !== 0 ? `exit ${code}` : failed.reason instanceof Error ? failed.reason.message : 'pipe error');
+    throw new OpsError(`age encryption failed: ${reason}`);
   }
   const code = await exited;
   if (code !== 0) throw new OpsError(`age encryption failed (exit ${code}): ${firstLine(stderr)}`);
+  return hash.digest('hex');
 }
 
 export function firstLine(text: string): string {
@@ -148,10 +171,9 @@ export async function runBackup(opts: BackupOptions): Promise<BackupResult> {
       if (err instanceof OpsError) throw err;
     }
 
-    await ageEncrypt(ageBin, opts.recipients, createReadStream(snapshot).pipe(createGzip({ level: 6 })), partial);
+    const sha256 = await ageEncrypt(ageBin, opts.recipients, createReadStream(snapshot).pipe(createGzip({ level: 6 })), partial);
     chmodSync(partial, 0o600);
     fsyncPath(partial);
-    const sha256 = await sha256File(partial);
     renameSync(partial, final);
     partial = null;
     writeFileSync(`${final}${SHA256_SUFFIX}`, `${sha256}  ${name}\n`, { mode: 0o600, flag: 'wx' });

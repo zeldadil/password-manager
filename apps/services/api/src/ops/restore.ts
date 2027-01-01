@@ -3,9 +3,16 @@
  *
  * Every step is required and the first failure stops the restore; the live
  * database is only touched after steps 1 to 4 have passed:
- *   1. the archive's SHA-256 equals `--expect-sha256`, the value the operator
- *      recorded OFF the host (never the `.sha256` next to the archive, §3);
- *   2. age decrypts it (identity on standard input, inherited by age: this
+ *   1. the archive is opened ONCE (O_NOFOLLOW, must be a regular file) and
+ *      copied from that single descriptor into a private 0600 file on the
+ *      data volume while it is hashed; that SHA-256 must equal
+ *      `--expect-sha256`, the value the operator recorded OFF the host (never
+ *      the `.sha256` next to the archive, §3). Everything after this step
+ *      reads the private copy only: an attacker who can write PM_BACKUP_DIR
+ *      (the §3 threat) can no longer swap the archive between the check and
+ *      the decryption (QA review round 1, B1), because the hashed bytes ARE
+ *      the decrypted bytes and the data volume is not writable by them;
+ *   2. age decrypts the private copy (identity on standard input, inherited by age: this
  *      process never reads, copies or stores the private key) and gunzip
  *      writes the clear database to the data volume, mode 0600, never to the
  *      backup directory; the clear file is deleted on any later failure;
@@ -23,12 +30,25 @@
  */
 
 import { spawn } from 'node:child_process';
-import { chmodSync, createWriteStream, existsSync, lstatSync, renameSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import {
+  chmodSync,
+  closeSync,
+  constants,
+  createWriteStream,
+  existsSync,
+  fstatSync,
+  fsyncSync,
+  openSync,
+  readSync,
+  renameSync,
+  writeSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
 import { utcStamp } from './archive';
-import { firstLine, sha256File } from './backup';
+import { firstLine } from './backup';
 import { SCHEMA_NEWER_MESSAGE, compareSchema, journalSchemaTag } from './schema-version';
 import { OpsError, checkDatabase, purgeSessions, removeIfExists } from './sqlite-file';
 
@@ -49,7 +69,46 @@ export interface RestoreResult {
   purged: { sessions: number; refreshTokens: number };
 }
 
-/** Steps 2: decrypt `archive` (identity = this process's stdin) into `dest`. */
+/**
+ * Step 1: open `source` once — no symlink (O_NOFOLLOW), no blocking on a FIFO
+ * (O_NONBLOCK), regular file only (fstat on the SAME descriptor) — and copy
+ * it from that descriptor into `dest` (created exclusively, mode 0600) while
+ * hashing. Returns the SHA-256 of exactly the bytes written to `dest`.
+ */
+export function copyArchivePrivately(source: string, name: string, dest: string): string {
+  let fd: number;
+  try {
+    fd = openSync(source, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  } catch (err: unknown) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT') throw new OpsError(`archive ${name} not found in the backup directory`);
+    if (code === 'ELOOP') throw new OpsError(`archive ${name} is not a regular file (symbolic link)`);
+    throw new OpsError(`cannot open archive ${name} (${code ?? 'unknown error'})`);
+  }
+  try {
+    if (!fstatSync(fd).isFile()) throw new OpsError(`archive ${name} is not a regular file`);
+    const out = openSync(dest, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+    try {
+      const hash = createHash('sha256');
+      const buf = Buffer.allocUnsafe(1 << 20);
+      for (;;) {
+        const n = readSync(fd, buf, 0, buf.length, null);
+        if (n === 0) break;
+        hash.update(buf.subarray(0, n));
+        let off = 0;
+        while (off < n) off += writeSync(out, buf, off, n - off);
+      }
+      fsyncSync(out);
+      return hash.digest('hex');
+    } finally {
+      closeSync(out);
+    }
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** Step 2: decrypt `archive` (identity = this process's stdin) into `dest`. */
 async function ageDecrypt(ageBin: string, archive: string, dest: string): Promise<void> {
   const child = spawn(ageBin, ['--decrypt', '-i', '-', archive], { stdio: ['inherit', 'pipe', 'pipe'] });
   let stderr = '';
@@ -96,29 +155,25 @@ export async function runRestore(opts: RestoreOptions): Promise<RestoreResult> {
   const now = opts.now ?? new Date();
   const stamp = utcStamp(now);
   const archivePath = join(opts.backupDir, opts.archive);
-
-  let st;
-  try {
-    st = lstatSync(archivePath);
-  } catch {
-    throw new OpsError(`archive ${opts.archive} not found in the backup directory`);
-  }
-  if (!st.isFile()) throw new OpsError(`archive ${opts.archive} is not a regular file`);
-
-  // 1. origin/corruption: the value recorded off the host.
-  const actual = await sha256File(archivePath);
-  if (actual !== opts.expectSha256) {
-    throw new OpsError(
-      'SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored',
-    );
-  }
-  log('[restore] 1/7 SHA-256 matches the recorded value');
-
-  const clear = join(dirname(opts.dbPath), `.pm-restore-${process.pid}-${now.getTime()}.db`);
+  const dataDir = dirname(opts.dbPath);
+  const sealed = join(dataDir, `.pm-restore-${process.pid}-${now.getTime()}.db.age`);
+  const clear = join(dataDir, `.pm-restore-${process.pid}-${now.getTime()}.db`);
+  removeIfExists(sealed);
   removeIfExists(clear);
   try {
-    // 2. decrypt + decompress to the data volume (0600).
-    await ageDecrypt(ageBin, archivePath, clear);
+    // 1. origin/corruption: the value recorded off the host, computed on the
+    //    private copy that step 2 decrypts (same bytes, B1).
+    const actual = copyArchivePrivately(archivePath, opts.archive, sealed);
+    if (actual !== opts.expectSha256) {
+      throw new OpsError(
+        'SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored',
+      );
+    }
+    log('[restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)');
+
+    // 2. decrypt the private copy + decompress to the data volume (0600).
+    await ageDecrypt(ageBin, sealed, clear);
+    removeIfExists(sealed);
     chmodSync(clear, 0o600);
     log('[restore] 2/7 archive decrypted to the data volume (mode 0600)');
 
@@ -151,6 +206,7 @@ export async function runRestore(opts: RestoreOptions): Promise<RestoreResult> {
     );
     return { schemaTag, movedAside, purged };
   } finally {
+    removeIfExists(sealed);
     removeIfExists(clear);
   }
 }

@@ -1,0 +1,10 @@
+B1a KILLED    restore decrypts the backup-dir path again instead of the hashed private copy (QA B1)
+B1b KILLED    private copy made in the backup dir (attacker-writable) instead of the data volume
+R1 KILLED    post-write verification removed (retention not gated, §4)
+R3 KILLED    integrity_check result ignored (§1, §5 step 3)
+R4 KILLED    clear database decrypted into the backup dir (§5 step 2)
+R11 KILLED    backup dir that cannot be restricted to 0700 accepted
+R12a KILLED    non-regular archive (directory) accepted
+R12b KILLED    archive symlink followed
+K1 KILLED    private copy of the archive left on the data volume
+src restored (diff clean)

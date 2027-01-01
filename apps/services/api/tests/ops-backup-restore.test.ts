@@ -8,14 +8,19 @@
  * PATH: it prepends the age v1 header on --encrypt, and on --decrypt accepts
  * only the identity line FAKE_ID_OK on stdin. That pins the command's own
  * steps — checks, order, file modes, retention after verification, refusals,
- * session purge, move-aside — without any cryptography. Synthetic data only
+ * session purge, move-aside — without any cryptography. Two environment hooks
+ * of the fake age (attacker swap of the archive at decrypt time, and a spy of
+ * the decrypt input and directory listings) pin that the bytes decrypted are
+ * the bytes hashed (QA review round 1, B1). Synthetic data only
  * (AR-4).
  */
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -23,6 +28,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -41,6 +47,10 @@ const API_DIR = join(import.meta.dirname, '..');
 const MIGRATIONS = join(API_DIR, 'migrations');
 const BUILD_TAG = journalSchemaTag(MIGRATIONS);
 const FAKE_RECIPIENT = `age1${'q'.repeat(58)}`;
+/** Test double: age exits 1 (malformed recipient) after reading its input. */
+const FAILING_RECIPIENT = `age1${'z'.repeat(58)}`;
+/** Test double: age exits 0 but writes output WITHOUT the age header (post-write verification must catch it). */
+const HEADERLESS_RECIPIENT = `age1${'y'.repeat(58)}`;
 const FAKE_ID_OK = 'FAKE_ID_OK';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pm-t41f1c1ec-'));
@@ -54,15 +64,26 @@ beforeAll(() => {
     [
       '#!/bin/sh',
       '# Test double of age (see file header). No cryptography.',
+      '# --encrypt: output on stdout (or -o FILE).',
+      '# --decrypt -i - FILE: optional hooks for the specs, set in the environment:',
+      '#   FAKE_AGE_SWAP_FROM/FAKE_AGE_SWAP_TO  attacker: rename FROM over TO before reading FILE',
+      '#   FAKE_AGE_SPY                          append the input path and both directory listings',
       'mode=$1; shift',
       'if [ "$mode" = --encrypt ]; then',
-      '  out=""',
-      '  while [ $# -gt 0 ]; do case "$1" in -o) out=$2; shift 2;; -r) [ "$2" = "age1' + 'z'.repeat(58) + '" ] && { cat >/dev/null; echo "age: error: malformed recipient" >&2; exit 1; }; shift 2;; *) shift;; esac; done',
-      `  { echo "${AGE_HEADER.trimEnd()}"; cat; } > "$out"`,
+      '  out="" hdr=1',
+      `  while [ $# -gt 0 ]; do case "$1" in -o) out=$2; shift 2;; -r) [ "$2" = "${FAILING_RECIPIENT}" ] && { cat >/dev/null; echo "age: error: malformed recipient" >&2; exit 1; }; [ "$2" = "${HEADERLESS_RECIPIENT}" ] && hdr=0; shift 2;; *) shift;; esac; done`,
+      '  [ -n "$out" ] && exec > "$out"',
+      `  [ "$hdr" = 1 ] && echo "${AGE_HEADER.trimEnd()}"`,
+      '  cat',
       'elif [ "$mode" = --decrypt ]; then',
+      '  [ -n "$FAKE_AGE_SWAP_FROM" ] && mv -f "$FAKE_AGE_SWAP_FROM" "$FAKE_AGE_SWAP_TO"',
       '  id=$(cat)',
       '  if [ "$id" != "FAKE_ID_OK" ]; then echo "age: error: no identity matched any of the recipients" >&2; exit 1; fi',
       '  tail -c +23 "$3"',
+      '  if [ -n "$FAKE_AGE_SPY" ]; then',
+      '    exec >/dev/null; sleep 0.5',
+      '    { echo "input=$3"; echo "backups:"; ls -A "$PM_BACKUP_TARGET"; echo "data:"; ls -A "$(dirname "$DATABASE_URL")"; } >> "$FAKE_AGE_SPY"',
+      '  fi',
       'else',
       '  exit 64',
       'fi',
@@ -105,6 +126,28 @@ function seedDatabase(path: string): { email: string } {
       .prepare('INSERT INTO refresh_tokens (id, user_id, token_hash, issued_at, expires_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(randomUUID(), userId, randomBytes(32).toString('hex'), now, now + 3_600_000, now, now);
     return { email };
+  } finally {
+    sql.close();
+  }
+}
+
+/**
+ * A database that opens and passes foreign_key_check but FAILS
+ * integrity_check — and keeps failing it through VACUUM INTO (which copies
+ * rows without re-checking constraints), so the backup's check on the
+ * snapshot really sees it: a NOT NULL constraint added to the schema text
+ * after a NULL row was stored. Needs better-sqlite3's unsafe mode (the
+ * defensive flag forbids writing sqlite_master).
+ */
+function corruptIntegrity(path: string): void {
+  const sql = openTestSqlite(path);
+  try {
+    sql.exec("CREATE TABLE ops_probe (id INTEGER PRIMARY KEY, v TEXT); INSERT INTO ops_probe (v) VALUES (NULL);");
+    sql.unsafeMode(true);
+    sql.pragma('writable_schema = ON');
+    sql
+      .prepare("UPDATE sqlite_master SET sql = 'CREATE TABLE ops_probe (id INTEGER PRIMARY KEY, v TEXT NOT NULL)' WHERE name = 'ops_probe'")
+      .run();
   } finally {
     sql.close();
   }
@@ -274,7 +317,7 @@ describe('backup command (fake age)', () => {
     const env = { DATABASE_URL: d.db, PM_BACKUP_TARGET: d.backups, PM_BACKUP_KEEP_DAILY: '2', PM_BACKUP_KEEP_WEEKLY: '0' };
 
     // age itself fails after the snapshot was taken (test double: this recipient).
-    const failed = runCli(['backup'], { ...env, PM_BACKUP_RECIPIENT: `age1${'z'.repeat(58)}` });
+    const failed = runCli(['backup'], { ...env, PM_BACKUP_RECIPIENT: FAILING_RECIPIENT });
     expect(failed.status).toBe(1);
     expect(failed.out).toContain('age encryption failed');
     expect(readdirSync(d.backups).length).toBe(5);
@@ -288,6 +331,74 @@ describe('backup command (fake age)', () => {
     expect(names).toContain(old[1]);
     expect(names).toContain('operator-notes.txt');
     expect(ok.out).toContain(`retention: deleted ${old[0]}`);
+  });
+
+  it('R1: an archive that fails the post-write verification: exit 1, archive kept, NOTHING pruned (§4)', () => {
+    const d = freshDir('verify');
+    seedDatabase(d.db);
+    const old = ['pm-backup-20200101T000000Z-1.db.age', 'pm-backup-20200102T000000Z-1.db.age'];
+    for (const n of old) {
+      writeFileSync(join(d.backups, n), 'old', { mode: 0o600 });
+      writeFileSync(join(d.backups, `${n}.sha256`), 'old', { mode: 0o600 });
+    }
+    // age "succeeds" (exit 0) but what it wrote is not an age file.
+    const r = runCli(['backup'], {
+      DATABASE_URL: d.db,
+      PM_BACKUP_TARGET: d.backups,
+      PM_BACKUP_RECIPIENT: HEADERLESS_RECIPIENT,
+      PM_BACKUP_KEEP_DAILY: '1',
+      PM_BACKUP_KEEP_WEEKLY: '0',
+    });
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toMatch(/verification of pm-backup-\S+ failed after writing: archive kept, nothing pruned/);
+    expect(r.out).not.toContain('retention: deleted');
+    expect(r.out).not.toContain('[backup] SHA-256:');
+    const names = readdirSync(d.backups);
+    for (const n of old) {
+      expect(names).toContain(n);
+      expect(names).toContain(`${n}.sha256`);
+    }
+    expect(names.filter((n) => n.endsWith('.db.age'))).toHaveLength(3); // the new one is kept for inspection
+    expect(readdirSync(d.data)).toEqual(['pm.db']);
+  });
+
+  it('R3: a database that opens but fails integrity_check gives no archive and exit 1', () => {
+    const d = freshDir('integrity');
+    seedDatabase(d.db);
+    corruptIntegrity(d.db);
+    expect(() => checkDatabase(d.db)).toThrow(/integrity_check reported 1 problem/);
+    const r = runCli(['backup'], { DATABASE_URL: d.db, PM_BACKUP_TARGET: d.backups, PM_BACKUP_RECIPIENT: FAKE_RECIPIENT });
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toContain('integrity_check reported 1 problem');
+    expect(readdirSync(d.backups)).toEqual([]);
+    expect(readdirSync(d.data)).toEqual(['pm.db']);
+  });
+});
+
+describe('backup directory (R11)', () => {
+  it('refuses a backup directory it cannot restrict to 0700', async () => {
+    vi.resetModules();
+    vi.doMock('node:fs', async (orig) => {
+      const actual = await orig<typeof import('node:fs')>();
+      const chmodSync = (p: import('node:fs').PathLike, m: import('node:fs').Mode) => {
+        if (String(p).endsWith('not-ours')) throw Object.assign(new Error('EPERM'), { code: 'EPERM' });
+        return actual.chmodSync(p, m);
+      };
+      return { ...actual, chmodSync, default: { ...actual, chmodSync } };
+    });
+    try {
+      const { assertPrivateDir } = await import('../src/ops/backup');
+      const d = freshDir('r11');
+      const notOurs = join(d.backups, 'not-ours');
+      mkdirSync(notOurs, { mode: 0o755 });
+      expect(() => assertPrivateDir(notOurs)).toThrow(/cannot restrict .*not-ours to mode 0700/);
+      expect(mode(notOurs)).toBe('755');
+      assertPrivateDir(d.backups);
+      expect(mode(d.backups)).toBe('700');
+    } finally {
+      vi.doUnmock('node:fs');
+      vi.resetModules();
+    }
   });
 });
 
@@ -373,6 +484,105 @@ describe('restore command (fake age)', () => {
     const r = runCli(['restore', '--archive', name, '--expect-sha256', sha], { DATABASE_URL: d.db, PM_BACKUP_TARGET: d.backups }, FAKE_ID_OK);
     expect(r.status).toBe(1);
     expect(r.out).toContain('SHA-256 mismatch');
+  });
+
+  it('B1: an archive swapped in the backup dir AFTER the SHA-256 check is never what gets decrypted', () => {
+    // Attacker of ADR-015 §3: write access to PM_BACKUP_DIR only. The fake age
+    // plays the race deterministically: when the restore starts age, it
+    // renames a forged archive over the verified one, before age reads its input.
+    const d = freshDir('swap');
+    const { email: genuine } = seedDatabase(d.db);
+    const { name, sha } = backupOf(d);
+    const f = freshDir('swap-forged');
+    const { email: forgedEmail } = seedDatabase(f.db);
+    const forged = backupOf(f);
+    const staged = join(d.backups, '.staged');
+    copyFileSync(join(f.backups, forged.name), staged);
+    rmSync(d.db);
+
+    const r = runCli(['restore', '--archive', name, '--expect-sha256', sha], {
+      DATABASE_URL: d.db,
+      PM_BACKUP_TARGET: d.backups,
+      FAKE_AGE_SWAP_FROM: staged,
+      FAKE_AGE_SWAP_TO: join(d.backups, name),
+    }, FAKE_ID_OK);
+
+    // The swap really happened: the archive in the backup dir is now the forged one.
+    expect(existsSync(staged)).toBe(false);
+    expect(shaOf(join(d.backups, name))).toBe(forged.sha);
+    // ...and the restore installed the GENUINE database, the one that was hashed.
+    expect(r.status, r.out).toBe(0);
+    const restored = readFileSync(d.db);
+    expect(restored.includes(Buffer.from(genuine))).toBe(true);
+    expect(restored.includes(Buffer.from(forgedEmail))).toBe(false);
+    expect(readdirSync(d.data)).toEqual(['pm.db']);
+  });
+
+  it('R4/B1: age decrypts a private copy on the data volume; nothing is written to the backup dir', () => {
+    const d = freshDir('spy');
+    seedDatabase(d.db);
+    const { name, sha } = backupOf(d);
+    rmSync(d.db);
+    const spy = join(d.data, '..', 'spy.txt');
+    const r = runCli(['restore', '--archive', name, '--expect-sha256', sha], {
+      DATABASE_URL: d.db,
+      PM_BACKUP_TARGET: d.backups,
+      FAKE_AGE_SPY: spy,
+    }, FAKE_ID_OK);
+    expect(r.status, r.out).toBe(0);
+    const seen = readFileSync(spy, 'utf8').split('\n');
+    const input = seen[0]!.replace(/^input=/, '');
+    expect(input.startsWith(`${d.data}/.pm-restore-`)).toBe(true);
+    expect(input.endsWith('.db.age')).toBe(true);
+    const backupsAt = seen.slice(seen.indexOf('backups:') + 1, seen.indexOf('data:'));
+    const dataAt = seen.slice(seen.indexOf('data:') + 1).filter(Boolean);
+    expect(backupsAt.sort()).toEqual([name, `${name}.sha256`]); // no clear or sealed copy in the backup dir
+    expect(dataAt.some((n) => /^\.pm-restore-\d+-\d+\.db$/.test(n))).toBe(true); // clear output on the data volume
+    expect(readdirSync(d.data)).toEqual(['pm.db']); // both temporary files gone
+    expect(readdirSync(d.backups).sort()).toEqual([name, `${name}.sha256`]);
+  });
+
+  it('R12: refuses an archive that is a symbolic link or not a regular file, even with the right SHA-256', () => {
+    const d = freshDir('nonregular');
+    seedDatabase(d.db);
+    const { name, sha } = backupOf(d);
+    const before = readFileSync(d.db);
+    const env = { DATABASE_URL: d.db, PM_BACKUP_TARGET: d.backups };
+    const elsewhere = join(d.data, '..', 'elsewhere.db.age');
+    copyFileSync(join(d.backups, name), elsewhere);
+    symlinkSync(elsewhere, join(d.backups, 'link.db.age'));
+    mkdirSync(join(d.backups, 'dir.db.age'));
+    for (const [archive, expected] of [
+      ['link.db.age', /link\.db\.age is not a regular file/],
+      ['dir.db.age', /dir\.db\.age is not a regular file/],
+    ] as const) {
+      const r = runCli(['restore', '--archive', archive, '--expect-sha256', sha], env, FAKE_ID_OK);
+      expect(r.status, r.out).toBe(1);
+      expect(r.out).toMatch(expected);
+      expect(readdirSync(d.data)).toEqual(['pm.db']);
+      expect(readFileSync(d.db).equals(before)).toBe(true);
+    }
+  });
+
+  it('R3: refuses an archive whose database fails integrity_check; the data dir is untouched', () => {
+    const d = freshDir('restore-integrity');
+    seedDatabase(d.db);
+    const bad = join(d.data, '..', 'bad.db');
+    seedDatabase(bad);
+    corruptIntegrity(bad);
+    // Same format as the fake age's output: age v1 header line + gzip(database).
+    const archive = join(d.backups, 'bad.db.age');
+    writeFileSync(archive, Buffer.concat([Buffer.from(AGE_HEADER), gzipSync(readFileSync(bad))]), { mode: 0o600 });
+    const before = readFileSync(d.db);
+    const r = runCli(['restore', '--archive', 'bad.db.age', '--expect-sha256', shaOf(archive)], {
+      DATABASE_URL: d.db,
+      PM_BACKUP_TARGET: d.backups,
+    }, FAKE_ID_OK);
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toContain('integrity_check reported 1 problem');
+    expect(r.out).not.toContain('[restore] 3/7');
+    expect(readdirSync(d.data)).toEqual(['pm.db']);
+    expect(readFileSync(d.db).equals(before)).toBe(true);
   });
 
   it('refuses a backup whose schema is newer than the build (§7), and one that is not a database', () => {

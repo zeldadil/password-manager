@@ -9,7 +9,9 @@
 #
 #   deploy/backup/pm-backup.sh restore --archive <file name in PM_BACKUP_DIR> \
 #       --identity <age private key file> --expect-sha256 <recorded SHA-256>
-#       Refuses while `api` runs (stop it: docker compose stop api). The
+#       Refuses while `api` is in any state but stopped (running, restarting,
+#       paused), and when `docker compose ps` fails (stop it: docker compose
+#       stop api). The
 #       private key is streamed to the container's stdin, read by age only,
 #       never copied. Restores into the pm_data volume (a fresh one after
 #       `down -v`), then: docker compose up -d
@@ -34,12 +36,28 @@ usage() {
 }
 
 compose() { docker compose "$@"; }
+API_STATE=
 
 api_running() {
-	# Any api container that runs or is being restarted by the restart policy.
-	local ids
-	ids=$(compose ps --quiet --status running --status restarting api 2>/dev/null || true)
-	[ -n "$ids" ]
+	# ADR-015 §5 step 5, fail closed: an api container in ANY state other than
+	# stopped (running, restarting, paused — which keeps serving the moved-aside
+	# inode once unpaused —, removing…) blocks the restore, and so does a
+	# `docker compose ps` that fails (we cannot tell, so we refuse).
+	local states s
+	if ! states=$(compose ps --all --format '{{.State}}' api); then
+		echo "[pm-backup] refused: cannot check whether the api container runs (docker compose ps failed)" >&2
+		exit 1
+	fi
+	for s in $states; do
+		case "$s" in
+		exited | created | dead) ;;
+		*)
+			API_STATE=$s
+			return 0
+			;;
+		esac
+	done
+	return 1
 }
 
 cmd=${1:-}
@@ -71,7 +89,7 @@ restore)
 	fi
 	# ADR-015 §5 step 5: never restore under a running API.
 	if api_running; then
-		echo "[pm-backup] refused: the api container is running; stop it first: docker compose stop api" >&2
+		echo "[pm-backup] refused: the api container is ${API_STATE}; stop it first: docker compose stop api" >&2
 		exit 1
 	fi
 	exec docker compose --profile backup run --rm -T --no-deps backup \
