@@ -1,0 +1,63 @@
+=== A. refused values (exit code + message; value never printed)
+env=development value=<flase> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=development value=<yes> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=development value=<1> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=development value=<0> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=development value=<no> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=development value=<off> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=development value=<true,false> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=production value=<flase> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=production value=<yes> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=production value=<1> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=production value=<0> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=production value=<no> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=production value=<off> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=production value=<true,false> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=test value=<flase> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=test value=<yes> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=test value=<1> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=test value=<0> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=test value=<no> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=test value=<off> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+env=test value=<true,false> rc=1 value-echoed=no :: startup refused: REGISTRATION_ENABLED must be 'true' or 'false' (or unset, which means 'true')
+=== B. accepted spellings (register {} -> 400 open / 403 closed)
+value=<UNSET> started=0 register{}=400
+value=<> started=0 register{}=400
+value=<true> started=0 register{}=400
+value=<TRUE> started=0 register{}=400
+value=< True > started=0 register{}=400
+value=<false> started=0 register{}=403
+value=<FALSE> started=0 register{}=403
+value=< false > started=0 register{}=403
+=== C. closed, production: body, malformed JSON, 25 requests, log line
+no retry-after header (ok)
+{"header":{"id":"…","status":"error","servertime":"…","action":"CreateRegister","message":"You do not have permission to access this resource.","code":403},"body":{"errors":[{"code":"FORBIDDEN","field":":global","message":"You do not have permission to access this resource."}]}}
+malformed JSON: 403
+valid body: 403
+25 requests: 403 403 403 403 403 403 403 403 403 403 403 403 403 403 403 403 403 403 403 403 403 403 403 403 403
+log lines for /auth/register:
+{"level":40,"time":T,"pid":P,"hostname":H,"statusCode":403,"method":"POST","route":"/auth/register","msg":"Registration is disabled"}
+count of 403 log lines: 28
+=== D. open: 201, 409 email, 409 username, limit counts all outcomes, Retry-After
+201? 201 | dup email 409 {"error":"Conflict","message":"A user with this email already exists"} | dup username 409 {"error":"Conflict","message":"This username is already taken"}
+requests 4..20: 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400
+21st: HTTP/1.1 429 Too Many Requests retry-after: 60
+{"header":{"id":"…","status":"error","servertime":"…","action":"CreateRegister","message":"Too many requests. Please try again later.","code":429},"body":{"errors":[{"code":"RATE_LIMITED","field":":global","message":"Too many requests. Please try again later."}]}}
+22nd after 6 s: retry-after: 54
+valid new account while limited: 429
+prelogin same IP after register limit: 200
+=== E. reverse: 20 prelogins spend nothing of register
+21 prelogins: 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 429
+register after: 400
+=== F. TRUST_PROXY=127.0.0.1: XFF client keys (IPv4, mapped, IPv6 /64)
+20x 198.51.100.7: 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400
+21st 198.51.100.7: 429
+::ffff:198.51.100.7: 429
+198.51.100.8: 400
+spoofed left entry 203.0.113.9, 198.51.100.7: 429
+20x 2001:db8:1:2::<i>: 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400 400
+2001:db8:1:2:ffff::1 (same /64): 429
+2001:db8:1:3::1 (other /64): 400
+=== G. production TRUST_PROXY warning text
+"msg":"TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP rate-limit bucket (prelogin, register)"
+=== done
