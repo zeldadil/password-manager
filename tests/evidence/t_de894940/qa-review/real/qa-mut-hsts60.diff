@@ -1,0 +1,5 @@
+@@ -3,3 +3,4 @@
+ # No Strict-Transport-Security here, on purpose (§3): losing caddy_data creates
+ # a new CA, and HSTS would turn the bypassable warning into a hard error.
+ tls internal
++header Strict-Transport-Security "max-age=60"

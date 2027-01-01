@@ -1,0 +1,4 @@
+@@ -1,2 +1,2 @@
+ # GENERATED at image build from apps/web/csp.ts — do not edit.
+-header >Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 's
++header >X-CSP-Disabled "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; con

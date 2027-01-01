@@ -1,0 +1,6 @@
+rev=6765249774eeaed83a800076587680f4142686d5 (6765249) header_lines=3 refusal_lines=1 pad=1000 runs=3000 bash=5.2.21(1)-release
+hdr0 healthy->notPASS=0 broken->notFAIL=0 | printf '%s\n' "$h" | grep -qi '^strict-transport-security: max-age=31536000$' &&
+hdr1 healthy->notPASS=0 broken->notFAIL=0 | printf '%s\n' "$h" | grep -qi '^content-security-policy:' && pass "operator mode
+hdr2 healthy->notPASS=0 broken->notFAIL=0 | printf '%s\n' "$h" | grep -qi '^strict-transport-security:' && fail "internal mo
+refusal healthy->notPASS=0 broken->notFAIL=0 | [ $code -ne 0 ] && printf '%s' "$out" | grep -q 'startup refused'
+total_wrong=0

@@ -1,0 +1,6 @@
+rev=47f4380fad01f648f905f55d0e578b3a55f1ee49 (47f4380) header_lines=3 refusal_lines=1 pad=1000 runs=3000 bash=5.2.21(1)-release
+hdr0 healthy->notPASS=0 broken->notFAIL=0 | grep -qi '^strict-transport-security: max-age=31536000$' <<<"$h" && pass "operat
+hdr1 healthy->notPASS=0 broken->notFAIL=0 | grep -qi '^content-security-policy:' <<<"$h" && pass "operator mode: CSP present
+hdr2 healthy->notPASS=0 broken->notFAIL=0 | grep -qi '^strict-transport-security:' <<<"$h" && fail "internal mode: HSTS sent
+refusal healthy->notPASS=0 broken->notFAIL=0 | [ $code -ne 0 ] && grep -q 'startup refused' <<<"$out"
+total_wrong=0
