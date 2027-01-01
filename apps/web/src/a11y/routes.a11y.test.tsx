@@ -275,6 +275,22 @@ describe('axe-core — zero violations on every route', () => {
     expect(formatViolations(results)).toBe('')
     expect(results.incomplete.map((result) => result.id)).toEqual([])
   })
+
+  it('grades /register with the lost-password warning wired to the master password field (SEC-001 V6, t_3d558494)', async () => {
+    renderAt('/register')
+    const field = screen.getByLabelText('Master password')
+    const ids = field.getAttribute('aria-describedby')?.split(/\s+/) ?? []
+    expect(ids).toContain('register-password-warning')
+    // Every referenced id resolves, and the warning is what a screen reader reads.
+    for (const id of ids) expect(document.getElementById(id), id).not.toBeNull()
+    expect(field).toHaveAccessibleDescription(/cannot be reset or recovered/i)
+
+    const results = await runAxe()
+    expect(formatViolations(results)).toBe('')
+    expect(results.incomplete.map((result) => result.id)).toEqual([])
+    // The reference was graded, not skipped.
+    expect(results.passes.map((result) => result.id)).toContain('aria-valid-attr-value')
+  })
 })
 
 describe('route coverage — the sweep is tied to the route table', () => {

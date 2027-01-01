@@ -1,0 +1,27 @@
+M1 lead sentence weakened: KILLED — Tests  3 failed | 21 passed (24)
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > warns before any input that the master password cannot be reset, and losing it loses the vault
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > is the accessible description of the master password field
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning after an identity error (the error is then on the email field)
+M2 "permanently unreadable" dropped: KILLED — Tests  2 failed | 22 passed (24)
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > warns before any input that the master password cannot be reset, and losing it loses the vault
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > is the accessible description of the master password field
+M3 "no account recovery" dropped: KILLED — Tests  2 failed | 22 passed (24)
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > warns before any input that the master password cannot be reset, and losing it loses the vault
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > is the accessible description of the master password field
+M4 warning not in aria-describedby: KILLED — Tests  2 failed | 22 passed (24)
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > is the accessible description of the master password field
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning after an identity error (the error is then on the email field)
+M5 warning hidden: KILLED — Tests  2 failed | 22 passed (24)
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > warns before any input that the master password cannot be reset, and losing it loses the vault
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning after an identity error (the error is then on the email field)
+M6 warning block removed: KILLED — Tests  5 failed | 19 passed (24)
+    × pre-auth screens follow the redesign layout (t_c712af2c) > register: the mismatch error is a danger block linked to the password
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > warns before any input that the master password cannot be reset, and losing it loses the vault
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > is the accessible description of the master password field
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning in the description alongside a password error
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning after an identity error (the error is then on the email field)
+M7 error dropped from describedby: KILLED — Tests  2 failed | 22 passed (24)
+    × pre-auth screens follow the redesign layout (t_c712af2c) > register: the mismatch error is a danger block linked to the password
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning in the description alongside a password error
+M8 stripe not --warning: KILLED — Tests  1 failed | 23 passed (24)
+    × auth.css (t_c712af2c) > gives each message kind its own status token

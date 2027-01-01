@@ -79,6 +79,78 @@ describe('RegisterPage', () => {
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
   })
 
+  // SEC-001 Vector 6: with no recovery kit in V1 (ADR-008 C §4), the warning at
+  // registration is the only control against losing the vault. These tests pin
+  // the wording, not just the constant, so removing or watering down the text fails.
+  describe('lost master password warning (SEC-001 V6, t_3d558494)', () => {
+    const CANNOT_RESET = /cannot be reset or recovered/i
+    const UNREADABLE = /vault (becomes|is) permanently unreadable/i
+    const NO_RECOVERY = /no account recovery/i
+
+    it('warns before any input that the master password cannot be reset, and losing it loses the vault', () => {
+      renderRegister()
+      // Shown up front: nothing typed, the submit button still disabled.
+      expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled()
+      const warning = screen.getByText(CANNOT_RESET).closest('#register-password-warning')
+      expect(warning).not.toBeNull()
+      expect(warning).toBeVisible()
+      expect(warning).toHaveTextContent(CANNOT_RESET)
+      expect(warning).toHaveTextContent(UNREADABLE)
+      expect(warning).toHaveTextContent(NO_RECOVERY)
+      expect(warning?.textContent).toBe(REGISTER_MESSAGES.lossWarning)
+      // It sits before the submit button in the form, so it is read first.
+      const submit = screen.getByRole('button', { name: 'Create account' })
+      expect(
+        warning!.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
+
+    it('is the accessible description of the master password field', () => {
+      renderRegister()
+      const field = screen.getByLabelText('Master password')
+      expect(field.getAttribute('aria-describedby')?.split(/\s+/)).toContain(
+        'register-password-warning',
+      )
+      expect(field).toHaveAccessibleDescription(CANNOT_RESET)
+      expect(field).toHaveAccessibleDescription(UNREADABLE)
+      expect(field).toHaveAccessibleDescription(NO_RECOVERY)
+    })
+
+    it('keeps the warning in the description alongside a password error', async () => {
+      const user = userEvent.setup()
+      stubRegister(() => jsonResponse(201, {}))
+      renderRegister()
+
+      await fill(user, 'something-else-entirely')
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+
+      const field = screen.getByLabelText('Master password')
+      expect(field.getAttribute('aria-describedby')?.split(/\s+/)).toEqual([
+        'register-error',
+        'register-password-warning',
+      ])
+      expect(field).toHaveAccessibleDescription(
+        `${REGISTER_MESSAGES.mismatch} ${REGISTER_MESSAGES.lossWarning}`,
+      )
+    })
+
+    it('keeps the warning after an identity error (the error is then on the email field)', async () => {
+      const user = userEvent.setup()
+      stubRegister(() => jsonResponse(409, { error: 'Conflict' }))
+      renderRegister()
+
+      await fill(user)
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(REGISTER_MESSAGES.conflict)
+      expect(screen.getByLabelText('Master password')).toHaveAttribute(
+        'aria-describedby',
+        'register-password-warning',
+      )
+      expect(screen.getByText(CANNOT_RESET)).toBeVisible()
+    })
+  })
+
   it('POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in', async () => {
     const user = userEvent.setup()
     const setItem = vi.spyOn(Storage.prototype, 'setItem')

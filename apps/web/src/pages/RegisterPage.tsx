@@ -18,7 +18,20 @@ import AuthLayout, { AuthSecureNote } from '../auth/AuthLayout'
  * registration is kept in memory or storage.
  */
 
+/**
+ * SEC-001 Vector 6 ("Warning at registration"): the vault is zero-knowledge and
+ * the recovery kit is out of V1 (ADR-008 C §4), so this warning is the only V6
+ * control the UI ships. Shown before submission, under the master password
+ * field, and wired as that field's accessible description.
+ */
+const LOSS_WARNING_LEAD = 'Your master password cannot be reset or recovered.'
+const LOSS_WARNING_DETAIL =
+  'If you lose it, your vault becomes permanently unreadable: nobody, not even the server administrator, can decrypt it, and this version has no account recovery. Keep it somewhere safe.'
+
 export const REGISTER_MESSAGES = Object.freeze({
+  lossWarningLead: LOSS_WARNING_LEAD,
+  lossWarningDetail: LOSS_WARNING_DETAIL,
+  lossWarning: `${LOSS_WARNING_LEAD} ${LOSS_WARNING_DETAIL}`,
   mismatch: 'The master passwords do not match.',
   conflict: 'An account with this email or username already exists.',
   invalid: 'Registration failed — check the email and username.',
@@ -27,6 +40,8 @@ export const REGISTER_MESSAGES = Object.freeze({
   deriving: 'Deriving your encryption key… This can take a few seconds.',
   cryptoUnavailable: CRYPTO_UNAVAILABLE_MESSAGE,
 })
+
+const LOSS_WARNING_ID = 'register-password-warning'
 
 function messageFor(err: unknown): string {
   const kind = err instanceof AuthError ? err.kind : 'protocol'
@@ -169,8 +184,16 @@ export default function RegisterPage() {
             className="input register-input"
             required
             disabled={loading}
-            aria-describedby={error && errorField === 'password' ? 'register-error' : undefined}
+            aria-describedby={
+              error && errorField === 'password'
+                ? `register-error ${LOSS_WARNING_ID}`
+                : LOSS_WARNING_ID
+            }
           />
+          <p className="auth-message auth-message--warning register-warning" id={LOSS_WARNING_ID}>
+            <strong>{REGISTER_MESSAGES.lossWarningLead}</strong>{' '}
+            {REGISTER_MESSAGES.lossWarningDetail}
+          </p>
         </div>
 
         <div className="field">
