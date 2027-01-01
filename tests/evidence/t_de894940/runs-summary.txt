@@ -1,0 +1,17 @@
+control: exit 0 | 10 PASS, 0 FAIL
+control-2: exit 0 | 10 PASS, 0 FAIL
+control-3: exit 0 | 10 PASS, 0 FAIL
+mut-hsts-internal: exit 1 | 9 PASS, 1 FAIL
+    FAIL  internal mode: HSTS sent
+mut-no-hsts-operator: exit 1 | 9 PASS, 1 FAIL
+    FAIL  operator mode: HSTS missing
+mut-hsts-preload: exit 1 | 9 PASS, 1 FAIL
+    FAIL  operator mode: HSTS missing
+mut-no-csp: exit 1 | 9 PASS, 1 FAIL
+    FAIL  operator mode: CSP missing
+mut-refusal-msg: exit 1 | 5 PASS, 5 FAIL
+    FAIL  PM_SITE_ADDRESS unset → exit 1: [web] startup rejected: PM_SITE_ADDRESS must be set (for example https://192.0.2.10:8443)
+    FAIL  PM_SITE_ADDRESS http:// → exit 1: [web] startup rejected: PM_SITE_ADDRESS must start with https:// (plain HTTP is never served)
+    FAIL  PM_SITE_ADDRESS with a brace → exit 1: [web] startup rejected: PM_SITE_ADDRESS has an invalid host part
+    FAIL  only PM_TLS_CERT → exit 1: [web] startup rejected: set both PM_TLS_CERT and PM_TLS_KEY, or neither (Caddy's internal CA)
+    FAIL  cert files missing → exit 1: [web] startup rejected: PM_TLS_CERT is not a readable file inside the container

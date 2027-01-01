@@ -1,0 +1,7 @@
+--- file.orig	2027-01-01 12:01:10.059588005 +0000
++++ file	2027-01-01 12:01:10.062588030 +0000
+@@ -2,4 +2,3 @@
+ # selected when both PM_TLS_CERT and PM_TLS_KEY are set. HSTS is sent only in
+ # this mode (§3): max-age one year, no preload.
+ tls {$PM_TLS_CERT} {$PM_TLS_KEY}
+-header >Strict-Transport-Security "max-age=31536000"
