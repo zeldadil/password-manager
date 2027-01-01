@@ -22,7 +22,21 @@ import AuthLayout, { AuthSecureNote } from '../auth/AuthLayout'
  * from Retry-After, or a generic throttle message without a usable header.
  */
 
+/**
+ * SEC-001 Vector 6 ("Warning at registration"): the vault is zero-knowledge and
+ * the recovery kit is out of V1 (ADR-008 C §4), so this warning is the only V6
+ * control the UI ships. Shown before submission, under the master password
+ * field, and wired as that field's accessible description.
+ */
+const LOSS_WARNING_LEAD = 'Your master password cannot be reset or recovered.'
+const LOSS_WARNING_DETAIL =
+  'If you lose it, your vault becomes permanently unreadable: nobody, not even the server administrator, can decrypt it, and this version has no account recovery. Keep it somewhere safe.'
+
 export const REGISTER_MESSAGES = Object.freeze({
+  lossWarningLead: LOSS_WARNING_LEAD,
+  lossWarningDetail: LOSS_WARNING_DETAIL,
+  lossWarning: `${LOSS_WARNING_LEAD} ${LOSS_WARNING_DETAIL}`,
+  acknowledge: 'I understand that my master password cannot be recovered',
   mismatch: 'The master passwords do not match.',
   conflict: 'An account with this email or username already exists.',
   invalid: 'Registration failed — check the email and username.',
@@ -36,6 +50,9 @@ export const REGISTER_MESSAGES = Object.freeze({
   deriving: 'Deriving your encryption key… This can take a few seconds.',
   cryptoUnavailable: CRYPTO_UNAVAILABLE_MESSAGE,
 })
+
+const LOSS_WARNING_ID = 'register-password-warning'
+const ACKNOWLEDGE_ID = 'register-acknowledge'
 
 function messageFor(err: unknown): string {
   const kind = err instanceof AuthError ? err.kind : 'protocol'
@@ -70,6 +87,9 @@ export default function RegisterPage() {
   const [username, setUsername] = useState('')
   const [masterPassword, setMasterPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  // SEC-001 V6 (amended): the user must acknowledge the warning before the
+  // account is created. Component state only: a remount starts unticked.
+  const [acknowledged, setAcknowledged] = useState(false)
   const [loading, setLoading] = useState(false)
   const [phase, setPhase] = useState<AuthPhase | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -88,6 +108,8 @@ export default function RegisterPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (closed || !email || !username || !masterPassword || !confirmPassword) return
+    // Refuse even a submit that bypasses the disabled button (SEC-001 V6).
+    if (!acknowledged) return
 
     if (masterPassword !== confirmPassword) {
       setError(REGISTER_MESSAGES.mismatch)
@@ -123,7 +145,7 @@ export default function RegisterPage() {
 
   const isDeriving = phase === 'deriving'
   const isSubmitDisabled =
-    closed || loading || !email || !username || !masterPassword || !confirmPassword
+    closed || loading || !email || !username || !masterPassword || !confirmPassword || !acknowledged
 
   return (
     <AuthLayout
@@ -191,8 +213,16 @@ export default function RegisterPage() {
             className="input register-input"
             required
             disabled={loading}
-            aria-describedby={error && errorField === 'password' ? 'register-error' : undefined}
+            aria-describedby={
+              error && errorField === 'password'
+                ? `register-error ${LOSS_WARNING_ID}`
+                : LOSS_WARNING_ID
+            }
           />
+          <p className="auth-message auth-message--warning register-warning" id={LOSS_WARNING_ID}>
+            <strong>{REGISTER_MESSAGES.lossWarningLead}</strong>{' '}
+            {REGISTER_MESSAGES.lossWarningDetail}
+          </p>
         </div>
 
         <div className="field">
@@ -210,6 +240,19 @@ export default function RegisterPage() {
             disabled={loading}
           />
         </div>
+
+        <label className="check register-acknowledge" htmlFor={ACKNOWLEDGE_ID}>
+          <input
+            id={ACKNOWLEDGE_ID}
+            type="checkbox"
+            checked={acknowledged}
+            onChange={(e) => setAcknowledged(e.target.checked)}
+            required
+            disabled={loading}
+            aria-describedby={LOSS_WARNING_ID}
+          />
+          {REGISTER_MESSAGES.acknowledge}
+        </label>
 
         {isDeriving ? (
           <p

@@ -7,7 +7,7 @@
  * tests/integration/web/pm-v1-register-unlock.integration.test.tsx.
  */
 
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -33,11 +33,19 @@ function renderRegister() {
   return router
 }
 
-async function fill(user: ReturnType<typeof userEvent.setup>, confirm = MASTER_PW) {
+const ACK_LABEL = 'I understand that my master password cannot be recovered'
+
+/** Fill the four fields; tick the acknowledgement unless `acknowledge` is false. */
+async function fill(
+  user: ReturnType<typeof userEvent.setup>,
+  confirm = MASTER_PW,
+  { acknowledge = true }: { acknowledge?: boolean } = {},
+) {
   await user.type(screen.getByLabelText('Email'), EMAIL)
   await user.type(screen.getByLabelText('Username'), USERNAME)
   await user.type(screen.getByLabelText('Master password'), MASTER_PW)
   await user.type(screen.getByLabelText('Confirm master password'), confirm)
+  if (acknowledge) await user.click(screen.getByRole('checkbox', { name: ACK_LABEL }))
 }
 
 interface Call {
@@ -77,6 +85,182 @@ describe('RegisterPage', () => {
     expect(screen.getByLabelText('Confirm master password')).toHaveAttribute('type', 'password')
     expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled()
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
+  })
+
+  // SEC-001 Vector 6: with no recovery kit in V1 (ADR-008 C §4), the warning at
+  // registration is the only control against losing the vault. These tests pin
+  // the wording, not just the constant, so removing or watering down the text fails.
+  describe('lost master password warning (SEC-001 V6, t_3d558494)', () => {
+    const CANNOT_RESET = /cannot be reset or recovered/i
+    const UNREADABLE = /vault (becomes|is) permanently unreadable/i
+    const NO_RECOVERY = /no account recovery/i
+
+    it('warns before any input that the master password cannot be reset, and losing it loses the vault', () => {
+      renderRegister()
+      // Shown up front: nothing typed, the submit button still disabled.
+      expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled()
+      const warning = screen.getByText(CANNOT_RESET).closest('#register-password-warning')
+      expect(warning).not.toBeNull()
+      expect(warning).toBeVisible()
+      expect(warning).toHaveTextContent(CANNOT_RESET)
+      expect(warning).toHaveTextContent(UNREADABLE)
+      expect(warning).toHaveTextContent(NO_RECOVERY)
+      expect(warning?.textContent).toBe(REGISTER_MESSAGES.lossWarning)
+      // Not taken out of the accessibility tree (browse mode must reach it).
+      expect(warning).not.toHaveAttribute('aria-hidden')
+      // It sits before the submit button in the form, so it is read first.
+      const submit = screen.getByRole('button', { name: 'Create account' })
+      expect(
+        warning!.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
+
+    it('is the accessible description of the master password field', () => {
+      renderRegister()
+      const field = screen.getByLabelText('Master password')
+      expect(field.getAttribute('aria-describedby')?.split(/\s+/)).toContain(
+        'register-password-warning',
+      )
+      expect(field).toHaveAccessibleDescription(CANNOT_RESET)
+      expect(field).toHaveAccessibleDescription(UNREADABLE)
+      expect(field).toHaveAccessibleDescription(NO_RECOVERY)
+    })
+
+    it('keeps the warning in the description alongside a password error', async () => {
+      const user = userEvent.setup()
+      stubRegister(() => jsonResponse(201, {}))
+      renderRegister()
+
+      await fill(user, 'something-else-entirely')
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+
+      const field = screen.getByLabelText('Master password')
+      expect(field.getAttribute('aria-describedby')?.split(/\s+/)).toEqual([
+        'register-error',
+        'register-password-warning',
+      ])
+      expect(field).toHaveAccessibleDescription(
+        `${REGISTER_MESSAGES.mismatch} ${REGISTER_MESSAGES.lossWarning}`,
+      )
+    })
+
+    it('keeps the warning after an identity error (the error is then on the email field)', async () => {
+      const user = userEvent.setup()
+      stubRegister(() => jsonResponse(409, { error: 'Conflict' }))
+      renderRegister()
+
+      await fill(user)
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(REGISTER_MESSAGES.conflict)
+      expect(screen.getByLabelText('Master password')).toHaveAttribute(
+        'aria-describedby',
+        'register-password-warning',
+      )
+      expect(screen.getByText(CANNOT_RESET)).toBeVisible()
+    })
+  })
+
+  // SEC-001 V6 as amended (#274): the user must ACKNOWLEDGE the warning, and
+  // registration stays blocked until they do.
+  describe('acknowledgement of the warning (SEC-001 V6 amended, t_3d558494)', () => {
+    it('is a required, unticked checkbox with a visible label linked by for/id, after the warning and before the submit', () => {
+      renderRegister()
+      const box = screen.getByRole('checkbox', { name: ACK_LABEL })
+      expect(box).not.toBeChecked()
+      expect(box).toBeRequired()
+      expect(box).toBeVisible()
+      const label = document.querySelector(`label[for="${box.id}"]`)
+      expect(box.id).not.toBe('')
+      expect(label).not.toBeNull()
+      expect(label).toHaveTextContent(ACK_LABEL)
+      expect(label).toBeVisible()
+      // Its description is the warning it acknowledges.
+      expect(box).toHaveAccessibleDescription(REGISTER_MESSAGES.lossWarning)
+
+      const warning = document.getElementById('register-password-warning')!
+      const submit = screen.getByRole('button', { name: 'Create account' })
+      expect(warning.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(box.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('keeps "Create account" disabled and sends nothing while unticked, even with every field filled', async () => {
+      const user = userEvent.setup()
+      const calls = stubRegister(() => jsonResponse(201, {}))
+      renderRegister()
+
+      await fill(user, MASTER_PW, { acknowledge: false })
+      const submit = screen.getByRole('button', { name: 'Create account' })
+      expect(submit).toBeDisabled()
+      await user.click(submit)
+      await user.keyboard('{Enter}')
+
+      expect(calls).toHaveLength(0)
+      expect(vi.mocked(deriveClientKeys)).not.toHaveBeenCalled()
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('refuses a submit that bypasses the disabled button while unticked (no POST); the same submit goes out once ticked', async () => {
+      const user = userEvent.setup()
+      const calls = stubRegister(() =>
+        jsonResponse(201, { id: 'u-1', email: EMAIL, username: USERNAME, kdfParams: KDF_PARAMS }),
+      )
+      renderRegister()
+
+      await fill(user, MASTER_PW, { acknowledge: false })
+      const form = screen.getByRole('button', { name: 'Create account' }).closest('form')!
+      fireEvent.submit(form)
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 200))
+      })
+      expect(calls).toHaveLength(0)
+      expect(vi.mocked(deriveClientKeys)).not.toHaveBeenCalled()
+
+      // Positive control on the very same path: ticked, the submit does POST,
+      // so the empty wire above is the gate and not a timing artefact.
+      await user.click(screen.getByRole('checkbox', { name: ACK_LABEL }))
+      fireEvent.submit(form)
+      await waitFor(() => expect(calls).toHaveLength(1))
+      expect(calls[0].url).toBe('/auth/register')
+    })
+
+    it('enables "Create account" once ticked, and the POST goes out', async () => {
+      const user = userEvent.setup()
+      const calls = stubRegister(() =>
+        jsonResponse(201, { id: 'u-1', email: EMAIL, username: USERNAME, kdfParams: KDF_PARAMS }),
+      )
+      renderRegister()
+
+      await fill(user, MASTER_PW, { acknowledge: false })
+      const box = screen.getByRole('checkbox', { name: ACK_LABEL })
+      await user.click(box)
+      expect(box).toBeChecked()
+      // Unticking blocks it again.
+      await user.click(box)
+      expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled()
+      await user.click(box)
+      expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled()
+
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+      expect(await screen.findByRole('heading', { name: 'Login', level: 1 })).toBeTruthy()
+      expect(calls).toHaveLength(1)
+      expect(calls[0].url).toBe('/auth/register')
+      expect(calls[0].init?.method).toBe('POST')
+    })
+
+    it('starts unticked again when the page is mounted again', async () => {
+      const user = userEvent.setup()
+      const first = render(
+        <RouterProvider router={createMemoryRouter([{ path: '/', element: <RegisterPage /> }])} />,
+      )
+      await user.click(screen.getByRole('checkbox', { name: ACK_LABEL }))
+      expect(screen.getByRole('checkbox', { name: ACK_LABEL })).toBeChecked()
+      first.unmount()
+
+      renderRegister()
+      expect(screen.getByRole('checkbox', { name: ACK_LABEL })).not.toBeChecked()
+      expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled()
+    })
   })
 
   it('POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in', async () => {

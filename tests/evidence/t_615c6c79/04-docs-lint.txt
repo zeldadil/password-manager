@@ -1,0 +1,866 @@
+markdownlint-cli2 v0.14.0 (markdownlint v0.35.0)
+Finding: tests/security/NEGATIVE_TEST_CHECKLIST.md **/*.md !**/node_modules/** !.worktrees/** !**/tests/evidence/** !scripts/qa/fixtures/**
+Linting: 41 file(s)
+Summary: 0 error(s)
+markdownlint exit=0
+doc-validation — Secure Password Manager
+repo root: <repo>
+checks:    links
+targets:   44 file(s)
+
+--- ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+
+--- CLAUDE.md (20436 bytes, 362 lines) ---
+
+--- PROJECT_BRIEF.md (20462 bytes, 295 lines) ---
+
+--- QA_SIGN_OFF_GATE.md (104002 bytes, 949 lines) ---
+
+--- README.md (23444 bytes, 374 lines) ---
+
+--- SECURITY.md (10575 bytes, 200 lines) ---
+
+--- TEST_STRATEGY.md (42358 bytes, 684 lines) ---
+
+--- WORKTREE_STRATEGY.md (5790 bytes, 160 lines) ---
+
+--- apps/web/README.md (3101 bytes, 77 lines) ---
+
+--- apps/web/THIRD_PARTY_NOTICES.md (831 bytes, 17 lines) ---
+
+--- architecture/adr/ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+
+--- architecture/adr/ADR-002-overall-architecture.md (42837 bytes, 725 lines) ---
+
+--- architecture/adr/ADR-003-data-model.md (41678 bytes, 671 lines) ---
+
+--- architecture/adr/ADR-005-extension-bridge-protocol.md (30027 bytes, 450 lines) ---
+
+--- architecture/adr/ADR-006-workspace-manifest-crypto-path.md (3174 bytes, 70 lines) ---
+
+--- architecture/adr/ADR-007-vault-key-client-availability.md (23224 bytes, 377 lines) ---
+
+--- architecture/adr/ADR-008-auth-protocol-pm-v1.md (28612 bytes, 629 lines) ---
+
+--- architecture/adr/ADR-009-browser-argon2id-library.md (8529 bytes, 121 lines) ---
+
+--- architecture/adr/ADR-010-resource-secret-format.md (7029 bytes, 87 lines) ---
+
+--- architecture/adr/ADR-012-docker-deployment.md (12081 bytes, 171 lines) ---
+
+--- architecture/adr/ADR-013-runtime-dependency-policy.md (9016 bytes, 134 lines) ---
+
+--- architecture/adr/PROJECT_BRIEF.md (4222 bytes, 81 lines) ---
+
+--- architecture/adr/SEC-001-threat-model.md (41402 bytes, 723 lines) ---
+
+--- architecture/kanban/backlog.md (35363 bytes, 1025 lines) ---
+
+--- docs/architecture/component-diagram.md (16339 bytes, 268 lines) ---
+
+--- docs/architecture/data-flow-diagram.md (20021 bytes, 322 lines) ---
+
+--- docs/architecture/deployment-diagram.md (23635 bytes, 307 lines) ---
+
+--- docs/decisions/ARCH-DECISION-t_18230e85.md (4027 bytes, 56 lines) ---
+
+--- docs/decisions/SEC-001-gate-policy-2026-09-18.md (2074 bytes, 40 lines) ---
+
+--- docs/decisions/pre-epoch-grandfathering-t_4f872624.md (4062 bytes, 59 lines) ---
+
+--- docs/decisions/qa-signoff-gate-followups-t_527d4720.md (5490 bytes, 70 lines) ---
+
+--- docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md (33654 bytes, 446 lines) ---
+
+--- docs/development/setup.md (72805 bytes, 1296 lines) ---
+
+--- docs/process/lessons-learned.md (11826 bytes, 240 lines) ---
+
+--- docs/process/synthetic-examples-policy.md (4856 bytes, 91 lines) ---
+
+--- docs/security/gitleaks-baseline.md (43181 bytes, 557 lines) ---
+
+--- scripts/qa/fixtures/mermaid-broken.md (420 bytes, 12 lines) ---
+
+--- scripts/qa/fixtures/mermaid-valid.md (615 bytes, 21 lines) ---
+
+--- scripts/qa/fixtures/t_75180b28-comment-551.md (3512 bytes, 52 lines) ---
+
+--- tests/coverage-gates/README.md (3911 bytes, 100 lines) ---
+
+--- tests/e2e/README.md (10371 bytes, 156 lines) ---
+
+--- tests/e2e/web/README.md (27025 bytes, 342 lines) ---
+
+--- tests/fixtures/README.md (3347 bytes, 70 lines) ---
+
+--- tests/security/NEGATIVE_TEST_CHECKLIST.md (43340 bytes, 387 lines) ---
+
+OK    [ADR-001-functional-patterns-from-passbolt.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [CLAUDE.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [PROJECT_BRIEF.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [QA_SIGN_OFF_GATE.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [README.md] links: 42 relative link(s) resolved, 1 external link(s) skipped (offline)
+OK    [SECURITY.md] links: 4 relative link(s) resolved, 2 external link(s) skipped (offline)
+OK    [TEST_STRATEGY.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [WORKTREE_STRATEGY.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [apps/web/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [apps/web/THIRD_PARTY_NOTICES.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-002-overall-architecture.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-003-data-model.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-005-extension-bridge-protocol.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-006-workspace-manifest-crypto-path.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-007-vault-key-client-availability.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-008-auth-protocol-pm-v1.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-009-browser-argon2id-library.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-010-resource-secret-format.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-012-docker-deployment.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/ADR-013-runtime-dependency-policy.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/PROJECT_BRIEF.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/adr/SEC-001-threat-model.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [architecture/kanban/backlog.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/architecture/component-diagram.md] links: 7 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/architecture/data-flow-diagram.md] links: 10 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/architecture/deployment-diagram.md] links: 26 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/decisions/ARCH-DECISION-t_18230e85.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/decisions/SEC-001-gate-policy-2026-09-18.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/decisions/pre-epoch-grandfathering-t_4f872624.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/decisions/qa-signoff-gate-followups-t_527d4720.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/development/setup.md] links: 19 relative link(s) resolved, 1 external link(s) skipped (offline)
+OK    [docs/process/lessons-learned.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [docs/process/synthetic-examples-policy.md] links: 6 relative link(s) resolved, 2 external link(s) skipped (offline)
+OK    [docs/security/gitleaks-baseline.md] links: 0 relative link(s) resolved, 4 external link(s) skipped (offline)
+OK    [scripts/qa/fixtures/mermaid-broken.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [scripts/qa/fixtures/mermaid-valid.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [scripts/qa/fixtures/t_75180b28-comment-551.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [tests/coverage-gates/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [tests/e2e/README.md] links: 2 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [tests/e2e/web/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [tests/fixtures/README.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+OK    [tests/security/NEGATIVE_TEST_CHECKLIST.md] links: 0 relative link(s) resolved, 0 external link(s) skipped (offline)
+
+summary: 44 ok, 0 warning(s), 0 error(s)
+RESULT: PASS
+links exit=0
+doc-validation — Secure Password Manager
+repo root: <repo>
+checks:    policy-hygiene
+targets:   233 file(s)
+
+--- ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+
+--- CLAUDE.md (20436 bytes, 362 lines) ---
+
+--- PROJECT_BRIEF.md (20462 bytes, 295 lines) ---
+
+--- QA_SIGN_OFF_GATE.md (104002 bytes, 949 lines) ---
+
+--- README.md (23444 bytes, 374 lines) ---
+
+--- SECURITY.md (10575 bytes, 200 lines) ---
+
+--- TEST_STRATEGY.md (42358 bytes, 684 lines) ---
+
+--- WORKTREE_STRATEGY.md (5790 bytes, 160 lines) ---
+
+--- apps/web/README.md (3101 bytes, 77 lines) ---
+
+--- apps/web/THIRD_PARTY_NOTICES.md (831 bytes, 17 lines) ---
+
+--- apps/web/tests/evidence/t_2cc2d094/README.md (2814 bytes, 80 lines) ---
+
+--- architecture/adr/ADR-001-functional-patterns-from-passbolt.md (9305 bytes, 189 lines) ---
+
+--- architecture/adr/ADR-002-overall-architecture.md (42837 bytes, 725 lines) ---
+
+--- architecture/adr/ADR-003-data-model.md (41678 bytes, 671 lines) ---
+
+--- architecture/adr/ADR-005-extension-bridge-protocol.md (30027 bytes, 450 lines) ---
+
+--- architecture/adr/ADR-006-workspace-manifest-crypto-path.md (3174 bytes, 70 lines) ---
+
+--- architecture/adr/ADR-007-vault-key-client-availability.md (23224 bytes, 377 lines) ---
+
+--- architecture/adr/ADR-008-auth-protocol-pm-v1.md (28612 bytes, 629 lines) ---
+
+--- architecture/adr/ADR-009-browser-argon2id-library.md (8529 bytes, 121 lines) ---
+
+--- architecture/adr/ADR-010-resource-secret-format.md (7029 bytes, 87 lines) ---
+
+--- architecture/adr/ADR-012-docker-deployment.md (12081 bytes, 171 lines) ---
+
+--- architecture/adr/ADR-013-runtime-dependency-policy.md (9016 bytes, 134 lines) ---
+
+--- architecture/adr/PROJECT_BRIEF.md (4222 bytes, 81 lines) ---
+
+--- architecture/adr/SEC-001-threat-model.md (41402 bytes, 723 lines) ---
+
+--- architecture/kanban/backlog.md (35363 bytes, 1025 lines) ---
+
+--- docs/architecture/component-diagram.md (16339 bytes, 268 lines) ---
+
+--- docs/architecture/data-flow-diagram.md (20021 bytes, 322 lines) ---
+
+--- docs/architecture/deployment-diagram.md (23635 bytes, 307 lines) ---
+
+--- docs/decisions/ARCH-DECISION-t_18230e85.md (4027 bytes, 56 lines) ---
+
+--- docs/decisions/SEC-001-gate-policy-2026-09-18.md (2074 bytes, 40 lines) ---
+
+--- docs/decisions/pre-epoch-grandfathering-t_4f872624.md (4062 bytes, 59 lines) ---
+
+--- docs/decisions/qa-signoff-gate-followups-t_527d4720.md (5490 bytes, 70 lines) ---
+
+--- docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md (33654 bytes, 446 lines) ---
+
+--- docs/development/setup.md (72805 bytes, 1296 lines) ---
+
+--- docs/process/lessons-learned.md (11826 bytes, 240 lines) ---
+
+--- docs/process/synthetic-examples-policy.md (4856 bytes, 91 lines) ---
+
+--- docs/security/gitleaks-baseline.md (43181 bytes, 557 lines) ---
+
+--- scripts/qa/fixtures/mermaid-broken.md (420 bytes, 12 lines) ---
+
+--- scripts/qa/fixtures/mermaid-valid.md (615 bytes, 21 lines) ---
+
+--- scripts/qa/fixtures/t_75180b28-comment-551.md (3512 bytes, 52 lines) ---
+
+--- tests/coverage-gates/README.md (3911 bytes, 100 lines) ---
+
+--- tests/e2e/README.md (10371 bytes, 156 lines) ---
+
+--- tests/e2e/web/README.md (27025 bytes, 342 lines) ---
+
+--- tests/evidence/t_03612cd7/README.md (6020 bytes, 114 lines) ---
+
+--- tests/evidence/t_0c22d797/README.md (8594 bytes, 108 lines) ---
+
+--- tests/evidence/t_0e20920b/README.md (3357 bytes, 48 lines) ---
+
+--- tests/evidence/t_11c01f92/README.md (1090 bytes, 23 lines) ---
+
+--- tests/evidence/t_11c01f92/negative-control.md (735 bytes, 18 lines) ---
+
+--- tests/evidence/t_12f540bf/README.md (4726 bytes, 87 lines) ---
+
+--- tests/evidence/t_143990ec/README.md (896 bytes, 32 lines) ---
+
+--- tests/evidence/t_16f8ad84/README.md (3310 bytes, 59 lines) ---
+
+--- tests/evidence/t_1708dc86/README.md (2908 bytes, 36 lines) ---
+
+--- tests/evidence/t_18ae13ea/README.md (5827 bytes, 106 lines) ---
+
+--- tests/evidence/t_19128fb2/README.md (3883 bytes, 50 lines) ---
+
+--- tests/evidence/t_1c17cfc8/README.md (3602 bytes, 63 lines) ---
+
+--- tests/evidence/t_204ae591/README.md (3880 bytes, 82 lines) ---
+
+--- tests/evidence/t_25ca2862/README.md (7745 bytes, 141 lines) ---
+
+--- tests/evidence/t_28951254/README.md (4972 bytes, 128 lines) ---
+
+--- tests/evidence/t_2d3834a5/README.md (7360 bytes, 80 lines) ---
+
+--- tests/evidence/t_30981437/README.md (3251 bytes, 48 lines) ---
+
+--- tests/evidence/t_30e17642/README.md (8822 bytes, 99 lines) ---
+
+--- tests/evidence/t_338f47fd/README.md (12695 bytes, 153 lines) ---
+
+--- tests/evidence/t_338f47fd/verdict-comment-onboard.md (4865 bytes, 18 lines) ---
+
+--- tests/evidence/t_339a0d02/README.md (3900 bytes, 59 lines) ---
+
+--- tests/evidence/t_33b8bbd3/README.md (7928 bytes, 145 lines) ---
+
+--- tests/evidence/t_343ace83/README.md (2480 bytes, 42 lines) ---
+
+--- tests/evidence/t_347b66a1/README.md (3820 bytes, 70 lines) ---
+
+--- tests/evidence/t_372385ea/README.md (7714 bytes, 110 lines) ---
+
+--- tests/evidence/t_39a7e9eb/README.md (3882 bytes, 57 lines) ---
+
+--- tests/evidence/t_3dde3705/README.md (5633 bytes, 102 lines) ---
+
+--- tests/evidence/t_4278a1dc/README.md (6274 bytes, 100 lines) ---
+
+--- tests/evidence/t_430aa9a3/README.md (4494 bytes, 56 lines) ---
+
+--- tests/evidence/t_44832853/README.md (2383 bytes, 40 lines) ---
+
+--- tests/evidence/t_478d4b9e/README.md (2820 bytes, 55 lines) ---
+
+--- tests/evidence/t_4ccd2652/README.md (4203 bytes, 76 lines) ---
+
+--- tests/evidence/t_4d0c8439/README.md (4671 bytes, 90 lines) ---
+
+--- tests/evidence/t_4e1b6937/README.md (11504 bytes, 151 lines) ---
+
+--- tests/evidence/t_4e9bf9e5/README.md (2836 bytes, 48 lines) ---
+
+--- tests/evidence/t_4f872624/README.md (163 bytes, 3 lines) ---
+
+--- tests/evidence/t_5303ac51/README.md (4798 bytes, 68 lines) ---
+
+--- tests/evidence/t_530614fe/README.md (4018 bytes, 40 lines) ---
+
+--- tests/evidence/t_540074a2/README.md (2691 bytes, 57 lines) ---
+
+--- tests/evidence/t_5455942d/README.md (10275 bytes, 129 lines) ---
+
+--- tests/evidence/t_55c28180/README.md (3849 bytes, 81 lines) ---
+
+--- tests/evidence/t_58280940/README.md (7463 bytes, 75 lines) ---
+
+--- tests/evidence/t_5ab15091/README.md (8663 bytes, 89 lines) ---
+
+--- tests/evidence/t_5b5b61e2/README.md (8710 bytes, 123 lines) ---
+
+--- tests/evidence/t_5b5b61e2/workflow/F-pr-job.step_summary.md (10741 bytes, 105 lines) ---
+
+--- tests/evidence/t_5c4529f3/README.md (5615 bytes, 101 lines) ---
+
+--- tests/evidence/t_5d6dda41/README.md (5424 bytes, 60 lines) ---
+
+--- tests/evidence/t_5fe41426/README.md (2566 bytes, 55 lines) ---
+
+--- tests/evidence/t_615c6c79/README.md (3989 bytes, 51 lines) ---
+
+--- tests/evidence/t_61eb3e4a/README.md (5201 bytes, 79 lines) ---
+
+--- tests/evidence/t_63323ce5/README.md (9759 bytes, 179 lines) ---
+
+--- tests/evidence/t_694c9e37/README.md (3748 bytes, 69 lines) ---
+
+--- tests/evidence/t_6c134a63/README.md (4850 bytes, 79 lines) ---
+
+--- tests/evidence/t_6ef406f5/README.md (2213 bytes, 47 lines) ---
+
+--- tests/evidence/t_6fd0c4e6/README.d577aa4.md (13272 bytes, 251 lines) ---
+
+--- tests/evidence/t_6fd0c4e6/README.master.md (13779 bytes, 265 lines) ---
+
+--- tests/evidence/t_6fd0c4e6/README.md (7969 bytes, 109 lines) ---
+
+--- tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md (15077 bytes, 309 lines) ---
+
+--- tests/evidence/t_70373f4b/README.md (8891 bytes, 60 lines) ---
+
+--- tests/evidence/t_72879f5b/REPORT.md (27197 bytes, 297 lines) ---
+
+--- tests/evidence/t_76461419/README.md (3862 bytes, 58 lines) ---
+
+--- tests/evidence/t_76755bb3/README.md (4762 bytes, 107 lines) ---
+
+--- tests/evidence/t_782802ac/README.md (12244 bytes, 163 lines) ---
+
+--- tests/evidence/t_78b46688/README.md (5632 bytes, 89 lines) ---
+
+--- tests/evidence/t_79831815/README.md (4471 bytes, 61 lines) ---
+
+--- tests/evidence/t_7a8b2791/README.md (7146 bytes, 87 lines) ---
+
+--- tests/evidence/t_7d75c413/README.md (3772 bytes, 51 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/README.md (16125 bytes, 222 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_08b02da9.md (3218 bytes, 15 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_3ca45da2.md (2898 bytes, 15 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_5fe41426.md (3153 bytes, 26 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_9840ccdd.md (5440 bytes, 24 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_a2cf1744.md (3587 bytes, 31 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments-draft/t_ac6a1f3f.md (2455 bytes, 23 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments/t_08b02da9.md (3218 bytes, 15 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments/t_3ca45da2.md (2898 bytes, 15 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments/t_5fe41426.md (3124 bytes, 26 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments/t_9840ccdd.md (5435 bytes, 24 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments/t_a2cf1744.md (3565 bytes, 31 lines) ---
+
+--- tests/evidence/t_7dd3b960-retrofit/comments/t_ac6a1f3f.md (2452 bytes, 23 lines) ---
+
+--- tests/evidence/t_7dd3b960/README.md (4798 bytes, 55 lines) ---
+
+--- tests/evidence/t_7f8643d9/README.md (6297 bytes, 88 lines) ---
+
+--- tests/evidence/t_85fbdb70/README.md (5633 bytes, 112 lines) ---
+
+--- tests/evidence/t_86bf8a0d/README.md (2647 bytes, 43 lines) ---
+
+--- tests/evidence/t_875f36cf/README.md (5822 bytes, 100 lines) ---
+
+--- tests/evidence/t_8a10e1af/README.md (5562 bytes, 86 lines) ---
+
+--- tests/evidence/t_8a64c3dd/README.md (8817 bytes, 98 lines) ---
+
+--- tests/evidence/t_8a64c3dd/realrun/cron-output.md (411 bytes, 10 lines) ---
+
+--- tests/evidence/t_8a64c3dd/rehearsal-1/cron-output.md (412 bytes, 11 lines) ---
+
+--- tests/evidence/t_8a64c3dd/rehearsal-2/cron-output.md (414 bytes, 11 lines) ---
+
+--- tests/evidence/t_8aad13f5/README.md (1149 bytes, 17 lines) ---
+
+--- tests/evidence/t_8d52bcc9/README.md (3596 bytes, 96 lines) ---
+
+--- tests/evidence/t_8e08359a/README.md (2653 bytes, 25 lines) ---
+
+--- tests/evidence/t_8ec891a1/README.md (4749 bytes, 91 lines) ---
+
+--- tests/evidence/t_90a4bd73/README.md (9839 bytes, 134 lines) ---
+
+--- tests/evidence/t_90a4bd73/before-after-no-epoch.md (9628 bytes, 97 lines) ---
+
+--- tests/evidence/t_90a4bd73/before-after.md (9657 bytes, 97 lines) ---
+
+--- tests/evidence/t_9153d518/README.md (5355 bytes, 96 lines) ---
+
+--- tests/evidence/t_91964616/README.md (4477 bytes, 98 lines) ---
+
+--- tests/evidence/t_99248680/README.md (7235 bytes, 116 lines) ---
+
+--- tests/evidence/t_99e408c5/README.md (10948 bytes, 132 lines) ---
+
+--- tests/evidence/t_9a736039/README.md (4875 bytes, 58 lines) ---
+
+--- tests/evidence/t_9ae2bc23/README.md (7891 bytes, 95 lines) ---
+
+--- tests/evidence/t_a1ee8fa8/README.md (7608 bytes, 121 lines) ---
+
+--- tests/evidence/t_a2cc6e9c/README.md (11146 bytes, 184 lines) ---
+
+--- tests/evidence/t_a2cf1744/README.md (5476 bytes, 102 lines) ---
+
+--- tests/evidence/t_a352d5a3/README.md (1804 bytes, 29 lines) ---
+
+--- tests/evidence/t_a526419e/README.md (2428 bytes, 57 lines) ---
+
+--- tests/evidence/t_a79d6edc/README.md (6755 bytes, 85 lines) ---
+
+--- tests/evidence/t_a7b64b39/README.md (5122 bytes, 99 lines) ---
+
+--- tests/evidence/t_a9d5cb1b/README.md (5530 bytes, 112 lines) ---
+
+--- tests/evidence/t_aa91ee35/README.md (2302 bytes, 50 lines) ---
+
+--- tests/evidence/t_ac6a1f3f/README.md (4429 bytes, 74 lines) ---
+
+--- tests/evidence/t_aca6ed13/README.md (4017 bytes, 88 lines) ---
+
+--- tests/evidence/t_aeb2617e/README.md (4625 bytes, 103 lines) ---
+
+--- tests/evidence/t_af3091c3/README.md (8001 bytes, 125 lines) ---
+
+--- tests/evidence/t_b037ed46/README.md (3556 bytes, 60 lines) ---
+
+--- tests/evidence/t_b102b100/README.md (6549 bytes, 111 lines) ---
+
+--- tests/evidence/t_b102b100/workflow/A-fixture-a11-only.step_summary.md (2644 bytes, 39 lines) ---
+
+--- tests/evidence/t_b102b100/workflow/B-fixture-no-a11.step_summary.md (1204 bytes, 30 lines) ---
+
+--- tests/evidence/t_b102b100/workflow/C-live-board-github-live.step_summary.md (52153 bytes, 358 lines) ---
+
+--- tests/evidence/t_b102b100/workflow/D-live-board-github-off.step_summary.md (56875 bytes, 375 lines) ---
+
+--- tests/evidence/t_b14f6627/README.md (5337 bytes, 61 lines) ---
+
+--- tests/evidence/t_b2588ee7/README.md (4015 bytes, 56 lines) ---
+
+--- tests/evidence/t_b3c518e5/README.md (7137 bytes, 106 lines) ---
+
+--- tests/evidence/t_b51bf4b9/README.md (3841 bytes, 83 lines) ---
+
+--- tests/evidence/t_b6f633c3/README.md (3508 bytes, 75 lines) ---
+
+--- tests/evidence/t_b8001b55/README.md (6150 bytes, 81 lines) ---
+
+--- tests/evidence/t_b99a4111/README.md (3024 bytes, 49 lines) ---
+
+--- tests/evidence/t_bc53fc06/README.md (7280 bytes, 113 lines) ---
+
+--- tests/evidence/t_be545e32/README.md (3100 bytes, 44 lines) ---
+
+--- tests/evidence/t_c015bda7/README.md (1883 bytes, 39 lines) ---
+
+--- tests/evidence/t_c02b7770/README.md (3474 bytes, 52 lines) ---
+
+--- tests/evidence/t_c2e34c24/README.md (9753 bytes, 127 lines) ---
+
+--- tests/evidence/t_c3b98d8e/README.md (5634 bytes, 74 lines) ---
+
+--- tests/evidence/t_c7258993/README.md (8373 bytes, 67 lines) ---
+
+--- tests/evidence/t_cb30e3ef/README.md (3197 bytes, 49 lines) ---
+
+--- tests/evidence/t_cc570a8b/README.md (3019 bytes, 70 lines) ---
+
+--- tests/evidence/t_cdd23d35/README.md (8931 bytes, 139 lines) ---
+
+--- tests/evidence/t_d136be82/README.md (5016 bytes, 101 lines) ---
+
+--- tests/evidence/t_d1de2712/README.md (5937 bytes, 118 lines) ---
+
+--- tests/evidence/t_d20787de/README.md (8090 bytes, 107 lines) ---
+
+--- tests/evidence/t_d20787de/drafts/t_2162d273.md (2272 bytes, 23 lines) ---
+
+--- tests/evidence/t_d20787de/drafts/t_28951254.md (3329 bytes, 20 lines) ---
+
+--- tests/evidence/t_d20787de/drafts/t_527d4720.md (3413 bytes, 19 lines) ---
+
+--- tests/evidence/t_d20787de/drafts/t_80fc0326.md (2079 bytes, 15 lines) ---
+
+--- tests/evidence/t_d20787de/drafts/t_c3cb6842.md (3739 bytes, 21 lines) ---
+
+--- tests/evidence/t_d20787de/drafts/t_d20787de.md (3180 bytes, 32 lines) ---
+
+--- tests/evidence/t_d20787de/drafts/t_e348e0b7.md (3052 bytes, 20 lines) ---
+
+--- tests/evidence/t_d20787de/readback/t_2162d273.md (2275 bytes, 23 lines) ---
+
+--- tests/evidence/t_d20787de/readback/t_28951254.md (3329 bytes, 20 lines) ---
+
+--- tests/evidence/t_d20787de/readback/t_527d4720.md (3395 bytes, 19 lines) ---
+
+--- tests/evidence/t_d20787de/readback/t_80fc0326.md (2079 bytes, 15 lines) ---
+
+--- tests/evidence/t_d20787de/readback/t_c3cb6842.md (3739 bytes, 21 lines) ---
+
+--- tests/evidence/t_d20787de/readback/t_d20787de-followup-note.md (727 bytes, 6 lines) ---
+
+--- tests/evidence/t_d20787de/readback/t_d20787de.md (3180 bytes, 32 lines) ---
+
+--- tests/evidence/t_d20787de/readback/t_e348e0b7.md (3052 bytes, 20 lines) ---
+
+--- tests/evidence/t_d31b31ee/README.md (2602 bytes, 46 lines) ---
+
+--- tests/evidence/t_d3d7ac3d/README.md (6490 bytes, 98 lines) ---
+
+--- tests/evidence/t_d4cbe6c1/README.md (7229 bytes, 85 lines) ---
+
+--- tests/evidence/t_d696f175/README.md (6441 bytes, 123 lines) ---
+
+--- tests/evidence/t_d8a84fe2/README.md (2213 bytes, 36 lines) ---
+
+--- tests/evidence/t_d8d4dcc4/README.md (6319 bytes, 61 lines) ---
+
+--- tests/evidence/t_d91d323b/README.md (1606 bytes, 24 lines) ---
+
+--- tests/evidence/t_daefb0ed/README.md (1765 bytes, 32 lines) ---
+
+--- tests/evidence/t_db0a193d/README.md (2520 bytes, 48 lines) ---
+
+--- tests/evidence/t_dbecf24d/README.md (4290 bytes, 57 lines) ---
+
+--- tests/evidence/t_ddc5026f/README.md (6179 bytes, 122 lines) ---
+
+--- tests/evidence/t_ddd8fb1e/README.md (4127 bytes, 87 lines) ---
+
+--- tests/evidence/t_de894940/README.md (2960 bytes, 56 lines) ---
+
+--- tests/evidence/t_e22bfa99/README.md (8778 bytes, 111 lines) ---
+
+--- tests/evidence/t_e348e0b7/README.md (8240 bytes, 171 lines) ---
+
+--- tests/evidence/t_e4341d18/README.md (6963 bytes, 142 lines) ---
+
+--- tests/evidence/t_e4a349d2/README.md (7576 bytes, 131 lines) ---
+
+--- tests/evidence/t_e5c6920f/README.md (2365 bytes, 16 lines) ---
+
+--- tests/evidence/t_ea0783c5/README.md (12306 bytes, 179 lines) ---
+
+--- tests/evidence/t_ee1e9be0/README.md (10464 bytes, 160 lines) ---
+
+--- tests/evidence/t_ee73a91a/README.md (12242 bytes, 117 lines) ---
+
+--- tests/evidence/t_f14e9e6c/README.md (4636 bytes, 46 lines) ---
+
+--- tests/evidence/t_f1a078ba/README.md (3573 bytes, 49 lines) ---
+
+--- tests/evidence/t_f443682a/README.md (3447 bytes, 52 lines) ---
+
+--- tests/evidence/t_f4daddb9/README.md (2771 bytes, 27 lines) ---
+
+--- tests/evidence/t_f4f3ec16/README.md (5356 bytes, 93 lines) ---
+
+--- tests/evidence/t_f666adb9/README.md (3985 bytes, 90 lines) ---
+
+--- tests/evidence/t_f6aa420f/README.md (4614 bytes, 72 lines) ---
+
+--- tests/evidence/t_f93d4d46/README.md (4165 bytes, 45 lines) ---
+
+--- tests/evidence/t_fdd2548e/README.md (4542 bytes, 92 lines) ---
+
+--- tests/evidence/t_fe3b76ea/README.md (3620 bytes, 64 lines) ---
+
+--- tests/fixtures/README.md (3347 bytes, 70 lines) ---
+
+--- tests/security/NEGATIVE_TEST_CHECKLIST.md (43340 bytes, 387 lines) ---
+
+OK    [ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: 6 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "www.passbolt.com", domain "passbolt.com"
+OK    [CLAUDE.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [CLAUDE.md] policy-hygiene: 2 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "example.com"
+OK    [PROJECT_BRIEF.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [QA_SIGN_OFF_GATE.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [README.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "learn.microsoft.com"
+OK    [SECURITY.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [SECURITY.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "disclose.io"
+OK    [TEST_STRATEGY.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [WORKTREE_STRATEGY.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [apps/web/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [apps/web/THIRD_PARTY_NOTICES.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [apps/web/THIRD_PARTY_NOTICES.md] policy-hygiene: 3 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "www.eff.org", domain "creativecommons.org"
+OK    [apps/web/tests/evidence/t_2cc2d094/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/ADR-001-functional-patterns-from-passbolt.md] policy-hygiene: 6 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "www.passbolt.com", domain "passbolt.com"
+OK    [architecture/adr/ADR-002-overall-architecture.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/ADR-002-overall-architecture.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: secret (inline credential assignment)
+OK    [architecture/adr/ADR-003-data-model.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/ADR-005-extension-bridge-protocol.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/ADR-006-workspace-manifest-crypto-path.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/ADR-007-vault-key-client-availability.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/ADR-008-auth-protocol-pm-v1.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/ADR-009-browser-argon2id-library.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/ADR-010-resource-secret-format.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/ADR-012-docker-deployment.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/ADR-013-runtime-dependency-policy.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/PROJECT_BRIEF.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/adr/SEC-001-threat-model.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [architecture/kanban/backlog.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/architecture/component-diagram.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/architecture/data-flow-diagram.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/architecture/deployment-diagram.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/decisions/ARCH-DECISION-t_18230e85.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/decisions/SEC-001-gate-policy-2026-09-18.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/decisions/pre-epoch-grandfathering-t_4f872624.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/decisions/qa-signoff-gate-followups-t_527d4720.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/decisions/qa-signoff-gate-s10-open-items-t_7dd3b960.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/development/setup.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/process/lessons-learned.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/process/lessons-learned.md] policy-hygiene: 2 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "example.com"
+OK    [docs/process/synthetic-examples-policy.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [docs/security/gitleaks-baseline.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [scripts/qa/fixtures/mermaid-broken.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [scripts/qa/fixtures/mermaid-valid.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [scripts/qa/fixtures/t_75180b28-comment-551.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/coverage-gates/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/e2e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/e2e/web/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_03612cd7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_0c22d797/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_0e20920b/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_11c01f92/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_11c01f92/negative-control.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_12f540bf/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_143990ec/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_16f8ad84/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_1708dc86/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_18ae13ea/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_19128fb2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_1c17cfc8/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_204ae591/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_25ca2862/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_28951254/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_2d3834a5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_30981437/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_30e17642/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_338f47fd/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_338f47fd/verdict-comment-onboard.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_339a0d02/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_33b8bbd3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_343ace83/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_347b66a1/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_372385ea/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_39a7e9eb/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_3dde3705/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_4278a1dc/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_430aa9a3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_44832853/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_478d4b9e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_4ccd2652/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_4d0c8439/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_4e1b6937/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_4e9bf9e5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_4f872624/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_5303ac51/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_530614fe/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_540074a2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_5455942d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_55c28180/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_58280940/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_5ab15091/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_5b5b61e2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_5b5b61e2/workflow/F-pr-job.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_5c4529f3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_5d6dda41/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_5fe41426/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_615c6c79/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_61eb3e4a/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_63323ce5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_694c9e37/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_6c134a63/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_6ef406f5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_6fd0c4e6/README.d577aa4.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_6fd0c4e6/README.d577aa4.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "learn.microsoft.com"
+OK    [tests/evidence/t_6fd0c4e6/README.master.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_6fd0c4e6/README.master.md] policy-hygiene: 1 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "learn.microsoft.com"
+OK    [tests/evidence/t_6fd0c4e6/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_6fd0c4e6/README.md] policy-hygiene: 3 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "githubstatus.com", domain "microsoft.com", domain "cdn.jsdelivr.net"
+OK    [tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_6fd0c4e6/t_6fd0c4e6-qa-evidence.md] policy-hygiene: 7 finding(s) waived by scripts/qa/validate-docs.hygiene-exceptions.json: domain "githubstatus.com", domain "microsoft.com", domain "cdn.jsdelivr.net", domain "learn.microsoft.com", domain "viewscreen.githubusercontent.com"
+OK    [tests/evidence/t_70373f4b/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_72879f5b/REPORT.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_76461419/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_76755bb3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_782802ac/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_78b46688/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_79831815/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7a8b2791/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7d75c413/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_08b02da9.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_3ca45da2.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_5fe41426.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_9840ccdd.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_a2cf1744.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments-draft/t_ac6a1f3f.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_08b02da9.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_3ca45da2.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_5fe41426.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_9840ccdd.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_a2cf1744.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960-retrofit/comments/t_ac6a1f3f.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7dd3b960/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_7f8643d9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_85fbdb70/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_86bf8a0d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_875f36cf/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_8a10e1af/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_8a64c3dd/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_8a64c3dd/realrun/cron-output.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_8a64c3dd/rehearsal-1/cron-output.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_8a64c3dd/rehearsal-2/cron-output.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_8aad13f5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_8d52bcc9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_8e08359a/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_8ec891a1/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_90a4bd73/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_90a4bd73/before-after-no-epoch.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_90a4bd73/before-after.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_9153d518/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_91964616/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_99248680/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_99e408c5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_9a736039/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_9ae2bc23/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_a1ee8fa8/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_a2cc6e9c/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_a2cf1744/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_a352d5a3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_a526419e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_a79d6edc/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_a7b64b39/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_a9d5cb1b/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_aa91ee35/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_ac6a1f3f/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_aca6ed13/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_aeb2617e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_af3091c3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b037ed46/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b102b100/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b102b100/workflow/A-fixture-a11-only.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b102b100/workflow/B-fixture-no-a11.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b102b100/workflow/C-live-board-github-live.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b102b100/workflow/D-live-board-github-off.step_summary.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b14f6627/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b2588ee7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b3c518e5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b51bf4b9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b6f633c3/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b8001b55/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_b99a4111/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_bc53fc06/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_be545e32/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_c015bda7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_c02b7770/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_c2e34c24/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_c3b98d8e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_c7258993/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_cb30e3ef/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_cc570a8b/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_cdd23d35/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d136be82/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d1de2712/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/drafts/t_2162d273.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/drafts/t_28951254.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/drafts/t_527d4720.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/drafts/t_80fc0326.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/drafts/t_c3cb6842.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/drafts/t_d20787de.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/drafts/t_e348e0b7.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/readback/t_2162d273.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/readback/t_28951254.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/readback/t_527d4720.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/readback/t_80fc0326.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/readback/t_c3cb6842.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/readback/t_d20787de-followup-note.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/readback/t_d20787de.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d20787de/readback/t_e348e0b7.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d31b31ee/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d3d7ac3d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d4cbe6c1/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d696f175/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d8a84fe2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d8d4dcc4/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_d91d323b/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_daefb0ed/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_db0a193d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_dbecf24d/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_ddc5026f/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_ddd8fb1e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_de894940/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_e22bfa99/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_e348e0b7/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_e4341d18/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_e4a349d2/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_e5c6920f/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_ea0783c5/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_ee1e9be0/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_ee73a91a/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_f14e9e6c/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_f1a078ba/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_f443682a/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_f4daddb9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_f4f3ec16/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_f666adb9/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_f6aa420f/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_f93d4d46/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_fdd2548e/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/evidence/t_fe3b76ea/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/fixtures/README.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+OK    [tests/security/NEGATIVE_TEST_CHECKLIST.md] policy-hygiene: no secret-shaped material, non-reserved domain, or PII found
+
+summary: 245 ok, 0 warning(s), 0 error(s)
+RESULT: PASS
+policy-hygiene exit=0

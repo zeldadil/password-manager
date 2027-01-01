@@ -149,6 +149,10 @@ async function fillAndSubmit(
   await user.paste(MASTER_PW);
   await user.click(screen.getByLabelText("Confirm master password"));
   await user.paste(MASTER_PW);
+  // SEC-001 V6 (PR #281): registration needs the acknowledgement, as for a user.
+  await user.click(
+    screen.getByRole("checkbox", { name: REGISTER_MESSAGES.acknowledge }),
+  );
   await user.click(screen.getByRole("button", { name: "Create account" }));
 }
 
@@ -193,6 +197,14 @@ describe("t_b60f309d: registration closed by the operator (403)", () => {
       await user.paste(MASTER_PW);
       await user.click(screen.getByLabelText("Confirm master password"));
       await user.paste(MASTER_PW);
+      // The acknowledgement is still ticked, so `closed` alone keeps it disabled.
+      expect(
+        (
+          screen.getByRole("checkbox", {
+            name: REGISTER_MESSAGES.acknowledge,
+          }) as HTMLInputElement
+        ).checked,
+      ).toBe(true);
       expect(
         screen.getByRole("button", { name: "Create account" }),
       ).toBeDisabled();
