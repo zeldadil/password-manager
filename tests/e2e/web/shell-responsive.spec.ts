@@ -17,7 +17,7 @@
  */
 import type { Page } from '@playwright/test';
 import { test, expect, expectShellScreen } from './support/fixtures';
-import { axeBuilder, formatFindings } from './support/axe';
+import { axeBuilder, formatFindings, waitForSettledPage } from './support/axe';
 import { syntheticLogin, syntheticName, syntheticUri } from './support/synthetic';
 
 const WIDTH = 360;
@@ -39,8 +39,11 @@ async function readMarker(page: Page): Promise<string | undefined> {
 }
 
 async function expectAxeClean(page: Page, where: string, include?: string): Promise<void> {
-  // Colour transitions end before sampling (150 ms; the checks are on colours).
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  // Same settle rule as a11y-axe.spec.ts: nothing loading, no running animation
+  // or transition, layout unchanged for 10 frames (support/axe.ts). Waiting on
+  // each `animation.finished` instead rejects when a transition is cancelled
+  // (AbortError, seen on CI WebKit).
+  await waitForSettledPage(page);
   const builder = axeBuilder(page);
   if (include) builder.include(include);
   const results = await builder.analyze();
