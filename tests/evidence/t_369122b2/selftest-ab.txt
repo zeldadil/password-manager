@@ -1,0 +1,261 @@
+=== master scanner 9f7aaa4 (pre-fix)
+FAIL  A1 property accesses named like ccTLDs in TS code (doc.info, fk.to, test.info())
+FAIL  A2 tracked repo file names and paths (bare-host and base64 rules)
+FAIL  A3 binary snapshot (NUL byte) is skipped even when its bytes spell a host
+ok    A4 credential built at run time (template literal with ${...})
+ok    A5 reserved names, localhost and loopback
+FAIL  A6 base64 run with no digit (path-like text not tracked in the repo)
+ok    B1 URL on a real TLD inside a TS string
+FAIL  B2 URL on an undelegated TLD (any non-reserved TLD counts in a URL)
+ok    B3 bare host inside a TS string literal
+ok    B4 bare host inside a TS comment
+ok    B5 bare host inside template-literal text (outside the ${...})
+ok    B6 bare host in Markdown prose
+ok    B7 ccTLD-looking property in a STRING is data again (doc.info)
+ok    B8 file-like host that is NOT tracked in the repo
+ok    B9 long base64 blob with digits
+ok    B10 inline credential assignment, quoted literal
+FAIL  B11 inline credential assignment, backtick literal with no ${...}
+ok    B12 dictionary password used as data
+ok    B13 e-mail on a non-reserved domain
+FAIL  B14 text file with a real host is scanned (binary skip needs a NUL byte)
+ok    B15 unterminated quote in a regex literal only adds findings (fail-closed)
+FAIL  C1 exact (file, kind, value) waiver passes and is reported as WAIVE
+FAIL  C2 the same value in another file still fails
+FAIL  C3 stale entry is warned
+FAIL  C4 a secret-shaped finding cannot be waived (exit 2)
+FAIL  C5 reason too short (exit 2)
+FAIL  C6 invalid JSON (exit 2)
+14/27 cases passed
+=== mutant M1: code mask disabled
+FAIL  A1 property accesses named like ccTLDs in TS code (doc.info, fk.to, test.info())
+ok    A2 tracked repo file names and paths (bare-host and base64 rules)
+ok    A3 binary snapshot (NUL byte) is skipped even when its bytes spell a host
+ok    A4 credential built at run time (template literal with ${...})
+ok    A5 reserved names, localhost and loopback
+ok    A6 base64 run with no digit (path-like text not tracked in the repo)
+ok    B1 URL on a real TLD inside a TS string
+ok    B2 URL on an undelegated TLD (any non-reserved TLD counts in a URL)
+ok    B3 bare host inside a TS string literal
+ok    B4 bare host inside a TS comment
+ok    B5 bare host inside template-literal text (outside the ${...})
+ok    B6 bare host in Markdown prose
+ok    B7 ccTLD-looking property in a STRING is data again (doc.info)
+ok    B8 file-like host that is NOT tracked in the repo
+ok    B9 long base64 blob with digits
+ok    B10 inline credential assignment, quoted literal
+ok    B11 inline credential assignment, backtick literal with no ${...}
+ok    B12 dictionary password used as data
+ok    B13 e-mail on a non-reserved domain
+ok    B14 text file with a real host is scanned (binary skip needs a NUL byte)
+ok    B15 unterminated quote in a regex literal only adds findings (fail-closed)
+ok    C1 exact (file, kind, value) waiver passes and is reported as WAIVE
+ok    C2 the same value in another file still fails
+ok    C3 stale entry is warned
+ok    C4 a secret-shaped finding cannot be waived (exit 2)
+ok    C5 reason too short (exit 2)
+ok    C6 invalid JSON (exit 2)
+26/27 cases passed
+=== mutant M2: binary skip disabled
+ok    A1 property accesses named like ccTLDs in TS code (doc.info, fk.to, test.info())
+ok    A2 tracked repo file names and paths (bare-host and base64 rules)
+FAIL  A3 binary snapshot (NUL byte) is skipped even when its bytes spell a host
+ok    A4 credential built at run time (template literal with ${...})
+ok    A5 reserved names, localhost and loopback
+ok    A6 base64 run with no digit (path-like text not tracked in the repo)
+ok    B1 URL on a real TLD inside a TS string
+ok    B2 URL on an undelegated TLD (any non-reserved TLD counts in a URL)
+ok    B3 bare host inside a TS string literal
+ok    B4 bare host inside a TS comment
+ok    B5 bare host inside template-literal text (outside the ${...})
+ok    B6 bare host in Markdown prose
+ok    B7 ccTLD-looking property in a STRING is data again (doc.info)
+ok    B8 file-like host that is NOT tracked in the repo
+ok    B9 long base64 blob with digits
+ok    B10 inline credential assignment, quoted literal
+ok    B11 inline credential assignment, backtick literal with no ${...}
+ok    B12 dictionary password used as data
+ok    B13 e-mail on a non-reserved domain
+ok    B14 text file with a real host is scanned (binary skip needs a NUL byte)
+ok    B15 unterminated quote in a regex literal only adds findings (fail-closed)
+ok    C1 exact (file, kind, value) waiver passes and is reported as WAIVE
+ok    C2 the same value in another file still fails
+ok    C3 stale entry is warned
+ok    C4 a secret-shaped finding cannot be waived (exit 2)
+ok    C5 reason too short (exit 2)
+ok    C6 invalid JSON (exit 2)
+26/27 cases passed
+=== mutant M3: tracked-path masking disabled
+ok    A1 property accesses named like ccTLDs in TS code (doc.info, fk.to, test.info())
+FAIL  A2 tracked repo file names and paths (bare-host and base64 rules)
+ok    A3 binary snapshot (NUL byte) is skipped even when its bytes spell a host
+ok    A4 credential built at run time (template literal with ${...})
+ok    A5 reserved names, localhost and loopback
+ok    A6 base64 run with no digit (path-like text not tracked in the repo)
+ok    B1 URL on a real TLD inside a TS string
+ok    B2 URL on an undelegated TLD (any non-reserved TLD counts in a URL)
+ok    B3 bare host inside a TS string literal
+ok    B4 bare host inside a TS comment
+ok    B5 bare host inside template-literal text (outside the ${...})
+ok    B6 bare host in Markdown prose
+ok    B7 ccTLD-looking property in a STRING is data again (doc.info)
+ok    B8 file-like host that is NOT tracked in the repo
+ok    B9 long base64 blob with digits
+ok    B10 inline credential assignment, quoted literal
+ok    B11 inline credential assignment, backtick literal with no ${...}
+ok    B12 dictionary password used as data
+ok    B13 e-mail on a non-reserved domain
+ok    B14 text file with a real host is scanned (binary skip needs a NUL byte)
+ok    B15 unterminated quote in a regex literal only adds findings (fail-closed)
+ok    C1 exact (file, kind, value) waiver passes and is reported as WAIVE
+ok    C2 the same value in another file still fails
+ok    C3 stale entry is warned
+ok    C4 a secret-shaped finding cannot be waived (exit 2)
+ok    C5 reason too short (exit 2)
+ok    C6 invalid JSON (exit 2)
+26/27 cases passed
+=== mutant M4: every backtick credential exempted
+ok    A1 property accesses named like ccTLDs in TS code (doc.info, fk.to, test.info())
+ok    A2 tracked repo file names and paths (bare-host and base64 rules)
+ok    A3 binary snapshot (NUL byte) is skipped even when its bytes spell a host
+ok    A4 credential built at run time (template literal with ${...})
+ok    A5 reserved names, localhost and loopback
+ok    A6 base64 run with no digit (path-like text not tracked in the repo)
+ok    B1 URL on a real TLD inside a TS string
+ok    B2 URL on an undelegated TLD (any non-reserved TLD counts in a URL)
+ok    B3 bare host inside a TS string literal
+ok    B4 bare host inside a TS comment
+ok    B5 bare host inside template-literal text (outside the ${...})
+ok    B6 bare host in Markdown prose
+ok    B7 ccTLD-looking property in a STRING is data again (doc.info)
+ok    B8 file-like host that is NOT tracked in the repo
+ok    B9 long base64 blob with digits
+ok    B10 inline credential assignment, quoted literal
+FAIL  B11 inline credential assignment, backtick literal with no ${...}
+ok    B12 dictionary password used as data
+ok    B13 e-mail on a non-reserved domain
+ok    B14 text file with a real host is scanned (binary skip needs a NUL byte)
+ok    B15 unterminated quote in a regex literal only adds findings (fail-closed)
+ok    C1 exact (file, kind, value) waiver passes and is reported as WAIVE
+ok    C2 the same value in another file still fails
+ok    C3 stale entry is warned
+ok    C4 a secret-shaped finding cannot be waived (exit 2)
+ok    C5 reason too short (exit 2)
+ok    C6 invalid JSON (exit 2)
+26/27 cases passed
+=== mutant M5: every bare host in code files exempted
+ok    A1 property accesses named like ccTLDs in TS code (doc.info, fk.to, test.info())
+ok    A2 tracked repo file names and paths (bare-host and base64 rules)
+ok    A3 binary snapshot (NUL byte) is skipped even when its bytes spell a host
+ok    A4 credential built at run time (template literal with ${...})
+ok    A5 reserved names, localhost and loopback
+ok    A6 base64 run with no digit (path-like text not tracked in the repo)
+ok    B1 URL on a real TLD inside a TS string
+ok    B2 URL on an undelegated TLD (any non-reserved TLD counts in a URL)
+FAIL  B3 bare host inside a TS string literal
+FAIL  B4 bare host inside a TS comment
+FAIL  B5 bare host inside template-literal text (outside the ${...})
+ok    B6 bare host in Markdown prose
+FAIL  B7 ccTLD-looking property in a STRING is data again (doc.info)
+ok    B8 file-like host that is NOT tracked in the repo
+ok    B9 long base64 blob with digits
+ok    B10 inline credential assignment, quoted literal
+ok    B11 inline credential assignment, backtick literal with no ${...}
+ok    B12 dictionary password used as data
+ok    B13 e-mail on a non-reserved domain
+ok    B14 text file with a real host is scanned (binary skip needs a NUL byte)
+FAIL  B15 unterminated quote in a regex literal only adds findings (fail-closed)
+ok    C1 exact (file, kind, value) waiver passes and is reported as WAIVE
+ok    C2 the same value in another file still fails
+ok    C3 stale entry is warned
+ok    C4 a secret-shaped finding cannot be waived (exit 2)
+ok    C5 reason too short (exit 2)
+ok    C6 invalid JSON (exit 2)
+22/27 cases passed
+=== mutant M6: base64 rule switched off
+ok    A1 property accesses named like ccTLDs in TS code (doc.info, fk.to, test.info())
+ok    A2 tracked repo file names and paths (bare-host and base64 rules)
+ok    A3 binary snapshot (NUL byte) is skipped even when its bytes spell a host
+ok    A4 credential built at run time (template literal with ${...})
+ok    A5 reserved names, localhost and loopback
+ok    A6 base64 run with no digit (path-like text not tracked in the repo)
+ok    B1 URL on a real TLD inside a TS string
+ok    B2 URL on an undelegated TLD (any non-reserved TLD counts in a URL)
+ok    B3 bare host inside a TS string literal
+ok    B4 bare host inside a TS comment
+ok    B5 bare host inside template-literal text (outside the ${...})
+ok    B6 bare host in Markdown prose
+ok    B7 ccTLD-looking property in a STRING is data again (doc.info)
+ok    B8 file-like host that is NOT tracked in the repo
+FAIL  B9 long base64 blob with digits
+ok    B10 inline credential assignment, quoted literal
+ok    B11 inline credential assignment, backtick literal with no ${...}
+ok    B12 dictionary password used as data
+ok    B13 e-mail on a non-reserved domain
+ok    B14 text file with a real host is scanned (binary skip needs a NUL byte)
+ok    B15 unterminated quote in a regex literal only adds findings (fail-closed)
+ok    C1 exact (file, kind, value) waiver passes and is reported as WAIVE
+ok    C2 the same value in another file still fails
+ok    C3 stale entry is warned
+ok    C4 a secret-shaped finding cannot be waived (exit 2)
+ok    C5 reason too short (exit 2)
+ok    C6 invalid JSON (exit 2)
+26/27 cases passed
+=== mutant M7: exception not scoped to its file
+ok    A1 property accesses named like ccTLDs in TS code (doc.info, fk.to, test.info())
+ok    A2 tracked repo file names and paths (bare-host and base64 rules)
+ok    A3 binary snapshot (NUL byte) is skipped even when its bytes spell a host
+ok    A4 credential built at run time (template literal with ${...})
+ok    A5 reserved names, localhost and loopback
+ok    A6 base64 run with no digit (path-like text not tracked in the repo)
+ok    B1 URL on a real TLD inside a TS string
+ok    B2 URL on an undelegated TLD (any non-reserved TLD counts in a URL)
+ok    B3 bare host inside a TS string literal
+ok    B4 bare host inside a TS comment
+ok    B5 bare host inside template-literal text (outside the ${...})
+ok    B6 bare host in Markdown prose
+ok    B7 ccTLD-looking property in a STRING is data again (doc.info)
+ok    B8 file-like host that is NOT tracked in the repo
+ok    B9 long base64 blob with digits
+ok    B10 inline credential assignment, quoted literal
+ok    B11 inline credential assignment, backtick literal with no ${...}
+ok    B12 dictionary password used as data
+ok    B13 e-mail on a non-reserved domain
+ok    B14 text file with a real host is scanned (binary skip needs a NUL byte)
+ok    B15 unterminated quote in a regex literal only adds findings (fail-closed)
+ok    C1 exact (file, kind, value) waiver passes and is reported as WAIVE
+FAIL  C2 the same value in another file still fails
+ok    C3 stale entry is warned
+ok    C4 a secret-shaped finding cannot be waived (exit 2)
+ok    C5 reason too short (exit 2)
+ok    C6 invalid JSON (exit 2)
+26/27 cases passed
+=== new scanner (control)
+ok    A1 property accesses named like ccTLDs in TS code (doc.info, fk.to, test.info())
+ok    A2 tracked repo file names and paths (bare-host and base64 rules)
+ok    A3 binary snapshot (NUL byte) is skipped even when its bytes spell a host
+ok    A4 credential built at run time (template literal with ${...})
+ok    A5 reserved names, localhost and loopback
+ok    A6 base64 run with no digit (path-like text not tracked in the repo)
+ok    B1 URL on a real TLD inside a TS string
+ok    B2 URL on an undelegated TLD (any non-reserved TLD counts in a URL)
+ok    B3 bare host inside a TS string literal
+ok    B4 bare host inside a TS comment
+ok    B5 bare host inside template-literal text (outside the ${...})
+ok    B6 bare host in Markdown prose
+ok    B7 ccTLD-looking property in a STRING is data again (doc.info)
+ok    B8 file-like host that is NOT tracked in the repo
+ok    B9 long base64 blob with digits
+ok    B10 inline credential assignment, quoted literal
+ok    B11 inline credential assignment, backtick literal with no ${...}
+ok    B12 dictionary password used as data
+ok    B13 e-mail on a non-reserved domain
+ok    B14 text file with a real host is scanned (binary skip needs a NUL byte)
+ok    B15 unterminated quote in a regex literal only adds findings (fail-closed)
+ok    C1 exact (file, kind, value) waiver passes and is reported as WAIVE
+ok    C2 the same value in another file still fails
+ok    C3 stale entry is warned
+ok    C4 a secret-shaped finding cannot be waived (exit 2)
+ok    C5 reason too short (exit 2)
+ok    C6 invalid JSON (exit 2)
+27/27 cases passed
