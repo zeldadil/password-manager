@@ -22,14 +22,15 @@
  * Every number comes from the page clock (support/perf.ts + the click recorder
  * below), never from the runner's wall clock.
  *
- * Budgets — see the constants. AC2 of t_a1ee8fa8: they were proposed from the
- * measured dispersion (README "Large vault") and submitted to architect before
- * being frozen here. Over budget = the `e2e` job fails, like QA-002e.
+ * Budgets — see the constants. AC2 of t_a1ee8fa8: proposed from the dispersion
+ * measured on CI (3 runs × 7 samples per engine) and locally, submitted to
+ * architect before being frozen here (tests/evidence/t_a1ee8fa8/README.md).
+ * Over budget = the `e2e` job fails, like QA-002e.
  *
  * Data (AR-2/AR-4): one synthetic account, 1 000 synthetic resources seeded
  * through the API with real ADR-010 encrypted secrets (support/api.ts encrypts
  * each secret with `@password-manager/crypto/client`, as the Web UI does), 10
- * folders and 25 tags. Seeded once for the file (beforeAll): seeding 1 000
+ * folders and 20 + SAMPLES tags. Seeded once for the file (beforeAll): seeding 1 000
  * encrypted records per test would triple the run time and measure nothing.
  * Each sample uses its own search term / tag, so no sample is answered from the
  * query cache of an earlier one.
@@ -43,14 +44,24 @@ import { installPerfProbe, lastOf, median, readPerf, round, type PerfSnapshot } 
 import { syntheticAccount, syntheticLogin, syntheticName, syntheticUri, uniqueSuffix } from './support/synthetic';
 
 // ─── Budgets (AC2: proposed from the measurements, submitted to architect) ──
-/** Every vault-load sample: 1 000 rows listed, names resolved, after the unlock response. */
+// CI reference (3 runs × 7 samples per engine, worst engine named):
+/** Median of the vault-load samples. CI worst run median 1169 ms (WebKit), local 1462 ms (Chromium). */
 const VAULT_LOAD_BUDGET_MS = 2_000;
-/** Median of the search samples (debounced fetch() → matching rows painted). */
+/**
+ * No single vault-load sample above this. CI max 1368 ms (Chromium). A local
+ * Firefox sample took 9802 ms while the host stalled (that sample's own
+ * `/auth/unlock` round trip took 1276 ms, against 26–33 ms for its neighbours),
+ * so the tight bound sits on the median, as for the QA-002e search budget.
+ */
+const VAULT_LOAD_SAMPLE_CEILING_MS = 5_000;
+/** Median of the search samples. CI worst run median 89 ms (Firefox), local 116 ms (Firefox). */
 const SEARCH_BUDGET_MS = 200;
-/** Median of the tag-filter samples (click → tagged rows painted). */
-const TAG_FILTER_BUDGET_MS = 500;
-/** No single search / tag-filter sample may exceed this (one-off CI stalls, QA-002e). */
-const SAMPLE_CEILING_MS = 2_000;
+/** No single search sample above this (same ceiling as QA-002e). CI max 101 ms. */
+const SEARCH_SAMPLE_CEILING_MS = 1_000;
+/** Median of the tag-filter samples. CI worst run median 496 ms (Firefox), local 527 ms (Firefox). */
+const TAG_FILTER_BUDGET_MS = 1_000;
+/** No single tag-filter sample above this. CI max 640 ms (Firefox). */
+const TAG_FILTER_SAMPLE_CEILING_MS = 2_000;
 
 const VAULT_SIZE = 1_000;
 const FOLDERS = 10;
@@ -336,7 +347,7 @@ test.describe(`performance on a large vault (${VAULT_SIZE} resources, t_a1ee8fa8
     vault = await seedLargeVault();
   });
 
-  test(`vault load: ${VAULT_SIZE} resources listed < ${VAULT_LOAD_BUDGET_MS} ms after the unlock response`, async ({
+  test(`vault load: ${VAULT_SIZE} resources listed < ${VAULT_LOAD_BUDGET_MS} ms after the unlock response (median)`, async ({
     page,
   }, testInfo) => {
     await installPerfProbe(page);
@@ -350,14 +361,20 @@ test.describe(`performance on a large vault (${VAULT_SIZE} resources, t_a1ee8fa8
     await report(testInfo, 'large-vault-load', {
       vaultSize: VAULT_SIZE,
       budgetMs: VAULT_LOAD_BUDGET_MS,
+      ceilingMs: VAULT_LOAD_SAMPLE_CEILING_MS,
       medianVaultLoadMs: median(samples.map((s) => s.vaultLoadMs)),
       samples,
     });
+    const all = `(all samples: ${JSON.stringify(samples)})`;
     for (const [i, s] of samples.entries()) {
-      expect(s.vaultLoadMs, `vault load sample ${i + 1} over budget (all samples: ${JSON.stringify(samples)})`).toBeLessThan(
-        VAULT_LOAD_BUDGET_MS,
+      expect(s.listRequests, `sample ${i + 1}: the ${VAULT_SIZE} rows come from 11 list pages of 100`).toBe(11);
+      expect(s.vaultLoadMs, `vault load sample ${i + 1} above the per-sample ceiling ${all}`).toBeLessThan(
+        VAULT_LOAD_SAMPLE_CEILING_MS,
       );
     }
+    expect(median(samples.map((s) => s.vaultLoadMs)), `median vault load over budget ${all}`).toBeLessThan(
+      VAULT_LOAD_BUDGET_MS,
+    );
   });
 
   test(`search: matching rows shown < ${SEARCH_BUDGET_MS} ms after the debounce fires (${VAULT_SIZE} resources)`, async ({
@@ -376,14 +393,14 @@ test.describe(`performance on a large vault (${VAULT_SIZE} resources, t_a1ee8fa8
     await report(testInfo, 'large-search', {
       vaultSize: VAULT_SIZE,
       budgetMs: SEARCH_BUDGET_MS,
-      ceilingMs: SAMPLE_CEILING_MS,
+      ceilingMs: SEARCH_SAMPLE_CEILING_MS,
       medianSearchMs: med,
       samples,
     });
     const all = `(all samples: ${JSON.stringify(samples)})`;
     for (const [i, s] of samples.entries()) {
       expect(s.requests, `sample ${i + 1}: a burst typed faster than the debounce sends one search`).toBe(1);
-      expect(s.searchMs, `search sample ${i + 1} above the per-sample ceiling ${all}`).toBeLessThan(SAMPLE_CEILING_MS);
+      expect(s.searchMs, `search sample ${i + 1} above the per-sample ceiling ${all}`).toBeLessThan(SEARCH_SAMPLE_CEILING_MS);
     }
     expect(med, `median search time over budget ${all}`).toBeLessThan(SEARCH_BUDGET_MS);
   });
@@ -405,14 +422,15 @@ test.describe(`performance on a large vault (${VAULT_SIZE} resources, t_a1ee8fa8
       vaultSize: VAULT_SIZE,
       tagGroupSize: TAG_GROUP_SIZE,
       budgetMs: TAG_FILTER_BUDGET_MS,
-      ceilingMs: SAMPLE_CEILING_MS,
+      ceilingMs: TAG_FILTER_SAMPLE_CEILING_MS,
       medianTagFilterMs: med,
       samples,
     });
     const all = `(all samples: ${JSON.stringify(samples)})`;
     for (const [i, s] of samples.entries()) {
+      expect(s.requests, `sample ${i + 1}: ${TAG_GROUP_SIZE} tagged rows come from 2 list pages`).toBe(2);
       expect(s.tagFilterMs, `tag filter sample ${i + 1} above the per-sample ceiling ${all}`).toBeLessThan(
-        SAMPLE_CEILING_MS,
+        TAG_FILTER_SAMPLE_CEILING_MS,
       );
     }
     expect(med, `median tag-filter time over budget ${all}`).toBeLessThan(TAG_FILTER_BUDGET_MS);
