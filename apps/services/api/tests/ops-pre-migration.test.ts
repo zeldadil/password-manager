@@ -10,7 +10,7 @@
 
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
@@ -63,29 +63,14 @@ function migrated(path: string): void {
   }
 }
 
-/**
- * A database of the previous schema version: a fresh file migrated with a copy
- * of the migrations folder minus the newest journal entry. Generic on purpose:
- * undoing the newest migration by hand breaks as soon as it is one SQLite
- * cannot reverse in place (0006 adds a REFERENCES column, which DROP COLUMN
- * refuses). Only the database file is replaced; snapshots next to it stay.
- */
-const PREV_MIGRATIONS = (() => {
-  const dir = join(tmp, 'migrations-previous');
-  cpSync(MIGRATIONS, dir, { recursive: true });
-  const path = join(dir, 'meta', '_journal.json');
-  const j = JSON.parse(readFileSync(path, 'utf8')) as { entries: Array<{ tag: string }> };
-  const newest = j.entries.pop()!;
-  rmSync(join(dir, `${newest.tag}.sql`));
-  writeFileSync(path, JSON.stringify(j));
-  return dir;
-})();
-
+/** Undo the newest migration (0006 only adds refresh_tokens.session_id and its
+ * index, t_b2f8021e): a database of the previous version, data kept. */
 function previousVersion(path: string): void {
-  for (const f of [path, `${path}-journal`, `${path}-wal`, `${path}-shm`]) rmSync(f, { force: true });
   const sql = openTestSqlite(path);
   try {
-    migrate(drizzle(sql, { schema }), { migrationsFolder: PREV_MIGRATIONS });
+    sql.exec('DROP INDEX IF EXISTS idx_refresh_tokens_session_id');
+    sql.exec('ALTER TABLE refresh_tokens DROP COLUMN session_id');
+    sql.prepare('DELETE FROM __drizzle_migrations WHERE created_at = ?').run(BUILD_TAG);
   } finally {
     sql.close();
   }

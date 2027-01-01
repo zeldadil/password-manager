@@ -21,9 +21,11 @@ Behaviour that changed for existing tests (the old behaviour was the AUTH-10 gap
 ("newly rotated refresh token works") and the two AC-f tests in `fullflow.integration.test.ts` and
 `tests/integration/web/token-refresh.integration.test.ts` asserted that the current token still worked after a
 replay. They now assert that it is refused, and that the other session still works.
-`tests/ops-pre-migration.test.ts::previousVersion` used to undo the newest migration by hand (drop 0005's index).
-SQLite cannot drop a REFERENCES column, so it now builds the previous version by migrating a copy of the folder minus
-the newest journal entry. This works whatever the newest migration does.
+`tests/ops-pre-migration.test.ts::previousVersion` and `deploy/smoke/backup-restore-drill.sh::simulate_previous_version`
+undo the newest migration in place to simulate a pending migration. They used to drop 0005's index, so migration 0006
+then failed on a duplicate column (CI `docker-images` red on the first push). They now undo 0006 instead: drop
+`idx_refresh_tokens_session_id`, then `ALTER TABLE refresh_tokens DROP COLUMN session_id` (SQLite accepts it for a
+column-level REFERENCES, checked with better-sqlite3), and the data stays.
 
 ## ADR-008 C §13 test list → spec (`apps/services/api/tests/auth/refresh-reuse.test.ts`, 20 tests)
 
