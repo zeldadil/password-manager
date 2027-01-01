@@ -133,14 +133,18 @@
   vertical-align: middle;
 }
 
-/* Long usernames / URIs wrap inside their cell rather than pushing the Actions
-   column out of the panel (WebKit does not break a URL at its slashes). */
+/* Long values wrap inside their cell rather than pushing the Actions column out
+   of the panel. A username breaks only if it cannot fit whole; a URI may break
+   anywhere (WebKit does not break a URL at its slashes). */
 .vault-td {
+  overflow-wrap: break-word;
+}
+
+.vault-td[data-th='URI'] {
   overflow-wrap: anywhere;
 }
 
 .vault-td-name {
-  min-width: 12rem;
   font-weight: 500;
 }
 
