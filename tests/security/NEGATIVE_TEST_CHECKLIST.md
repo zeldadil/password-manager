@@ -380,7 +380,7 @@ requires, and (7) every path cited by a `covered` or `partial` row exists in the
 |---|---|---|---|
 | QA | `qa` profile | 2026-09-17 | Revision 1 drafted — self-validated (evidence in `tests/evidence/t_11c01f92/`) |
 | QA | `qa` profile | 2027-01-01 | Revision 2 signed — every row checked against `master` `19cf036` (evidence in `tests/evidence/t_615c6c79/`) |
-| Architect | (pending) | | |
+| Architect | `architect` profile | 2027-01-01 | Revision 2 reviewed and signed — validator PASS (76 cases, 93 cited paths exist); gaps routed to their cards (t_b2f8021e, t_527182b2, ADR-015, BR-*) |
 
-**Next steps:** Architect review and sign-off of revision 2; implementing cards (BE, FE, BR-001…BR-003, ADR-015) update
+**Next steps:** Implementing cards (BE, FE, BR-001…BR-003, ADR-015) update
 their rows to `covered` in the PR that adds the test.
