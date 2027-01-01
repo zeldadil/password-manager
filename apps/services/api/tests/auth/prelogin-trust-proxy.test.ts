@@ -182,26 +182,38 @@ describe('t_61eb3e4a AC2: one startup warning in production without TRUST_PROXY'
     expect(lines.filter((l) => l.includes(WARNING))).toHaveLength(expected);
   });
 
-  // qa r1 D1: src/index.ts calls createServer() with NO logger option, and the
-  // Fastify logger is off outside development, so the warning must not depend
-  // on server.log. These tests use that default path (no `logger` key at all).
+  // qa r1 D1: src/index.ts calls createServer() with NO logger option. These
+  // tests use that default path (no `logger` key at all). Since t_3dde3705 the
+  // default logger is ON in production (pino JSON, level warn, on stdout), so
+  // the warning is a JSON line there; the console.warn fallback only serves a
+  // server whose logger is off. Both outputs are counted: exactly n in total.
   it.each([
     ['production, TRUST_PROXY unset', 1, 'production', undefined],
     ['production, TRUST_PROXY empty', 1, 'production', ''],
     ['production, TRUST_PROXY set', 0, 'production', PROXY_A],
     ['test, TRUST_PROXY unset', 0, 'test', undefined],
-  ])('default logger (as src/index.ts): %s → %i warning(s) on stderr, not repeated per request', async (_l, n, env, trust) => {
+  ])('default logger (as src/index.ts): %s → %i warning(s) written, not repeated per request', async (_l, n, env, trust) => {
     process.env.NODE_ENV = env;
     process.env.PRELOGIN_FAKE_KEY = randomBytes(32).toString('base64');
     restore('TRUST_PROXY', trust);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const stdout: string[] = [];
+    const origWrite = process.stdout.write;
+    process.stdout.write = ((chunk: string | Uint8Array) => {
+      stdout.push(String(chunk));
+      return true;
+    }) as typeof process.stdout.write;
     try {
       current = await createTestServer('pm-t61eb3e4a-', {});
-      const hits = () => warn.mock.calls.filter((c) => String(c[0]).includes(WARNING)).length;
+      const jsonHits = () => stdout.filter((l) => l.includes(WARNING));
+      const hits = () => warn.mock.calls.filter((c) => String(c[0]).includes(WARNING)).length + jsonHits().length;
       expect(hits()).toBe(n);
       for (let i = 0; i < 3; i += 1) expect((await prelogin(current, '192.0.2.61')).statusCode).toBe(200);
       expect(hits()).toBe(n);
+      // In production it is the pino line, at warn (t_3dde3705).
+      if (env === 'production' && n === 1) expect(JSON.parse(jsonHits()[0]!).level).toBe(40);
     } finally {
+      process.stdout.write = origWrite;
       warn.mockRestore();
     }
   });

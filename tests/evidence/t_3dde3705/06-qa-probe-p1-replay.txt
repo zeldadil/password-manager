@@ -1,0 +1,53 @@
+## NODE_ENV=test
+
+ RUN  v5.0.1 ~/.hermes/kanban/workspaces/t_3dde3705/repo/apps/services/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  13:14:15
+   Duration  1.44s (import 45%, transform 37%, tests 17%, setup 1%)
+
+exit=0
+## NODE_ENV=production
+
+ RUN  v5.0.1 ~/.hermes/kanban/workspaces/t_3dde3705/repo/apps/services/api
+
+stdout | tests/qa-probe-t72879f5b.test.ts > QA-PROBE t_72879f5b > P1: IV reuse is refused (409) but the security event reaches no output when NODE_ENV is not development
+QA-PROBE P1 nodeEnv=production logLevel=warn
+
+stdout | tests/qa-probe-t72879f5b.test.ts > QA-PROBE t_72879f5b > P1: IV reuse is refused (409) but the security event reaches no output when NODE_ENV is not development
+QA-PROBE P1 status=409 bytesWritten=546 securityEventLines=1
+
+ ❯ tests/qa-probe-t72879f5b.test.ts (3 tests | 1 failed | 2 skipped) 243ms
+   ❯ QA-PROBE t_72879f5b (3)
+     × P1: IV reuse is refused (409) but the security event reaches no output when NODE_ENV is not development 56ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/qa-probe-t72879f5b.test.ts > QA-PROBE t_72879f5b > P1: IV reuse is refused (409) but the security event reaches no output when NODE_ENV is not development
+AssertionError: expected [ Array(1) ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/qa-probe-t72879f5b.test.ts:69:18
+     67|     console.log(`QA-PROBE P1 status=${res.statusCode} bytesWritten=${w…
+     68|     expect(res.statusCode).toBe(409);
+     69|     expect(hits).toHaveLength(0);
+       |                  ^
+     70|   });
+     71|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  13:14:17
+   Duration  1.42s (import 45%, transform 35%, tests 19%, setup 1%)
+
+exit=1
