@@ -1,6 +1,6 @@
 # ADR-015: Operator backup and restore of the Docker deployment
 
-- **Status:** Proposed (revision 4). qa review required before any implementation card starts.
+- **Status:** Accepted (revision 4, qa pass 1785 on `t_1ef5e5c8`, 2027-01-01).
 - **Date:** 2027-01-01
 - **Card:** `t_1ef5e5c8`. Implementation: `t_41f1c1ec` (backend). Verification: `t_148caf70` (qa). Documentation:
   `t_d09c94a9` (docs, user guide, backup section).
