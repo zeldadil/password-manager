@@ -1,0 +1,10 @@
+--- /home/sap/.hermes/profiles/backend/cache/scratch/tdb0-mut-142433/control/deploy/web/Caddyfile	2027-01-01 09:05:34.000000000 +0000
++++ /home/sap/.hermes/profiles/backend/cache/scratch/tdb0-mut-142433/mut-referrer/deploy/web/Caddyfile	2027-01-01 09:09:03.952945692 +0000
+@@ -33,7 +33,6 @@
+ 	import /etc/caddy/csp.caddy
+ 	header {
+ 		>X-Content-Type-Options "nosniff"
+-		>Referrer-Policy "no-referrer"
+ 		-Server
+ 		-Via
+ 	}

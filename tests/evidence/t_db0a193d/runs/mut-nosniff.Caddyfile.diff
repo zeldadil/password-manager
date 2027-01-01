@@ -1,0 +1,10 @@
+--- /home/sap/.hermes/profiles/backend/cache/scratch/tdb0-mut-142433/control/deploy/web/Caddyfile	2027-01-01 09:05:34.000000000 +0000
++++ /home/sap/.hermes/profiles/backend/cache/scratch/tdb0-mut-142433/mut-nosniff/deploy/web/Caddyfile	2027-01-01 09:09:39.167211379 +0000
+@@ -32,7 +32,6 @@
+ 	# §3 security headers, on every response (documents, deep links, API).
+ 	import /etc/caddy/csp.caddy
+ 	header {
+-		>X-Content-Type-Options "nosniff"
+ 		>Referrer-Policy "no-referrer"
+ 		-Server
+ 		-Via

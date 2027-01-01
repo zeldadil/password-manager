@@ -1,0 +1,86 @@
+=== run control-2: 2027-01-01T09:08:20Z commit=8390ccb
+== smoke target https://192.168.1.150:18443 (project pm-tdb0-control-2)
+== phase 1: full stack with synthetic secrets
+ Network pm-tdb0-control-2_pm Creating 
+ Network pm-tdb0-control-2_pm Creating 
+ Volume pm-tdb0-control-2_caddy_data Creating 
+ Volume pm-tdb0-control-2_caddy_data Creating 
+ Volume pm-tdb0-control-2_pm_data Creating 
+ Volume pm-tdb0-control-2_pm_data Creating 
+ Volume pm-tdb0-control-2_caddy_data Created 
+ Volume pm-tdb0-control-2_caddy_data Created 
+ Volume pm-tdb0-control-2_pm_data Created 
+ Volume pm-tdb0-control-2_pm_data Created 
+ Network pm-tdb0-control-2_pm Created 
+ Network pm-tdb0-control-2_pm Created 
+ Container pm-tdb0-control-2-api-1 Creating 
+ Container pm-tdb0-control-2-api-1 Created 
+ Container pm-tdb0-control-2-web-1 Creating 
+ Container pm-tdb0-control-2-web-1 Created 
+ Container pm-tdb0-control-2-api-1 Starting 
+ Container pm-tdb0-control-2-api-1 Started 
+ Container pm-tdb0-control-2-api-1 Waiting 
+ Container pm-tdb0-control-2-api-1 Healthy 
+ Container pm-tdb0-control-2-web-1 Starting 
+ Container pm-tdb0-control-2-web-1 Started 
+ Container pm-tdb0-control-2-api-1 Waiting 
+ Container pm-tdb0-control-2-web-1 Waiting 
+ Container pm-tdb0-control-2-api-1 Healthy 
+ Container pm-tdb0-control-2-web-1 Healthy 
+NAME                      IMAGE                    COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+pm-tdb0-control-2-api-1   pm-tdb0a193d-api:local   "docker-entrypoint.s…"   api       12 seconds ago   Up 11 seconds (healthy)   3000/tcp
+pm-tdb0-control-2-web-1   pm-tdb0a193d-web:local   "/usr/local/bin/pm-w…"   web       12 seconds ago   Up 5 seconds (healthy)    80/tcp, 2019/tcp, 443/udp, 0.0.0.0:18443->443/tcp, [::]:18443->443/tcp
+PASS  GET /health → 200 {"status":"ok","version":"0.1.0","timestamp":"2027-01-01T09:08:32.579Z"}
+PASS  POST /auth/prelogin → 200 with salt (users table present: database migrated)
+PASS  api database records 6/6 migrations of the journal
+PASS  GET / → 200
+PASS  GET / CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+PASS  GET / nosniff
+PASS  GET / no-referrer
+PASS  GET / no Server header
+PASS  GET / no Via header
+PASS  GET / no HSTS (tls internal)
+PASS  GET /login → 200
+PASS  GET /login CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+PASS  GET /login nosniff
+PASS  GET /login no-referrer
+PASS  GET /login no Server header
+PASS  GET /login no Via header
+PASS  GET /login no HSTS (tls internal)
+PASS  GET /vault → 200
+PASS  GET /vault CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+PASS  GET /vault nosniff
+PASS  GET /vault no-referrer
+PASS  GET /vault no Server header
+PASS  GET /vault no Via header
+PASS  GET /vault no HSTS (tls internal)
+PASS  GET /health CSP exact (proxied response)
+PASS  GET /health no Via/Server header
+PASS  api has no published port ({})
+PASS  api runs as non-root 10001:10001
+PASS  web runs as non-root 10001:10001
+PASS  http://192.168.1.150:3000 does not reach the API (refused, or another host service)
+PASS  /openapi.json not proxied (SPA fallback, text/html; charset=utf-8)
+PASS  plain HTTP on :18443 not served (400)
+api-1  | [migrate] All migrations applied successfully.
+api-1  | [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3000 (production)
+ Container pm-tdb0-control-2-web-1 Stopping 
+ Container pm-tdb0-control-2-web-1 Stopped 
+ Container pm-tdb0-control-2-web-1 Removing 
+ Container pm-tdb0-control-2-web-1 Removed 
+ Container pm-tdb0-control-2-api-1 Stopping 
+ Container pm-tdb0-control-2-api-1 Stopped 
+ Container pm-tdb0-control-2-api-1 Removing 
+ Container pm-tdb0-control-2-api-1 Removed 
+ Network pm-tdb0-control-2_pm Removing 
+ Volume pm-tdb0-control-2_caddy_data Removing 
+ Volume pm-tdb0-control-2_pm_data Removing 
+ Volume pm-tdb0-control-2_pm_data Removed 
+ Volume pm-tdb0-control-2_caddy_data Removed 
+ Network pm-tdb0-control-2_pm Removed 
+== phase 2: started without JWT_SECRET
+PASS  compose up fails without JWT_SECRET (dependency failed to start: container pm-tdb0-control-2-api-1 is unhealthy)
+PASS  api log: startup refused: JWT_SECRET must be set in production
+PASS  web not healthy (created/none)
+== result: 0 failure(s)
+=== exit 0
