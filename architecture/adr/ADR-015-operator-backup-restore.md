@@ -1,6 +1,6 @@
 # ADR-015: Operator backup and restore of the Docker deployment
 
-- **Status:** Proposed (revision 3). qa review required before any implementation card starts.
+- **Status:** Proposed (revision 4). qa review required before any implementation card starts.
 - **Date:** 2027-01-01
 - **Card:** `t_1ef5e5c8`. Implementation: `t_41f1c1ec` (backend). Verification: `t_148caf70` (qa). Documentation:
   `t_d09c94a9` (docs, user guide, backup section).
@@ -12,6 +12,8 @@
   - ADR-012 (Docker deployment: `pm_data` volume, secrets in `.env`, no secret in images, migrations at start);
   - the file modes set by `t_8ec891a1` (`/data` 0700, `pm.db` 0600, `umask 077` in `docker-start.sh`).
 - **Origin:** this decision is original to this project.
+- **Revision 4** answers qa fail B6 (the 7-day limit is enforced by the daily backup job, not only at start)
+  and aligns SEC-001 V7 on backup integrity.
 - **Revision 3** answers qa fail B5 on revision 2 (old key wraps in the §8 snapshot) and its notes 1 to 3.
 - **Revision 2** answers qa fail 1700 on `t_1ef5e5c8` (B1 to B4 and notes 1 to 5), qa fail B1 on `t_80e31cae` (the
   pre-migration backup is now defined here, in §8), and the file-mode constraint from backend on `t_1ef5e5c8`.
@@ -165,7 +167,11 @@ that backup:
   snapshot, and then decrypt every current entry in the live file. So:
   - **at most 1** pre-migration snapshot exists at any time (a new one replaces the previous one);
   - it is **deleted 7 days after the migrated version first started successfully**. The start command records that
-    date next to the snapshot and checks it on every start. Rollback is only useful right after a migration.
+    date next to the snapshot. Two paths delete an expired snapshot, reading that same date: the API start command,
+    and **the daily host-scheduled backup command (§4)**, which already has access to `pm_data`. The backup job is
+    what enforces the 7 days in practice, because a healthy API is not restarted on a schedule
+    (`restart: on-failure:5`). The docs say that without the scheduled backup job, the snapshot is only deleted at
+    the next API start. Rollback is only useful right after a migration.
 - **First start:** when `pm.db` does not exist yet, migrations are pending but there is nothing to copy. No snapshot
   is taken, and the start goes on.
 - **Disk space:** before copying, the start checks that the free space on `/data` is at least the size of `pm.db`
@@ -204,8 +210,8 @@ The same test checks these refusals:
 - a restore while `api` runs (§5 step 5).
 
 It also checks §8: with a pending migration, the start leaves exactly one `pm.db.pre-migration-*` file in mode 0600;
-a start with the recorded date moved back 8 days deletes it; a first start without `pm.db` succeeds without a
-snapshot. It checks
+a **backup run** with the recorded date moved back 8 days deletes it (and so does a start); a first start without
+`pm.db` succeeds without a snapshot. It checks
 that every file written by the backup is 0600, and that `.env` is not in the archive.
 
 The docs ask operators to run a restore drill on a spare machine after setup, and periodically (SEC-001 Vector 7).

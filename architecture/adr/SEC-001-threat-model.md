@@ -273,7 +273,9 @@ partway through, leaving the vault in an unreadable state.
 - **Version tagging:** Vault format versions tagged so that older clients can still read their data (or a migration path
   is documented)
 - **Backup integrity verification:** Checksum/hash of backup file stored alongside it; restore tested periodically
-  (operational, not code-level)
+  (operational, not code-level). **Amended 2027-01-01 (ADR-015 §3):** the adjacent hash detects corruption and
+  truncation only; the origin of an archive is checked against a SHA-256 recorded off the host, and the restore
+  cycle is tested in CI (ADR-015 §10)
 - **No in-place destructive updates:** Crypto operations produce new ciphertext; old ciphertext is only removed after
   successful write + verification
 
