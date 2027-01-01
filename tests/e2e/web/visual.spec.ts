@@ -189,7 +189,9 @@ test.describe('visual regression — committed baselines', () => {
     await snap(page, 'vault-narrow');
     await page.getByRole('button', { name: 'Navigation menu' }).click();
     await expect(page.locator('#app-sidebar')).toBeVisible();
-    // The first entry takes focus on open; its ring is part of the baseline.
+    // The first entry takes focus on open. Opened with the pointer here, so no
+    // focus ring is drawn (:focus-visible); the keyboard path is in
+    // shell-responsive.spec.ts.
     await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Vault' })).toBeFocused();
     await snap(page, 'vault-narrow-nav-open');
     await page.keyboard.press('Escape');

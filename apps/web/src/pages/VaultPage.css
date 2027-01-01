@@ -141,10 +141,12 @@
 }
 
 .vault-td[data-th='URI'] {
+  min-width: 10rem;
   overflow-wrap: anywhere;
 }
 
 .vault-td-name {
+  min-width: 10rem;
   font-weight: 500;
 }
 
