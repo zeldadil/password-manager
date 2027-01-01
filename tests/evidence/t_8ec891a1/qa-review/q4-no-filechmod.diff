@@ -1,0 +1,11 @@
+--- /home/sap/.hermes/profiles/qa/cache/scratch/qa-t8ec-mut-934566/ref/apps/services/api/docker-start.sh	2027-01-01 14:11:58.000000000 +0000
++++ /home/sap/.hermes/profiles/qa/cache/scratch/qa-t8ec-mut-934566/q4-no-filechmod/apps/services/api/docker-start.sh	2027-01-01 14:35:24.780123792 +0000
+@@ -29,7 +29,7 @@
+ 		exit 1
+ 	fi
+ 	for f in "$DATABASE_URL" "$DATABASE_URL-journal" "$DATABASE_URL-wal" "$DATABASE_URL-shm"; do
+-		if [ -e "$f" ] && ! chmod 0600 "$f"; then
++		if false; then
+ 			echo "startup refused: cannot restrict ${f} to mode 0600" >&2
+ 			exit 1
+ 		fi

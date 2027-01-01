@@ -1,0 +1,29 @@
+== HEAD 5f9d90626af557746265640d1a9b5a51137909fe
+== compose.yaml api service block: read_only / healthcheck-related lines
+7:    read_only: true
+8:    tmpfs:
+18:      DATABASE_URL: /data/pm.db
+27:      - pm_data:/data
+build rc=0
+== image CMD / User / perms of start script
+["/usr/local/bin/pm-api-start"] user=10001:10001
+755 root:root /usr/local/bin/pm-api-start
+700 pm:pm /data
+== P2 bind-mount dir owned by 1000 (not 10001), mode 0755 -> expect refusal exit 1
+chmod: changing permissions of '/data': Operation not permitted
+startup refused: cannot restrict /data to mode 0700 (must be owned by uid 10001)
+exit 1
+== P2b same dir mode 0777 (writable by 10001 but not owned) -> expect refusal exit 1
+chmod: changing permissions of '/data': Operation not permitted
+startup refused: cannot restrict /data to mode 0700 (must be owned by uid 10001)
+exit 1
+   files left in dir: 0
+== P3 fresh named volume, read-only rootfs, no secrets: umask+chmod+migrations run, server refuses
+[migrate] All migrations applied successfully.
+[api] startup refused: PRELOGIN_FAKE_KEY must be set in production
+700 10001:10001 /data
+600 10001:10001 /data/pm.db
+== P5 a backup SUBDIRECTORY in /data (0700, as umask 077 would create) -> does smoke 1c's /data/* rule accept it?
+700 10001:10001 /data/backups
+   (1c requires mode 600 for every /data/* entry, so a 700 directory would be reported FAIL)
+== done

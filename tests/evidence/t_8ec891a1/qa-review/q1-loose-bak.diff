@@ -1,0 +1,8 @@
+--- /home/sap/.hermes/profiles/qa/cache/scratch/qa-t8ec-mut-934566/ref/apps/services/api/docker-start.sh	2027-01-01 14:11:58.000000000 +0000
++++ /home/sap/.hermes/profiles/qa/cache/scratch/qa-t8ec-mut-934566/q1-loose-bak/apps/services/api/docker-start.sh	2027-01-01 14:33:46.275136115 +0000
+@@ -38,4 +38,5 @@
+ esac
+ 
+ node --import tsx src/migrate.ts
++(umask 022; cat "$DATABASE_URL" > "$(dirname "$DATABASE_URL")/pm.db.bak")
+ exec node --import tsx src/index.ts

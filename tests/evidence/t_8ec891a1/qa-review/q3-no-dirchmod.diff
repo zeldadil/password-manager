@@ -1,0 +1,11 @@
+--- /home/sap/.hermes/profiles/qa/cache/scratch/qa-t8ec-mut-934566/ref/apps/services/api/docker-start.sh	2027-01-01 14:11:58.000000000 +0000
++++ /home/sap/.hermes/profiles/qa/cache/scratch/qa-t8ec-mut-934566/q3-no-dirchmod/apps/services/api/docker-start.sh	2027-01-01 14:34:45.232733703 +0000
+@@ -24,7 +24,7 @@
+ case "${DATABASE_URL:-}" in
+ /*)
+ 	data_dir=$(dirname "$DATABASE_URL")
+-	if ! chmod 0700 "$data_dir"; then
++	if false; then
+ 		echo "startup refused: cannot restrict ${data_dir} to mode 0700 (must be owned by uid $(id -u))" >&2
+ 		exit 1
+ 	fi
