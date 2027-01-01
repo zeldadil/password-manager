@@ -37,6 +37,8 @@ name: CI
 # (scripts/qa/validate-docs.mjs --checks=links --all-md + its self-test).
 # DOC-001e.4 (t_b99a4111) added the Mermaid render check to it
 # (scripts/qa/validate-mermaid.mjs + its self-test).
+# t_369122b2 added the AR-4 synthetic test data scan to `lint-typecheck`
+# (scripts/qa/scan-test-data.mjs + its self-test, before the install step).
 #
 # NOTE: the root `pnpm -r --parallel --filter '**' run <script>` delegation
 # (inherited from ARC-001e) silently skips workspaces that do not define the
@@ -120,6 +122,13 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
+      # SEC-001 AR-4 (synthetic fixtures only), t_369122b2: zero-dependency
+      # scan of the test tree, placed in this required job so a real domain,
+      # dictionary password or secret-shaped value in test data blocks merge.
+      - name: Synthetic test data (scan-test-data.mjs, AR-4)
+        run: node scripts/qa/scan-test-data.mjs
+      - name: Self-test of the synthetic test data scan (non-vacuity)
+        run: node scripts/qa/scan-test-data.selftest.mjs
       - name: Install dependencies (frozen lockfile)
         run: pnpm install --frozen-lockfile
       - name: Lint

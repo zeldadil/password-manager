@@ -1,0 +1,19 @@
+{
+  "$comment": [
+    "Known false positives of scripts/qa/scan-test-data.mjs (SEC-001 AR-4 enforcement, t_369122b2).",
+    "One entry waives one finding kind (domain | email | password) with one exact matched value, in one file only.",
+    "The value is what the scanner reports: the host for a URL (www.example-site.zz for https://www.example-site.zz/x),",
+    "the lowercased match for a bare hostname or an e-mail, the list entry for a dictionary password.",
+    "Secret-shaped findings cannot be waived: generate the value at run time instead (tests/fixtures/README.md).",
+    "Prefer fixing the test. Adding an entry needs the same review as a code change; 'reason' says why the match is",
+    "not real data used as test data. An entry that waives nothing is printed as a WARN on a full scan."
+  ],
+  "exceptions": [
+    {
+      "file": "apps/web/src/components/PasswordGeneratorPanel.test.tsx",
+      "kind": "domain",
+      "value": "www.eff.org",
+      "reason": "Citation, not test data: the test asserts the license attribution link that PasswordGeneratorPanel.tsx renders for the EFF large wordlist (CC BY 3.0 US). The same host is waived for the docs in validate-docs.hygiene-exceptions.json."
+    }
+  ]
+}
