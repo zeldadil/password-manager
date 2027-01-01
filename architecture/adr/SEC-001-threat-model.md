@@ -55,7 +55,8 @@ archive, or a developer's exported data file.
 **Current controls (to be implemented):**
 
 - Database file permissions restricted to the API process user only
-- Backups encrypted with a separate backup key (see Crypto Decision 8)
+- Backups encrypted with a separate backup key: operator backups per ADR-015 §2 (age recipients, private key kept off
+  the host); user vault exports per Crypto Decision 8
 - No plaintext secrets in any file on disk — only AEAD ciphertext
 - Secret scanning in CI prevents accidental commit of real secrets (BE-001f)
 - Logs must never contain ciphertext, keys, salts, or tokens (see Vector 4)
@@ -264,8 +265,8 @@ partway through, leaving the vault in an unreadable state.
 
 **Current controls:**
 
-- **Backup strategy (per Crypto Decision 8):** Encrypted backups with a separate backup key, stored independently of the
-  live system
+- **Backup strategy:** operator backups per ADR-015 (encrypted with age, stored off the live disk, origin checked with
+  a SHA-256 recorded off the host, restore tested in CI, §10); user vault exports per Crypto Decision 8
 - **Migration strategy (per Absolute Rules):** Every schema/data migration must have a documented rollback plan;
   migrations are tested with up/down scripts (BE-001a)
 - **Version tagging:** Vault format versions tagged so that older clients can still read their data (or a migration path
@@ -517,9 +518,11 @@ must be in place from the start so the feature can be added without a vault form
 
 ### Decision 8: Backup Strategy
 
-> **Superseded in part (2026-12-30, card t_48a60ab5).** Backups are produced client-side only; the server-side
+> **Superseded in part (2026-12-30, card t_48a60ab5).** User vault backups are produced client-side only; the server-side
 > option below is void, because the server never holds the vault key (ADR-007 Option B, ADR-008 C §8). The master
 > password wraps the vault key; it does not derive it (ADR-008 A §2). The text below is kept as history.
+> **Clarified 2027-01-01 (ADR-015, card t_1ef5e5c8):** this decision covers the user vault export only. The operator
+> backup of the whole database is defined by ADR-015; it involves no vault key, so the voided option is not reopened.
 
 **Decision:** Encrypted backup of the vault, produced client-side (or server-side using the vault key), with a separate
 backup key or the vault key itself, stored independently of the live system.
