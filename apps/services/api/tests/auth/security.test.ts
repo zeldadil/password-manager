@@ -29,7 +29,7 @@ import { redactSecrets } from '../../src/middleware/error-handler';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createHmac } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { syntheticAccount } from '../helpers/pm-v1-register';
 import { openTestSqlite } from '../helpers/test-sqlite';
 
@@ -98,7 +98,7 @@ function buildSignedToken(payload: object, secret: string): string {
 // ═══════════════════════════════════════════════════════════════════════════════
 describe('BE-002h: Security — timing-attack resistance', () => {
   it('verifyAccessToken uses constant-time comparison (same-length wrong sig rejected)', () => {
-    const secret = 'timing-test-secret-abc';
+    const secret = `test-secret-${randomBytes(12).toString('hex')}`;
     const token = signAccessToken('user-timing', secret, 900, 'sess-timing', 0);
     expect(() => verifyAccessToken(token, secret)).not.toThrow();
     expect(() => verifyAccessToken(token, 'completely-different-secret')).toThrow('AUTH_INVALID_TOKEN');
@@ -107,7 +107,7 @@ describe('BE-002h: Security — timing-attack resistance', () => {
   });
 
   it('tampered signature of identical length is rejected (no length-based early exit)', () => {
-    const secret = 'timing-test-secret-abc';
+    const secret = `test-secret-${randomBytes(12).toString('hex')}`;
     const token = signAccessToken('user-timing2', secret, 900, 'sess-timing2', 0);
     const parts = token.split('.');
     const fakeSig = 'a'.repeat(parts[2]!.length);
@@ -360,7 +360,7 @@ describe('BE-002h: Security — secret scan on logs (redaction)', () => {
   });
 
   it('handles multiple secrets in one string', () => {
-    const input = 'user=admin key=secret12345 token=abcd1234efgh5678ijkl password=hunter2-12345678';
+    const input = 'user=admin key=xxxxxxxx1234 token=zzzzzzzz9999 password=yyyyyyyy5678';
     const redacted = redactSecrets(input);
     expect(redacted).toContain('<REDACTED>');
     const count = (redacted.match(/<REDACTED>/g) || []).length;

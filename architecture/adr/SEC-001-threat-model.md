@@ -55,7 +55,8 @@ archive, or a developer's exported data file.
 **Current controls (to be implemented):**
 
 - Database file permissions restricted to the API process user only
-- Backups encrypted with a separate backup key (see Crypto Decision 8)
+- Backups encrypted with a separate backup key: operator backups per ADR-015 §2 (age recipients, private key kept off
+  the host); user vault exports per Crypto Decision 8
 - No plaintext secrets in any file on disk — only AEAD ciphertext
 - Secret scanning in CI prevents accidental commit of real secrets (BE-001f)
 - Logs must never contain ciphertext, keys, salts, or tokens (see Vector 4)
@@ -86,7 +87,11 @@ folder/tag organization.
 **Current controls:**
 
 - All endpoints hardened: parameterized queries, input validation, no raw SQL
-- Metadata encryption opt-in from V1 (ADR-001) — reduces exposure even if endpoints are read
+- Metadata encryption opt-in from V1 (ADR-001) — reduces exposure even if endpoints are read. **Amended 2027-01-01
+  (decision t_42f00b99): not available in V1.** No client format and no UI exist, so names, usernames, URIs and
+  descriptions are plaintext metadata in V1. The API refuses `metadataEncrypted: true` with 400 in V1 (card
+  t_3e23e1a5), instead of silently dropping the metadata fields. The design belongs to ADR-016 (card t_5fde00fc, notes
+  and custom fields).
 - Permission enforcement middleware on every access (BE-003f)
 - Short-lived JWT (15m) + refresh token rotation limits session token usefulness
 - Error handler strips stack traces in production (BE-001f)
@@ -238,13 +243,28 @@ loss**, not confidentiality breach.
   material that allows password reset without vault loss (ADR-001: server-side keyring recovery explicitly rejected)
 - **Recovery kit (planned):** User-generated backup kit — a printable/downloadable recovery code or key file that can
   unlock the vault without the master password. Storage and format per Crypto Decision 7. Not in MVP scope — must be
-  designed before V1 ships.
+  designed before V1 ships. **Amended 2027-01-01 (decision t_3238d0f3): V1 ships without a recovery kit**, in line
+  with Crypto Decision 7 and ADR-008 C §4. See the amended residual risk below.
 - **Warning at registration:** UI warns the user that losing the master password means losing the vault (no recovery available)
 
 **Residual risk:** **High — this is the single biggest user-facing risk.** If no recovery mechanism is built before V1
 ships, any user who forgets their password loses everything. This must be tracked as a blocking deliverable before V1
 launch. Acceptable for MVP if the warning is prominent and the recovery kit is designed (even if implementation is
 post-MVP).
+
+**Amended residual risk (2027-01-01, decision t_3238d0f3, accepted by architect on the project owner's delegation):**
+V1 ships **without** a recovery kit and without a recovery design. A forgotten master password means a lost vault,
+and **no planned control removes that risk in V1**. It is accepted for V1 on two conditions, and the V1 release is
+gated on both:
+
+1. Registration shows a prominent warning that the user must acknowledge (card t_3d558494).
+2. The user guide says it plainly (card t_d09c94a9).
+
+A vault export encrypted with the vault key or with a key derived from the master password does **not** mitigate this
+risk: it is useless without the master password. Any future mitigation (a recovery kit, or an export that opens with
+a separate secret the user keeps) needs its own ADR before any implementation.
+
+This amendment replaces the "blocking deliverable before V1" wording above.
 
 ---
 
@@ -264,14 +284,17 @@ partway through, leaving the vault in an unreadable state.
 
 **Current controls:**
 
-- **Backup strategy (per Crypto Decision 8):** Encrypted backups with a separate backup key, stored independently of the
-  live system
-- **Migration strategy (per Absolute Rules):** Every schema/data migration must have a documented rollback plan;
-  migrations are tested with up/down scripts (BE-001a)
+- **Backup strategy:** operator backups per ADR-015 (encrypted with age, stored off the live disk, origin checked with
+  a SHA-256 recorded off the host, restore tested in CI, §10); user vault exports per Crypto Decision 8
+- **Migration strategy (per Absolute Rules, AR-5 as amended 2027-01-01):** migrations are forward-only; the rollback
+  plan is the pre-migration snapshot of ADR-015 §8; each migration is tested in CI on a database of the previous
+  schema
 - **Version tagging:** Vault format versions tagged so that older clients can still read their data (or a migration path
   is documented)
 - **Backup integrity verification:** Checksum/hash of backup file stored alongside it; restore tested periodically
-  (operational, not code-level)
+  (operational, not code-level). **Amended 2027-01-01 (ADR-015 §3):** the adjacent hash detects corruption and
+  truncation only; the origin of an archive is checked against a SHA-256 recorded off the host, and the restore
+  cycle is tested in CI (ADR-015 §10)
 - **No in-place destructive updates:** Crypto operations produce new ciphertext; old ciphertext is only removed after
   successful write + verification
 
@@ -517,9 +540,11 @@ must be in place from the start so the feature can be added without a vault form
 
 ### Decision 8: Backup Strategy
 
-> **Superseded in part (2026-12-30, card t_48a60ab5).** Backups are produced client-side only; the server-side
+> **Superseded in part (2026-12-30, card t_48a60ab5).** User vault backups are produced client-side only; the server-side
 > option below is void, because the server never holds the vault key (ADR-007 Option B, ADR-008 C §8). The master
 > password wraps the vault key; it does not derive it (ADR-008 A §2). The text below is kept as history.
+> **Clarified 2027-01-01 (ADR-015, card t_1ef5e5c8):** this decision covers the user vault export only. The operator
+> backup of the whole database is defined by ADR-015; it involves no vault key, so the voided option is not reopened.
 
 **Decision:** Encrypted backup of the vault, produced client-side (or server-side using the vault key), with a separate
 backup key or the vault key itself, stored independently of the live system.
@@ -648,6 +673,19 @@ They apply to all implementors (backend, frontend, browser, QA).
   - Be tested with a full up → verify → down cycle in CI
 - No migration may destroy data without a documented recovery path.
 
+**Amended 2027-01-01 (decision t_b92bb423, security review t_72879f5b).** Down scripts are replaced by a restore-based
+rollback, which the code can actually guarantee:
+
+1. **Forward-only migrations.** No down script is required.
+2. **Rollback plan = restore.** Before it applies any pending migration, the API start takes the pre-migration
+   snapshot defined in ADR-015 §8 (card t_41f1c1ec). A failed or unwanted migration is rolled back with the ADR-015 §8
+   procedure. A migration that fails partway is already rolled back by its transaction. A database newer than the
+   code is refused at start (ADR-015 §7).
+3. **Tested on a copy.** Every migration is tested in CI on a database populated by the previous schema, including
+   encrypted data, and the test checks that the data reads back correctly afterwards.
+4. **Unchanged:** old ciphertext is retained until the new ciphertext is written and verified, and no migration
+   destroys data without that backup in place.
+
 ### AR-6: Code Review for Crypto Changes
 
 - Any change to code in the crypto boundary (KDF, AEAD, key handling, nonce, tag, lock/unlock, recovery, backup, bridge)
@@ -695,7 +733,8 @@ single-user primary). All 9 crypto decisions use established peer-reviewed const
 (Argon2id, AES-256-GCM) — no home-grown crypto. The absolute rules (AR-1 through AR-6) are appropriate and
 non-negotiable for a product that stores user secrets. Residual risks are documented and accepted at the correct level
 (server-side compromise out of scope for zero-knowledge model; physical access to unlocked device accepted; forgotten
-master password is the single biggest user-facing risk and must be addressed by the recovery kit before V1 ships). The
+master password is the single biggest user-facing risk and must be addressed by the recovery kit before V1 ships —
+amended 2027-01-01, decision t_3238d0f3: V1 ships without it, as an accepted risk; see Vector 6). The
 dependency graph correctly blocks all 5 downstream tasks.
 
 **Status:** Signed (Architect) — Gate closed by Architect signature (policy change: 2026-09-18). QA profile (`qa`)
