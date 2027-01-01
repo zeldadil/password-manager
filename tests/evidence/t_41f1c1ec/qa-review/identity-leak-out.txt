@@ -1,0 +1,6 @@
+env-as-identity: rc=1 leak=no | refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: reading "-": failed to read "-": error at line 1: unknown identity type
+bare-secret: rc=1 leak=no | refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: reading "-": failed to read "-": error at line 1: unknown identity type
+typo-key: rc=1 leak=no | refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: reading "-": failed to read "-": error at line 1: malformed secret key: invalid checksum
+lower-key: rc=1 leak=no | refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: reading "-": failed to read "-": error at line 1: unknown identity type
+pubkey-file: rc=1 leak=no | refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: reading "-": failed to read "-": error at line 1: unknown identity type
+dir: <scratch>/probe/run-identity-leak-4Ijj

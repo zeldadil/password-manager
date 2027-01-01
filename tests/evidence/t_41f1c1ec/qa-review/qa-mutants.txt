@@ -1,0 +1,34 @@
+CONTROL rc=0 Tests  44 passed (44)
+R1 SURVIVED backup: post-write verification removed (retention no longer gated on a verified archive)  [Tests  44 passed (44)]
+R2 KILLED   backup: clear snapshot not deleted at the end  [Tests  8 failed | 36 passed (44)]
+      × writes archive + .sha256 (0600) in a 0700 dir, no clear copy anywhere, prints the SHA-256 276ms
+      × a corrupted database gives no archive and exit 1 172ms
+      × the daily backup deletes an expired pre-migration snapshot (§8), and keeps a fresh one 196ms
+      × retention runs after a verified archive; a failed backup prunes nothing 186ms
+R3 SURVIVED checkDatabase: integrity_check result ignored (backup + restore + snapshot)  [Tests  44 passed (44)]
+R4 SURVIVED restore: clear database decrypted into the BACKUP dir instead of the data volume  [Tests  44 passed (44)]
+R5 KILLED   restore: --archive accepts a path (../ traversal out of PM_BACKUP_DIR)  [Tests  2 failed | 42 passed (44)]
+      × refusals leave the data directory untouched 669ms
+      × --archive is a plain file name: no path, no traversal, no hidden file 7ms
+      FAIL  tests/ops-archive.unit.test.ts > restore arguments > --archive is a plain file name: no path, no traversal, no hidden file
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > refusals leave the data directory untouched
+R6 KILLED   pre-migration: free-space check removed  [Tests  1 failed | 43 passed (44)]
+      × stops before migrating when free space < database size + 10 % 23ms
+      FAIL  tests/ops-pre-migration.test.ts > pre-migration snapshot (§8), unit > stops before migrating when free space < database size + 10 %
+R7 KILLED   pre-migration: unreadable first-start record no longer expires  [Tests  1 failed | 43 passed (44)]
+      × expiry: an unreadable record counts as expired; orphan records and .tmp leftovers go 9ms
+      FAIL  tests/ops-pre-migration.test.ts > pre-migration snapshot (§8), unit > expiry: an unreadable record counts as expired; orphan records and .tmp leftovers go
+R8 KILLED   migrate: snapshot also taken when schema is up to date  [Tests  2 failed | 42 passed (44)]
+      × schema up to date: no snapshot 683ms
+      × an expired snapshot is deleted at start 1336ms
+      FAIL  tests/ops-pre-migration.test.ts > migration runner (§7, §8), as the start command runs it > schema up to date: no snapshot
+      FAIL  tests/ops-pre-migration.test.ts > migration runner (§7, §8), as the start command runs it > an expired snapshot is deleted at start
+R9 KILLED   restore: live database DELETED instead of moved aside  [Tests  1 failed | 43 passed (44)]
+      × moves the live database and its side files aside, never deletes them 392ms
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > moves the live database and its side files aside, never deletes them
+R10 KILLED   retention: weekly tier ignored  [Tests  1 failed | 43 passed (44)]
+      × weekly slots keep older archives past the daily window 17ms
+      FAIL  tests/ops-archive.unit.test.ts > retention (§4): 7 daily + 4 weekly by default > weekly slots keep older archives past the daily window
+R11 SURVIVED backup: dir not restrictable to 0700 accepted  [Tests  44 passed (44)]
+R12 SURVIVED restore: non-regular archive (symlink) accepted  [Tests  44 passed (44)]
+src clean

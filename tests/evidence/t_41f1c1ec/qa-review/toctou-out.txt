@@ -1,0 +1,11 @@
+genuine archive sha256 = b7edb9d25086d07ab8122ab8ad0562ee277416d6ff5515c87d10be533d1f2fee (the value the operator recorded)
+forged  archive sha256 = 435ed524d6fccf102ade2c6825ca9e07b7de9758c32b152e49872dfa0b9ac945
+== control: genuine archive, no attacker
+control -> restored:GENUINE
+== control: forged archive in place, no race
+control -> refused:sha
+== race: attacker flips a.db.age between genuine and forged (atomic rename), 20 restores
+  restored:GENUINE : 7/20
+  refused:sha : 8/20
+  restored:FORGED : 5/20
+dir: <scratch>/probe/run-toctou-OwUR
