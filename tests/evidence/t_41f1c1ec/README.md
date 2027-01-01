@@ -39,6 +39,17 @@ Not built: the optional inclusion of Caddy's CA (`caddy_data`, §1 "an option in
   - D3: restore is allowed while `api` runs.
   - D4: the API starts on a newer schema.
   - D5: the restore ignores `--expect-sha256`.
+- Which commit each run used: `drill-control.txt` ran on the pushed commit. The Docker mutants and
+  `smoke-control.txt` ran on an earlier WIP commit of this branch. Only three things changed after that commit:
+  1. the drill client destructures its refresh-token fields (for gitleaks);
+  2. the drill prints diagnostics when `compose up --wait` fails;
+  3. the drill checks the API restart by polling the container's health status.
+
+  None of these changes touches a mutated line or a file that the smoke test uses.
+- Flake seen once: before change 3, one local drill run failed a single check, "api did not come back after restart"
+  (`compose up -d --wait` right after `compose restart api`). That run did not keep the compose output. Its next
+  check passed: the restarted API had deleted the expired snapshot. Three later runs were green, then the check was
+  changed to poll the container's health status, and the final control run (`drill-control.txt`) is green.
 
 ## Other checks
 
