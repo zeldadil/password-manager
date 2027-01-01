@@ -1,0 +1,92 @@
+migrate rc=0
+== prod-noproxy: http 401 404 200 400
+   json lines: 4  levels:       4 "level":40 
+   incoming-request lines: 0  request-completed: 0
+   TRUST_PROXY json: 1  TRUST_PROXY plain: 0
+   PRELOGIN warn json: 0
+   leaks: bearer=0 qs=0 body=0 jwt=0 pfk=0 authorization=0 stack=0
+   error lines (statusCode/method/route):
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":401,"method":"GET","route":"/api/v1/resources/:id","msg":"Missing or invalid access token"}
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":404,"method":"GET","msg":"Not Found"}
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":400,"method":"POST","route":"/auth/prelogin","msg":"body must have required property 'identifier'"}
+   plain lines:
+     [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (production)
+== prod-proxy: http 401 404 200 400
+   json lines: 3  levels:       3 "level":40 
+   incoming-request lines: 0  request-completed: 0
+   TRUST_PROXY json: 0  TRUST_PROXY plain: 0
+   PRELOGIN warn json: 0
+   leaks: bearer=0 qs=0 body=0 jwt=0 pfk=0 authorization=0 stack=0
+   error lines (statusCode/method/route):
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":401,"method":"GET","route":"/api/v1/resources/:id","msg":"Missing or invalid access token"}
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":404,"method":"GET","msg":"Not Found"}
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":400,"method":"POST","route":"/auth/prelogin","msg":"body must have required property 'identifier'"}
+   plain lines:
+     [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3392 (production)
+== staging: http 401 404 200 400
+   json lines: 4  levels:       4 "level":40 
+   incoming-request lines: 0  request-completed: 0
+   TRUST_PROXY json: 0  TRUST_PROXY plain: 0
+   PRELOGIN warn json: 1
+   leaks: bearer=0 qs=0 body=0 jwt=0 pfk=0 authorization=0 stack=0
+   error lines (statusCode/method/route):
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":401,"method":"GET","route":"/api/v1/resources/:id","msg":"Missing or invalid access token"}
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":404,"method":"GET","msg":"Not Found"}
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":400,"method":"POST","route":"/auth/prelogin","msg":"body must have required property 'identifier'"}
+   plain lines:
+     [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3393 (staging)
+== development: http 401 404 200 400
+   json lines: 15  levels:      11 "level":30       1 "level":40       3 "level":50 
+   incoming-request lines: 5  request-completed: 5
+   TRUST_PROXY json: 0  TRUST_PROXY plain: 0
+   PRELOGIN warn json: 1
+   leaks: bearer=0 qs=2 body=0 jwt=0 pfk=0 authorization=0 stack=3
+   error lines (statusCode/method/route):
+     {"level":30,"time":T,"pid":P,"hostname":H,"reqId":"req-1","res":{"statusCode":200},"responseTime":4.132594000000154,"msg":"request completed"}
+     {"level":50,"time":T,"pid":P,"hostname":H,"statusCode":401,"stack":"Error: Missing or invalid access token\n    at httpError (<scratch>/clone/apps/services/api/src/middleware/error-handler.ts:261:17)\n    at requireActiveSession (<scratch>/clone/apps/services/api/src/middleware/auth-guard.ts:49:11)\n    at Object.<anonymous> (<scratch>/clone/apps/services/api/src/routes/resources.ts:517:32)\n    at preHandlerCallbackInner (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:203:24)\n    at preHandlerCallback (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:168:5)\n    at next (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/hooks.js:236:9)\n    at handleResolve (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/hooks.js:253:7)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)","msg":"Missing or invalid access token"}
+     {"level":30,"time":T,"pid":P,"hostname":H,"reqId":"req-2","res":{"statusCode":401},"responseTime":6.547331999999869,"msg":"request completed"}
+     {"level":50,"time":T,"pid":P,"hostname":H,"statusCode":404,"stack":"Error: Not Found\n    at Object.notFoundHandler (<scratch>/clone/apps/services/api/src/middleware/error-handler.ts:240:17)\n    at preHandlerCallbackInner (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:203:24)\n    at preHandlerCallback (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:168:5)\n    at validationCompleted (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:158:5)\n    at preValidationCallback (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:135:5)\n    at handler (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:105:7)\n    at Object.handleRequest (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:36:5)\n    at runPreParsing (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/route.js:661:19)\n    at Object.routeHandler [as handler] (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/route.js:572:7)\n    at Router.callHandler (<scratch>/clone/node_modules/.pnpm/find-my-way@9.9.0/node_modules/find-my-way/index.js:571:14)","msg":"Not Found"}
+     {"level":30,"time":T,"pid":P,"hostname":H,"reqId":"req-3","res":{"statusCode":404},"responseTime":0.9842169999999442,"msg":"request completed"}
+     {"level":30,"time":T,"pid":P,"hostname":H,"reqId":"req-4","res":{"statusCode":200},"responseTime":0.2895100000000639,"msg":"request completed"}
+     {"level":50,"time":T,"pid":P,"hostname":H,"statusCode":400,"stack":"Error: body must have required property 'identifier'\n    at defaultSchemaErrorFormatter (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/context.js:92:10)\n    at wrapValidationError (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/validation.js:448:17)\n    at validate (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/validation.js:366:16)\n    at preValidationCallback (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:128:25)\n    at handler (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:105:7)\n    at onDone (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/content-type-parser.js:241:5)\n    at AsyncResource.runInAsyncScope (node:async_hooks:214:14)\n    at done (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/content-type-parser.js:211:14)\n    at Parser.defaultJsonParser [as fn] (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/content-type-parser.js:329:7)\n    at IncomingMessage.onEnd (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/content-type-parser.js:311:27)","msg":"body must have required property 'identifier'"}
+     {"level":30,"time":T,"pid":P,"hostname":H,"reqId":"req-5","res":{"statusCode":400},"responseTime":4.101132000000007,"msg":"request completed"}
+   plain lines:
+     [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3394 (development)
+== unset: http 401 404 200 400
+   json lines: 15  levels:      11 "level":30       1 "level":40       3 "level":50 
+   incoming-request lines: 5  request-completed: 5
+   TRUST_PROXY json: 0  TRUST_PROXY plain: 0
+   PRELOGIN warn json: 1
+   leaks: bearer=0 qs=2 body=0 jwt=0 pfk=0 authorization=0 stack=3
+   error lines (statusCode/method/route):
+     {"level":30,"time":T,"pid":P,"hostname":H,"reqId":"req-1","res":{"statusCode":200},"responseTime":4.568982000000005,"msg":"request completed"}
+     {"level":50,"time":T,"pid":P,"hostname":H,"statusCode":401,"stack":"Error: Missing or invalid access token\n    at httpError (<scratch>/clone/apps/services/api/src/middleware/error-handler.ts:261:17)\n    at requireActiveSession (<scratch>/clone/apps/services/api/src/middleware/auth-guard.ts:49:11)\n    at Object.<anonymous> (<scratch>/clone/apps/services/api/src/routes/resources.ts:517:32)\n    at preHandlerCallbackInner (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:203:24)\n    at preHandlerCallback (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:168:5)\n    at next (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/hooks.js:236:9)\n    at handleResolve (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/hooks.js:253:7)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)","msg":"Missing or invalid access token"}
+     {"level":30,"time":T,"pid":P,"hostname":H,"reqId":"req-2","res":{"statusCode":401},"responseTime":7.1910340000001725,"msg":"request completed"}
+     {"level":50,"time":T,"pid":P,"hostname":H,"statusCode":404,"stack":"Error: Not Found\n    at Object.notFoundHandler (<scratch>/clone/apps/services/api/src/middleware/error-handler.ts:240:17)\n    at preHandlerCallbackInner (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:203:24)\n    at preHandlerCallback (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:168:5)\n    at validationCompleted (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:158:5)\n    at preValidationCallback (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:135:5)\n    at handler (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:105:7)\n    at Object.handleRequest (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:36:5)\n    at runPreParsing (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/route.js:661:19)\n    at Object.routeHandler [as handler] (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/route.js:572:7)\n    at Router.callHandler (<scratch>/clone/node_modules/.pnpm/find-my-way@9.9.0/node_modules/find-my-way/index.js:571:14)","msg":"Not Found"}
+     {"level":30,"time":T,"pid":P,"hostname":H,"reqId":"req-3","res":{"statusCode":404},"responseTime":1.0002219999998943,"msg":"request completed"}
+     {"level":30,"time":T,"pid":P,"hostname":H,"reqId":"req-4","res":{"statusCode":200},"responseTime":0.30247899999994843,"msg":"request completed"}
+     {"level":50,"time":T,"pid":P,"hostname":H,"statusCode":400,"stack":"Error: body must have required property 'identifier'\n    at defaultSchemaErrorFormatter (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/context.js:92:10)\n    at wrapValidationError (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/validation.js:448:17)\n    at validate (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/validation.js:366:16)\n    at preValidationCallback (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:128:25)\n    at handler (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/handle-request.js:105:7)\n    at onDone (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/content-type-parser.js:241:5)\n    at AsyncResource.runInAsyncScope (node:async_hooks:214:14)\n    at done (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/content-type-parser.js:211:14)\n    at Parser.defaultJsonParser [as fn] (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/content-type-parser.js:329:7)\n    at IncomingMessage.onEnd (<scratch>/clone/node_modules/.pnpm/fastify@5.12.5/node_modules/fastify/lib/content-type-parser.js:311:27)","msg":"body must have required property 'identifier'"}
+     {"level":30,"time":T,"pid":P,"hostname":H,"reqId":"req-5","res":{"statusCode":400},"responseTime":3.9050889999998617,"msg":"request completed"}
+   plain lines:
+     [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3395 (development)
+== test: http 401 404 200 400
+   json lines: 0  levels: 
+   incoming-request lines: 0  request-completed: 0
+   TRUST_PROXY json: 0  TRUST_PROXY plain: 0
+   PRELOGIN warn json: 0
+   leaks: bearer=0 qs=0 body=0 jwt=0 pfk=0 authorization=0 stack=0
+   error lines (statusCode/method/route):
+   plain lines:
+     [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3396 (test)
+== empty: http 401 404 200 400
+   json lines: 4  levels:       4 "level":40 
+   incoming-request lines: 0  request-completed: 0
+   TRUST_PROXY json: 0  TRUST_PROXY plain: 0
+   PRELOGIN warn json: 1
+   leaks: bearer=0 qs=0 body=0 jwt=0 pfk=0 authorization=0 stack=0
+   error lines (statusCode/method/route):
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":401,"method":"GET","route":"/api/v1/resources/:id","msg":"Missing or invalid access token"}
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":404,"method":"GET","msg":"Not Found"}
+     {"level":40,"time":T,"pid":P,"hostname":H,"statusCode":400,"method":"POST","route":"/auth/prelogin","msg":"body must have required property 'identifier'"}
+   plain lines:
+     [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3397 ()

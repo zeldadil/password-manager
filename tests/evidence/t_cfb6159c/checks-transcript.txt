@@ -1,0 +1,42 @@
+## HEAD 1ce70c8c150c2376b0549a59eeba561ae5c070d8
+## markdownlint-cli2 0.14.0 on changed files (PR head)
+markdownlint-cli2 v0.14.0 (markdownlint v0.35.0)
+Finding: README.md docs/development/setup.md docs/architecture/deployment-diagram.md **/*.md !**/node_modules/** !.worktrees/** !**/tests/evidence/** !scripts/qa/fixtures/**
+Linting: 41 file(s)
+Summary: 0 error(s)
+rc=0
+## markdownlint-cli2 0.14.0 on master blobs (control: pre-existing count)
+.markdownlint-cli2.jsonc
+Linting: 3 file(s)
+Summary: 0 error(s)
+## docs-lint script as CI runs it
+.github/workflows/ci.yml:34:# DOC-001e.1 (t_d4cbe6c1) added the `docs-lint` job (markdownlint-cli2,
+.github/workflows/ci.yml:37:# (scripts/qa/validate-docs.mjs --checks=links --all-md + its self-test).
+.github/workflows/ci.yml:444:  docs-lint:
+.github/workflows/ci.yml:445:    name: docs-lint
+.github/workflows/ci.yml:447:    # project config `.markdownlint-cli2.jsonc` (globs + ignores + rule options
+.github/workflows/ci.yml:449:    # Version pinned on purpose: a newer markdownlint can add rules and turn the
+.github/workflows/ci.yml:458:      - name: Lint Markdown (markdownlint-cli2 0.14.0)
+.github/workflows/ci.yml:459:        run: npx --yes markdownlint-cli2@0.14.0
+.github/workflows/ci.yml:464:      # validate-docs.mjs only uses Node built-ins. `!cancelled()` lets this
+.github/workflows/ci.yml:466:      - name: Check relative links and anchors (validate-docs.mjs, offline)
+## validate-docs links
+
+summary: 44 ok, 0 warning(s), 0 error(s)
+RESULT: PASS
+rc=0
+## AC1 grep: logger described as off/disabled in production, over all tracked md (excluding tests/evidence)
+docs/development/setup.md:265:  value). The API logger is off only under `NODE_ENV=test`, so the warning is
+docs/development/setup.md:300:  Only when the logger is off (an explicit `logger: false` option in a test) does
+## same grep incl. tests/evidence (historical records)
+tests/evidence/t_3dde3705/README.md
+tests/evidence/t_61eb3e4a/README.md
+## production-logging spec
+ RUN  v5.0.1 <scratch>/clone/apps/services/api
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  14:31:53
+   Duration  2.93s (tests 59%, import 23%, transform 18%)
+

@@ -1,0 +1,20 @@
+engine 29.8.0
+Docker Compose version v5.5.1
+default driver: json-file
+daemon.json absent
+probe image: node:22-bookworm-slim
+no opts: {"Type":"json-file","Config":{}}
+with opts: {"Type":"json-file","Config":{"max-file":"3","max-size":"10m"}}
+## compose config: logging block per file set
+override text identical to doc
+-- compose.yaml alone: logging keys under api
+(no logging block)
+-- compose.yaml + override
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 10m
+    networks:
+-- --no-log-prefix accepted
+1
