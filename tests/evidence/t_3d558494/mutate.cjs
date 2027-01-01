@@ -53,6 +53,44 @@ const mutants = [
     "border-left-color: var(--warning);",
     "border-left-color: var(--accent);",
   ],
+  // qa B1 on PR #281 (SEC-001 V6 amended): the acknowledgement gate.
+  [
+    "M9 gate dropped from isSubmitDisabled",
+    PAGE,
+    "|| !confirmPassword || !acknowledged\n",
+    "|| !confirmPassword\n",
+  ],
+  [
+    "M10 submit guard dropped (bypass of the disabled button)",
+    PAGE,
+    "    if (!acknowledged) return\n",
+    "",
+  ],
+  [
+    "M11 box starts ticked",
+    PAGE,
+    "const [acknowledged, setAcknowledged] = useState(false)",
+    "const [acknowledged, setAcknowledged] = useState(true)",
+  ],
+  [
+    "M12 label not linked by for/id",
+    PAGE,
+    "htmlFor={ACKNOWLEDGE_ID}",
+    'htmlFor="register-acknowledge-x"',
+  ],
+  [
+    "M13 box not required",
+    PAGE,
+    "            required\n            disabled={loading}\n            aria-describedby={LOSS_WARNING_ID}",
+    "            disabled={loading}\n            aria-describedby={LOSS_WARNING_ID}",
+  ],
+  // qa's non-blocking M3 on PR #281: the warning taken out of the a11y tree.
+  [
+    "M14 warning aria-hidden",
+    PAGE,
+    "id={LOSS_WARNING_ID}>",
+    'id={LOSS_WARNING_ID} aria-hidden="true">',
+  ],
 ];
 const out = [];
 for (const [name, file, from, to] of mutants) {

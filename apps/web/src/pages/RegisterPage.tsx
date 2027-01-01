@@ -32,6 +32,7 @@ export const REGISTER_MESSAGES = Object.freeze({
   lossWarningLead: LOSS_WARNING_LEAD,
   lossWarningDetail: LOSS_WARNING_DETAIL,
   lossWarning: `${LOSS_WARNING_LEAD} ${LOSS_WARNING_DETAIL}`,
+  acknowledge: 'I understand that my master password cannot be recovered',
   mismatch: 'The master passwords do not match.',
   conflict: 'An account with this email or username already exists.',
   invalid: 'Registration failed — check the email and username.',
@@ -42,6 +43,7 @@ export const REGISTER_MESSAGES = Object.freeze({
 })
 
 const LOSS_WARNING_ID = 'register-password-warning'
+const ACKNOWLEDGE_ID = 'register-acknowledge'
 
 function messageFor(err: unknown): string {
   const kind = err instanceof AuthError ? err.kind : 'protocol'
@@ -68,6 +70,9 @@ export default function RegisterPage() {
   const [username, setUsername] = useState('')
   const [masterPassword, setMasterPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  // SEC-001 V6 (amended): the user must acknowledge the warning before the
+  // account is created. Component state only: a remount starts unticked.
+  const [acknowledged, setAcknowledged] = useState(false)
   const [loading, setLoading] = useState(false)
   const [phase, setPhase] = useState<AuthPhase | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -83,6 +88,8 @@ export default function RegisterPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!email || !username || !masterPassword || !confirmPassword) return
+    // Refuse even a submit that bypasses the disabled button (SEC-001 V6).
+    if (!acknowledged) return
 
     if (masterPassword !== confirmPassword) {
       setError(REGISTER_MESSAGES.mismatch)
@@ -116,7 +123,8 @@ export default function RegisterPage() {
   }
 
   const isDeriving = phase === 'deriving'
-  const isSubmitDisabled = loading || !email || !username || !masterPassword || !confirmPassword
+  const isSubmitDisabled =
+    loading || !email || !username || !masterPassword || !confirmPassword || !acknowledged
 
   return (
     <AuthLayout
@@ -211,6 +219,19 @@ export default function RegisterPage() {
             disabled={loading}
           />
         </div>
+
+        <label className="check register-acknowledge" htmlFor={ACKNOWLEDGE_ID}>
+          <input
+            id={ACKNOWLEDGE_ID}
+            type="checkbox"
+            checked={acknowledged}
+            onChange={(e) => setAcknowledged(e.target.checked)}
+            required
+            disabled={loading}
+            aria-describedby={LOSS_WARNING_ID}
+          />
+          {REGISTER_MESSAGES.acknowledge}
+        </label>
 
         {isDeriving ? (
           <p

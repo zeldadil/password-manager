@@ -166,6 +166,7 @@ describe('pre-auth screens follow the redesign layout (t_c712af2c)', () => {
     await user.type(screen.getByLabelText('Username'), 'newuser')
     await user.type(screen.getByLabelText('Master password'), 'layout-test-password')
     await user.type(screen.getByLabelText('Confirm master password'), 'something-else')
+    await user.click(screen.getByRole('checkbox', { name: REGISTER_MESSAGES.acknowledge }))
     await user.click(screen.getByRole('button', { name: 'Create account' }))
 
     const alert = await screen.findByRole('alert')

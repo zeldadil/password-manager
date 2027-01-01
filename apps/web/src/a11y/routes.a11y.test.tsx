@@ -284,12 +284,20 @@ describe('axe-core — zero violations on every route', () => {
     // Every referenced id resolves, and the warning is what a screen reader reads.
     for (const id of ids) expect(document.getElementById(id), id).not.toBeNull()
     expect(field).toHaveAccessibleDescription(/cannot be reset or recovered/i)
+    // The acknowledgement checkbox (SEC-001 V6 amended) is labelled and graded too.
+    const ack = screen.getByRole('checkbox', {
+      name: 'I understand that my master password cannot be recovered',
+    })
+    expect(ack).toHaveAccessibleDescription(/cannot be reset or recovered/i)
 
     const results = await runAxe()
     expect(formatViolations(results)).toBe('')
     expect(results.incomplete.map((result) => result.id)).toEqual([])
     // The reference was graded, not skipped.
     expect(results.passes.map((result) => result.id)).toContain('aria-valid-attr-value')
+    // The checkbox's name was graded, not skipped.
+    const label = results.passes.find((result) => result.id === 'label')
+    expect(label?.nodes.map((n) => n.target.join(' '))).toContain('#register-acknowledge')
   })
 })
 
