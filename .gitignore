@@ -42,3 +42,6 @@ dev.db
 *.key
 *.pem
 secrets/
+
+# ADR-015 default PM_BACKUP_DIR (compose.yaml): archives never go in git
+backups/

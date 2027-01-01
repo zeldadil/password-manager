@@ -420,19 +420,27 @@ jobs:
     # refusing to start without JWT_SECRET. Secrets are throw-away values the
     # script generates and deletes. Independent of `install-lockfile`: the
     # images install from the frozen lockfile themselves.
+    # t_41f1c1ec: also builds the ADR-015 `backup` image (profile backup) and
+    # runs the backup/restore drill (deploy/smoke/backup-restore-drill.sh).
     # NOT a required check yet (ADR-012 §7): architect adds it to branch
     # protection after one week green on master.
     # Actions pinned to commit SHAs (Semgrep github-actions-mutable-action-tag).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # t_41f1c1ec: the restore drill's test client (pm-v1 client crypto,
+      # deploy/smoke/backup-drill-client.mts) needs the workspace dependencies.
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Build both images (no push)
+          cache: pnpm
+      - name: Build the three images (api, web, backup — no push)
         env:
           PM_SITE_ADDRESS: https://192.0.2.10:8443
-        run: docker compose build --pull
+        run: docker compose --profile backup build --pull
       - name: List the built images
         run: docker image ls 'password-manager-*' --format '{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}'
       - name: Smoke test through the proxy (synthetic secrets)
@@ -441,12 +449,30 @@ jobs:
         run: |
           set -o pipefail
           bash deploy/smoke/compose-smoke.sh "$(hostname -I | awk '{print $1}')" 2>&1 | tee docker-smoke.txt
+      - name: Install dependencies for the restore drill client (frozen lockfile)
+        if: ${{ !cancelled() }}
+        run: pnpm install --frozen-lockfile
+      # ADR-015 §10 (t_41f1c1ec): backup → down -v → restore → the account
+      # unlocks and decrypts its entry, its old refresh token is refused;
+      # refusals (api running, wrong/altered SHA-256, altered archive, wrong
+      # key, newer schema at start and at restore); §8 pre-migration snapshot
+      # and its expiry; file modes; no secret in any output or log. Throw-away
+      # age keys and secrets, generated and deleted by the script.
+      - name: Backup / restore drill (ADR-015 §10)
+        if: ${{ !cancelled() }}
+        env:
+          PM_DRILL_BUILD: "0"
+        run: |
+          set -o pipefail
+          bash deploy/smoke/backup-restore-drill.sh "$(hostname -I | awk '{print $1}')" 2>&1 | tee backup-drill.txt
       - name: Upload smoke output
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: docker-smoke
-          path: docker-smoke.txt
+          path: |
+            docker-smoke.txt
+            backup-drill.txt
           if-no-files-found: warn
           retention-days: 14
 

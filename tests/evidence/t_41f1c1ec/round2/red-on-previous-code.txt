@@ -1,0 +1,9 @@
+== ops specs on c896ad2 src/ops (previous code)
+     × refuses a backup directory it cannot restrict to 0700 18ms
+     × B1: an archive swapped in the backup dir AFTER the SHA-256 check is never what gets decrypted 638ms
+     × R4/B1: age decrypts a private copy on the data volume; nothing is written to the backup dir 936ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 48 passed (51)
+src restored (diff clean)
+== ops specs on the fixed src/ops
+      Tests  51 passed (51)

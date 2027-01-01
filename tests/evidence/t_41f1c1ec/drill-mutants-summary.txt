@@ -1,0 +1,21 @@
+D1 KILLED (2 FAIL line(s))  restore keeps the sessions (§6)
+      FAIL  POST /auth/refresh with the token kept before the backup (§6): HTTP 200, expected 401
+      FAIL  verify after restore
+D2 KILLED (7 FAIL line(s))  start command takes no pre-migration snapshot (§8)
+      FAIL  snapshots after migration:  
+      FAIL  no first-start record
+      FAIL  snapshots:  
+      FAIL  backup expiry: rc=0 left= 
+      FAIL  no snapshot for the second migration
+      FAIL  start expiry: left=pm.db.pre-migration-1798575205565.first-start 
+      FAIL  end of drill: /data/pm.db.pre-migration-1798575205565.first-start mode 644 owner 10001:10001 (expected 600 10001:10001)
+D3 KILLED (1 FAIL line(s))  restore allowed while api runs (§5 step 5)
+      FAIL  restore while api runs: rc=1
+D4 KILLED (3 FAIL line(s))  API starts on a newer schema (§7)
+      FAIL  API start on a newer schema not refused
+      FAIL  api healthy on a newer schema
+      FAIL  api did not start (second pending migration)
+D5 KILLED (3 FAIL line(s))  restore ignores --expect-sha256 (§3)
+      FAIL  wrong --expect-sha256 rc=0
+      FAIL  modified archive rc=1
+      FAIL  fresh volume after refusals: pm.db 
