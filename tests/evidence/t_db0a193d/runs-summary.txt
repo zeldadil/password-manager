@@ -1,0 +1,15 @@
+control: exit 0 | 35 PASS, 0 FAIL
+control-2: exit 0 | 35 PASS, 0 FAIL
+control-3: exit 0 | 35 PASS, 0 FAIL
+mut-referrer: exit 1 | 32 PASS, 3 FAIL
+    FAIL  GET / Referrer-Policy missing
+    FAIL  GET /login Referrer-Policy missing
+    FAIL  GET /vault Referrer-Policy missing
+mut-nosniff: exit 1 | 32 PASS, 3 FAIL
+    FAIL  GET / nosniff missing
+    FAIL  GET /login nosniff missing
+    FAIL  GET /vault nosniff missing
+mut-server: exit 1 | 32 PASS, 3 FAIL
+    FAIL  GET / Server header present
+    FAIL  GET /login Server header present
+    FAIL  GET /vault Server header present

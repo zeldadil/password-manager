@@ -1,0 +1,288 @@
+=== run mut-nosniff: 2027-01-01T09:09:39Z commit=8390ccb
+== smoke target https://192.168.1.150:18443 (project pm-tdb0-mut-nosniff)
+== phase 1: full stack with synthetic secrets
+ Image pm-tdb0a193d-web:local Building 
+ Image pm-tdb0a193d-api:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.17kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 3.94kB done
+#2 DONE 0.0s
+
+#3 [web internal] load build definition from Dockerfile
+#3 transferring dockerfile: 3.67kB done
+#3 DONE 0.1s
+
+#4 [web] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 DONE 0.4s
+
+#5 [web] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#5 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#5 CACHED
+
+#6 [api internal] load metadata for docker.io/library/node:22-bookworm-slim
+#6 DONE 0.5s
+
+#7 [web internal] load metadata for docker.io/library/caddy:2.11-alpine
+#7 DONE 0.4s
+
+#8 [api internal] load .dockerignore
+#8 transferring context: 1.03kB done
+#8 DONE 0.0s
+
+#9 [api internal] load build context
+#9 DONE 0.0s
+
+#10 [api build  1/14] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#10 resolve docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e 0.0s done
+#10 DONE 0.1s
+
+#11 [web runtime 1/9] FROM docker.io/library/caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+#11 resolve docker.io/library/caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 0.1s done
+#11 DONE 0.1s
+
+#12 [web internal] load build context
+#12 transferring context: 1.61MB 0.2s done
+#12 DONE 0.3s
+
+#9 [api internal] load build context
+#9 transferring context: 803.76kB 0.2s done
+#9 DONE 0.3s
+
+#13 [api deps  3/14] WORKDIR /app
+#13 CACHED
+
+#14 [api deps  8/14] COPY packages/shared/package.json packages/shared/
+#14 CACHED
+
+#15 [api deps 13/14] COPY apps/services/api/migrations apps/services/api/migrations
+#15 CACHED
+
+#16 [api runtime 2/4] RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack       /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*  && groupadd --system --gid 10001 pm  && useradd --system --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent       --shell /usr/sbin/nologin pm  && mkdir -p /data  && chown 10001:10001 /data
+#16 CACHED
+
+#17 [api deps  4/14] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+#17 CACHED
+
+#18 [api deps  2/14] RUN apt-get update  && apt-get install -y --no-install-recommends python3 make g++ ca-certificates  && rm -rf /var/lib/apt/lists/*  && npm install -g "pnpm@9.12.0"  && pnpm --version
+#18 CACHED
+
+#19 [api deps  5/14] COPY apps/services/api/package.json apps/services/api/
+#19 CACHED
+
+#20 [api deps 10/14] RUN pnpm install --frozen-lockfile --prod --filter "@password-manager/api..."  && rm -rf /root/.cache /root/.local/share/pnpm/store
+#20 CACHED
+
+#21 [api deps  9/14] COPY packages/crypto/package.json packages/crypto/
+#21 CACHED
+
+#22 [api deps  6/14] COPY apps/web/package.json apps/web/
+#22 CACHED
+
+#23 [api runtime 3/4] COPY --from=deps /app /app
+#23 CACHED
+
+#24 [api deps 14/14] COPY apps/services/api/openapi.json apps/services/api/openapi.json
+#24 CACHED
+
+#25 [api deps 11/14] COPY packages/crypto/src packages/crypto/src
+#25 CACHED
+
+#26 [api deps 12/14] COPY apps/services/api/src apps/services/api/src
+#26 CACHED
+
+#27 [api deps  7/14] COPY apps/browser-firefox/package.json apps/browser-firefox/
+#27 CACHED
+
+#11 [web runtime 1/9] FROM docker.io/library/caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+#11 CACHED
+
+#28 [api runtime 4/4] WORKDIR /app/apps/services/api
+#28 CACHED
+
+#29 [api] exporting to image
+#29 exporting layers 0.0s done
+#29 ...
+
+#30 [web build 10/14] RUN pnpm install --frozen-lockfile --ignore-scripts --filter "@password-manager/web..."
+#30 CACHED
+
+#31 [web build 12/14] COPY apps/web apps/web
+#31 CACHED
+
+#32 [web build  8/14] COPY packages/shared/package.json packages/shared/
+#32 CACHED
+
+#33 [web build  3/14] WORKDIR /app
+#33 CACHED
+
+#34 [web build  6/14] COPY apps/web/package.json apps/web/
+#34 CACHED
+
+#35 [web build  7/14] COPY apps/browser-firefox/package.json apps/browser-firefox/
+#35 CACHED
+
+#36 [web build  2/14] RUN npm install -g "pnpm@9.12.0" && pnpm --version
+#36 CACHED
+
+#37 [web build  5/14] COPY apps/services/api/package.json apps/services/api/
+#37 CACHED
+
+#38 [web build 11/14] COPY packages/crypto packages/crypto
+#38 CACHED
+
+#39 [web build  9/14] COPY packages/crypto/package.json packages/crypto/
+#39 CACHED
+
+#40 [web build 13/14] COPY deploy/web/csp-snippet.ts deploy/web/csp-snippet.ts
+#40 CACHED
+
+#41 [web build  4/14] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+#41 CACHED
+
+#42 [web build 14/14] RUN pnpm --filter @password-manager/web build  && node --experimental-strip-types --no-warnings deploy/web/csp-snippet.ts /app/csp.caddy  && cat /app/csp.caddy
+#42 CACHED
+
+#29 [api] exporting to image
+#29 exporting manifest sha256:0b28da32bf39afba70814f2dea8e69bb03704409b389a3d7216a493b16cecb58 0.0s done
+#29 exporting config sha256:787678adae3ad12b4e41b76a75b0b55ab71fc288359609231e6de0b2eaace912
+#29 exporting config sha256:787678adae3ad12b4e41b76a75b0b55ab71fc288359609231e6de0b2eaace912 0.2s done
+#29 exporting attestation manifest sha256:0fa836538b3816f2afdeb5b829ceb6cff28435d6cc338cfc8ec35e10dc8b37db
+#29 exporting attestation manifest sha256:0fa836538b3816f2afdeb5b829ceb6cff28435d6cc338cfc8ec35e10dc8b37db 0.1s done
+#29 exporting manifest list sha256:ee8e4529279e8133a01aeb857590eb72207b1cb6d71f590e704fe9b5d31d37e1
+#29 exporting manifest list sha256:ee8e4529279e8133a01aeb857590eb72207b1cb6d71f590e704fe9b5d31d37e1 0.0s done
+#29 naming to docker.io/library/pm-tdb0a193d-api:local done
+#29 unpacking to docker.io/library/pm-tdb0a193d-api:local 0.0s done
+#29 DONE 0.6s
+
+#43 [web runtime 2/9] COPY deploy/web/Caddyfile deploy/web/tls-internal.caddy deploy/web/tls-operator.caddy /etc/caddy/
+#43 DONE 0.5s
+
+#44 [web runtime 3/9] COPY --from=build /app/csp.caddy /etc/caddy/csp.caddy
+#44 DONE 0.1s
+
+#45 [web runtime 4/9] COPY deploy/web/pm-site.sh /usr/local/lib/pm-site.sh
+#45 DONE 0.1s
+
+#46 [web runtime 5/9] COPY --chmod=0755 deploy/web/docker-entrypoint.sh /usr/local/bin/pm-web-entrypoint
+#46 DONE 0.1s
+
+#47 [web runtime 6/9] COPY --chmod=0755 deploy/web/healthcheck.sh /usr/local/bin/pm-web-healthcheck
+#47 DONE 0.2s
+
+#48 [api] resolving provenance for metadata file
+#48 DONE 0.0s
+
+#49 [web runtime 7/9] COPY --from=build /app/apps/web/dist /srv
+#49 DONE 0.1s
+
+#50 [web runtime 8/9] RUN addgroup -S -g 10001 pm  && adduser -S -D -H -u 10001 -G pm -s /sbin/nologin pm  && chown -R 10001:10001 /data /config  && cp /usr/bin/caddy /usr/bin/caddy.nocap && mv /usr/bin/caddy.nocap /usr/bin/caddy  && caddy version
+#50 0.394 v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=
+#50 DONE 0.7s
+
+#51 [web runtime 9/9] RUN PM_SITE_HOST=192.0.2.10 PM_TLS_MODE=internal       caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile > /dev/null  && test -z "$(find /data /config -type f)"
+#51 DONE 0.3s
+
+#52 [web] exporting to image
+#52 exporting layers 2.9s done
+#52 exporting manifest sha256:d8beeb553b0aff2deb89efd8810aa72c8475b5484245d4190b608beb4382f2fa
+#52 exporting manifest sha256:d8beeb553b0aff2deb89efd8810aa72c8475b5484245d4190b608beb4382f2fa 0.0s done
+#52 exporting config sha256:4fec2d1fd6d24b132dc80cd8710a8d23f280d407c5b7436d128c85e986ff8368 0.0s done
+#52 exporting attestation manifest sha256:c6bb44bf949015d75c24eaea81f5cd218e133781b3f206f9c3976f24bb165e70
+#52 exporting attestation manifest sha256:c6bb44bf949015d75c24eaea81f5cd218e133781b3f206f9c3976f24bb165e70 0.0s done
+#52 exporting manifest list sha256:8a379d00ece3a9a1d5b4a9d02a311c65ae29bd9ac3c22d3778d0ef7c0657a107 0.0s done
+#52 naming to docker.io/library/pm-tdb0a193d-web:local done
+#52 unpacking to docker.io/library/pm-tdb0a193d-web:local
+#52 unpacking to docker.io/library/pm-tdb0a193d-web:local 0.6s done
+#52 DONE 3.7s
+
+#53 [web] resolving provenance for metadata file
+#53 DONE 0.0s
+ Image pm-tdb0a193d-api:local Built 
+ Image pm-tdb0a193d-web:local Built 
+ Volume pm-tdb0-mut-nosniff_pm_data Creating 
+ Volume pm-tdb0-mut-nosniff_pm_data Creating 
+ Volume pm-tdb0-mut-nosniff_caddy_data Creating 
+ Volume pm-tdb0-mut-nosniff_caddy_data Creating 
+ Network pm-tdb0-mut-nosniff_pm Creating 
+ Network pm-tdb0-mut-nosniff_pm Creating 
+ Volume pm-tdb0-mut-nosniff_pm_data Created 
+ Volume pm-tdb0-mut-nosniff_pm_data Created 
+ Volume pm-tdb0-mut-nosniff_caddy_data Created 
+ Volume pm-tdb0-mut-nosniff_caddy_data Created 
+ Network pm-tdb0-mut-nosniff_pm Created 
+ Network pm-tdb0-mut-nosniff_pm Created 
+ Container pm-tdb0-mut-nosniff-api-1 Creating 
+ Container pm-tdb0-mut-nosniff-api-1 Created 
+ Container pm-tdb0-mut-nosniff-web-1 Creating 
+ Container pm-tdb0-mut-nosniff-web-1 Created 
+ Container pm-tdb0-mut-nosniff-api-1 Starting 
+ Container pm-tdb0-mut-nosniff-api-1 Started 
+ Container pm-tdb0-mut-nosniff-api-1 Waiting 
+ Container pm-tdb0-mut-nosniff-api-1 Healthy 
+ Container pm-tdb0-mut-nosniff-web-1 Starting 
+ Container pm-tdb0-mut-nosniff-web-1 Started 
+ Container pm-tdb0-mut-nosniff-web-1 Waiting 
+ Container pm-tdb0-mut-nosniff-api-1 Waiting 
+ Container pm-tdb0-mut-nosniff-api-1 Healthy 
+ Container pm-tdb0-mut-nosniff-web-1 Healthy 
+NAME                        IMAGE                    COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+pm-tdb0-mut-nosniff-api-1   pm-tdb0a193d-api:local   "docker-entrypoint.s…"   api       12 seconds ago   Up 11 seconds (healthy)   3000/tcp
+pm-tdb0-mut-nosniff-web-1   pm-tdb0a193d-web:local   "/usr/local/bin/pm-w…"   web       11 seconds ago   Up 5 seconds (healthy)    80/tcp, 2019/tcp, 443/udp, 0.0.0.0:18443->443/tcp, [::]:18443->443/tcp
+PASS  GET /health → 200 {"status":"ok","version":"0.1.0","timestamp":"2027-01-01T09:09:59.803Z"}
+PASS  POST /auth/prelogin → 200 with salt (users table present: database migrated)
+PASS  api database records 6/6 migrations of the journal
+PASS  GET / → 200
+PASS  GET / CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+FAIL  GET / nosniff missing
+PASS  GET / no-referrer
+PASS  GET / no Server header
+PASS  GET / no Via header
+PASS  GET / no HSTS (tls internal)
+PASS  GET /login → 200
+PASS  GET /login CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+FAIL  GET /login nosniff missing
+PASS  GET /login no-referrer
+PASS  GET /login no Server header
+PASS  GET /login no Via header
+PASS  GET /login no HSTS (tls internal)
+PASS  GET /vault → 200
+PASS  GET /vault CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+FAIL  GET /vault nosniff missing
+PASS  GET /vault no-referrer
+PASS  GET /vault no Server header
+PASS  GET /vault no Via header
+PASS  GET /vault no HSTS (tls internal)
+PASS  GET /health CSP exact (proxied response)
+PASS  GET /health no Via/Server header
+PASS  api has no published port ({})
+PASS  api runs as non-root 10001:10001
+PASS  web runs as non-root 10001:10001
+PASS  http://192.168.1.150:3000 does not reach the API (refused, or another host service)
+PASS  /openapi.json not proxied (SPA fallback, text/html; charset=utf-8)
+PASS  plain HTTP on :18443 not served (400)
+api-1  | [migrate] All migrations applied successfully.
+api-1  | [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3000 (production)
+ Container pm-tdb0-mut-nosniff-web-1 Stopping 
+ Container pm-tdb0-mut-nosniff-web-1 Stopped 
+ Container pm-tdb0-mut-nosniff-web-1 Removing 
+ Container pm-tdb0-mut-nosniff-web-1 Removed 
+ Container pm-tdb0-mut-nosniff-api-1 Stopping 
+ Container pm-tdb0-mut-nosniff-api-1 Stopped 
+ Container pm-tdb0-mut-nosniff-api-1 Removing 
+ Container pm-tdb0-mut-nosniff-api-1 Removed 
+ Volume pm-tdb0-mut-nosniff_pm_data Removing 
+ Volume pm-tdb0-mut-nosniff_caddy_data Removing 
+ Network pm-tdb0-mut-nosniff_pm Removing 
+ Volume pm-tdb0-mut-nosniff_caddy_data Removed 
+ Volume pm-tdb0-mut-nosniff_pm_data Removed 
+ Network pm-tdb0-mut-nosniff_pm Removed 
+== phase 2: started without JWT_SECRET
+PASS  compose up fails without JWT_SECRET (dependency failed to start: container pm-tdb0-mut-nosniff-api-1 is unhealthy)
+PASS  api log: startup refused: JWT_SECRET must be set in production
+PASS  web not healthy (created/none)
+== result: 3 failure(s)
+=== exit 1
