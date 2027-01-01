@@ -430,6 +430,12 @@ export const refreshTokens = sqliteTable('refresh_tokens', {
   // to the client exactly once and never persisted (SEC-001 Decision 6)
   tokenHash: text('token_hash').notNull().unique(),
 
+  // Session (token family) this token was issued to — ADR-008 C §13. A
+  // revoked row bound to a live session whose current hash differs is a
+  // REPLACED token: presenting it again is a replay and revokes the session.
+  // NULL only for rows written before migration 0006 that no session held.
+  sessionId: uuid('session_id').references(() => sessions.id, { onDelete: 'cascade' }),
+
   // Device metadata (non-secret)
   userAgent: text('user_agent'),
   ipAddress: text('ip_address'),
@@ -444,6 +450,8 @@ export const refreshTokens = sqliteTable('refresh_tokens', {
 }, (table) => ({
   // FK index: token lookups by user (refresh rotation, revocation).
   idx_refresh_tokens_user_id: index('idx_refresh_tokens_user_id').on(table.userId),
+  // Replay revocation and purge of a session's replaced tokens (ADR-008 C §13).
+  idx_refresh_tokens_session_id: index('idx_refresh_tokens_session_id').on(table.sessionId),
 }));
 
 // ─── Relations ─────────────────────────────────────────────────────────

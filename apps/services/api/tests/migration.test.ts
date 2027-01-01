@@ -132,19 +132,20 @@ describe('BE-001a: DB Migration System', () => {
       expect(fs.existsSync(migrationFile)).toBe(true);
     });
 
-    it('migration journal (_journal.json) records the baseline, BE-002e rate-limiting, BE-003c secrets, BE-OPB-2 verifier, BE-OPB-6 token_gen, and BE-RES-2 resource IV unique-index migrations', () => {
+    it('migration journal (_journal.json) records the baseline, BE-002e rate-limiting, BE-003c secrets, BE-OPB-2 verifier, BE-OPB-6 token_gen, BE-RES-2 resource IV unique-index, and t_b2f8021e refresh-token session migrations', () => {
       const journalPath = path.resolve(MIGRATIONS_DIR, 'meta', '_journal.json');
       expect(fs.existsSync(journalPath)).toBe(true);
       const journal = JSON.parse(fs.readFileSync(journalPath, 'utf-8'));
       expect(journal.version).toBe('7');
       expect(journal.dialect).toBe('sqlite');
-      expect(journal.entries).toHaveLength(6);
+      expect(journal.entries).toHaveLength(7);
       expect(journal.entries[0].tag).toBe('0000_baseline_schema');
       expect(journal.entries[1].tag).toBe('0001_be002e_rate_limiting');
       expect(journal.entries[2].tag).toBe('0002_be003c_secrets_table');
       expect(journal.entries[3].tag).toBe('0003_be_opb2_verifier_columns');
       expect(journal.entries[4].tag).toBe('0004_be_opb6_token_gen');
       expect(journal.entries[5].tag).toBe('0005_be_res2_resource_iv_unique');
+      expect(journal.entries[6].tag).toBe('0006_refresh_token_session');
     });
   });
 

@@ -636,7 +636,10 @@ paths:
       summary: Refresh an expired access token
       description: |
         Exchange valid refresh token for new access token. Refresh token rotation enforced —
-        old token invalidated on use (ADR-002 section 4.2).
+        old token invalidated on use (ADR-002 section 4.2). Presenting an already replaced
+        token is a replay: the whole session (token family) is revoked, a `refresh_token_reuse`
+        security event is logged, and the reply is the same 401 as for a never-issued token
+        (ADR-008 C §13).
       requestBody:
         required: true
         content:

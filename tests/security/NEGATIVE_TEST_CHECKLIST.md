@@ -137,7 +137,7 @@ user-visible flows.
 | AUTH-07 | Malformed / tampered JWT (bad signature, altered claims) | `401`; signature verification fails | `apps/services/api/tests/auth/jwt.test.ts` (tampered payload; tampered signature) · `apps/services/api/tests/auth/security.test.ts` | V2 | covered |
 | AUTH-08 | Revoked access token reused — after `/auth/lock` or after a password change | `401` even within the nominal expiry window | `apps/services/api/tests/auth/security.test.ts` (access token rejected after /auth/lock) · `apps/services/api/tests/auth/token-gen.test.ts` (every pre-change token is refused) | V2 · V5 · ADR-008 B §5 | covered |
 | AUTH-09 | JWT algorithm confusion (`alg=none`, HS512 instead of HS256) | `401`; the verifier accepts HS256 only. `aud`/`iss` are not issued: one API is both issuer and audience, so no claim to confuse (review t_72879f5b §5.2) | `apps/services/api/tests/auth/security.test.ts` (rejects alg=none; rejects alg=HS512) | V2 · AR-1 | covered |
-| AUTH-10 | Refresh token reuse after rotation (token replay) | `401`; the replay revokes the whole session (token family) | `apps/services/api/tests/auth/security.test.ts` (old refresh token rejected after rotation) — the replay is refused but the session stays valid | V2 · V5 · Decision 6 | gap — family revocation missing: t_b2f8021e (ADR-008 C §13 amendment: t_80e31cae) |
+| AUTH-10 | Refresh token reuse after rotation (token replay) | `401`; the replay revokes the whole session (token family) | `apps/services/api/tests/auth/refresh-reuse.test.ts` (replay revokes the session and its access tokens; 401 byte-identical to an unknown token; `refresh_token_reuse` event without secrets; other sessions untouched; records purged at session end) · `apps/services/api/tests/auth/security.test.ts` | V2 · V5 · Decision 6 | covered |
 | AUTH-11 | Refresh with an invalid / expired / revoked refresh token | `401`; no new access token; no cross-user session | `apps/services/api/tests/auth/refresh.test.ts` (invalid refresh token; after lock) · `apps/services/api/tests/auth/token-gen.test.ts` | V2 · V5 | covered |
 | AUTH-12 | *Adapted — no `/auth/logout` in V1; the session ends with `POST /auth/lock`.* Lock twice, or use the session after lock | Second lock idempotent (`200`); access token → `401`; refresh → `401` | `apps/services/api/tests/auth/lock.test.ts` (POST /auth/lock again is idempotent) · `apps/services/api/tests/auth/refresh.test.ts` (after lock, POST /auth/refresh returns 401) | V5 · Decision 6 | covered |
 | AUTH-13 | *Adapted (ADR-007 B).* Lock (`POST /auth/lock`) then use the session. Was: "vault key cleared from server memory" — the server never holds it | Session revoked server-side (`401` afterwards, re-unlock required); the web client drops the vault key from memory | `apps/services/api/tests/auth/lock.test.ts` (after lock, GET /auth/status returns 401) · `apps/web/src/auth/MasterPasswordForm.test.tsx` (clears the vault key on lock) | V5 · Decision 6 | covered |
@@ -296,6 +296,9 @@ Difference from the replay in `tests/evidence/t_72879f5b/REPORT.md` §5 (40 PASS
 (`apps/services/api/tests/production-logging.test.ts`); AUTH-09 is `covered` once adapted (no `aud`/`iss` claim is
 issued); LEAK-07 and ORG-15 are `partial` because their extension half is not built or not tested; the 24 N/A split into
 7 `N/A` (case removed) and 17 `planned` (surface not built yet).
+
+Since `t_b2f8021e` (ADR-008 C §13, refresh token reuse detection): AUTH-10 is `covered`, so the tally on that branch
+is 42 covered and 2 gap (LEAK-09, MIG-02); the table above stays the snapshot of `19cf036`.
 
 ---
 

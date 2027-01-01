@@ -10,7 +10,7 @@
 
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
@@ -63,12 +63,29 @@ function migrated(path: string): void {
   }
 }
 
-/** Undo the newest migration (0005 only adds a unique index): a database of the previous version. */
+/**
+ * A database of the previous schema version: a fresh file migrated with a copy
+ * of the migrations folder minus the newest journal entry. Generic on purpose:
+ * undoing the newest migration by hand breaks as soon as it is one SQLite
+ * cannot reverse in place (0006 adds a REFERENCES column, which DROP COLUMN
+ * refuses). Only the database file is replaced; snapshots next to it stay.
+ */
+const PREV_MIGRATIONS = (() => {
+  const dir = join(tmp, 'migrations-previous');
+  cpSync(MIGRATIONS, dir, { recursive: true });
+  const path = join(dir, 'meta', '_journal.json');
+  const j = JSON.parse(readFileSync(path, 'utf8')) as { entries: Array<{ tag: string }> };
+  const newest = j.entries.pop()!;
+  rmSync(join(dir, `${newest.tag}.sql`));
+  writeFileSync(path, JSON.stringify(j));
+  return dir;
+})();
+
 function previousVersion(path: string): void {
+  for (const f of [path, `${path}-journal`, `${path}-wal`, `${path}-shm`]) rmSync(f, { force: true });
   const sql = openTestSqlite(path);
   try {
-    sql.exec('DROP INDEX IF EXISTS uq_resources_vault_secret_iv');
-    sql.prepare('DELETE FROM __drizzle_migrations WHERE created_at = ?').run(BUILD_TAG);
+    migrate(drizzle(sql, { schema }), { migrationsFolder: PREV_MIGRATIONS });
   } finally {
     sql.close();
   }

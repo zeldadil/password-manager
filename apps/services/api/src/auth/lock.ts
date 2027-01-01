@@ -18,10 +18,11 @@
 
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { db } from '../db';
-import { sessions, refreshTokens } from '../schema';
+import { sessions } from '../schema';
 import { eq, and, isNull } from 'drizzle-orm';
 import { config } from '../config';
 import { verifyJwtAuth, type JwtAuthPayload } from './jwt';
+import { revokeSession } from './session-revoke';
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -112,21 +113,11 @@ export function lockPlugin(server: FastifyInstance): void {
         return reply.code(200).send({ status: 'locked' });
       }
 
+      // Revoke the session's refresh token, drop its replaced-token records
+      // and soft-delete it, in one transaction (ADR-008 C §13: the same
+      // mechanism ends a session on a refresh token replay).
       const now = new Date();
-
-      // Revoke the refresh token bound to this session.
-      if (session.refreshTokenHash) {
-        await db
-          .update(refreshTokens)
-          .set({ revokedAt: now, updatedAt: now })
-          .where(eq(refreshTokens.tokenHash, session.refreshTokenHash));
-      }
-
-      // Soft-delete the session.
-      await db
-        .update(sessions)
-        .set({ deletedAt: now, updatedAt: now })
-        .where(eq(sessions.id, session.id));
+      db.transaction((tx) => revokeSession(tx, session, now));
 
       return reply.code(200).send({ status: 'locked' });
     },
