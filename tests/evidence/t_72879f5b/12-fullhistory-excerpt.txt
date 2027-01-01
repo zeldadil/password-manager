@@ -1,0 +1,10 @@
+run 52303500589 (secret-scan-full-history.yml, event=schedule, 2026-12-28)
+full job log sha256: 0b097e66c6ca189cb2ecabcd21ba317f3dea3a374c814271041232fce0b343a1  bytes: 101970
+2026-12-28T13:20:11.6722264Z 3e7ef63df75e3e83330c036167c3e944ebf1204b
+2026-12-28T13:20:11.7309225Z [command]/usr/bin/git log -1 --format=%H
+2026-12-28T13:20:11.7339758Z 3e7ef63df75e3e83330c036167c3e944ebf1204b
+2026-12-28T13:20:14.2159011Z 1:20PM INF 340 commits scanned.
+2026-12-28T13:20:14.2169165Z 1:20PM INF no leaks found
+git rev-list --count origin/master = 242
+git rev-list --count 3e7ef63df75e3e83330c036167c3e944ebf1204b = 142
+origin/master = 6765249774eeaed83a800076587680f4142686d5

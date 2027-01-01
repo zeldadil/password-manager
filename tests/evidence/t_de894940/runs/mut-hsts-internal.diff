@@ -1,0 +1,7 @@
+--- file.orig	2027-01-01 12:00:57.764483185 +0000
++++ file	2027-01-01 12:00:57.767483211 +0000
+@@ -3,3 +3,4 @@
+ # No Strict-Transport-Security here, on purpose (§3): losing caddy_data creates
+ # a new CA, and HSTS would turn the bypassable warning into a hard error.
+ tls internal
++header >Strict-Transport-Security "max-age=31536000"

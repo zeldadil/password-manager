@@ -1,0 +1,108 @@
+=== recovery kit
+t_75799b2e|done|qa|QA-001i-fu5: implement R7 v2 (scope-driven classification) + selftest cases + re-install the gate in
+t_18230e85|done|architect|QA-001i-fu4: ARCH decision — R7 security-track classification v2 (scope-driven) + the AR-6/bridge qu
+=== lose
+t_8a10e1af|done|backend|BE/OPS: allow-list des scripts d'installation — pnpm.onlyBuiltDependencies (ADR-013 §5)
+t_f64ea39f|done|frontend|FE redesign 4/4: shell de l'app — sidebar, topbar, liste et détail du coffre
+t_c712af2c|done|frontend|FE redesign 3/4: pages d'authentification (login, register, unlock) sur les primitives
+t_66e49b6d|done|frontend|FE redesign 2/4: primitives CSS — bouton, champ (label + input + aide + erreur), badge, carte
+t_65a28799|done|frontend|FE redesign 1/4: design tokens — espacements, rayons, ombres, typographie, success/warning + --contr
+t_16a926da|done|architect|ARCH decision: test-DB PRAGMA synchronous=OFF in createTestServer (fsync-bound integration flakes)
+t_1f3c6a62|done|frontend|FE: dé-flaker ChangePasswordPage.bound.test.tsx + VaultPage.pagination.test.tsx sous charge
+t_d1de2712|done|qa|BE: dé-flaker change-password.test.ts « 5 wrong change attempts lock the account » (timeout 5 s, mas
+=== perte du mot de passe
+=== no-console
+=== eslint
+t_453ff67f|done|qa|FE: eslint no-restricted-imports — apps/web may import only @password-manager/crypto/client and /kdf
+t_58280940|done|qa|QA: gate R8 false positive blocks t_f49d448c (stale deferral marker, comment 92) + formal verdict
+t_f49d448c|done|frontend|FE-001h: Lint/Type Config + CI
+=== family
+t_4e9bf9e5|done|architect|QA-002c follow-up: engine-matrix misattributes M4 to healthy engines when another engine is missing
+t_d8a84fe2|done|qa|SEC-GATE R2/R1: VERDICT_LOOSE_RE reads any 'verdict + colon' in a qa comment as a QA verdict (incl. 
+t_df8e644a|done|qa|P1 gate lane: VERDICT_LOOSE_RE still parses a cited file name as a verdict token (residual half of t
+=== reuse
+t_48b0458d|done|qa|QA-002d: Verify BE-002d Session Lifetime Tests + Evidence
+t_75799b2e|done|qa|QA-001i-fu5: implement R7 v2 (scope-driven classification) + selftest cases + re-install the gate in
+t_e4341d18|done|backend|BE-003k: Security Tests
+=== logger
+=== security event
+=== journal
+t_16a926da|done|architect|ARCH decision: test-DB PRAGMA synchronous=OFF in createTestServer (fsync-bound integration flakes)
+t_61eb3e4a|done|qa|BE: prelogin per-IP limit behind the reverse proxy — TRUST_PROXY allow-list (ADR-008 C §11)
+t_b3c518e5|done|qa|BE-OPB-6: POST /auth/change-password on pm-v1 (verifier rotation, atomic update, token_gen revocatio
+=== rate limit
+t_9a736039|done|qa|BE-OPB-4: POST /auth/prelogin (stable fake params for unknown accounts, IP rate limit)
+t_dbecf24d|done|qa|SEC-GATE rollout: make R9/R10 enforce for real (hook reinstalled + gh auth in hook env, 7 profiles)
+t_6adb0178|done|architect|QA-002a: E2E harness + critical paths (Playwright, synthetic data, evidence)
+t_aeccec51|done|architect|RESPEC: unified auth protocol (registration, 2-step unlock, stored fields, DB-leak statement)
+t_9ebd221b|triage|browser|BR-002f: Unit Tests
+t_acd800fe|triage|browser|BR-002d: Message Validation + Rate Limiting
+t_6fabf929|archived|qa|QA-002: Critical Web E2E
+t_b037ed46|done|frontend|FE-002d: Error States + No Leakage
+=== register
+t_ddc5026f|done|frontend|FE/tests: root web integration DBs (tests/integration/web) — PRAGMA synchronous=OFF via openTestSqli
+t_c712af2c|done|frontend|FE redesign 3/4: pages d'authentification (login, register, unlock) sur les primitives
+t_7dda17d1|done|qa|FE defect: Argon2id guard bound also cuts the derivation itself in Firefox (follow-up of t_3e3fbc0f)
+t_8e08359a|done|frontend|FE: serve the SEC-001 web CSP from Vite dev/preview + turn the QA-002b CSP specs green
+t_3e3fbc0f|done|frontend|FE defect: Argon2id WASM load failure leaves register/unlock stuck on "Deriving key…" with no error
+t_c1c9b52e|done|architect|SEC defect: web app serves no CSP; SEC-001 policy as written blocks Argon2id WASM
+t_30981437|done|architect|QA-002a.2: E2E create/edit journeys on the Playwright harness (after FE-003e)
+t_f1a078ba|done|qa|BE: identifier hygiene at registration (ADR-008 C §12)
+=== HSTS
+t_de894940|running|backend|BE/OPS: web-tls-modes.sh — same `printf | grep -q` under pipefail defect as compose-smoke (4 checks)
+=== Strict-Transport
+t_de894940|running|backend|BE/OPS: web-tls-modes.sh — same `printf | grep -q` under pipefail defect as compose-smoke (4 checks)
+=== 0600
+=== umask
+=== semgrep
+t_46c18784|done|frontend|FE-003g-evidence-fix: corriger la preuve fabriquee de tests/evidence/t_19128fb2/README.md (condition
+t_e348e0b7|done|architect|P0 follow-up: master secret-scan is a false negative — add full-history credential verification (tru
+t_18ae13ea|done|qa|QA-001d: Security Scanning Config
+=== down migration
+=== rollback
+t_16a926da|done|architect|ARCH decision: test-DB PRAGMA synchronous=OFF in createTestServer (fsync-bound integration flakes)
+t_70373f4b|done|frontend|FE-003j: Unit Tests
+t_c7258993|done|qa|FE-003i: Client-side Decryption + Optimistic Updates
+t_9840ccdd|done|architect|SEC-001-Threat Model + Security Gate
+=== AUTH-10
+=== LEAK-09
+=== V6
+t_57e1b6ed|done|qa|BE: TRUST_PROXY refuses catch-all ranges (0.0.0.0/0, ::/0, any /0)
+t_e5c6920f|done|docs|DOCS: document TRUST_PROXY in README + docs/development/setup.md env-var tables (ADR-008 C §11)
+t_61eb3e4a|done|qa|BE: prelogin per-IP limit behind the reverse proxy — TRUST_PROXY allow-list (ADR-008 C §11)
+t_53b034b7|done|frontend|FE-001b: Router + Routes
+=== audit log
+t_782802ac|done|frontend|FE-001k-fu: make the a11y sweep's route coverage self-checking (+ two false doc/spec claims)
+=== alg
+t_1c17cfc8|done|qa|API auth: refresh.ts must sign access tokens via getJwtSecret(), not a JWT_SECRET dev fallback
+t_b102b100|done|architect|SEC-GATE audit: count and surface A11 (header, --json, --fail-on-a11, workflow summary)
+t_90a4bd73|done|architect|QA-001i-fu5a: implementer R7 v2 (classification scope-driven) + selftests non-vacuite + table audit 
+t_99bc64ff|done|qa|CONDITION 2: browser Argon2id library gate (Option B)
+t_fe0be554|done|docs|Draft Crypto Decisions Summary section
+t_8d52bcc9|done|qa|BE-002h: Security Tests
+=== aud
+t_d09c94a9|todo|docs|DOCS: guide utilisateur complet (démarrage, déverrouillage, entrées, dossiers, tags, générateur, imp
+t_a1ee8fa8|todo|qa|QA: budgets de performance sur un gros coffre (1 000 entrées) — liste, recherche, déverrouillage
+t_72879f5b|running|qa|QA: revue de sécurité avant release — SEC-001 confronté à l'implémentation de master
+t_148caf70|todo|qa|QA: vérification sauvegarde et restauration (ADR-015)
+t_41f1c1ec|todo|backend|BE/OPS: sauvegarde chiffrée et restauration de la stack Docker selon ADR-015
+t_1ef5e5c8|triage|architect|ARCH: ADR-015 sauvegarde et restauration (opérateur : volume SQLite ; conformité SEC-001 CD8)
+t_9da0d24f|done|architect|Decision: WCAG 1.4.11 non-text contrast of --border (input/control boundaries ≈1.4–1.55:1)
+t_cb30e3ef|done|qa|AUDIT: weekly sign-off audit must report fetch/auth failures, and check-stale must run from the qa c
+=== ORG-
+t_061b052f|done|qa|QA: ORG-15 of the negative-test checklist names the SEC-001 Vector 3 web CSP (PR #230)
+t_c1c9b52e|done|architect|SEC defect: web app serves no CSP; SEC-001 policy as written blocks Argon2id WASM
+=== NEGATIVE_TEST_CHECKLIST
+t_72879f5b|running|qa|QA: revue de sécurité avant release — SEC-001 confronté à l'implémentation de master
+t_061b052f|done|qa|QA: ORG-15 of the negative-test checklist names the SEC-001 Vector 3 web CSP (PR #230)
+t_c1c9b52e|done|architect|SEC defect: web app serves no CSP; SEC-001 policy as written blocks Argon2id WASM
+t_11c01f92|done|qa|QA-001f: Negative Test Checklist
+=== SEC-001
+t_72879f5b|running|qa|QA: revue de sécurité avant release — SEC-001 confronté à l'implémentation de master
+t_1ef5e5c8|triage|architect|ARCH: ADR-015 sauvegarde et restauration (opérateur : volume SQLite ; conformité SEC-001 CD8)
+t_d8d4dcc4|done|qa|QA: vérification Docker sur le réseau local (ADR-012)
+t_d91d323b|done|qa|BE/OPS: Dockerfiles (api, web+Caddy) + compose.yaml selon ADR-012
+t_73621cf3|done|architect|ARCH: ADR-012 Docker deployment (compose: API + web statique + Caddy TLS, SQLite volume, secrets)
+t_061b052f|done|qa|QA: ORG-15 of the negative-test checklist names the SEC-001 Vector 3 web CSP (PR #230)
+t_98109a7e|done|docs|DOCS: setup.md §7.5 + deployment diagram — vite preview now serves the SEC-001 web CSP (after t_8e08
+t_4bf70278|done|docs|DOCS: production reverse-proxy CSP header (SEC-001 web policy) in the deployment doc

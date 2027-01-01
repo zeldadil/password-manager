@@ -1,0 +1,62 @@
+[WebServer] [migrate] All migrations applied successfully.
+
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+
+[WebServer]     Local:   http://127.0.0.1:4391/
+
+
+Running 46 tests using 1 worker
+
+[1/46] [web-chromium]  tests/e2e/web/rate-limit.spec.ts:25:5  wrong password  lockout  unlock after the cooldown
+[2/46] [web-chromium]  tests/e2e/web/security-csp.spec.ts:122:7  Content Security Policy  every app document is served with the SEC-001 web policy, and no meta copy
+[3/46] [web-chromium]  tests/e2e/web/security-csp.spec.ts:139:7  Content Security Policy  the served app blocks and reports a deliberate inline-script violation
+[4/46] [web-chromium]  tests/e2e/web/security-csp.spec.ts:149:7  Content Security Policy  positive control: under the SEC-001 policy a deliberate violation is blocked and reported
+[5/46] [web-chromium]  tests/e2e/web/security-csp.spec.ts:158:7  Content Security Policy  the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval')
+[web-chromium]  tests/e2e/web/security-csp.spec.ts:158:7  Content Security Policy  the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval')
+QA-OBSERVED web-chromium {"registered":true,"violations":[],"cspConsoleLines":0}
+
+[6/46] [web-chromium]  tests/e2e/web/security-csp.spec.ts:188:7  Content Security Policy  under the served policy the nominal journey raises no violation
+[7/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:207:7  tampered ciphertext  positive control: the leak checks catch the key and the plaintext in each encoding
+[8/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:239:7  tampered ciphertext  premise: no ciphertext, key or plaintext is persisted in Web Storage or IndexedDB
+[9/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one ciphertext bit flipped (first byte)  generic error, no trace, no crash, no leak
+[10/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one ciphertext bit flipped (last byte)  generic error, no trace, no crash, no leak
+[11/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one tag bit flipped  generic error, no trace, no crash, no leak
+[12/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one IV bit flipped  generic error, no trace, no crash, no leak
+[13/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: ciphertext truncated by one byte  generic error, no trace, no crash, no leak
+[14/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: another resource's ciphertext (AAD swap, ADR-010 4)  generic error, no trace, no crash, no leak
+[15/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: ciphertext not base64  generic error, no trace, no crash, no leak
+[16/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: IV of the wrong size  generic error, no trace, no crash, no leak
+[17/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: empty ciphertext  generic error, no trace, no crash, no leak
+[18/46] [web-chromium]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: secret fields missing or null  generic error, no trace, no crash, no leak
+[19/46] [web-chromium]  tests/e2e/web/security-xss.spec.ts:154:7  XSS in resource fields  positive control: a payload parsed as HTML is detected (marker, handler, execution)
+[20/46] [web-chromium]  tests/e2e/web/security-xss.spec.ts:180:7  XSS in resource fields  payloads typed into the form are stored and rendered as text, never executed
+[21/46] [web-chromium]  tests/e2e/web/security-xss.spec.ts:254:7  XSS in resource fields  payloads stored through the API (another client) render as text in every screen
+[22/46] [web-chromium]  tests/e2e/web/session-expiry.spec.ts:25:5  idle past the auto-lock timeout  next request ends the session  unlock restores the vault
+[23/46] [web-chromium]  tests/e2e/web/session-expiry.spec.ts:72:5  the auto-lock warning banner appears in the last minute of the session
+[24/46] [web-firefox]  tests/e2e/web/rate-limit.spec.ts:25:5  wrong password  lockout  unlock after the cooldown
+[25/46] [web-firefox]  tests/e2e/web/security-csp.spec.ts:122:7  Content Security Policy  every app document is served with the SEC-001 web policy, and no meta copy
+[26/46] [web-firefox]  tests/e2e/web/security-csp.spec.ts:139:7  Content Security Policy  the served app blocks and reports a deliberate inline-script violation
+[27/46] [web-firefox]  tests/e2e/web/security-csp.spec.ts:149:7  Content Security Policy  positive control: under the SEC-001 policy a deliberate violation is blocked and reported
+[28/46] [web-firefox]  tests/e2e/web/security-csp.spec.ts:158:7  Content Security Policy  the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval')
+[web-firefox]  tests/e2e/web/security-csp.spec.ts:158:7  Content Security Policy  the bundle is compatible with the served policy (first key derivation, 'wasm-unsafe-eval')
+QA-OBSERVED web-firefox {"registered":true,"violations":[],"cspConsoleLines":0}
+
+[29/46] [web-firefox]  tests/e2e/web/security-csp.spec.ts:188:7  Content Security Policy  under the served policy the nominal journey raises no violation
+[30/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:207:7  tampered ciphertext  positive control: the leak checks catch the key and the plaintext in each encoding
+[31/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:239:7  tampered ciphertext  premise: no ciphertext, key or plaintext is persisted in Web Storage or IndexedDB
+[32/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one ciphertext bit flipped (first byte)  generic error, no trace, no crash, no leak
+[33/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one ciphertext bit flipped (last byte)  generic error, no trace, no crash, no leak
+[34/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one tag bit flipped  generic error, no trace, no crash, no leak
+[35/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: one IV bit flipped  generic error, no trace, no crash, no leak
+[36/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  at-rest: ciphertext truncated by one byte  generic error, no trace, no crash, no leak
+[37/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: another resource's ciphertext (AAD swap, ADR-010 4)  generic error, no trace, no crash, no leak
+[38/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: ciphertext not base64  generic error, no trace, no crash, no leak
+[39/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: IV of the wrong size  generic error, no trace, no crash, no leak
+[40/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: empty ciphertext  generic error, no trace, no crash, no leak
+[41/46] [web-firefox]  tests/e2e/web/security-tamper.spec.ts:267:9  tampered ciphertext  in-transit: secret fields missing or null  generic error, no trace, no crash, no leak
+[42/46] [web-firefox]  tests/e2e/web/security-xss.spec.ts:154:7  XSS in resource fields  positive control: a payload parsed as HTML is detected (marker, handler, execution)
+[43/46] [web-firefox]  tests/e2e/web/security-xss.spec.ts:180:7  XSS in resource fields  payloads typed into the form are stored and rendered as text, never executed
+[44/46] [web-firefox]  tests/e2e/web/security-xss.spec.ts:254:7  XSS in resource fields  payloads stored through the API (another client) render as text in every screen
+[45/46] [web-firefox]  tests/e2e/web/session-expiry.spec.ts:25:5  idle past the auto-lock timeout  next request ends the session  unlock restores the vault
+[46/46] [web-firefox]  tests/e2e/web/session-expiry.spec.ts:72:5  the auto-lock warning banner appears in the last minute of the session
+  46 passed (3.1m)

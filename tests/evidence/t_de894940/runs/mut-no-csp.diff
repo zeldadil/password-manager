@@ -1,0 +1,6 @@
+--- file.orig	2027-01-01 12:01:34.683797733 +0000
++++ file	2027-01-01 12:01:34.686797759 +0000
+@@ -1,2 +1,2 @@
+ # GENERATED at image build from apps/web/csp.ts — do not edit.
+-header >Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
++# CSP removed (mutant)

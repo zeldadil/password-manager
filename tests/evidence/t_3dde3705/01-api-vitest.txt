@@ -1,0 +1,16 @@
+
+ RUN  v5.0.1 ~/.hermes/kanban/workspaces/t_3dde3705/repo/apps/services/api
+
+(node:827962) [FSTWRN004] FastifyWarning: It seems that you are overriding an errorHandler in the same scope, which can lead to subtle bugs. To disable this behavior, set 'allowErrorHandlerOverride' to false. For more information, visit: https://fastify.dev/docs/latest/Reference/Server/#allowerrorhandleroverride
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  52 passed (52)
+      Tests  1297 passed (1297)
+   Start at  13:12:41
+   Duration  65.37s (tests 50%, import 46%, transform 3%, setup 1%)
+
+     Import  106 modules were evaluated 157 times · 26.88s total, 46% of tracked time
+             ~8.73s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+exit=0
