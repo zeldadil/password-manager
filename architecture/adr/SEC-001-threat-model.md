@@ -87,9 +87,10 @@ folder/tag organization.
 
 - All endpoints hardened: parameterized queries, input validation, no raw SQL
 - Metadata encryption opt-in from V1 (ADR-001) — reduces exposure even if endpoints are read. **Amended 2027-01-01
-  (decision t_42f00b99): not available in V1.** The API accepts the `metadataEncrypted` flag, but no client format
-  and no UI exist, so names, usernames and URIs are plaintext metadata in V1. It will be designed with the custom
-  fields work, in its own ADR.
+  (decision t_42f00b99): not available in V1.** No client format and no UI exist, so names, usernames, URIs and
+  descriptions are plaintext metadata in V1. The API refuses `metadataEncrypted: true` with 400 in V1 (card
+  t_3e23e1a5), instead of silently dropping the metadata fields. The design belongs to ADR-016 (card t_5fde00fc, notes
+  and custom fields).
 - Permission enforcement middleware on every access (BE-003f)
 - Short-lived JWT (15m) + refresh token rotation limits session token usefulness
 - Error handler strips stack traces in production (BE-001f)
@@ -251,13 +252,16 @@ launch. Acceptable for MVP if the warning is prominent and the recovery kit is d
 post-MVP).
 
 **Amended residual risk (2027-01-01, decision t_3238d0f3, accepted by architect on the project owner's delegation):**
-V1 ships **without** a recovery kit and without a recovery design. A forgotten master password means a lost vault.
-This is accepted for V1, on three conditions:
+V1 ships **without** a recovery kit and without a recovery design. A forgotten master password means a lost vault,
+and **no planned control removes that risk in V1**. It is accepted for V1 on two conditions, and the V1 release is
+gated on both:
 
 1. Registration shows a prominent warning that the user must acknowledge (card t_3d558494).
 2. The user guide says it plainly (card t_d09c94a9).
-3. The client-side encrypted vault export (Crypto Decision 8, Phase 4) is the planned mitigation, and a recovery kit
-   needs its own ADR before any implementation.
+
+A vault export encrypted with the vault key or with a key derived from the master password does **not** mitigate this
+risk: it is useless without the master password. Any future mitigation (a recovery kit, or an export that opens with
+a separate secret the user keeps) needs its own ADR before any implementation.
 
 This amendment replaces the "blocking deliverable before V1" wording above.
 
@@ -667,9 +671,10 @@ They apply to all implementors (backend, frontend, browser, QA).
 rollback, which the code can actually guarantee:
 
 1. **Forward-only migrations.** No down script is required.
-2. **Rollback plan = restore.** Before it applies any pending migration, the API start takes an ADR-015 backup (card
-   t_41f1c1ec). A failed or unwanted migration is rolled back by restoring that backup (ADR-015 §5). A migration that
-   fails partway is already rolled back by its transaction.
+2. **Rollback plan = restore.** Before it applies any pending migration, the API start takes the pre-migration
+   snapshot defined in ADR-015 §8 (card t_41f1c1ec). A failed or unwanted migration is rolled back with the ADR-015 §8
+   procedure. A migration that fails partway is already rolled back by its transaction. A database newer than the
+   code is refused at start (ADR-015 §7).
 3. **Tested on a copy.** Every migration is tested in CI on a database populated by the previous schema, including
    encrypted data, and the test checks that the data reads back correctly afterwards.
 4. **Unchanged:** old ciphertext is retained until the new ciphertext is written and verified, and no migration

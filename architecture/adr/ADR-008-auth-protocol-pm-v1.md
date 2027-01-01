@@ -90,11 +90,23 @@ false positive on the word "secret" followed by a separator.
         stop working (through the same mechanism as a logout of that session);
       - logs one security event `refresh_token_reuse` with the session id and client IP, without any token, hash or
         secret (SEC-001 Vector 4);
-      - answers the **same 401 body** as any invalid refresh token, so the response tells nothing about the replay.
+      - answers **exactly the 401 of a never-issued token**: the same status and a byte-identical body ("Invalid
+        refresh token" on `master`), not the "revoked or expired" body, so the response does not confirm to an
+        attacker that the stolen token was genuine.
     - Other sessions of the same user are not touched: a replay proves the theft of one family, not of the password.
     - A token the server never issued, or one from an already revoked session, gets the plain 401, with no event.
-    - Implementation: t_b2f8021e. Tests: replay revokes the session and its access token; the event is logged without
-      secrets; other sessions keep working; a mutant that skips the revocation turns a test red.
+    - **A lost reply counts as a replay.** The client sends `/auth/refresh`, the server rotates, the reply is lost, and
+      the client retries with the old token: the session is revoked and the user unlocks again. This is fail-safe and
+      accepted. The web client already does single-flight refresh, so concurrent requests in one tab do not trigger
+      it. If tabs ever share one session, they must share the refresh too, or this rule logs them out.
+    - The records of replaced tokens are deleted when their session ends, is revoked, or expires, so the table does
+      not grow without bound.
+    - Implementation: t_b2f8021e. Tests:
+      - a replay revokes the session and its access token;
+      - the replay's 401 body is byte-identical to the body for an unknown token;
+      - the event is logged without secrets, and other sessions keep working;
+      - records are purged at session end;
+      - a mutant that skips the revocation turns a test red.
 
 ## Part A — Unified protocol: registration, two-step unlock, storage, leak statement, rate limiting
 
