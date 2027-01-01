@@ -58,7 +58,10 @@ export type AuthErrorKind =
   // (e.g. 5xx). The server may have committed the change: the outcome is
   // unknown, not a failure (C §10).
   | 'outcome-unknown'
-  | 'rate-limited' // 429
+  | 'rate-limited' // 429 (register: `retryAfterSec` from Retry-After when usable)
+  // 403 from /auth/register: the operator set REGISTRATION_ENABLED=false
+  // (t_527182b2). Retrying cannot help, so the page says so (t_b60f309d).
+  | 'registration-closed'
   | 'conflict' // 409 from /auth/register (email or username taken)
   | 'bad-request' // 400
   | 'network' // fetch rejected
@@ -73,14 +76,36 @@ export type AuthErrorKind =
 export class AuthError extends Error {
   readonly kind: AuthErrorKind
   readonly status?: number
+  /**
+   * `rate-limited` from /auth/register only: whole seconds from a usable
+   * `Retry-After` header (see parseRetryAfter); undefined otherwise.
+   */
+  readonly retryAfterSec?: number
 
-  constructor(kind: AuthErrorKind, status?: number) {
+  constructor(kind: AuthErrorKind, status?: number, retryAfterSec?: number) {
     // Fixed message: never derived from a response body or from user input.
     super(`pm-v1 auth failed: ${kind}`)
     this.name = 'AuthError'
     this.kind = kind
     this.status = status
+    this.retryAfterSec = retryAfterSec
   }
+}
+
+/** Longest wait shown to the user; anything above is treated as unusable. */
+export const MAX_RETRY_AFTER_SEC = 24 * 60 * 60
+
+/**
+ * `Retry-After` in the delta-seconds form the API sends (t_527182b2), as a
+ * whole number in 1…MAX_RETRY_AFTER_SEC. The HTTP-date form, 0, fractions and
+ * implausible values yield undefined: the page then shows a generic message.
+ */
+export function parseRetryAfter(value: string | null): number | undefined {
+  if (value === null) return undefined
+  const trimmed = value.trim()
+  if (!/^\d{1,6}$/.test(trimmed)) return undefined
+  const seconds = Number(trimmed)
+  return seconds >= 1 && seconds <= MAX_RETRY_AFTER_SEC ? seconds : undefined
 }
 
 /**
@@ -306,6 +331,10 @@ export async function registerAccount(
 
   options.onPhase?.('registering')
   const res = await postJson(fetchImpl, '/auth/register', JSON.stringify(body))
+  if (res.status === 403) throw new AuthError('registration-closed', res.status)
+  if (res.status === 429) {
+    throw new AuthError('rate-limited', res.status, parseRetryAfter(res.headers.get('retry-after')))
+  }
   if (!res.ok) throw errorForStatus(res.status)
 
   const json = await readJson(res)
