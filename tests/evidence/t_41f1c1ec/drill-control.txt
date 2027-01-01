@@ -1,0 +1,187 @@
+23:    image: pm-t41-api:local
+39:      TRUST_PROXY: 172.31.251.2
+52:        ipv4_address: 172.31.251.3
+68:    image: pm-t41-backup:local
+93:    image: pm-t41-web:local
+118:        ipv4_address: 172.31.251.2
+125:        - subnet: 172.31.251.0/29
+== backup/restore drill, target https://192.168.1.150:18443 (project pm-t41-drill)
+ Image pm-t41-backup:local Building 
+ Image pm-t41-web:local Building 
+ Image pm-t41-api:local Building 
+ Image pm-t41-api:local Built 
+ Image pm-t41-backup:local Built 
+ Image pm-t41-web:local Built 
+backup image: pm-t41-backup:local (1.1.1)
+== 1. stack, synthetic account, entry
+PASS  stack healthy
+PASS  §8 first start without pm.db: no pre-migration snapshot
+PASS  registered a synthetic account
+PASS  created entry "before"
+PASS  kept refresh token is valid before the backup (rotated, new one kept)
+== 2. backup
+[pm-backup] refused: the api container is running; stop it first: docker compose stop api
+PASS  §5 step 5: restore refused while api runs
+ Container pm-t41-drill-backup-run-0b9980907c38 Creating 
+ Container pm-t41-drill-backup-run-0b9980907c38 Created 
+[backup] archive: pm-backup-20270101T211250Z-1798583150666.db.age (schema 1798583150666, mode 0600)
+[backup] SHA-256: c70ea3ebe1d885324b411685df75773e5218f81c4618053e88013d1fe1bb0626
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+PASS  backup #1 → pm-backup-20270101T211250Z-1798583150666.db.age, SHA-256 printed
+PASS  archive name carries the schema tag 1798583150666
+700 10001:10001 /b
+600 10001:10001 /b/pm-backup-20270101T211250Z-1798583150666.db.age
+600 10001:10001 /b/pm-backup-20270101T211250Z-1798583150666.db.age.sha256
+PASS  PM_BACKUP_DIR mode 700 owner 10001
+PASS  archive mode 600 owner 10001
+PASS  .sha256 mode 600 owner 10001
+PASS  .sha256 next to the archive = printed SHA-256
+PASS  no clear snapshot left on the data volume
+PASS  archive is an age v1 file
+PASS  archive holds no clear SQLite header
+PASS  archive holds no clear account e-mail
+PASS  decrypted with the private key: a SQLite database
+PASS  decrypted database holds the account
+PASS  .env is not in the archive (no JWT_SECRET / PRELOGIN_FAKE_KEY value)
+ Container pm-t41-drill-backup-run-67f2e2637117 Creating 
+ Container pm-t41-drill-backup-run-67f2e2637117 Created 
+[pm-backup] refused: PM_BACKUP_RECIPIENT entry 1 is not an age X25519 public key (age1...)
+PASS  failed backup (bad recipient) exits 1 and prunes nothing
+ Container pm-t41-drill-backup-run-4fe3a13c3061 Creating 
+ Container pm-t41-drill-backup-run-4fe3a13c3061 Created 
+[backup] retention: deleted pm-backup-20270101T211250Z-1798583150666.db.age
+[backup] archive: pm-backup-20270101T211255Z-1798583150666.db.age (schema 1798583150666, mode 0600)
+[backup] SHA-256: c936ebbfc1d57d7ff202f1bd979b7812c806fd44da5a661dc104447e3266d63f
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+PASS  retention: backup #2 kept, older same-day #1 and its .sha256 pruned after #2 was verified, other files untouched
+== 3. simulated loss (down -v) and refusals
+PASS  pm_data volume deleted
+ Volume pm-t41-drill_pm_data Creating 
+ Volume pm-t41-drill_pm_data Creating 
+ Volume pm-t41-drill_pm_data Created 
+ Volume pm-t41-drill_pm_data Created 
+ Container pm-t41-drill-backup-run-89458d427258 Creating 
+ Container pm-t41-drill-backup-run-89458d427258 Created 
+[pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  wrong --expect-sha256 refused
+ Container pm-t41-drill-backup-run-b23d82fcfd9f Creating 
+ Container pm-t41-drill-backup-run-b23d82fcfd9f Created 
+[pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  modified archive refused by the recorded SHA-256
+ Container pm-t41-drill-backup-run-5b98ceebf9f1 Creating 
+ Container pm-t41-drill-backup-run-5b98ceebf9f1 Created 
+[restore] 1/7 SHA-256 matches the recorded value
+[pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: failed to decrypt and authenticate payload chunk
+PASS  modified archive with its own SHA-256: age refuses it
+ Container pm-t41-drill-backup-run-d97c17001f99 Creating 
+ Container pm-t41-drill-backup-run-d97c17001f99 Created 
+[restore] 1/7 SHA-256 matches the recorded value
+[pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: no identity matched any of the recipients
+PASS  wrong private key refused
+PASS  refused restores created nothing in the fresh volume
+== 4. restore into the fresh volume
+ Container pm-t41-drill-backup-run-b746026d7715 Creating 
+ Container pm-t41-drill-backup-run-b746026d7715 Created 
+[restore] 1/7 SHA-256 matches the recorded value
+[restore] 2/7 archive decrypted to the data volume (mode 0600)
+[restore] 3/7 integrity_check and foreign_key_check passed
+[restore] 4/7 backup schema 1798583150666 is not newer than this build (1798583150666)
+[restore] 5/7 api is stopped (checked by pm-backup.sh before this container started)
+[restore] 6/7 every session invalidated (1 session(s), 2 refresh token(s) deleted)
+[restore] 7/7 restored database in place; previous files kept as: (none, fresh volume)
+IMPORTANT — the database is back to the moment of the backup:
+  - everything since then is LOST: new entries, edits, deletions, new accounts, and MASTER PASSWORD CHANGES;
+  - a user who changed their master password since the backup has the OLD one again and must change it again;
+  - every user must unlock again (all sessions were invalidated).
+Tell every user. After a restore that follows a compromise, also rotate JWT_SECRET.
+Then start the API: docker compose up -d
+PASS  restore succeeded
+PASS  restore output warns about lost changes and password changes
+PASS  stack healthy on the restored volume
+PASS  the account unlocks (master password → vault key unwrapped)
+PASS  entry "before" is back and decrypts to the same secret
+PASS  refresh token kept before the backup → 401 (sessions invalidated by the restore)
+PASS  after restore: every /data file is 600 10001:10001 (600 10001:10001 pm.db)
+== 5. database newer than the build (§7)
+ Container pm-t41-drill-backup-run-b32e64b69f76 Creating 
+ Container pm-t41-drill-backup-run-b32e64b69f76 Created 
+PASS  API start refused: database schema is newer than this build
+PASS  api never healthy on the newer schema (starting)
+ Container pm-t41-drill-backup-run-5912da460866 Creating 
+ Container pm-t41-drill-backup-run-5912da460866 Created 
+[backup] retention: deleted pm-backup-20270101T211255Z-1798583150666.db.age
+[backup] archive: pm-backup-20270101T211320Z-1798583151666.db.age (schema 1798583151666, mode 0600)
+[backup] SHA-256: 7e47148820e47b03d9b31581b3711a46325c8215f2bee1343c7dbad45a8f63a4
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+ Container pm-t41-drill-backup-run-598a52e85279 Creating 
+ Container pm-t41-drill-backup-run-598a52e85279 Created 
+[restore] 1/7 SHA-256 matches the recorded value
+[restore] 2/7 archive decrypted to the data volume (mode 0600)
+[restore] 3/7 integrity_check and foreign_key_check passed
+[pm-backup] refused: database schema is newer than this build (backup schema tag 1798583151666, build 1798583150666): restore it with the image of the version that made it; nothing was restored
+PASS  restore refused: backup schema newer than the build
+ Container pm-t41-drill-backup-run-6b48c7126abe Creating 
+ Container pm-t41-drill-backup-run-6b48c7126abe Created 
+== 6. pending migration: snapshot, then restore of the backup taken before it (§8)
+ Container pm-t41-drill-backup-run-cf4395b67720 Creating 
+ Container pm-t41-drill-backup-run-cf4395b67720 Created 
+ Container pm-t41-drill-backup-run-d5a4dafbdef9 Creating 
+ Container pm-t41-drill-backup-run-d5a4dafbdef9 Created 
+[backup] retention: deleted pm-backup-20270101T211320Z-1798583151666.db.age
+[backup] archive: pm-backup-20270101T211322Z-1798575205565.db.age (schema 1798575205565, mode 0600)
+[backup] SHA-256: 738c4b05a1289d3866d9fcbbfccaec9de9e18c62b52fb5e91557ced052d3bfe6
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+PASS  backup before the migration carries the previous schema tag 1798575205565
+PASS  api started with a pending migration
+PASS  exactly one snapshot: pm.db.pre-migration-1798575205565
+PASS  first-start date recorded next to it
+PASS  migration applied (6/6)
+PASS  after the pending migration: every /data file is 600 10001:10001 (600 10001:10001 pm.db 600 10001:10001 pm.db.pre-migration-1798575205565 600 10001:10001 pm.db.pre-migration-1798575205565.first-start)
+PASS  created entry "after"
+ Container pm-t41-drill-backup-run-fadf0dbcc28a Creating 
+ Container pm-t41-drill-backup-run-fadf0dbcc28a Created 
+[restore] 1/7 SHA-256 matches the recorded value
+[restore] 2/7 archive decrypted to the data volume (mode 0600)
+[restore] 3/7 integrity_check and foreign_key_check passed
+[restore] 4/7 backup schema 1798575205565 is not newer than this build (1798583150666)
+[restore] 5/7 api is stopped (checked by pm-backup.sh before this container started)
+[restore] 6/7 every session invalidated (1 session(s), 1 refresh token(s) deleted)
+[restore] 7/7 restored database in place; previous files kept as: pm.db.before-restore-20270101T211333Z
+IMPORTANT — the database is back to the moment of the backup:
+  - everything since then is LOST: new entries, edits, deletions, new accounts, and MASTER PASSWORD CHANGES;
+  - a user who changed their master password since the backup has the OLD one again and must change it again;
+  - every user must unlock again (all sessions were invalidated).
+Tell every user. After a restore that follows a compromise, also rotate JWT_SECRET.
+Then start the API: docker compose up -d
+PASS  restored the backup taken before the migration
+PASS  api restarted (migrated the restored database again)
+PASS  the account unlocks (master password → vault key unwrapped)
+PASS  entry "before" is back and decrypts to the same secret
+PASS  entry "after" (made after the backup) is gone, as documented
+PASS  still exactly one snapshot (replaced): pm.db.pre-migration-1798575205565
+ Container pm-t41-drill-backup-run-d6996a254286 Creating 
+ Container pm-t41-drill-backup-run-d6996a254286 Created 
+ Container pm-t41-drill-backup-run-a9396d0b4b42 Creating 
+ Container pm-t41-drill-backup-run-a9396d0b4b42 Created 
+[backup] pre-migration snapshot pm.db.pre-migration-1798575205565 expired (7 days after the first start): deleted
+[backup] retention: deleted pm-backup-20270101T211322Z-1798575205565.db.age
+[backup] archive: pm-backup-20270101T211343Z-1798583150666.db.age (schema 1798583150666, mode 0600)
+[backup] SHA-256: 784241c2ba070bacc07a09059cc5157f004f16a8b9ed074ee96b6be238d92e89
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+PASS  backup run deleted the snapshot 8 days after the first start
+ Container pm-t41-drill-backup-run-a56dc82d8db6 Creating 
+ Container pm-t41-drill-backup-run-a56dc82d8db6 Created 
+PASS  second pending migration: snapshot taken
+ Container pm-t41-drill-backup-run-bcba648c396e Creating 
+ Container pm-t41-drill-backup-run-bcba648c396e Created 
+PASS  API start deleted the snapshot 8 days after the first start
+PASS  end of drill: every /data file is 600 10001:10001 (600 10001:10001 pm.db 600 10001:10001 pm.db.before-restore-20270101T211333Z)
+== 7. secrets in outputs and logs
+PASS  none of 9 secret values appears in the drill output or the container logs
+== result: 0 failure(s)
+exit=0

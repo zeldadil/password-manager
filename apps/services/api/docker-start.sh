@@ -14,7 +14,7 @@
 #    daemon's 022). A file written into /data that way is still shielded by
 #    the 0700 directory, but a tool meant to produce copies must set its own
 #    umask or chmod.
-# 2. Migrations first; the server starts only if they succeed, so the
+# 2. Migrations first (with the ADR-015 §8 pre-migration snapshot); the server starts only if they succeed, so the
 #    container never serves a half-migrated database. `exec` makes node PID 1,
 #    so SIGTERM reaches the server's graceful shutdown.
 set -eu
@@ -37,5 +37,10 @@ case "${DATABASE_URL:-}" in
 	;;
 esac
 
-node --import tsx src/migrate.ts
+# ADR-015 §7/§8 (t_41f1c1ec): the runner refuses a database newer than this
+# build, deletes an expired pre-migration snapshot, and — only when a
+# migration is pending on an existing database — takes the snapshot
+# /data/pm.db.pre-migration-<schema tag> (0600 under this umask) before
+# migrating. Any failure stops the start before the server runs.
+node --import tsx src/migrate.ts --pre-migration-snapshot
 exec node --import tsx src/index.ts

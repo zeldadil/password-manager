@@ -19,6 +19,7 @@ services:
     build:
       context: .
       dockerfile: apps/services/api/Dockerfile
+      target: api
     image: password-manager-api:local
     restart: on-failure:5
     read_only: true
@@ -50,6 +51,40 @@ services:
       pm:
         ipv4_address: 172.31.250.3
     # No `ports:` on purpose: the API is never published on the host or LAN.
+
+  # ADR-015 (t_41f1c1ec): encrypted backup and restore of pm_data. Profile
+  # `backup`: never started by `docker compose up`. Run it through
+  # deploy/backup/pm-backup.sh (backup | restore), from cron or a systemd
+  # timer for the daily backup. No network at all; same user, code and
+  # volume as `api`. PM_BACKUP_RECIPIENT is the age PUBLIC key (not a
+  # secret); the private key stays offline and only reaches a restore on
+  # stdin. PM_BACKUP_DIR must exist, owned by uid 10001, mode 0700 — and
+  # should be on ANOTHER disk than the Docker volumes.
+  backup:
+    build:
+      context: .
+      dockerfile: apps/services/api/Dockerfile
+      target: backup
+    image: password-manager-backup:local
+    profiles:
+      - backup
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    network_mode: none
+    environment:
+      DATABASE_URL: /data/pm.db
+      PM_BACKUP_TARGET: /backups
+      PM_BACKUP_RECIPIENT: ${PM_BACKUP_RECIPIENT:-}
+      PM_BACKUP_KEEP_DAILY: ${PM_BACKUP_KEEP_DAILY:-}
+      PM_BACKUP_KEEP_WEEKLY: ${PM_BACKUP_KEEP_WEEKLY:-}
+    volumes:
+      - pm_data:/data
+      - ${PM_BACKUP_DIR:-./backups}:/backups
 
   web:
     build:

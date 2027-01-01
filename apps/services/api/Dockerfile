@@ -9,6 +9,9 @@
 #                   (better-sqlite3, argon2) included.
 #   stage `runtime` Node 22 slim with NO toolchain, NO package manager
 #                   (npm/npx/corepack/yarn removed), non-root user 10001.
+#   stage `backup`  runtime + the pinned `age` package: the ADR-015 backup /
+#                   restore image (compose service `backup`, t_41f1c1ec).
+#   stage `api`     the default (last) target: the runtime image unchanged.
 #
 # Runtime is `tsx src/index.ts` (ADR-012 fact 3: the compiled output does not
 # run), so `tsx` is a production dependency of @password-manager/api.
@@ -95,3 +98,31 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=3 \
 # database. The script `exec`s node, so SIGTERM reaches the server's graceful
 # shutdown.
 CMD ["/usr/local/bin/pm-api-start"]
+
+# ---------------------------------------------------------------------------
+# ADR-015 §2 (t_41f1c1ec): image of the `backup` compose service (profile
+# `backup`, never started by default). Same code, same user 10001, same
+# /data as the API, plus `age` from the Debian package, version pinned and
+# printed at build time. No key is ever baked in: the recipient PUBLIC key
+# comes from .env at run time, the private key only on the restore's stdin.
+# Entry point: src/ops/backup-cli.ts (`backup` | `restore ...`); operators
+# call it through deploy/backup/pm-backup.sh.
+FROM runtime AS backup
+
+ARG AGE_DEB_VERSION=1.1.1-1+b3
+
+USER root
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends "age=${AGE_DEB_VERSION}" \
+ && rm -rf /var/lib/apt/lists/* \
+ && echo "age $(age --version) (Debian package ${AGE_DEB_VERSION})"
+USER 10001:10001
+
+HEALTHCHECK NONE
+ENTRYPOINT ["node", "--import", "tsx", "src/ops/backup-cli.ts"]
+CMD ["backup"]
+
+# ---------------------------------------------------------------------------
+# Default target (a plain `docker build` of this file): the API runtime
+# image, unchanged. compose.yaml names its targets explicitly.
+FROM runtime AS api

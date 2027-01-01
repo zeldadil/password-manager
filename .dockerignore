@@ -45,3 +45,9 @@ apps/browser-firefox/web-ext-artifacts/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# ADR-015 backups (t_41f1c1ec): the default PM_BACKUP_DIR (./backups) and any
+# archive never enter the build context (age keys: name them *.key, excluded above).
+backups/
+*.age
+*.sha256
