@@ -32,7 +32,10 @@ what the server stored.
 | 6 | Generator → create | Passphrase, 5 words, `.` separator → "Fill form" → create → the stored ciphertext decrypts to that passphrase. Password, 40 characters, no symbols → same check. The generator in the edit form replaces the password (`PATCH` 200; decrypts to the new value). |
 
 Flows 1 and 6 also check that no typed or generated password appears in any request URL or body, and that
-`localStorage` and `sessionStorage` stay empty.
+`localStorage` and `sessionStorage` stay empty. The URL/body check (`expectWireFreeOf`) reads `allWire`, the whole
+test's traffic (sign-in, create POSTs, edit PATCHes), which only `beforeEach` resets. The per-step `wire` list that
+the flows reset with `wire = []` is used only for step-level assertions. (Fix for qa's B1 on PR #273: the check used
+to read `wire` and so saw only the last PATCH, never the create POSTs.)
 
 ## Known gap: no "delete resource" action in the web UI
 
@@ -41,7 +44,7 @@ The API has `DELETE /api/v1/resources/:id` (BE-003b), but `apps/web` has no UI t
 row goes away on Refresh, and `/resources/:id` shows "Resource not found.". The product decision (does V1 need a UI
 delete?) is raised on card `t_7b183d35` (architect). No production code was added for it.
 
-## Proof that the tests fail when the code breaks: 18/18 mutants killed
+## Proof that the tests fail when the code breaks: 19/19 mutants killed
 
 `mutate.cjs` (run: `node tests/evidence/t_8f8fb1fb/mutate.cjs <repo root>`) applies each mutant to one production
 file, runs only the flow that should catch it (`-t`), and restores the file in `finally` (`git status` was clean after
@@ -49,7 +52,7 @@ the run). Full output: `mutation-results.txt`. Each line shows the assertion tha
 
 | Flow | Mutants (all KILLED) |
 |---|---|
-| 1 CRUD | C1 create drops the username · C2 Reveal shows nothing · C3 Refresh does not re-read · C4 a deleted resource is not reported as not found |
+| 1 CRUD | C1 create drops the username · C2 Reveal shows nothing · C3 Refresh does not re-read · C4 a deleted resource is not reported as not found · Q3 the create POST body carries the plaintext password (`hint: password`, qa's mutant; fails with "POST /api/v1/resources leaks a password") |
 | 2 Folders | F1 the chosen parent is ignored · F2 writes do not re-read the folder list |
 | 3 Drag-drop | D1 a drop on a folder moves to the root · D2 no cycle guard · D3 a drop on the tree background does nothing |
 | 4 Tags | T1 assign by name is case-sensitive · T2 remove keeps the wrong tag · T3 the tag filter is not sent |

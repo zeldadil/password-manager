@@ -33,6 +33,11 @@ const probes = [
     '  }, [refetch])\n\n  const handleClearSearch', CRUD, 'Refresh does not re-read'),
   P('C4', 'apps/web/src/components/ResourceForm.tsx', 'resource.error.httpStatus === 404)) {',
     'resource.error.httpStatus === 499)) {', CRUD, 'a deleted resource is not reported as not found'),
+  // qa's mutant (review of PR #273, B1): the plaintext password rides along in the create POST body.
+  // Must fail on the wire-leak assertion, which checks the whole test's traffic, not only the last step.
+  P('Q3', 'apps/web/src/api/resources.ts', "client.post<ResourceDto>('/resources', { id, ...metadata, ...secret })",
+    "client.post<ResourceDto>('/resources', { id, ...metadata, ...secret, hint: password })", CRUD,
+    'the create POST body carries the plaintext password'),
   // 2. Folder CRUD
   P('F1', 'apps/web/src/pages/FoldersPage.tsx', "parentId: parentId === '' ? null : parentId })",
     'parentId: null })', FOLDERS, 'the chosen parent is ignored'),

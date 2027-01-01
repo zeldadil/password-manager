@@ -6,6 +6,8 @@ C3 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/pages/VaultPage.
      → Unable to find an element with the text: No resources yet.. This could be because the text is broken up by multiple elements. In this case, you can provide a 
 C4 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/components/ResourceForm.tsx — a deleted resource is not reported as not found
      → Unable to find an element with the text: Resource not found.. This could be because the text is broken up by multiple elements. In this case, you can provide 
+Q3 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/api/resources.ts — the create POST body carries the plaintext password
+     → POST /api/v1/resources leaks a password: expected '/api/v1/resources\n{"id":"ad3ff499-98…' not to contain 'fe003k-typed-Pw-58'
 F1 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/pages/FoldersPage.tsx — the chosen parent is ignored
      → Unable to find an element with the text: Projects / Alpha. This could be because the text is broken up by multiple elements. In this case, you can provide a f
 F2 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/hooks/useFolders.ts — writes do not re-read the folder list
@@ -29,11 +31,11 @@ S2 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/pages/VaultPage.
 S3 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/hooks/useTags.ts — search is not ANDed with the tag filter
      → expected [ 'Chat', 'DevOps wiki', …(2) ] to deeply equal [ 'DevOps wiki', 'Gitlab' ]
 G1 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/components/ResourceForm.tsx — "Fill form" does not fill the password
-     → [2mexpect([22m[31melement[39m[2m).toHaveValue([22m[32mart.job.linoleum.employed.stifle[39m[2m)[22m
+     → [2mexpect([22m[31melement[39m[2m).toHaveValue([22m[32mactive.batch.thong.stroller.zealous[39m[2m)[22m
 G2 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/generator/generator.ts — the separator option is ignored
      → expected [ Array(1) ] to have a length of 5 but got 1
 G3 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/generator/generator.ts — the length option is ignored
-     → expected 'Dk7ENt49tgAqsOcqr9RQ' to match /^[A-Za-z0-9]{40}$/
+     → expected 's9m0ybYiRhpRXYmoPELO' to match /^[A-Za-z0-9]{40}$/
 
 SUMMARY
 C1 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/api/resources.ts — create drops the username
@@ -44,6 +46,8 @@ C3 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/pages/VaultPage.
      → Unable to find an element with the text: No resources yet.. This could be because the text is broken up by multiple elements. In this case, you can provide a 
 C4 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/components/ResourceForm.tsx — a deleted resource is not reported as not found
      → Unable to find an element with the text: Resource not found.. This could be because the text is broken up by multiple elements. In this case, you can provide 
+Q3 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/api/resources.ts — the create POST body carries the plaintext password
+     → POST /api/v1/resources leaks a password: expected '/api/v1/resources\n{"id":"ad3ff499-98…' not to contain 'fe003k-typed-Pw-58'
 F1 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/pages/FoldersPage.tsx — the chosen parent is ignored
      → Unable to find an element with the text: Projects / Alpha. This could be because the text is broken up by multiple elements. In this case, you can provide a f
 F2 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/hooks/useFolders.ts — writes do not re-read the folder list
@@ -67,8 +71,8 @@ S2 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/pages/VaultPage.
 S3 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/hooks/useTags.ts — search is not ANDed with the tag filter
      → expected [ 'Chat', 'DevOps wiki', …(2) ] to deeply equal [ 'DevOps wiki', 'Gitlab' ]
 G1 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/components/ResourceForm.tsx — "Fill form" does not fill the password
-     → [2mexpect([22m[31melement[39m[2m).toHaveValue([22m[32mart.job.linoleum.employed.stifle[39m[2m)[22m
+     → [2mexpect([22m[31melement[39m[2m).toHaveValue([22m[32mactive.batch.thong.stroller.zealous[39m[2m)[22m
 G2 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/generator/generator.ts — the separator option is ignored
      → expected [ Array(1) ] to have a length of 5 but got 1
 G3 KILLED exit=1 [Tests  1 failed | 5 skipped (6)] apps/web/src/generator/generator.ts — the length option is ignored
-     → expected 'Dk7ENt49tgAqsOcqr9RQ' to match /^[A-Za-z0-9]{40}$/
+     → expected 's9m0ybYiRhpRXYmoPELO' to match /^[A-Za-z0-9]{40}$/

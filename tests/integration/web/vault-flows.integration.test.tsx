@@ -127,7 +127,13 @@ interface WireRecord {
   status: number;
 }
 
+/** This step's traffic: flows reset it (`wire = []`) to assert one step at a time. */
 let wire: WireRecord[] = [];
+/**
+ * The whole test's traffic, sign-in included. Reset only in `beforeEach`, never
+ * by a step, so `expectWireFreeOf` also sees the create POSTs of earlier steps.
+ */
+let allWire: WireRecord[] = [];
 
 function stubFetchForServer() {
   return vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -141,7 +147,9 @@ function stubFetchForServer() {
       payload: body ? JSON.parse(body) : undefined,
       headers,
     });
-    wire.push({ method, url: urlStr, body, status: res.statusCode });
+    const rec = { method, url: urlStr, body, status: res.statusCode };
+    wire.push(rec);
+    allWire.push(rec);
     return new Response(res.body, {
       status: res.statusCode,
       headers: { 'Content-Type': 'application/json' },
@@ -264,8 +272,10 @@ async function decryptStored(id: string) {
   });
 }
 
+/** No request of the whole test (not just the current step) carries a secret in its URL or body. */
 function expectWireFreeOf(...secrets: string[]) {
-  for (const rec of wire) {
+  expect(allWire.length).toBeGreaterThan(0);
+  for (const rec of allWire) {
     for (const secret of secrets) {
       expect(`${rec.url}\n${rec.body}`, `${rec.method} ${rec.url} leaks a password`).not.toContain(secret);
     }
@@ -292,6 +302,7 @@ function renderApp() {
 
 beforeEach(() => {
   wire = [];
+  allWire = [];
   other = null;
   localStorage.clear();
   sessionStorage.clear();
