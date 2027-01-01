@@ -1,0 +1,34 @@
+1. Acceptance-criteria theme coverage:
+  ok - Tampered ciphertext
+  ok - Auth abuse
+  ok - Leakage vectors
+  ok - Permission bypass
+  ok - Origin spoofing
+2. TEST_STRATEGY §6.2 A–F category coverage:
+  ok - A. Crypto (AR-3)
+  ok - B. API (auth/authz/leakage)
+  ok - C. Bridge
+  ok - D. Extension runtime
+  ok - E. Web UI
+  ok - F. Migration/backup
+3. Owning test path per case (76 unique case IDs):
+  ok - all 69 non-N/A cases reference an owning test path (7 N/A exempt)
+4. Synthetic-data / no-real-secret hygiene (AR-4 self-check):
+  ok - no forbidden secret/domain patterns detected
+5. SEC-001 traceability:
+  ok - V1–V7 all referenced
+  ok - AR-1…AR-6 all referenced
+6. Status per case (§2.2):
+  ok - all 76 cases have one row and a valid status
+7. Cited paths exist (covered/partial rows; root .):
+  ok - 93 cited path(s) exist
+
+Status tally:
+  covered  41  CRY-01, CRY-02, CRY-03, CRY-04, CRY-05, CRY-06, CRY-07, CRY-08, CRY-09, CRY-10, AUTH-01, AUTH-03, AUTH-05, AUTH-06, AUTH-07, AUTH-08, AUTH-09, AUTH-11, AUTH-12, AUTH-13, AUTH-14, AUTH-15, LEAK-01, LEAK-02, LEAK-03, LEAK-06, LEAK-10, LEAK-11, PERM-01, PERM-02, PERM-06, PERM-07, PERM-09, PERM-10, PERM-11, WEB-01, WEB-02, WEB-03, WEB-04, WEB-05, MIG-01
+  partial   8  AUTH-02, AUTH-16, LEAK-04, LEAK-07, LEAK-08, ORG-14, ORG-15, MIG-05
+  gap       3  AUTH-10, LEAK-09, MIG-02
+  planned  17  ORG-01, ORG-02, ORG-03, ORG-04, ORG-05, ORG-06, ORG-07, ORG-08, ORG-09, ORG-10, ORG-11, ORG-12, ORG-13, EXT-01, EXT-02, MIG-03, MIG-04
+  N/A       7  AUTH-04, LEAK-05, PERM-03, PERM-04, PERM-05, PERM-08, PERM-12
+
+PASS — tests/security/NEGATIVE_TEST_CHECKLIST.md validates (5 themes, §6.2 A–F covered, 76 cases, one status each, 93 cited paths exist, hygiene clean, SEC-001 referenced).
+exit=0
