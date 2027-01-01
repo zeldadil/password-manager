@@ -1,6 +1,6 @@
 # ADR-014: Bulk import from Firefox and Chrome password exports
 
-- **Status:** Proposed (revision 2). qa review required before any implementation card starts.
+- **Status:** Accepted (revision 2, qa pass 1751 on `t_bc38e303`, 2027-01-01).
 - **Date:** 2027-01-01
 - **Card:** `t_bc38e303`. Implementation: `t_3867a774` (CSV parsing module), then `t_810a63ad` (import screen).
   Verification: `t_9bf1a659` (qa). Documentation: `t_59d3c55b` (docs). Notes display: `t_5fde00fc` (ADR-016).
