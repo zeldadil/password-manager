@@ -23,6 +23,18 @@
  * Validation errors name fields, never values.
  * AR-3: tests/auth/register.test.ts (integration + security) and
  * tests/auth/register-body.unit.test.ts.
+ *
+ * Abuse controls (t_527182b2, decision by architect after security review
+ * t_72879f5b; tests in tests/auth/register-abuse.test.ts):
+ *  - `REGISTRATION_ENABLED=false` (registration-config.ts) → generic 403 for
+ *    every request, before the body is parsed and before the rate limiter.
+ *  - Per-client-IP limit, same mechanism and same bucket key as prelogin
+ *    (ADR-008 A §6.3, C §11: `rateLimitKey(request.ip)`, `TRUST_PROXY`-aware):
+ *    20 requests per minute, then 429 + Retry-After. A separate limiter
+ *    instance: registering never spends the prelogin budget and vice versa.
+ *  - The 409 on an existing email/username is kept on purpose (decision: on a
+ *    self-hosted instance the message helps the user); the limit bounds the
+ *    enumeration it allows.
  */
 
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
@@ -32,6 +44,8 @@ import { eq } from 'drizzle-orm';
 import { KDF_PARAMS } from '@password-manager/crypto';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { stripOnError } from './strip-proofs';
+import { createFixedWindowLimiter, type FixedWindowLimiter } from './ip-rate-limit';
+import { rateLimitKey } from '../client-ip';
 import {
   validateRegisterBody,
   disallowedFieldError,
@@ -40,6 +54,17 @@ import {
 
 /** serverSalt size, ADR-008 A §2.2 (HMAC-SHA256 key; justification in A §2.2). */
 export const SERVER_SALT_BYTES = 32;
+
+/** t_527182b2 — same numbers as the prelogin limit (ADR-008 A §6.3). */
+export const REGISTER_RATE_LIMIT = 20;
+export const REGISTER_RATE_WINDOW_MS = 60 * 1000;
+
+export interface RegisterPluginOptions {
+  /** `REGISTRATION_ENABLED` (registration-config.ts); false → 403. Default true. */
+  registrationEnabled?: boolean;
+  /** Override the limiter (tests). Default: 20 per 60 s, `Date.now`. */
+  limiter?: FixedWindowLimiter;
+}
 
 /** Wire body, ADR-008 A §2.1. All binary fields are standard padded base64. */
 export interface RegisterBody {
@@ -74,6 +99,20 @@ function badRequest(error: RegisterValidationError): FastifyError {
   return err;
 }
 
+/** Generic 403: the error handler replaces the message with the standard
+ * per-status one, so the reply does not say why. */
+function registrationClosed(): FastifyError {
+  const err = new Error('Registration is disabled') as FastifyError;
+  err.statusCode = 403;
+  return err;
+}
+
+function tooManyRequests(): FastifyError {
+  const err = new Error('Register rate limit exceeded') as FastifyError;
+  err.statusCode = 429;
+  return err;
+}
+
 function conflict(reply: FastifyReply, message: string) {
   return reply.code(409).send({ error: 'Conflict', message });
 }
@@ -95,10 +134,25 @@ const kdfParamsSchema = {
   },
 } as const;
 
-export function registerPlugin(server: FastifyInstance): void {
+export function registerPlugin(server: FastifyInstance, opts: RegisterPluginOptions = {}): void {
+  const registrationEnabled = opts.registrationEnabled ?? true;
+  const limiter =
+    opts.limiter ??
+    createFixedWindowLimiter({ limit: REGISTER_RATE_LIMIT, windowMs: REGISTER_RATE_WINDOW_MS });
+
   server.post<{ Body: RegisterBody; Reply: RegisterResponse }>(
     '/auth/register',
     {
+      // Runs before body parsing: a closed instance or a throttled client
+      // never reaches validation, the DB lookups or the HMAC.
+      onRequest: async (request: FastifyRequest, reply: FastifyReply) => {
+        if (!registrationEnabled) throw registrationClosed();
+        const decision = limiter.hit(rateLimitKey(request.ip));
+        if (!decision.allowed) {
+          reply.header('retry-after', String(decision.retryAfterSec));
+          throw tooManyRequests();
+        }
+      },
       // AR-2 (t_85fbdb70): any error before (or after) the delete below —
       // preValidation, `required` schema, handler validator — drops authProof
       // from request.body before the error handler / onResponse run.

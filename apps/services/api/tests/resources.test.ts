@@ -24,6 +24,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { syntheticAccount } from './helpers/pm-v1-register';
+import { nextClientIp } from './helpers/client-ip';
 import { freshIvB64, newResourceId } from './helpers/resource-fixtures';
 import { openTestSqlite } from './helpers/test-sqlite';
 
@@ -49,6 +50,7 @@ describe('BE-003b: POST/GET/PATCH/DELETE /api/v1/resources', () => {
       method: 'POST',
       url: '/auth/register',
       payload: account.registerBody,
+      remoteAddress: nextClientIp(),
     });
     expect(registerRes.statusCode).toBe(201);
     const userId = (registerRes.json() as { id: string }).id;

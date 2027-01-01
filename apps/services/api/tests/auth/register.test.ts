@@ -33,6 +33,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { syntheticRegisterBody } from '../helpers/pm-v1-register';
+import { nextClientIp } from '../helpers/client-ip';
 import { openTestSqlite } from '../helpers/test-sqlite';
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'pm-be-opb3-'));
@@ -53,7 +54,12 @@ function identity(prefix = 'reg') {
 }
 
 function register(payload: unknown) {
-  return server.inject({ method: 'POST', url: '/auth/register', payload: payload as object });
+  return server.inject({
+    method: 'POST',
+    url: '/auth/register',
+    payload: payload as object,
+    remoteAddress: nextClientIp(),
+  });
 }
 
 function userCount(): number {
@@ -464,6 +470,7 @@ describe('BE-OPB-3: rejection cases — 400 (A §2.1)', () => {
     const res = await server.inject({
       method: 'POST',
       url: '/auth/register',
+      remoteAddress: nextClientIp(),
       headers: { 'content-type': 'application/json' },
       payload: '[]',
     });
@@ -474,6 +481,7 @@ describe('BE-OPB-3: rejection cases — 400 (A §2.1)', () => {
     const res = await server.inject({
       method: 'POST',
       url: '/auth/register',
+      remoteAddress: nextClientIp(),
       headers: { 'content-type': 'text/plain' },
       payload: 'not json',
     });
