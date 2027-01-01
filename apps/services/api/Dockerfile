@@ -64,10 +64,15 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack 
  && useradd --system --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent \
       --shell /usr/sbin/nologin pm \
  && mkdir -p /data \
- && chown 10001:10001 /data
+ && chown 10001:10001 /data \
+ && chmod 0700 /data
+# /data 0700: Docker copies this mode into a fresh named volume, so the
+# database directory is private to uid 10001 from the first start
+# (SEC-001 Vector 1, t_8ec891a1; the start command re-asserts it).
 
 # Code and dependencies stay owned by root: the app user can read, not modify.
 COPY --from=deps /app /app
+COPY --chmod=0755 apps/services/api/docker-start.sh /usr/local/bin/pm-api-start
 
 WORKDIR /app/apps/services/api
 
@@ -83,8 +88,10 @@ EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
-# Migrations first; the server starts only if they succeed (ADR-012 §4). A
-# failed migration exits non-zero, so the container never serves a
-# half-migrated database. `exec` makes node PID 1, so SIGTERM reaches the
-# server's graceful shutdown.
-CMD ["sh", "-c", "node --import tsx src/migrate.ts && exec node --import tsx src/index.ts"]
+# apps/services/api/docker-start.sh: `umask 077` and chmod of /data (0700) and
+# of the database files (0600) first (SEC-001 Vector 1, t_8ec891a1), then the
+# migrations; the server starts only if they succeed (ADR-012 §4). A failed
+# migration exits non-zero, so the container never serves a half-migrated
+# database. The script `exec`s node, so SIGTERM reaches the server's graceful
+# shutdown.
+CMD ["/usr/local/bin/pm-api-start"]
