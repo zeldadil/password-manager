@@ -15,11 +15,11 @@ small, safe surface. V1 scope is defined in [PROJECT_BRIEF.md](PROJECT_BRIEF.md)
 
 | Area | Status | What exists on `master` today |
 |---|---|---|
-| **API backend** (`apps/services/api`) | **Implemented** | Fastify 5 + Drizzle ORM over SQLite. Routes: `GET /health`, `GET /openapi.json`, `POST /auth/register`, `POST /auth/prelogin`, `POST /auth/unlock`, `POST /auth/lock`, `POST /auth/refresh`, `GET /auth/status`, and authenticated `/api/v1/resources`, `/api/v1/folders`, `/api/v1/tags`. |
+| **API backend** (`apps/services/api`) | **Implemented** | Fastify 5 + Drizzle ORM over SQLite. Routes: `GET /health`, `GET /openapi.json`, `POST /auth/register`, `POST /auth/prelogin`, `POST /auth/unlock`, `POST /auth/change-password`, `POST /auth/lock`, `POST /auth/refresh`, `GET /auth/status`, and authenticated `/api/v1/resources`, `/api/v1/folders`, `/api/v1/tags`. |
 | **Auth protocol pm-v1, API side** | **Implemented** | [ADR-008](architecture/adr/ADR-008-auth-protocol-pm-v1.md) (the protocol behind [ADR-007](architecture/adr/ADR-007-vault-key-client-availability.md) *Option B*). `/auth/register`, `/auth/prelogin` and `/auth/unlock` take only client-derived values and reject any master-password field. The server runs no KDF (ADR-008 C §8). |
-| **Web UI** (`apps/web`) | **Implemented, login not yet on pm-v1** | React 18 + TypeScript + Vite SPA with pages for login/unlock, vault (resources, with search), folders, tags, password generator and settings. **The login page still sends the legacy master-password body, so the API rejects it (HTTP 400).** See [Quick Start](#quick-start). |
+| **Web UI** (`apps/web`) | **Implemented** | React 18 + TypeScript + Vite SPA with pages for register, login/unlock, vault (resources, with search), folders, tags, password generator, settings and change password. Register, login/unlock and change password run protocol pm-v1 in the browser (see *Client-side key derivation in the Web UI* below). See [Quick Start](#quick-start). |
 | **Crypto primitives** (`packages/crypto`) | **Implemented** | `@password-manager/crypto/client`: the pm-v1 client derivation (NFC, Argon2id via `argon2-browser`, HKDF-SHA256, `authProof`, vault-key wrap and unwrap). The package root also exports `KDF_PARAMS`, the only part the API imports, and the older Node-side Argon2id / AES-256-GCM helpers, which no auth route calls any more. |
-| **Client-side key derivation in the Web UI** | **Planned** | The Web UI does not call the pm-v1 client yet. Register and unlock on pm-v1 in the browser: task FE-OPB-1 (`t_2d3834a5`). Password change on pm-v1: BE-OPB-6 (`t_b3c518e5`) and FE-OPB-2 (`t_a2cc6e9c`). |
+| **Client-side key derivation in the Web UI** | **Implemented** | `apps/web/src/auth/pmV1.ts` calls `@password-manager/crypto/client`. `/register` derives the keys and sends the pm-v1 registration body (FE-OPB-1, `t_2d3834a5`). `/login` and `/unlock` run prelogin, derivation and `POST /auth/unlock`, then unwrap the vault key locally (FE-OPB-1). `/settings/change-password` re-wraps the vault key on the client (FE-OPB-2, `t_a2cc6e9c`; API route BE-OPB-6, `t_b3c518e5`). The unwrapped vault key is a non-extractable `CryptoKey` held in memory only, never in `localStorage`, `sessionStorage` or IndexedDB. |
 | **Firefox WebExtension** (`apps/browser-firefox`) | **Planned** | Only a Manifest V3 `manifest.json` + `package.json` scaffold exists. Capture/autofill and the Web ↔ extension bridge are designed in [ADR-002](architecture/adr/ADR-002-overall-architecture.md) §6 and [ADR-005](architecture/adr/ADR-005-extension-bridge-protocol.md) but not implemented. |
 | **PostgreSQL** production database | **Planned** | V1 development uses SQLite only. |
 | **Multi-device sync, groups/sharing, Chrome support, TOTP** | **Planned (Phase 4)** | Deferred — see [PROJECT_BRIEF.md](PROJECT_BRIEF.md) §6. |
@@ -34,9 +34,9 @@ small, safe surface. V1 scope is defined in [PROJECT_BRIEF.md](PROJECT_BRIEF.md)
   derived values. The master password never goes to the server, and the server
   never holds the plaintext vault key: it stores an HMAC of the client's
   `authProof` and hands the wrapped vault key back to the client, which unwraps it.
-- **Not finished yet:** the Web UI is not wired to the pm-v1 client
-  (FE-OPB-1), and password change on pm-v1 is still in progress. See the
-  feature-status table above.
+- **Current state (Web UI):** register, unlock and password change run the pm-v1
+  client in the browser. The vault key stays in memory as a non-extractable
+  `CryptoKey`. See the feature-status table above.
 - A full vault manager: password generation is a feature, not the product.
 
 See [ADR-001](architecture/adr/ADR-001-functional-patterns-from-passbolt.md) for the
@@ -80,7 +80,7 @@ flowchart LR
     subgraph Client["Client — browser trust boundary"]
         WEB["apps/web<br/>React 18 + Vite SPA<br/>(implemented)"]
         EXT["apps/browser-firefox<br/>Firefox MV3 extension<br/>(planned — scaffold only)"]
-        CKDF["packages/crypto/client<br/>pm-v1 client derivation<br/>(library merged — Web UI wiring planned)"]
+        CKDF["packages/crypto/client<br/>pm-v1 client derivation<br/>(implemented, used by apps/web)"]
     end
 
     subgraph Server["Server trust boundary — apps/services/api"]
@@ -97,12 +97,12 @@ flowchart LR
     API --> ORM
     ORM --> DB
     ORM -.->|planned| PG
-    WEB -.->|planned| CKDF
+    WEB -->|"register · unlock ·<br/>change password"| CKDF
     EXT -.->|"postMessage bridge<br/>ADR-005 (planned)"| WEB
     EXT -.->|"own JWT session<br/>(planned)"| API
 
     classDef planned stroke-dasharray: 5 5
-    class EXT,CKDF,PG planned
+    class EXT,PG planned
 ```
 
 ## Prerequisites
@@ -240,7 +240,8 @@ cannot do by hand. A legacy `{ email, masterPassword }` body gets HTTP 400
 (`password fields are not accepted (pm-v1)`). The reference client flow is
 `clientUnlock()` in
 [`apps/services/api/tests/helpers/pm-v1-register.ts`](apps/services/api/tests/helpers/pm-v1-register.ts),
-used by the API test suites. The Web UI does not run it yet (FE-OPB-1).
+used by the API test suites. The Web UI runs the same flow in the browser
+(`apps/web/src/auth/pmV1.ts`).
 
 To get a token for `curl` checks, register a **test-only** account whose derived
 values are random bytes. That is what the API tests do for suites that only need
@@ -278,13 +279,18 @@ The OpenAPI document is served at `http://127.0.0.1:3000/openapi.json`.
 `API_PROXY_TARGET` if set, else `http://HOST:PORT` (the API's own variables), else
 `http://127.0.0.1:3000`.
 
-> **Known limitation: browser login does not work on `master` today.** The login
-> page (`apps/web/src/pages/LoginPage.tsx`) still sends the legacy
-> `{ masterPassword, email }` body to `POST /auth/unlock`, and the pm-v1 API answers
-> HTTP 400. The test-only account above cannot help either: it has no master
-> password. Web register and unlock on pm-v1 are task FE-OPB-1 (`t_2d3834a5`).
-> Until it lands, use `curl` to work with folders and resources (see
-> [`docs/development/setup.md`](docs/development/setup.md) §8).
+**Use the app in the browser.** Open `http://localhost:5173/register` and fill in
+**Email** (synthetic, for example `alice@example.test`), **Username**, **Master
+password** and **Confirm master password**, then tick *"I understand that my
+master password cannot be recovered"*. *Create account* stays disabled until all
+of them are set. The page then goes to `/login` with *"Account created. Sign in to
+unlock your vault."* Sign in there with the same email and master password. Key
+derivation runs in the browser and takes a few seconds; meanwhile the page shows
+*"Deriving your encryption key… This can take a few seconds."* The master
+password is never sent to the API. You cannot use the test-only account above in
+the browser, because it has no master password.
+Details: [`docs/development/setup.md`](docs/development/setup.md) §7.3 and §8,
+step 5.
 
 ### Configuration (optional)
 
