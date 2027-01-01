@@ -108,9 +108,7 @@ text: axe requires every text rect of a node to have the same element stack, and
 over different parts of the window. The window is now hidden (and inert) while the confirmation is
 open and comes back on Cancel: 0 incomplete.
 
-## Known, not from this change
+## Test-data scan
 
-`pnpm run scan:test-data` (not a CI lane): master 21 findings; this branch 22. The extra one is
-binary noise in the new PNG `modal-resource-delete-web-webkit-linux.png` ("Cm.Cn", line 8), the
-same false positive the existing `modal-resource-detail-web-webkit-linux.png` already carries. The
-changed source and test files scan clean (11 files, 0 findings).
+`pnpm run scan:test-data` (a CI lane since t_369122b2, merged into this branch): 190 files scanned,
+51 binary files skipped (the PNG baselines included), 1 waived (pre-existing), **0 findings**.
