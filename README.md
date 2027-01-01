@@ -152,6 +152,14 @@ certificate (Caddy's own local authority) until you accept it or install its roo
 Certificate, firewall, update, second stack on one host and troubleshooting:
 [setup guide §9](docs/development/setup.md#9-run-the-app-with-docker-lan).
 
+**Logs:** `docker compose logs api`. In this stack the API writes JSON lines of
+level `warn` and above on stdout: one per error response, and security events
+such as `"securityEvent":"resource_secret_iv_reuse"`, the IV collision SEC-001
+Decision 4 asks you to alert on (`t_3dde3705`). No request URLs, bodies or
+`Authorization` headers. Docker keeps the log with **no size limit** unless you
+set rotation (`max-size`, `max-file`): see
+[setup guide §9.9](docs/development/setup.md#99-logs).
+
 Verified on 2026-12-31 against `master` at `fd9ccb9` (Docker Engine 29.8.0, Compose
 v5.5.1): in a fresh clone, lines 2 to 5 gave a `.env` with a 44-character
 `PRELOGIN_FAKE_KEY` and a 64-character `JWT_SECRET`, both services healthy, and

@@ -40,6 +40,7 @@ topology** for any other layout: each part of it is either fixed by code and ADR
 | PostgreSQL is the production database target. | PROJECT_BRIEF.md, README.md | **Planned** |
 | The Firefox extension calls the API directly over HTTPS from its background worker. The manifest scaffold asks for the host permission `https://api.example.test/*`. | ADR-002 §3.3, ADR-005 §7, `apps/browser-firefox/manifest.json` | **Planned.** Only the manifest exists. |
 | Secrets come from the environment: `JWT_SECRET` and `PRELOGIN_FAKE_KEY`. Both are required when `NODE_ENV=production`. | `apps/services/api/src/auth/jwt.ts`, `src/auth/prelogin-key.ts`, README.md | Implemented |
+| Logs go to stdout; the API writes no log file and does not rotate. With any `NODE_ENV` other than `development`, unset or `test`, it writes pino JSON at level `warn` with redaction: one line per error response (route pattern, never the URL) and security events such as `resource_secret_iv_reuse` (SEC-001 Decision 4). Docker collects the log; rotation is the Docker log driver's job, and `compose.yaml` sets none. | `apps/services/api/src/logger.ts` (card `t_3dde3705`), [setup guide §9.9](../development/setup.md#99-logs) | Implemented. Alerting on the security event is left to the operator. |
 
 ## How to read the diagrams
 
