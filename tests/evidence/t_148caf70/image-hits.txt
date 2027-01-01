@@ -1,0 +1,25 @@
+positive control: full-shape matches in a fresh throw-away key = 1
+== pm-qa148-api:local (sha256:823fc73e25f1415ac41becfff594ab8851f87423620e7ff97501a58ea8222fc3)
+files: 9269
+files holding the prefix:
+    /app/apps/services/api/src/ops/archive.ts
+prefix contexts in text files (first 3 per file):
+    /app/apps/services/api/src/ops/archive.ts: binary (JavaScript source, Unicode text, UTF-8 text); strings: 1 literal(s) of the prefix
+FULL-SHAPE private keys in the whole filesystem: 0
+== pm-qa148-backup:local (sha256:95cb5a2ad2f58f13cffb944b32b41e7cc39eb897c3af01059915b75216a2f61b)
+files: 9274
+files holding the prefix:
+    /app/apps/services/api/src/ops/archive.ts
+    /usr/bin/age
+    /usr/bin/age-keygen
+prefix contexts in text files (first 3 per file):
+    /app/apps/services/api/src/ops/archive.ts: binary (JavaScript source, Unicode text, UTF-8 text); strings: 1 literal(s) of the prefix
+    /usr/bin/age-keygen: binary (ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dyn); strings: 2 literal(s) of the prefix
+    /usr/bin/age: binary (ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dyn); strings: 3 literal(s) of the prefix
+FULL-SHAPE private keys in the whole filesystem: 1
+== gitleaks on a directory holding only a throw-away age key
+8.30.1
+repo config (b58528c2fce060f56c2b62935ba500fda95491b13af1041ffa7edc64f5374a38): findings 0 rules []
+    [extend] sections in the repo config: 0
+    rules in the repo config: 7
+gitleaks DEFAULT config: findings 1 rules [age-secret-key]

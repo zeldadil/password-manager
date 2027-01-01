@@ -1,0 +1,53 @@
+fresh mirror of https://github.com/zeldadil/password-manager.git: 512 refs, master = 1d5c66768202d69760190d628945ecaf4ef6183d
+objects: 9862 reachable
+== 1. commits that add or remove 'AGE-SECRET-KEY…' (pickaxe over every ref, refs/pull/* included)
+commits: 3
+commit 1d5c66768202d69760190d628945ecaf4ef6183d (2027-01-01 feat(ops): encrypted operator backup and verified restore — ADR-015 (t_41f1c1)
+      apps/services/api/tests/ops-archive.unit.test.ts:136:    const pasted = `AGE-SECRET-KEY-1${'Q'.repeat(58)}`;
+      deploy/smoke/backup-restore-drill.sh:148:grep -q '^AGE-SECRET-KEY-1' "$WORK/id1.txt" && grep -q '^age1' <<<"$PUB1" || { echo "age key generation failed"; exit 2; }
+commit 4e1f1a8817096ac0b663d48d1a3832b56ec08f16 (2027-01-01 test(evidence): t_41f1c1ec — qa review round 1 of PR #288 (TOCTOU probe, revi)
+      apps/services/api/tests/ops-archive.unit.test.ts:136:    const pasted = `AGE-SECRET-KEY-1${'Q'.repeat(58)}`;
+      deploy/smoke/backup-restore-drill.sh:147:grep -q '^AGE-SECRET-KEY-1' "$WORK/id1.txt" && grep -q '^age1' <<<"$PUB1" || { echo "age key generation failed"; exit 2; }
+      tests/evidence/t_41f1c1ec/qa-review/identity-leak.sh:24:  body=${KEY#AGE-SECRET-KEY-1}
+commit 588565182007c1a6ff895dcdf0f7b537e0dc2209 (2027-01-01 feat(ops): encrypted backup and restore of the Docker stack — ADR-015 (t_41f1)
+      apps/services/api/tests/ops-archive.unit.test.ts:136:    const pasted = `AGE-SECRET-KEY-1${'Q'.repeat(58)}`;
+      deploy/smoke/backup-restore-drill.sh:147:grep -q '^AGE-SECRET-KEY-1' "$WORK/id1.txt" && grep -q '^age1' <<<"$PUB1" || { echo "age key generation failed"; exit 2; }
+blobs on master with the prefix:
+refs/heads/master:apps/services/api/tests/ops-archive.unit.test.ts:1
+refs/heads/master:deploy/smoke/backup-restore-drill.sh:1
+full-shape age private keys (AGE-SECRET-KEY-1 + 58 bech32 chars) in any of those commits:
+      0
+== 2. gitleaks, full history of the mirror, repo config
+lines mentioning age in .gitleaks.toml: 2
+8.30.1
+[90m10:59PM[0m [32mINF[0m [1m944 commits scanned.[0m
+[90m10:59PM[0m [32mINF[0m [1mscanned ~36796543 bytes (36.80 MB) in 2.69s[0m
+[90m10:59PM[0m [33mWRN[0m [1mleaks found: 532[0m
+gitleaks findings by rule:
+     11 aws-access-key-id
+      4 bearer-token
+    501 generic-api-key
+     16 telegram-token
+age-secret-key findings: 0
+== 3. master: ignore rules and operator guidance for the private key
+11:coverage
+42:*.key
+47:backups/
+5:# `.env` (secrets), a SQLite database or the git history into an image layer.
+14:*.secret
+15:*.key
+17:secrets/
+49:# ADR-015 backups (t_41f1c1ec): the default PM_BACKUP_DIR (./backups) and any
+50:# archive never enter the build context (age keys: name them *.key, excluded above).
+51:backups/
+52:*.age
+refs/heads/master:.env.example:85:# "Public key: age1..." line here. The private key never goes on this server.
+refs/heads/master:deploy/backup/pm-backup.sh:11:#       --identity <age private key file> --expect-sha256 <recorded SHA-256>
+refs/heads/master:deploy/backup/pm-backup.sh:15:#       private key is streamed to the container's stdin, read by age only,
+refs/heads/master:deploy/backup/pm-backup.sh:73:	archive='' identity='' sha=''
+refs/heads/master:deploy/backup/pm-backup.sh:77:		--identity) identity=${2:-}; shift 2 || usage ;;
+refs/heads/master:deploy/backup/pm-backup.sh:82:	if [ -z "$archive" ] || [ -z "$identity" ] || [ -z "$sha" ]; then
+refs/heads/master:deploy/backup/pm-backup.sh:83:		echo "[pm-backup] restore needs --archive, --identity and --expect-sha256" >&2
+refs/heads/master:deploy/backup/pm-backup.sh:86:	if [ ! -f "$identity" ] || [ ! -r "$identity" ]; then
+refs/heads/master:deploy/backup/pm-backup.sh:87:		echo "[pm-backup] refused: identity file not found or not readable" >&2
+refs/heads/master:deploy/backup/pm-backup.sh:96:		restore --archive "$archive" --expect-sha256 "$sha" <"$identity"

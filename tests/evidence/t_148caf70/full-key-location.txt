@@ -1,0 +1,13 @@
+file: /usr/bin/age-keygen
+  type: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /
+  matches: 1, value fingerprint sha256 b3571d478999b981716036d9e624f7965d8e1748c991ed3eefe1aca14ff97bb8
+  dpkg owner: age: /usr/bin/age-keygen
+  context (key redacted):
+        AGE-SECRET-KEY-1<redacted-58>
+age package: age	1.1.1-1+b3
+age-keygen --help prints a full-shape key: 1 line(s), fingerprint sha256 b3571d478999b981716036d9e624f7965d8e1748c991ed3eefe1aca14ff97bb8
+help context (redacted):
+        $ age-keygen
+        # created: 2021-01-02T15:30:45+01:00
+        # public key: age1<pub>
+        AGE-SECRET-KEY-1<redacted-58>

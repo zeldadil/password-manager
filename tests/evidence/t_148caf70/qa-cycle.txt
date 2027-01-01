@@ -1,0 +1,314 @@
+export of 1d5c66768202d69760190d628945ecaf4ef6183d into <export dir>; compose.yaml patch:
+23c23
+<     image: password-manager-api:local
+---
+>     image: pm-qa148-api:local
+39c39
+<       TRUST_PROXY: 172.31.250.2
+---
+>       TRUST_PROXY: 172.31.254.2
+52c52
+<         ipv4_address: 172.31.250.3
+---
+>         ipv4_address: 172.31.254.3
+68c68
+<     image: password-manager-backup:local
+---
+>     image: pm-qa148-backup:local
+93c93
+<     image: password-manager-web:local
+---
+>     image: pm-qa148-web:local
+118c118
+<         ipv4_address: 172.31.250.2
+---
+>         ipv4_address: 172.31.254.2
+125c125
+<         - subnet: 172.31.250.0/29
+---
+>         - subnet: 172.31.254.0/29
+== QA t_148caf70 cycle, project pm-qa148-cycle, target https://<host-ip>:18544
+images: sha256:823fc73e25f1415ac41becfff594ab8851f87423620e7ff97501a58ea8222fc3 api / sha256:95cb5a2ad2f58f13cffb944b32b41e7cc39eb897c3af01059915b75216a2f61b backup / sha256:eaeed27d33d867f3822688751deecf943186835a369fbd971896181f77b49261 web
+age in the backup image: 1.1.1
+backup key id1 fingerprint sha256(secret line) = fc26ca0c350ef4baf2e14efe7adee3e6f4e1c9e70888e432136f6a6558265da4 (value never printed)
+wrong key  id2 fingerprint sha256(secret line) = f317166af242b50e581b5fa86ffd67d4a9fc73d4031f2929525bc968cd3591eb
+== AC1.1 stack + two synthetic accounts
+PASS  stack healthy (fresh volume)
+PASS  seeded account acctA.json with 4 entries
+PASS  seeded account acctB.json with 3 entries
+PASS  acctA.json: refresh token valid before the backup (rotated, new one kept)
+PASS  acctB.json: refresh token valid before the backup (rotated, new one kept)
+== AC1.2 canonical digest before the backup (api running), backup, digest again
+ Container pm-qa148-cycle-backup-run-075365673891 Creating 
+ Container pm-qa148-cycle-backup-run-075365673891 Created 
+before  table __drizzle_migrations   rows    6  sha256 59d795f0a1edd47eb195dc35e08b6f385e3f7033788df804fe4c79bf01b2275c
+before  table folders                rows    0  sha256 045f783d028ef90f3dc7d2b5b2eb190a8707b93894b02e330a634a04e7ca698f
+before  table group_members          rows    0  sha256 a31aaee73795bb30a98830637a3dcda91ef396706c8f12b63273cf09e55cab07
+before  table groups                 rows    0  sha256 74bb2dcbe6a161fe8911911e9490740b4e4930b33bd78e48b01577b850217e60
+before  table permissions            rows    0  sha256 5c1bcd230f8c4d43a23f834480fd96897475234affd0f44f4be9b02f81c5d409
+before  table refresh_tokens         rows    4  sha256 fa5cfcadb4888bfd021088615a92338d186a9c822d6c89cc3feccdbb926361d3
+before  table resource_tags          rows    0  sha256 56a8de8855fc5dafb4c2e4b450171acb735a3340713b71fc26d9a5cb5f78afe0
+before  table resources              rows    7  sha256 682eeb84f923e4956b47122b55621b37bc8f99652aa920e33c2c27a8fff2e439
+before  table secrets                rows    0  sha256 041756992e833cee1ee7558af1e31d362c6b75c839cdc0841bd68924da49c1e9
+before  table sessions               rows    2  sha256 36080977b7fa926f71c6d42e4cd816b6a4bf999e93b6f891d36aa3037e95d35e
+before  table tags                   rows    0  sha256 298adaf7be1ff8bb049abaeb3e34b67f01b322220b074ba40b418acc6d088ab8
+before  table users                  rows    2  sha256 13f60f5c3194586a764455ac6d9ccc717e60789e4ee32ac5286b4e84d2a8367b
+before  table vaults                 rows    2  sha256 03165e754113bb0bac7e52b940b0d264b1b29437888fc08031192f0a5fc32079
+before  schema (tables+indexes) sha256 1356d2e89ea18d5e042f11e16b841249aea079633748d106b95d176ff1155e80
+before  ALL tables                 sha256 99b1ed8e4e4848dd00a9fff7bf12d231b1248c7a163f2f1475aafe4b24c31aff
+before  ALL but sessions/refresh   sha256 453a4fa700f2a9867a5a89f542500359e484a08a77700849c172745eb831aa33
+ Container pm-qa148-cycle-backup-run-430329c3a3e8 Creating 
+ Container pm-qa148-cycle-backup-run-430329c3a3e8 Created 
+[backup] archive: pm-backup-20270101T231212Z-1798583150666.db.age (schema 1798583150666, mode 0600)
+[backup] SHA-256: e0b28df29dd4564f336525e13bfd6a0f52d78fa91b6594a63ae61257220192e5
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+PASS  backup → pm-backup-20270101T231212Z-1798583150666.db.age, SHA-256 e0b28df29dd4564f336525e13bfd6a0f52d78fa91b6594a63ae61257220192e5 (recorded by QA off the backup dir)
+ Container pm-qa148-cycle-backup-run-91558c1b387a Creating 
+ Container pm-qa148-cycle-backup-run-91558c1b387a Created 
+after-backup  table __drizzle_migrations   rows    6  sha256 59d795f0a1edd47eb195dc35e08b6f385e3f7033788df804fe4c79bf01b2275c
+after-backup  table folders                rows    0  sha256 045f783d028ef90f3dc7d2b5b2eb190a8707b93894b02e330a634a04e7ca698f
+after-backup  table group_members          rows    0  sha256 a31aaee73795bb30a98830637a3dcda91ef396706c8f12b63273cf09e55cab07
+after-backup  table groups                 rows    0  sha256 74bb2dcbe6a161fe8911911e9490740b4e4930b33bd78e48b01577b850217e60
+after-backup  table permissions            rows    0  sha256 5c1bcd230f8c4d43a23f834480fd96897475234affd0f44f4be9b02f81c5d409
+after-backup  table refresh_tokens         rows    4  sha256 fa5cfcadb4888bfd021088615a92338d186a9c822d6c89cc3feccdbb926361d3
+after-backup  table resource_tags          rows    0  sha256 56a8de8855fc5dafb4c2e4b450171acb735a3340713b71fc26d9a5cb5f78afe0
+after-backup  table resources              rows    7  sha256 682eeb84f923e4956b47122b55621b37bc8f99652aa920e33c2c27a8fff2e439
+after-backup  table secrets                rows    0  sha256 041756992e833cee1ee7558af1e31d362c6b75c839cdc0841bd68924da49c1e9
+after-backup  table sessions               rows    2  sha256 36080977b7fa926f71c6d42e4cd816b6a4bf999e93b6f891d36aa3037e95d35e
+after-backup  table tags                   rows    0  sha256 298adaf7be1ff8bb049abaeb3e34b67f01b322220b074ba40b418acc6d088ab8
+after-backup  table users                  rows    2  sha256 13f60f5c3194586a764455ac6d9ccc717e60789e4ee32ac5286b4e84d2a8367b
+after-backup  table vaults                 rows    2  sha256 03165e754113bb0bac7e52b940b0d264b1b29437888fc08031192f0a5fc32079
+after-backup  schema (tables+indexes) sha256 1356d2e89ea18d5e042f11e16b841249aea079633748d106b95d176ff1155e80
+after-backup  ALL tables                 sha256 99b1ed8e4e4848dd00a9fff7bf12d231b1248c7a163f2f1475aafe4b24c31aff
+after-backup  ALL but sessions/refresh   sha256 453a4fa700f2a9867a5a89f542500359e484a08a77700849c172745eb831aa33
+PASS  backup did not change the live database
+== AC2.1 what the archive holds
+archive size 8597 bytes
+PASS  age v1 format
+PASS  one X25519 recipient stanza (public-key encryption to PM_BACKUP_RECIPIENT)
+PASS  no clear SQLite header
+PASS  archive: no clear 'CREATE'
+PASS  archive: no clear 'users'
+PASS  archive: no clear 'resources'
+PASS  archive: no clear 'vault_key'
+PASS  archive: no clear 'refresh_tokens'
+PASS  archive: no clear 'example.test'
+PASS  archive: no clear 'qa148'
+archive  secret   master password: 0 hit(s) over 2 needle(s)
+archive  secret   entry secret (clear): 0 hit(s) over 7 needle(s)
+archive  secret   unwrapped vault key (raw/b64/hex): 0 hit(s) over 6 needle(s)
+archive  secret   refresh token: 0 hit(s) over 2 needle(s)
+archive  control  account e-mail: 0/2 needle(s) found
+archive  control  entry name: 0/7 needle(s) found
+archive  control  entry username/uri/description: 0/21 needle(s) found
+archive  control  wrapped vault key (ADR-008 wrap, raw): 0/2 needle(s) found
+PASS  archive incompressible (gzip -9: 8628 / 8597 bytes) — ciphertext, no clear structure
+PASS  private key not inside the archive
+PASS  no .env value in the archive
+== AC2.2 what the decrypted database holds (offline decryption with the private key)
+PASS  decrypts to a SQLite database (217088 bytes)
+plaindb  secret   master password: 0 hit(s) over 2 needle(s)
+plaindb  secret   entry secret (clear): 0 hit(s) over 7 needle(s)
+plaindb  secret   unwrapped vault key (raw/b64/hex): 0 hit(s) over 6 needle(s)
+plaindb  secret   refresh token: 0 hit(s) over 2 needle(s)
+plaindb  control  account e-mail: 2/2 needle(s) found
+plaindb  control  entry name: 7/7 needle(s) found
+plaindb  control  entry username/uri/description: 21/21 needle(s) found
+plaindb  control  wrapped vault key (ADR-008 wrap, raw): 2/2 needle(s) found
+PASS  no .env value in the decrypted database
+PASS  private key not in the decrypted database
+== AC1.3 simulated loss: down -v
+PASS  pm_data volume deleted
+== AC2.3 refusals (each must exit 1 and create nothing in the fresh volume)
+header ends at byte 120
+     Volume pm-qa148-cycle_pm_data Creating 
+     Volume pm-qa148-cycle_pm_data Creating 
+     Volume pm-qa148-cycle_pm_data Created 
+     Volume pm-qa148-cycle_pm_data Created 
+     Container pm-qa148-cycle-backup-run-a84420024b37 Creating 
+     Container pm-qa148-cycle-backup-run-a84420024b37 Created 
+    [pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  wrong --expect-sha256, genuine archive → refused ('SHA-256 mismatch'), volume empty
+     Container pm-qa148-cycle-backup-run-501979f983b7 Creating 
+     Container pm-qa148-cycle-backup-run-501979f983b7 Created 
+    [pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  t-hdr-version with the recorded SHA-256 → refused ('SHA-256 mismatch'), volume empty
+     Container pm-qa148-cycle-backup-run-7ab3f6699864 Creating 
+     Container pm-qa148-cycle-backup-run-7ab3f6699864 Created 
+    [restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+    [pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: failed to read header: parsing age header: unexpected intro: "age-encryption.org/w1\n"
+PASS  t-hdr-version with its OWN SHA-256 (age must refuse) → refused ('age could not decrypt'), volume empty
+     Container pm-qa148-cycle-backup-run-bc8e1d41fa37 Creating 
+     Container pm-qa148-cycle-backup-run-bc8e1d41fa37 Created 
+    [pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  t-hdr-stanza with the recorded SHA-256 → refused ('SHA-256 mismatch'), volume empty
+     Container pm-qa148-cycle-backup-run-3a372e42f7b8 Creating 
+     Container pm-qa148-cycle-backup-run-3a372e42f7b8 Created 
+    [restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+    [pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: no identity matched any of the recipients
+PASS  t-hdr-stanza with its OWN SHA-256 (age must refuse) → refused ('age could not decrypt'), volume empty
+     Container pm-qa148-cycle-backup-run-d4dcf8fbc9bf Creating 
+     Container pm-qa148-cycle-backup-run-d4dcf8fbc9bf Created 
+    [pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  t-hdr-mac with the recorded SHA-256 → refused ('SHA-256 mismatch'), volume empty
+     Container pm-qa148-cycle-backup-run-60ae130fe145 Creating 
+     Container pm-qa148-cycle-backup-run-60ae130fe145 Created 
+    [restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+    [pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: bad header MAC
+PASS  t-hdr-mac with its OWN SHA-256 (age must refuse) → refused ('age could not decrypt'), volume empty
+     Container pm-qa148-cycle-backup-run-d9897b6dd9e1 Creating 
+     Container pm-qa148-cycle-backup-run-d9897b6dd9e1 Created 
+    [pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  t-payload-first with the recorded SHA-256 → refused ('SHA-256 mismatch'), volume empty
+     Container pm-qa148-cycle-backup-run-6680b08215e3 Creating 
+     Container pm-qa148-cycle-backup-run-6680b08215e3 Created 
+    [restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+    [pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: failed to decrypt and authenticate payload chunk
+PASS  t-payload-first with its OWN SHA-256 (age must refuse) → refused ('age could not decrypt'), volume empty
+     Container pm-qa148-cycle-backup-run-6a53e5505da3 Creating 
+     Container pm-qa148-cycle-backup-run-6a53e5505da3 Created 
+    [pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  t-payload-last with the recorded SHA-256 → refused ('SHA-256 mismatch'), volume empty
+     Container pm-qa148-cycle-backup-run-e5aff6c2ba79 Creating 
+     Container pm-qa148-cycle-backup-run-e5aff6c2ba79 Created 
+    [restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+    [pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: failed to decrypt and authenticate payload chunk
+PASS  t-payload-last with its OWN SHA-256 (age must refuse) → refused ('age could not decrypt'), volume empty
+     Container pm-qa148-cycle-backup-run-99dfa0caf72a Creating 
+     Container pm-qa148-cycle-backup-run-99dfa0caf72a Created 
+    [pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  t-truncated with the recorded SHA-256 → refused ('SHA-256 mismatch'), volume empty
+     Container pm-qa148-cycle-backup-run-7e7fb7d9b8ba Creating 
+     Container pm-qa148-cycle-backup-run-7e7fb7d9b8ba Created 
+    [restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+    [pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: failed to decrypt and authenticate payload chunk
+PASS  t-truncated with its OWN SHA-256 (age must refuse) → refused ('age could not decrypt'), volume empty
+     Container pm-qa148-cycle-backup-run-70e237411098 Creating 
+     Container pm-qa148-cycle-backup-run-70e237411098 Created 
+    [pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  t-appended with the recorded SHA-256 → refused ('SHA-256 mismatch'), volume empty
+     Container pm-qa148-cycle-backup-run-874a4808daa3 Creating 
+     Container pm-qa148-cycle-backup-run-874a4808daa3 Created 
+    [restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+    [pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: failed to decrypt and authenticate payload chunk
+PASS  t-appended with its OWN SHA-256 (age must refuse) → refused ('age could not decrypt'), volume empty
+     Container pm-qa148-cycle-backup-run-79e19d83a3ac Creating 
+     Container pm-qa148-cycle-backup-run-79e19d83a3ac Created 
+    [pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  t-empty with the recorded SHA-256 → refused ('SHA-256 mismatch'), volume empty
+     Container pm-qa148-cycle-backup-run-209a2e3e130f Creating 
+     Container pm-qa148-cycle-backup-run-209a2e3e130f Created 
+    [restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+    [pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: failed to read header: parsing age header: failed to read intro: EOF
+PASS  t-empty with its OWN SHA-256 (age must refuse) → refused ('age could not decrypt'), volume empty
+     Container pm-qa148-cycle-backup-run-6431d0eb750b Creating 
+     Container pm-qa148-cycle-backup-run-6431d0eb750b Created 
+    [pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  forged archive (valid age to the same recipient) with the recorded SHA-256 → refused ('SHA-256 mismatch'), volume empty
+     Container pm-qa148-cycle-backup-run-52b1d7a16cc5 Creating 
+     Container pm-qa148-cycle-backup-run-52b1d7a16cc5 Created 
+    [restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+    [pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: no identity matched any of the recipients
+PASS  wrong private key (id2) → refused ('age could not decrypt'), volume empty
+     Container pm-qa148-cycle-backup-run-eaac0b4d5aaa Creating 
+     Container pm-qa148-cycle-backup-run-eaac0b4d5aaa Created 
+    [restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+    [pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: reading "-": failed to read "-": error at line 1: unknown identity type
+PASS  public key given as identity → refused ('age could not decrypt'), volume empty
+     Container pm-qa148-cycle-backup-run-e0e64423ba49 Creating 
+     Container pm-qa148-cycle-backup-run-e0e64423ba49 Created 
+    [restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+    [pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: reading "-": failed to read "-": no secret keys found
+PASS  empty identity file → refused ('age could not decrypt'), volume empty
+PASS  missing identity file → refused
+== AC1.4 restore into the fresh volume, compare
+ Container pm-qa148-cycle-backup-run-64a38905bcbd Creating 
+ Container pm-qa148-cycle-backup-run-64a38905bcbd Created 
+[restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+[restore] 2/7 archive decrypted to the data volume (mode 0600)
+[restore] 3/7 integrity_check and foreign_key_check passed
+[restore] 4/7 backup schema 1798583150666 is not newer than this build (1798583150666)
+[restore] 5/7 api is stopped (checked by pm-backup.sh before this container started)
+[restore] 6/7 every session invalidated (2 session(s), 4 refresh token(s) deleted)
+[restore] 7/7 restored database in place; previous files kept as: (none, fresh volume)
+IMPORTANT — the database is back to the moment of the backup:
+  - everything since then is LOST: new entries, edits, deletions, new accounts, and MASTER PASSWORD CHANGES;
+  - a user who changed their master password since the backup has the OLD one again and must change it again;
+  - every user must unlock again (all sessions were invalidated).
+Tell every user. After a restore that follows a compromise, also rotate JWT_SECRET.
+Then start the API: docker compose up -d
+PASS  restore rc=0
+ Container pm-qa148-cycle-backup-run-5ba7fb8cea2f Creating 
+ Container pm-qa148-cycle-backup-run-5ba7fb8cea2f Created 
+restored  table __drizzle_migrations   rows    6  sha256 59d795f0a1edd47eb195dc35e08b6f385e3f7033788df804fe4c79bf01b2275c
+restored  table folders                rows    0  sha256 045f783d028ef90f3dc7d2b5b2eb190a8707b93894b02e330a634a04e7ca698f
+restored  table group_members          rows    0  sha256 a31aaee73795bb30a98830637a3dcda91ef396706c8f12b63273cf09e55cab07
+restored  table groups                 rows    0  sha256 74bb2dcbe6a161fe8911911e9490740b4e4930b33bd78e48b01577b850217e60
+restored  table permissions            rows    0  sha256 5c1bcd230f8c4d43a23f834480fd96897475234affd0f44f4be9b02f81c5d409
+restored  table refresh_tokens         rows    0  sha256 dbe6b6c2cc232ad032f7295acab6aa646b989cac36bce4d0258fa77f7e87f31d
+restored  table resource_tags          rows    0  sha256 56a8de8855fc5dafb4c2e4b450171acb735a3340713b71fc26d9a5cb5f78afe0
+restored  table resources              rows    7  sha256 682eeb84f923e4956b47122b55621b37bc8f99652aa920e33c2c27a8fff2e439
+restored  table secrets                rows    0  sha256 041756992e833cee1ee7558af1e31d362c6b75c839cdc0841bd68924da49c1e9
+restored  table sessions               rows    0  sha256 e265fd3e8ba2e94b810502318ca04ade4e17d9cfcaf0beb8e050b7f9c69f1187
+restored  table tags                   rows    0  sha256 298adaf7be1ff8bb049abaeb3e34b67f01b322220b074ba40b418acc6d088ab8
+restored  table users                  rows    2  sha256 13f60f5c3194586a764455ac6d9ccc717e60789e4ee32ac5286b4e84d2a8367b
+restored  table vaults                 rows    2  sha256 03165e754113bb0bac7e52b940b0d264b1b29437888fc08031192f0a5fc32079
+restored  schema (tables+indexes) sha256 1356d2e89ea18d5e042f11e16b841249aea079633748d106b95d176ff1155e80
+restored  ALL tables                 sha256 47fc2936de442200c05d16c3399e82aed0d47e8081d3fb893e8c968a4432ae4c
+restored  ALL but sessions/refresh   sha256 453a4fa700f2a9867a5a89f542500359e484a08a77700849c172745eb831aa33
+PASS  restored file: every table except sessions/refresh_tokens identical to before the backup (canonical digest 453a4fa700f2a9867a5a89f542500359e484a08a77700849c172745eb831aa33)
+PASS  restored sessions: 0 rows (ADR-015 §6 purge)
+PASS  restored refresh_tokens: 0 rows (ADR-015 §6 purge)
+PASS  schema identical (tables + indexes)
+PASS  stack healthy on the restored volume
+ Container pm-qa148-cycle-backup-run-0283536e7fd1 Creating 
+ Container pm-qa148-cycle-backup-run-0283536e7fd1 Created 
+after-start  table __drizzle_migrations   rows    6  sha256 59d795f0a1edd47eb195dc35e08b6f385e3f7033788df804fe4c79bf01b2275c
+after-start  table folders                rows    0  sha256 045f783d028ef90f3dc7d2b5b2eb190a8707b93894b02e330a634a04e7ca698f
+after-start  table group_members          rows    0  sha256 a31aaee73795bb30a98830637a3dcda91ef396706c8f12b63273cf09e55cab07
+after-start  table groups                 rows    0  sha256 74bb2dcbe6a161fe8911911e9490740b4e4930b33bd78e48b01577b850217e60
+after-start  table permissions            rows    0  sha256 5c1bcd230f8c4d43a23f834480fd96897475234affd0f44f4be9b02f81c5d409
+after-start  table refresh_tokens         rows    0  sha256 dbe6b6c2cc232ad032f7295acab6aa646b989cac36bce4d0258fa77f7e87f31d
+after-start  table resource_tags          rows    0  sha256 56a8de8855fc5dafb4c2e4b450171acb735a3340713b71fc26d9a5cb5f78afe0
+after-start  table resources              rows    7  sha256 682eeb84f923e4956b47122b55621b37bc8f99652aa920e33c2c27a8fff2e439
+after-start  table secrets                rows    0  sha256 041756992e833cee1ee7558af1e31d362c6b75c839cdc0841bd68924da49c1e9
+after-start  table sessions               rows    0  sha256 e265fd3e8ba2e94b810502318ca04ade4e17d9cfcaf0beb8e050b7f9c69f1187
+after-start  table tags                   rows    0  sha256 298adaf7be1ff8bb049abaeb3e34b67f01b322220b074ba40b418acc6d088ab8
+after-start  table users                  rows    2  sha256 13f60f5c3194586a764455ac6d9ccc717e60789e4ee32ac5286b4e84d2a8367b
+after-start  table vaults                 rows    2  sha256 03165e754113bb0bac7e52b940b0d264b1b29437888fc08031192f0a5fc32079
+after-start  schema (tables+indexes) sha256 1356d2e89ea18d5e042f11e16b841249aea079633748d106b95d176ff1155e80
+after-start  ALL tables                 sha256 47fc2936de442200c05d16c3399e82aed0d47e8081d3fb893e8c968a4432ae4c
+after-start  ALL but sessions/refresh   sha256 453a4fa700f2a9867a5a89f542500359e484a08a77700849c172745eb831aa33
+PASS  after API start (no migration pending): still identical
+PASS  acctA.json: unlocks with the same master password (vault key unwrapped)
+PASS  acctA.json: 4/4 entries back, same ids, same metadata, secrets decrypt to the same values, nothing extra
+PASS  acctA.json: refresh token kept before the backup → 401 (sessions purged by the restore)
+PASS  acctB.json: unlocks with the same master password (vault key unwrapped)
+PASS  acctB.json: 3/3 entries back, same ids, same metadata, secrets decrypt to the same values, nothing extra
+PASS  acctB.json: refresh token kept before the backup → 401 (sessions purged by the restore)
+== AC3 the age private key: data volume, backup dir, logs, outputs, images
+data volume after restore: pm.db 
+PASS  no age private key on the data volume (217088 bytes scanned)
+PASS  no age private key in PM_BACKUP_DIR (11 files)
+container logs: 30 lines
+PASS  no age private key (secret-key prefix) in the container logs
+PASS  no age private key in this run's output (295 lines: backup, restore, refusals)
+PASS  no account secret / .env value in the output or the logs (15 values)
+FINDING  the repo's .gitleaks.toml does NOT flag a real age private key (rules: ''); gitleaks' default config does ('age-secret-key') — CI secret-scan would not stop a committed backup key
+    control→ FAIL  positive control (wrong key in a gzip'ed layer): 1 occurrence(s) of this run's keys
+    control→ FAIL  positive control (wrong key in a gzip'ed layer): 1 unexplained full-shape age key(s): 4d69ccc7c22093f9636c38e3bd4b72f576787c48686e709d6db039bfa3360866 
+PASS  image checks positive control: both checks fire on a planted key
+PASS  image pm-qa148-api:local (18 blobs: layers, config, manifests): neither this run's backup key nor the wrong key is in it
+PASS  image pm-qa148-api:local (18 blobs: layers, config, manifests): 0 distinct full-shape age key(s), none but age-keygen's published --help example (1 prefix literal(s): age binaries / archive.ts refusal code)
+PASS  image pm-qa148-api:local: no AGE/BACKUP/SECRET/KEY variable in Config.Env
+PASS  image pm-qa148-api:local: no private key in the build history
+PASS  image pm-qa148-backup:local (19 blobs: layers, config, manifests): neither this run's backup key nor the wrong key is in it
+PASS  image pm-qa148-backup:local (19 blobs: layers, config, manifests): 1 distinct full-shape age key(s), none but age-keygen's published --help example (6 prefix literal(s): age binaries / archive.ts refusal code)
+PASS  image pm-qa148-backup:local: no AGE/BACKUP/SECRET/KEY variable in Config.Env
+PASS  image pm-qa148-backup:local: no private key in the build history
+PASS  image pm-qa148-web:local (21 blobs: layers, config, manifests): neither this run's backup key nor the wrong key is in it
+PASS  image pm-qa148-web:local (21 blobs: layers, config, manifests): 0 distinct full-shape age key(s), none but age-keygen's published --help example (0 prefix literal(s): age binaries / archive.ts refusal code)
+PASS  image pm-qa148-web:local: no AGE/BACKUP/SECRET/KEY variable in Config.Env
+PASS  image pm-qa148-web:local: no private key in the build history
+== result: 0 failure(s)
