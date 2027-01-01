@@ -1,6 +1,6 @@
 # ADR-015: Operator backup and restore of the Docker deployment
 
-- **Status:** Proposed (revision 2). qa review required before any implementation card starts.
+- **Status:** Proposed (revision 3). qa review required before any implementation card starts.
 - **Date:** 2027-01-01
 - **Card:** `t_1ef5e5c8`. Implementation: `t_41f1c1ec` (backend). Verification: `t_148caf70` (qa). Documentation:
   `t_d09c94a9` (docs, user guide, backup section).
@@ -12,6 +12,7 @@
   - ADR-012 (Docker deployment: `pm_data` volume, secrets in `.env`, no secret in images, migrations at start);
   - the file modes set by `t_8ec891a1` (`/data` 0700, `pm.db` 0600, `umask 077` in `docker-start.sh`).
 - **Origin:** this decision is original to this project.
+- **Revision 3** answers qa fail B5 on revision 2 (old key wraps in the §8 snapshot) and its notes 1 to 3.
 - **Revision 2** answers qa fail 1700 on `t_1ef5e5c8` (B1 to B4 and notes 1 to 5), qa fail B1 on `t_80e31cae` (the
   pre-migration backup is now defined here, in §8), and the file-mode constraint from backend on `t_1ef5e5c8`.
 
@@ -126,6 +127,14 @@ A restore returns the database to the moment of the backup. This has two consequ
   must unlock again. Rotating `JWT_SECRET` is not required for that, because the access guard checks the session row
   (ADR-008 C §13). The docs still recommend rotating it after a restore that follows a compromise.
 
+**A password change does not reach existing backups.** Every archive taken before a master password change holds the
+old wrap of the same vault key (ADR-008 B re-wraps, it does not re-key). Whoever has the old master password **and**
+an old archive **and** the offline age private key can decrypt the entries as they were, and unwrap the current
+vault key. The age private key is what keeps this out of reach, so this is a documented residual risk and not a new
+control. The docs tell users who change their password because it leaked to also ask the operator to delete
+archives older than the change, once a new backup has been verified. The §8 snapshot, which has no age layer, is
+limited to 7 days for the same reason.
+
 ### §7 Refusing a database newer than the code
 
 Drizzle's `migrate()` applies only the local migrations newer than the last applied one. A database ahead of the code
@@ -148,11 +157,19 @@ that backup:
   date, nothing is copied.
 - **How:** a hot-consistent snapshot (§1), written as `/data/pm.db.pre-migration-<schema tag>` under the start
   command's `umask 077` (0600 in the 0700 `/data`). **It is not encrypted and needs no age and no recipient.** It
-  sits on the same volume, with the same modes and the same owner as the live `pm.db`, so it is exactly as exposed
-  as the live file and no weaker (SEC-001 Vector 1). It protects against a bad migration, not against disk loss,
-  which is the job of §2 to §4.
-- **Retention:** the **2** most recent pre-migration snapshots are kept. Older ones are deleted after the migration
-  succeeds.
+  sits on the same volume, with the same modes and the same owner as the live `pm.db`. It protects against a bad
+  migration, not against disk loss, which is the job of §2 to §4.
+- **It is weaker than the live file over time, so it is short-lived.** A master password change re-wraps the same
+  vault key and does not re-encrypt entries (ADR-008 B). A snapshot taken before the change still holds the **old**
+  wrap. Someone who reads the volume and knows the old master password could unwrap the current vault key from the
+  snapshot, and then decrypt every current entry in the live file. So:
+  - **at most 1** pre-migration snapshot exists at any time (a new one replaces the previous one);
+  - it is **deleted 7 days after the migrated version first started successfully**. The start command records that
+    date next to the snapshot and checks it on every start. Rollback is only useful right after a migration.
+- **First start:** when `pm.db` does not exist yet, migrations are pending but there is nothing to copy. No snapshot
+  is taken, and the start goes on.
+- **Disk space:** before copying, the start checks that the free space on `/data` is at least the size of `pm.db`
+  plus 10 %. If it is not, the start stops with a clear message before migrating, instead of failing halfway.
 - **Failure:** if the snapshot or its `integrity_check` fails, the start stops before migrating, and the container
   does not serve.
 - **Rollback:** the operator stops `api`, moves the current `pm.db` and its journal files aside (§5 step 6), renames
@@ -186,7 +203,9 @@ The same test checks these refusals:
 - a database whose schema is newer than the code, at restore and at API start (§7);
 - a restore while `api` runs (§5 step 5).
 
-It also checks §8: with a pending migration, the start leaves a `pm.db.pre-migration-*` file in mode 0600. It checks
+It also checks §8: with a pending migration, the start leaves exactly one `pm.db.pre-migration-*` file in mode 0600;
+a start with the recorded date moved back 8 days deletes it; a first start without `pm.db` succeeds without a
+snapshot. It checks
 that every file written by the backup is 0600, and that `.env` is not in the archive.
 
 The docs ask operators to run a restore drill on a spare machine after setup, and periodically (SEC-001 Vector 7).
@@ -220,7 +239,9 @@ The docs ask operators to run a restore drill on a spare machine after setup, an
 - **Signing archives with a key on the server:** rejected. A key on the server proves nothing against whoever controls
   the server. An off-host signature is equivalent to the recorded SHA-256, and heavier to operate.
 - **Encrypting the pre-migration snapshot:** rejected for §8. It would need the recipient inside the `api` container
-  and add a failure mode at every start, for no gain: the snapshot is as exposed as the live file next to it.
+  and add a failure mode at every start. The 7-day limit bounds the old-wrap exposure instead.
+- **Deleting snapshots on every password change:** rejected. It would couple the auth code to backup files, and the
+  7-day limit already bounds the exposure.
 
 ## Acceptance mapping
 

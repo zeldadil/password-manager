@@ -267,8 +267,9 @@ partway through, leaving the vault in an unreadable state.
 
 - **Backup strategy:** operator backups per ADR-015 (encrypted with age, stored off the live disk, origin checked with
   a SHA-256 recorded off the host, restore tested in CI, §10); user vault exports per Crypto Decision 8
-- **Migration strategy (per Absolute Rules):** Every schema/data migration must have a documented rollback plan;
-  migrations are tested with up/down scripts (BE-001a)
+- **Migration strategy (per Absolute Rules, AR-5 as amended 2027-01-01):** migrations are forward-only; the rollback
+  plan is the pre-migration snapshot of ADR-015 §8; each migration is tested in CI on a database of the previous
+  schema
 - **Version tagging:** Vault format versions tagged so that older clients can still read their data (or a migration path
   is documented)
 - **Backup integrity verification:** Checksum/hash of backup file stored alongside it; restore tested periodically
