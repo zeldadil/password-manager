@@ -1,0 +1,10 @@
+--- W/control/deploy/web/Caddyfile	2027-01-01 09:13:48.000000000 +0000
++++ W/mut-hsts/deploy/web/Caddyfile	2027-01-01 09:29:30.253414128 +0000
+@@ -34,6 +34,7 @@
+ 	header {
+ 		>X-Content-Type-Options "nosniff"
+ 		>Referrer-Policy "no-referrer"
++		>Strict-Transport-Security "max-age=31536000"
+ 		-Server
+ 		-Via
+ 	}

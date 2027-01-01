@@ -1,0 +1,7 @@
+control: exit 0 | 35 PASS, 0 FAIL
+mut-via: exit 1 | 34 PASS, 1 FAIL
+    FAIL  GET /health leaks Via/Server
+mut-hsts: exit 1 | 32 PASS, 3 FAIL
+    FAIL  GET / HSTS sent with tls internal
+    FAIL  GET /login HSTS sent with tls internal
+    FAIL  GET /vault HSTS sent with tls internal

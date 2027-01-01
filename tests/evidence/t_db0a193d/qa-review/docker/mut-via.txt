@@ -1,0 +1,301 @@
+=== run mut-via 2027-01-01T09:28:48Z rev=8ecec15
+== smoke target https://<HOST_IP>:18445 (project pm-qa-db0a-mut-via)
+== phase 1: full stack with synthetic secrets
+ Image pm-qa-db0a-web:local Building 
+ Image pm-qa-db0a-api:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.15kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 3.94kB done
+#2 DONE 0.2s
+
+#3 [web internal] load build definition from Dockerfile
+#3 transferring dockerfile: 3.67kB done
+#3 DONE 0.2s
+
+#4 [api] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 DONE 0.6s
+
+#5 [api] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#5 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#5 CACHED
+
+#6 [web internal] load metadata for docker.io/library/node:22-bookworm-slim
+#6 ...
+
+#7 [web internal] load metadata for docker.io/library/caddy:2.11-alpine
+#7 DONE 0.6s
+
+#6 [api internal] load metadata for docker.io/library/node:22-bookworm-slim
+#6 DONE 0.6s
+
+#8 [api internal] load .dockerignore
+#8 transferring context: 1.03kB done
+#8 DONE 0.2s
+
+#9 [web internal] load build context
+#9 DONE 0.0s
+
+#10 [api internal] load build context
+#10 DONE 0.0s
+
+#11 [api build  1/14] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#11 resolve docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e 0.0s done
+#11 DONE 0.2s
+
+#12 [web runtime 1/9] FROM docker.io/library/caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+#12 resolve docker.io/library/caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 0.0s done
+#12 DONE 0.2s
+
+#10 [api internal] load build context
+#10 transferring context: 803.76kB 0.0s done
+#10 DONE 0.2s
+
+#9 [web internal] load build context
+#9 transferring context: 1.61MB 0.1s done
+#9 DONE 0.3s
+
+#12 [web runtime 1/9] FROM docker.io/library/caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+#12 CACHED
+
+#13 [web runtime 2/9] COPY deploy/web/Caddyfile deploy/web/tls-internal.caddy deploy/web/tls-operator.caddy /etc/caddy/
+#13 ...
+
+#14 [web build  2/14] RUN npm install -g "pnpm@9.12.0" && pnpm --version
+#14 CACHED
+
+#15 [web build  5/14] COPY apps/services/api/package.json apps/services/api/
+#15 CACHED
+
+#16 [web build 13/14] COPY deploy/web/csp-snippet.ts deploy/web/csp-snippet.ts
+#16 CACHED
+
+#17 [web build  3/14] WORKDIR /app
+#17 CACHED
+
+#18 [web build  7/14] COPY apps/browser-firefox/package.json apps/browser-firefox/
+#18 CACHED
+
+#19 [web build  9/14] COPY packages/crypto/package.json packages/crypto/
+#19 CACHED
+
+#20 [web build 10/14] RUN pnpm install --frozen-lockfile --ignore-scripts --filter "@password-manager/web..."
+#20 CACHED
+
+#21 [web build 11/14] COPY packages/crypto packages/crypto
+#21 CACHED
+
+#22 [web build 12/14] COPY apps/web apps/web
+#22 CACHED
+
+#23 [web build  4/14] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+#23 CACHED
+
+#24 [web build  6/14] COPY apps/web/package.json apps/web/
+#24 CACHED
+
+#25 [web build  8/14] COPY packages/shared/package.json packages/shared/
+#25 CACHED
+
+#26 [web build 14/14] RUN pnpm --filter @password-manager/web build  && node --experimental-strip-types --no-warnings deploy/web/csp-snippet.ts /app/csp.caddy  && cat /app/csp.caddy
+#26 CACHED
+
+#27 [api deps 14/14] COPY apps/services/api/openapi.json apps/services/api/openapi.json
+#27 CACHED
+
+#28 [api deps  9/14] COPY packages/crypto/package.json packages/crypto/
+#28 CACHED
+
+#29 [api deps  3/14] WORKDIR /app
+#29 CACHED
+
+#30 [api deps 11/14] COPY packages/crypto/src packages/crypto/src
+#30 CACHED
+
+#31 [api deps 10/14] RUN pnpm install --frozen-lockfile --prod --filter "@password-manager/api..."  && rm -rf /root/.cache /root/.local/share/pnpm/store
+#31 CACHED
+
+#32 [api deps  8/14] COPY packages/shared/package.json packages/shared/
+#32 CACHED
+
+#33 [api deps 13/14] COPY apps/services/api/migrations apps/services/api/migrations
+#33 CACHED
+
+#34 [api deps  7/14] COPY apps/browser-firefox/package.json apps/browser-firefox/
+#34 CACHED
+
+#35 [api runtime 3/4] COPY --from=deps /app /app
+#35 CACHED
+
+#36 [api deps  2/14] RUN apt-get update  && apt-get install -y --no-install-recommends python3 make g++ ca-certificates  && rm -rf /var/lib/apt/lists/*  && npm install -g "pnpm@9.12.0"  && pnpm --version
+#36 CACHED
+
+#37 [api deps 12/14] COPY apps/services/api/src apps/services/api/src
+#37 CACHED
+
+#38 [api runtime 2/4] RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack       /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*  && groupadd --system --gid 10001 pm  && useradd --system --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent       --shell /usr/sbin/nologin pm  && mkdir -p /data  && chown 10001:10001 /data
+#38 CACHED
+
+#39 [api deps  4/14] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+#39 CACHED
+
+#40 [api deps  5/14] COPY apps/services/api/package.json apps/services/api/
+#40 CACHED
+
+#41 [api deps  6/14] COPY apps/web/package.json apps/web/
+#41 CACHED
+
+#42 [api runtime 4/4] WORKDIR /app/apps/services/api
+#42 CACHED
+
+#43 [api] exporting to image
+#43 exporting layers done
+#43 exporting manifest sha256:83ca2b49caa1bdb602806d16dd18cf9ca18da6a48b7f0adae8097167dc7c2925
+#43 ...
+
+#13 [web runtime 2/9] COPY deploy/web/Caddyfile deploy/web/tls-internal.caddy deploy/web/tls-operator.caddy /etc/caddy/
+#13 DONE 0.5s
+
+#43 [api] exporting to image
+#43 exporting manifest sha256:83ca2b49caa1bdb602806d16dd18cf9ca18da6a48b7f0adae8097167dc7c2925 0.2s done
+#43 exporting config sha256:2dca28bc08318fa4309d9c1ebb0b33cb21596a8c8d2317b9be9dcb7af69755e1
+#43 exporting config sha256:2dca28bc08318fa4309d9c1ebb0b33cb21596a8c8d2317b9be9dcb7af69755e1 0.2s done
+#43 exporting attestation manifest sha256:d3a6d1ac586bc4c358fcb149c2c1c2abd8fd5fd1d9a314e7d0d5f60aca97c504
+#43 exporting attestation manifest sha256:d3a6d1ac586bc4c358fcb149c2c1c2abd8fd5fd1d9a314e7d0d5f60aca97c504 0.3s done
+#43 exporting manifest list sha256:423402c66ea8fd35944f5cd64a3aa76462df49e088fcdd3ca872545e78a68d82
+#43 ...
+
+#44 [web runtime 3/9] COPY --from=build /app/csp.caddy /etc/caddy/csp.caddy
+#44 DONE 0.5s
+
+#43 [api] exporting to image
+#43 exporting manifest list sha256:423402c66ea8fd35944f5cd64a3aa76462df49e088fcdd3ca872545e78a68d82 0.0s done
+#43 naming to docker.io/library/pm-qa-db0a-api:local done
+#43 unpacking to docker.io/library/pm-qa-db0a-api:local
+#43 unpacking to docker.io/library/pm-qa-db0a-api:local 0.4s done
+#43 DONE 1.1s
+
+#45 [web runtime 4/9] COPY deploy/web/pm-site.sh /usr/local/lib/pm-site.sh
+#45 DONE 0.8s
+
+#46 [web runtime 5/9] COPY --chmod=0755 deploy/web/docker-entrypoint.sh /usr/local/bin/pm-web-entrypoint
+#46 DONE 0.4s
+
+#47 [web runtime 6/9] COPY --chmod=0755 deploy/web/healthcheck.sh /usr/local/bin/pm-web-healthcheck
+#47 DONE 0.5s
+
+#48 [web runtime 7/9] COPY --from=build /app/apps/web/dist /srv
+#48 DONE 0.5s
+
+#49 [api] resolving provenance for metadata file
+#49 DONE 0.0s
+
+#50 [web runtime 8/9] RUN addgroup -S -g 10001 pm  && adduser -S -D -H -u 10001 -G pm -s /sbin/nologin pm  && chown -R 10001:10001 /data /config  && cp /usr/bin/caddy /usr/bin/caddy.nocap && mv /usr/bin/caddy.nocap /usr/bin/caddy  && caddy version
+#50 0.549 v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=
+#50 DONE 3.3s
+
+#51 [web runtime 9/9] RUN PM_SITE_HOST=192.0.2.10 PM_TLS_MODE=internal       caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile > /dev/null  && test -z "$(find /data /config -type f)"
+#51 DONE 0.9s
+
+#52 [web] exporting to image
+#52 exporting layers
+#52 exporting layers 4.3s done
+#52 exporting manifest sha256:9e73234378f5773bc6360a5fdee06705a9985dca247145ca57efe4da46a9d898 0.0s done
+#52 exporting config sha256:a50ce588d4aa8cbcbfaa563d6317b948d3a6095a4b56170689e86d3aa1a612c3
+#52 exporting config sha256:a50ce588d4aa8cbcbfaa563d6317b948d3a6095a4b56170689e86d3aa1a612c3 0.2s done
+#52 exporting attestation manifest sha256:14ca3a4b98d37e6c36513c2ed4669d392e1ed93214b2373edcf93ba2520ab28c 0.0s done
+#52 exporting manifest list sha256:5cc6a5f48800611e8814fbdc7aee514d5dc8b3ffa21a1e65de2b29ddb4bda052 0.0s done
+#52 naming to docker.io/library/pm-qa-db0a-web:local done
+#52 unpacking to docker.io/library/pm-qa-db0a-web:local
+#52 unpacking to docker.io/library/pm-qa-db0a-web:local 0.9s done
+#52 DONE 5.5s
+
+#53 [web] resolving provenance for metadata file
+#53 DONE 0.0s
+ Image pm-qa-db0a-api:local Built 
+ Image pm-qa-db0a-web:local Built 
+ Network pm-qa-db0a-mut-via_pm Creating 
+ Network pm-qa-db0a-mut-via_pm Creating 
+ Volume pm-qa-db0a-mut-via_pm_data Creating 
+ Volume pm-qa-db0a-mut-via_pm_data Creating 
+ Volume pm-qa-db0a-mut-via_caddy_data Creating 
+ Volume pm-qa-db0a-mut-via_caddy_data Creating 
+ Volume pm-qa-db0a-mut-via_pm_data Created 
+ Volume pm-qa-db0a-mut-via_pm_data Created 
+ Volume pm-qa-db0a-mut-via_caddy_data Created 
+ Volume pm-qa-db0a-mut-via_caddy_data Created 
+ Network pm-qa-db0a-mut-via_pm Created 
+ Network pm-qa-db0a-mut-via_pm Created 
+ Container pm-qa-db0a-mut-via-api-1 Creating 
+ Container pm-qa-db0a-mut-via-api-1 Created 
+ Container pm-qa-db0a-mut-via-web-1 Creating 
+ Container pm-qa-db0a-mut-via-web-1 Created 
+ Container pm-qa-db0a-mut-via-api-1 Starting 
+ Container pm-qa-db0a-mut-via-api-1 Started 
+ Container pm-qa-db0a-mut-via-api-1 Waiting 
+ Container pm-qa-db0a-mut-via-api-1 Healthy 
+ Container pm-qa-db0a-mut-via-web-1 Starting 
+ Container pm-qa-db0a-mut-via-web-1 Started 
+ Container pm-qa-db0a-mut-via-api-1 Waiting 
+ Container pm-qa-db0a-mut-via-web-1 Waiting 
+ Container pm-qa-db0a-mut-via-api-1 Healthy 
+ Container pm-qa-db0a-mut-via-web-1 Healthy 
+NAME                       IMAGE                  COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+pm-qa-db0a-mut-via-api-1   pm-qa-db0a-api:local   "docker-entrypoint.s…"   api       16 seconds ago   Up 11 seconds (healthy)   3000/tcp
+pm-qa-db0a-mut-via-web-1   pm-qa-db0a-web:local   "/usr/local/bin/pm-w…"   web       12 seconds ago   Up 5 seconds (healthy)    80/tcp, 2019/tcp, 443/udp, 0.0.0.0:18445->443/tcp, [::]:18445->443/tcp
+PASS  GET /health → 200 {"status":"ok","version":"0.1.0","timestamp":"2027-01-01T09:29:22.083Z"}
+PASS  POST /auth/prelogin → 200 with salt (users table present: database migrated)
+PASS  api database records 6/6 migrations of the journal
+PASS  GET / → 200
+PASS  GET / CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+PASS  GET / nosniff
+PASS  GET / no-referrer
+PASS  GET / no Server header
+PASS  GET / no Via header
+PASS  GET / no HSTS (tls internal)
+PASS  GET /login → 200
+PASS  GET /login CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+PASS  GET /login nosniff
+PASS  GET /login no-referrer
+PASS  GET /login no Server header
+PASS  GET /login no Via header
+PASS  GET /login no HSTS (tls internal)
+PASS  GET /vault → 200
+PASS  GET /vault CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+PASS  GET /vault nosniff
+PASS  GET /vault no-referrer
+PASS  GET /vault no Server header
+PASS  GET /vault no Via header
+PASS  GET /vault no HSTS (tls internal)
+PASS  GET /health CSP exact (proxied response)
+FAIL  GET /health leaks Via/Server
+PASS  api has no published port ({})
+PASS  api runs as non-root 10001:10001
+PASS  web runs as non-root 10001:10001
+PASS  http://<HOST_IP>:3000 does not reach the API (refused, or another host service)
+PASS  /openapi.json not proxied (SPA fallback, text/html; charset=utf-8)
+PASS  plain HTTP on :18445 not served (400)
+api-1  | [migrate] All migrations applied successfully.
+api-1  | [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3000 (production)
+ Container pm-qa-db0a-mut-via-web-1 Stopping 
+ Container pm-qa-db0a-mut-via-web-1 Stopped 
+ Container pm-qa-db0a-mut-via-web-1 Removing 
+ Container pm-qa-db0a-mut-via-web-1 Removed 
+ Container pm-qa-db0a-mut-via-api-1 Stopping 
+ Container pm-qa-db0a-mut-via-api-1 Stopped 
+ Container pm-qa-db0a-mut-via-api-1 Removing 
+ Container pm-qa-db0a-mut-via-api-1 Removed 
+ Volume pm-qa-db0a-mut-via_caddy_data Removing 
+ Volume pm-qa-db0a-mut-via_pm_data Removing 
+ Network pm-qa-db0a-mut-via_pm Removing 
+ Volume pm-qa-db0a-mut-via_pm_data Removed 
+ Volume pm-qa-db0a-mut-via_caddy_data Removed 
+ Network pm-qa-db0a-mut-via_pm Removed 
+== phase 2: started without JWT_SECRET
+PASS  compose up fails without JWT_SECRET (dependency failed to start: container pm-qa-db0a-mut-via-api-1 is unhealthy)
+PASS  api log: startup refused: JWT_SECRET must be set in production
+PASS  web not healthy (created/none)
+== result: 1 failure(s)
+=== exit 1

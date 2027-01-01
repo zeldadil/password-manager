@@ -1,0 +1,36 @@
+2027-01-01T09:16:09.9728845Z PASS  GET /health → 200 {"status":"ok","version":"0.1.0","timestamp":"2027-01-01T09:16:09.959Z"}
+2027-01-01T09:16:09.9966752Z PASS  POST /auth/prelogin → 200 with salt (users table present: database migrated)
+2027-01-01T09:16:10.1190576Z PASS  api database records 6/6 migrations of the journal
+2027-01-01T09:16:10.1371106Z PASS  GET / → 200
+2027-01-01T09:16:10.1372767Z PASS  GET / CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+2027-01-01T09:16:10.1383300Z PASS  GET / nosniff
+2027-01-01T09:16:10.1395175Z PASS  GET / no-referrer
+2027-01-01T09:16:10.1406967Z PASS  GET / no Server header
+2027-01-01T09:16:10.1419051Z PASS  GET / no Via header
+2027-01-01T09:16:10.1430870Z PASS  GET / no HSTS (tls internal)
+2027-01-01T09:16:10.1566106Z PASS  GET /login → 200
+2027-01-01T09:16:10.1567950Z PASS  GET /login CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+2027-01-01T09:16:10.1578420Z PASS  GET /login nosniff
+2027-01-01T09:16:10.1590828Z PASS  GET /login no-referrer
+2027-01-01T09:16:10.1602284Z PASS  GET /login no Server header
+2027-01-01T09:16:10.1613882Z PASS  GET /login no Via header
+2027-01-01T09:16:10.1625722Z PASS  GET /login no HSTS (tls internal)
+2027-01-01T09:16:10.1755586Z PASS  GET /vault → 200
+2027-01-01T09:16:10.1758181Z PASS  GET /vault CSP exact: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+2027-01-01T09:16:10.1767374Z PASS  GET /vault nosniff
+2027-01-01T09:16:10.1779704Z PASS  GET /vault no-referrer
+2027-01-01T09:16:10.1790922Z PASS  GET /vault no Server header
+2027-01-01T09:16:10.1802275Z PASS  GET /vault no Via header
+2027-01-01T09:16:10.1814157Z PASS  GET /vault no HSTS (tls internal)
+2027-01-01T09:16:10.1934943Z PASS  GET /health CSP exact (proxied response)
+2027-01-01T09:16:10.1946436Z PASS  GET /health no Via/Server header
+2027-01-01T09:16:10.2560775Z PASS  api has no published port ({})
+2027-01-01T09:16:10.3141598Z PASS  api runs as non-root 10001:10001
+2027-01-01T09:16:10.3750003Z PASS  web runs as non-root 10001:10001
+2027-01-01T09:16:10.3820117Z PASS  http://10.1.0.241:3000 does not reach the API (refused, or another host service)
+2027-01-01T09:16:10.3917263Z PASS  /openapi.json not proxied (SPA fallback, text/html; charset=utf-8)
+2027-01-01T09:16:10.3971058Z PASS  plain HTTP on :8443 not served (400)
+2027-01-01T09:16:12.8411132Z PASS  compose up fails without JWT_SECRET (dependency failed to start: container pm-smoke-api-1 is unhealthy)
+2027-01-01T09:16:12.9449093Z PASS  api log: startup refused: JWT_SECRET must be set in production
+2027-01-01T09:16:13.0255786Z PASS  web not healthy (created/none)
+2027-01-01T09:16:13.0257186Z == result: 0 failure(s)

@@ -1,0 +1,10 @@
+--- W/control/deploy/web/Caddyfile	2027-01-01 09:13:48.000000000 +0000
++++ W/mut-via/deploy/web/Caddyfile	2027-01-01 09:28:48.820874599 +0000
+@@ -35,7 +35,6 @@
+ 		>X-Content-Type-Options "nosniff"
+ 		>Referrer-Policy "no-referrer"
+ 		-Server
+-		-Via
+ 	}
+ 
+ 	# Only these paths reach the API. /openapi.json is NOT proxied (§1).

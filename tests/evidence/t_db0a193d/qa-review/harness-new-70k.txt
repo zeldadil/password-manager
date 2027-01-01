@@ -1,0 +1,9 @@
+rev=pr267 lines=6 pad=70000 runs=3000 bash=5.2.21(1)-release
+line0 healthy->notPASS=0 broken->notFAIL=0  | grep -qi '^x-content-type-options: nosniff$' <<<"$h" && pass "GET ${pa
+line1 healthy->notPASS=0 broken->notFAIL=0  | grep -qi '^referrer-policy: no-referrer$' <<<"$h" && pass "GET ${path}
+line2 healthy->notPASS=0 broken->notFAIL=0  | grep -qi '^server:' <<<"$h" && fail "GET ${path} Server header present
+line3 healthy->notPASS=0 broken->notFAIL=0  | grep -qi '^via:' <<<"$h" && fail "GET ${path} Via header present" || p
+line4 healthy->notPASS=0 broken->notFAIL=0  | grep -qi '^strict-transport-security:' <<<"$h" && fail "GET ${path} HS
+line5 healthy->notPASS=0 broken->notFAIL=0  | grep -qiE '^(via|server):' <<<"$h" && fail "GET /health leaks Via/Serv
+total_wrong=0
+exit=0
