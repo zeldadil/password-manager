@@ -378,6 +378,76 @@ describe('RegisterPage', () => {
     },
   )
 
+  it('says registration is closed on a 403, never invites a retry, and keeps the button disabled (t_b60f309d)', async () => {
+    const user = userEvent.setup()
+    const calls = stubRegister(() =>
+      jsonResponse(403, { error: 'Forbidden', code: 'FORBIDDEN', message: 'server-side detail' }),
+    )
+    renderRegister()
+
+    await fill(user)
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(REGISTER_MESSAGES.closed)
+    expect(REGISTER_MESSAGES.closed).toBe(
+      'Registration is closed on this instance. Ask the administrator.',
+    )
+    expect(alert.textContent).not.toMatch(/try again|retry/i)
+    expect(document.body.textContent).not.toContain('server-side detail')
+    expect(screen.getByLabelText('Master password')).toHaveValue('')
+    expect(screen.getByLabelText('Confirm master password')).toHaveValue('')
+
+    // Re-filling the form does not re-enable the submit: the instance is closed.
+    await user.type(screen.getByLabelText('Master password'), MASTER_PW)
+    await user.type(screen.getByLabelText('Confirm master password'), MASTER_PW)
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled()
+    expect(calls).toHaveLength(1)
+  })
+
+  it('shows "Too many attempts — try again in N s." on a 429, N from Retry-After (t_b60f309d)', async () => {
+    const user = userEvent.setup()
+    stubRegister(
+      () =>
+        new Response(
+          JSON.stringify({ error: 'Too Many Requests', message: 'server-side detail' }),
+          {
+            status: 429,
+            headers: { 'Content-Type': 'application/json', 'Retry-After': '42' },
+          },
+        ),
+    )
+    renderRegister()
+
+    await fill(user)
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many attempts — try again in 42 s.',
+    )
+    expect(REGISTER_MESSAGES.throttledIn(42)).toBe('Too many attempts — try again in 42 s.')
+    expect(document.body.textContent).not.toContain('server-side detail')
+    expect(screen.getByLabelText('Master password')).toHaveValue('')
+    // A throttle is temporary: once re-filled, the form can be submitted again.
+    await user.type(screen.getByLabelText('Master password'), MASTER_PW)
+    await user.type(screen.getByLabelText('Confirm master password'), MASTER_PW)
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled()
+  })
+
+  it('falls back to a generic throttle message on a 429 without Retry-After (t_b60f309d)', async () => {
+    const user = userEvent.setup()
+    stubRegister(() => jsonResponse(429, { error: 'Too Many Requests' }))
+    renderRegister()
+
+    await fill(user)
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(REGISTER_MESSAGES.throttled)
+    expect(alert.textContent).not.toMatch(/\d/)
+    expect(alert.textContent).not.toBe(REGISTER_MESSAGES.failed)
+  })
+
   it('shows a network message when the request cannot be sent', async () => {
     const user = userEvent.setup()
     vi.stubGlobal(

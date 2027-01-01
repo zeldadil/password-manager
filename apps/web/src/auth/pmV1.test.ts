@@ -293,6 +293,56 @@ describe('registration body (ADR-008 A §2.1)', () => {
   )
 
   it(
+    'maps a 403 from /auth/register (REGISTRATION_ENABLED=false) to AuthError(registration-closed) (t_b60f309d)',
+    async () => {
+      const fetchImpl: FetchLike = async () =>
+        json(403, { error: 'Forbidden', code: 'FORBIDDEN', message: 'detail the UI must not show' })
+      await expect(
+        registerAccount(
+          { email: EMAIL, username: USERNAME, masterPassword: MASTER_PW },
+          { fetch: fetchImpl },
+        ),
+      ).rejects.toMatchObject({ name: 'AuthError', kind: 'registration-closed', status: 403 })
+    },
+    SLOW,
+  )
+
+  it.each([
+    ['37', 37],
+    [' 5 ', 5],
+    ['1', 1],
+    ['86400', 86400],
+    [null, undefined], // header absent
+    ['', undefined],
+    ['0', undefined],
+    ['-3', undefined],
+    ['2.5', undefined],
+    ['abc', undefined],
+    ['86401', undefined], // implausible: fall back to the generic message
+    ['Wed, 21 Oct 2026 07:28:00 GMT', undefined], // HTTP-date form: not used by the API
+  ] as const)(
+    'a 429 from /auth/register with Retry-After %j carries retryAfterSec=%j (t_b60f309d)',
+    async (header, expected) => {
+      const fetchImpl: FetchLike = async () =>
+        new Response(JSON.stringify({ error: 'Too Many Requests', code: 'RATE_LIMITED' }), {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(header === null ? {} : { 'Retry-After': header }),
+          },
+        })
+      const outcome = registerAccount(
+        { email: EMAIL, username: USERNAME, masterPassword: MASTER_PW },
+        { fetch: fetchImpl },
+      )
+      await expect(outcome).rejects.toMatchObject({ kind: 'rate-limited', status: 429 })
+      const err = (await outcome.catch((e: unknown) => e)) as AuthError
+      expect(err.retryAfterSec).toBe(expected)
+    },
+    SLOW,
+  )
+
+  it(
     'maps a rejected fetch to AuthError(network)',
     async () => {
       const fetchImpl: FetchLike = async () => {
