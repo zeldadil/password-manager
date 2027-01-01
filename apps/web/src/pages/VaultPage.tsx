@@ -7,6 +7,9 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useSessionRequest } from '../auth/useSessionRequest'
 import ResourceDetailModal from '../components/ResourceDetailModal'
 import SaveNotices from '../components/SaveNotices'
+import TopbarPortal from '../components/layout/TopbarPortal'
+import { PlusIcon, SearchIcon } from '../components/layout/icons'
+import { monogram } from './vaultMonogram'
 import { overlayRow, useResourceSaveStore } from '../stores/resourceSaveStore'
 import { listAll, listAllPages } from '../api/resources'
 import {
@@ -227,11 +230,15 @@ export default function VaultPage() {
   const isSearching = trimmedSearch.length > 0
 
   const searchBar = (
-    <div className="field vault-search">
-      <label htmlFor="vault-search-input" className="field__label">
-        Search
-      </label>
-      <div className="field__row">
+    // In the shell this sits in the topbar (TopbarPortal); on its own, in place.
+    <TopbarPortal>
+      <div className="vault-search">
+        <label htmlFor="vault-search-input" className="visually-hidden">
+          Search
+        </label>
+        <span className="vault-search__icon">
+          <SearchIcon />
+        </span>
         <input
           id="vault-search-input"
           ref={searchInputRef}
@@ -244,7 +251,7 @@ export default function VaultPage() {
         {searchInput ? (
           <button
             type="button"
-            className="btn btn--ghost vault-search-clear"
+            className="btn btn--ghost btn--sm vault-search-clear"
             onClick={handleClearSearch}
             aria-label="Clear search"
           >
@@ -252,7 +259,7 @@ export default function VaultPage() {
           </button>
         ) : null}
       </div>
-    </div>
+    </TopbarPortal>
   )
 
   // The active tag filter: visible, and clearable here as well as from the
@@ -330,12 +337,13 @@ export default function VaultPage() {
             </>
           )}
         </span>
-        <Link to="/resources/new" className="vault-new-link">
+        <Link to="/resources/new" className="btn btn--primary vault-new-link">
+          <PlusIcon />
           New resource
         </Link>
         <button
           type="button"
-          className="vault-refresh-button"
+          className="btn vault-refresh-button"
           onClick={handleRefresh}
           aria-label="Refresh resource list"
         >
@@ -378,6 +386,14 @@ export default function VaultPage() {
                   aria-busy={row.pendingSave ? true : undefined}
                 >
                   <td className="vault-td-name">
+                    {/* Decorative monogram, drawn by CSS from data-initial
+                        (::before): no text node, so the row's text still
+                        starts with the resource name. */}
+                    <span
+                      className="vault-monogram"
+                      data-initial={monogram(row.name)}
+                      aria-hidden="true"
+                    />
                     <Link
                       to={`/resources/${row.id}`}
                       className="vault-name-link"
@@ -412,7 +428,11 @@ export default function VaultPage() {
                         {row.tags.map((tag) => (
                           <li
                             key={tag.key}
-                            className={tag.known ? 'vault-tag' : 'vault-tag vault-tag--unresolved'}
+                            className={
+                              tag.known
+                                ? 'badge vault-tag'
+                                : 'badge vault-tag vault-tag--unresolved'
+                            }
                           >
                             {tag.text}
                           </li>
@@ -423,22 +443,24 @@ export default function VaultPage() {
                     )}
                   </td>
                   <td className="vault-td vault-td-actions" data-th="Actions">
-                    <button
-                      type="button"
-                      className="vault-action-button"
-                      onClick={() => setDetailId(row.id)}
-                      aria-label={`View ${row.name}`}
-                      aria-haspopup="dialog"
-                    >
-                      View
-                    </button>{' '}
-                    <Link
-                      to={`/resources/${row.id}`}
-                      className="vault-action-link"
-                      aria-label={`Edit ${row.name}`}
-                    >
-                      Edit
-                    </Link>
+                    <span className="vault-actions">
+                      <button
+                        type="button"
+                        className="btn btn--sm vault-action-button"
+                        onClick={() => setDetailId(row.id)}
+                        aria-label={`View ${row.name}`}
+                        aria-haspopup="dialog"
+                      >
+                        View
+                      </button>{' '}
+                      <Link
+                        to={`/resources/${row.id}`}
+                        className="btn btn--sm btn--ghost vault-action-link"
+                        aria-label={`Edit ${row.name}`}
+                      >
+                        Edit
+                      </Link>
+                    </span>
                   </td>
                 </tr>
               ))}

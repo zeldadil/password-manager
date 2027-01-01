@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FolderNode } from './types'
 import FolderContextMenu from './FolderContextMenu'
 import FolderNameDialog from './FolderNameDialog'
+import { FolderIcon } from './icons'
 import MoveFolderDialog from './MoveFolderDialog'
 
 /** Groups folders by `parentId` (`null` = vault root) so the tree can render level by level. */
@@ -205,6 +206,7 @@ function TreeNode({
         ) : (
           <span className="folder-tree__spacer" aria-hidden="true" />
         )}
+        <FolderIcon />
         <span className="folder-tree__name" id={`folder-tree-item-${folder.id}`}>
           {folder.name}
         </span>

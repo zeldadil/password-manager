@@ -1,4 +1,5 @@
 import FolderTree from './FolderTree'
+import { SIDEBAR_ID } from './Header'
 import PrimaryNav from './PrimaryNav'
 import TagsList from './TagsList'
 import type { FolderNode, TagNode } from './types'
@@ -34,7 +35,7 @@ export default function Sidebar({
   folderError,
 }: SidebarProps) {
   return (
-    <aside className="app-sidebar" aria-label="Vault navigation">
+    <aside id={SIDEBAR_ID} className="app-sidebar" aria-label="Vault navigation">
       <PrimaryNav />
 
       <nav className="app-sidebar__section" aria-labelledby="app-sidebar__folders-heading">

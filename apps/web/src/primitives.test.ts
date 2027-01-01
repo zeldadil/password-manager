@@ -145,7 +145,7 @@ function motionFindings(rules: readonly Rule[]): string[] {
 
 // ── Adoption scan (JSX) ────────────────────────────────────────────────────
 
-/** The screens redesigns 2/4 and 3/4 (auth, t_c712af2c) move onto the primitives. */
+/** The screens redesigns 2/4, 3/4 (auth, t_c712af2c) and 4/4 (shell, t_f64ea39f) move onto the primitives. */
 const ADOPTERS = [
   'components/ResourceForm.tsx',
   'components/PasswordGeneratorPanel.tsx',
@@ -157,19 +157,23 @@ const ADOPTERS = [
   'pages/VaultPage.tsx',
   'auth/MasterPasswordForm.tsx',
   'pages/RegisterPage.tsx',
+  'components/layout/Header.tsx',
+  'components/layout/TagsList.tsx',
+  'components/SaveNotices.tsx',
 ] as const
 
 /**
  * Buttons that are not `.btn`, each for a stated reason:
  *  - the Tags page's resource disclosure is a full-width list row, not a button
  *    shape;
- *  - VaultPage's toolbar refresh and table actions belong to the vault list,
- *    which redesign 4/4 (shell, list and detail) restyles — only its search,
- *    tag filter and retry are in this card.
+ *  - the account menu's entries and the sidebar's tag filters are navigation
+ *    rows (full width, no boundary), drawn by layout.css like the primary nav
+ *    links next to them.
  */
 const NOT_BTN: Record<string, readonly string[]> = {
   'pages/TagsPage.tsx': ['tags-resource-header'],
-  'pages/VaultPage.tsx': ['vault-refresh-button', 'vault-action-button'],
+  'components/layout/Header.tsx': ['app-header__menu-item'],
+  'components/layout/TagsList.tsx': ['tags-list__tag'],
 }
 
 /** `.field__error` elements that are not a control's description, and why. */
