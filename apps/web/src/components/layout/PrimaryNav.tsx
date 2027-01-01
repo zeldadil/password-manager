@@ -1,4 +1,6 @@
+import type { ReactElement } from 'react'
 import { NavLink } from 'react-router'
+import { FolderIcon, GeneratorIcon, SettingsIcon, TagIcon, VaultIcon } from './icons'
 
 /**
  * Primary navigation of the authenticated shell (t_8654c4d8).
@@ -20,22 +22,35 @@ export const PRIMARY_NAV_ITEMS = [
   { to: '/settings', label: 'Settings' },
 ] as const
 
+/** Decorative icon per entry (redesign 4/4, t_f64ea39f); the label stays the link's only text. */
+const NAV_ICONS: Record<(typeof PRIMARY_NAV_ITEMS)[number]['to'], () => ReactElement> = {
+  '/vault': VaultIcon,
+  '/folders': FolderIcon,
+  '/tags': TagIcon,
+  '/generator': GeneratorIcon,
+  '/settings': SettingsIcon,
+}
+
 export default function PrimaryNav() {
   return (
     <nav className="primary-nav" aria-label="Primary">
       <ul className="primary-nav__list">
-        {PRIMARY_NAV_ITEMS.map(({ to, label }) => (
-          <li key={to} className="primary-nav__item">
-            <NavLink
-              to={to}
-              className={({ isActive }) =>
-                isActive ? 'primary-nav__link primary-nav__link--active' : 'primary-nav__link'
-              }
-            >
-              {label}
-            </NavLink>
-          </li>
-        ))}
+        {PRIMARY_NAV_ITEMS.map(({ to, label }) => {
+          const NavIcon = NAV_ICONS[to]
+          return (
+            <li key={to} className="primary-nav__item">
+              <NavLink
+                to={to}
+                className={({ isActive }) =>
+                  isActive ? 'primary-nav__link primary-nav__link--active' : 'primary-nav__link'
+                }
+              >
+                <NavIcon />
+                {label}
+              </NavLink>
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )

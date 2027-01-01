@@ -20,7 +20,7 @@ export default function SaveNotices() {
             {notice.canEditAgain ? (
               <Link
                 to={`/resources/${notice.resourceId}`}
-                className="vault-action-link"
+                className="btn btn--sm"
                 aria-label={`Edit ${notice.resourceName} again`}
               >
                 Edit again
@@ -28,7 +28,7 @@ export default function SaveNotices() {
             ) : null}
             <button
               type="button"
-              className="vault-action-button"
+              className="btn btn--sm btn--ghost"
               onClick={() => dismiss(notice.id)}
             >
               Dismiss

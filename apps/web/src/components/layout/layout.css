@@ -1,11 +1,29 @@
-/* App shell layout. Colors come exclusively from the theme CSS variables
-   (--foreground, --muted-foreground, --accent, --border, --card, --background)
-   defined in index.css — no hardcoded colors here. FE-001d (Theme System)
-   owns the final variable values. */
+/* App shell — FE redesign 4/4 (t_f64ea39f), after the approved mockup
+   (design/ui-redesign-2026-12/redesign-mockup.html).
+
+   Colours, spacing steps, radii, type sizes and shadows come from the tokens
+   of theme.css (redesign 1/4) — no hardcoded colour here (theme.test.ts).
+   Controls are the primitives of primitives.css (redesign 2/4): this sheet
+   places them, and draws only the shell's own pieces (navigation rows, folder
+   tree, tag list, brand, search slot).
+
+   Layout: a header row across the top, the sidebar on the left, the main
+   column on the right, each scrolling on its own. The header's first cell is
+   as wide as the sidebar and shares its surface (--card), so the sidebar reads
+   as one full-height column, as in the mockup, while the header stays the
+   first landmark in the DOM (banner, complementary, main).
+
+   Below 768px the sidebar collapses behind the header's "Navigation menu"
+   toggle (AppShell): when open, it takes its own row between the header and
+   the content — it pushes the content down instead of covering it, so nothing
+   is hidden behind it and the focus order needs no trap.
+
+   Motion: colour transitions only (150ms, like the primitives); index.css
+   ends them at once under prefers-reduced-motion. */
 
 .app-shell {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
   grid-template-rows: 56px minmax(0, 1fr);
   grid-template-areas:
     'header header'
@@ -15,46 +33,101 @@
   background-color: var(--background);
 }
 
-/* --- Header --- */
+/* --- Header (topbar) --- */
 .app-header {
   grid-area: header;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--background);
+}
+
+.app-header__start {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-2);
+  height: 100%;
   padding: 0 var(--space-4);
-  border-bottom: 1px solid var(--border);
   background-color: var(--card);
+  border-right: 1px solid var(--border);
+}
+
+/* Shown below the sidebar breakpoint only (see the media query). Two classes,
+   so the rule outranks `.btn { display: inline-flex }` whatever the order the
+   stylesheets load in. */
+.app-header .app-header__nav-toggle {
+  display: none;
 }
 
 .app-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 32px;
   font-weight: 600;
   color: var(--foreground);
   text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.app-header__brand-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--card);
+  background-color: var(--accent);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-1);
+}
+
+.app-header__brand-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The page slot (topbarSlot.ts): VaultPage portals its search bar here. */
+.app-header__page {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--space-5);
 }
 
 .app-header__actions {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-}
-
-/* The theme toggle had no rule and fell back to the browser's default button
-   colours: WebKit's dark-scheme default failed WCAG 1.4.3 (t_2a31a1f1). */
-.app-header__lock,
-.app-header__theme-toggle,
-.app-header__user-toggle {
-  padding: 6px var(--space-3);
-  font: inherit;
-  color: var(--foreground);
-  background: transparent;
-  border: 1px solid var(--control-border);
-  border-radius: 4px;
-  cursor: pointer;
+  gap: var(--space-1);
+  padding: 0 var(--space-4) 0 0;
 }
 
 .app-header__user {
   position: relative;
+}
+
+.app-header__avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--foreground);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+}
+
+.app-header__user-name {
+  max-width: 12rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .app-header__menu {
@@ -65,25 +138,58 @@
   display: flex;
   flex-direction: column;
   min-width: 160px;
-  padding: var(--space-1) 0;
+  padding: var(--space-1);
   background-color: var(--card);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
 }
 
+/* Menu rows (a link and a button): full-width rows, not button shapes. */
 .app-header__menu-item {
-  padding: var(--space-2) var(--space-3);
+  display: block;
+  min-height: 32px;
+  padding: 6px var(--space-3);
   font: inherit;
   text-align: left;
   text-decoration: none;
   color: var(--foreground);
-  background: transparent;
+  background-color: transparent;
   border: 0;
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  transition: background-color 150ms ease-out;
 }
 
 .app-header__menu-item:hover {
-  color: var(--accent);
+  background-color: var(--background);
+}
+
+/* --- Search bar (VaultPage, rendered in the topbar's page slot) ---
+   The icon sits inside the input; the visible label is the placeholder plus
+   the icon, the accessible name the visually-hidden <label>. */
+.vault-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 520px;
+}
+
+.vault-search__icon {
+  position: absolute;
+  left: var(--space-3);
+  display: inline-flex;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.vault-search .vault-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 36px;
+  background-color: var(--card);
 }
 
 /* --- Auto-lock banner --- */
@@ -140,56 +246,23 @@
 /* --- Sidebar --- */
 .app-sidebar {
   grid-area: sidebar;
-  overflow-y: auto;
-  padding: var(--space-4);
-  border-right: 1px solid var(--border);
-  background-color: var(--background);
-}
-
-/* Primary navigation (t_8654c4d8): client-side NavLinks to the shell screens.
-   The active link is marked by weight, a filled background and an accent bar
-   (never by colour alone — aria-current="page" carries it for assistive tech). */
-.primary-nav {
-  margin-bottom: var(--space-5);
-}
-
-.app-sidebar .primary-nav__list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 0;
-}
-
-.app-sidebar .primary-nav__item {
-  padding: 0;
-}
-
-.primary-nav__link {
-  display: block;
-  padding: 6px var(--space-3);
-  border-left: 3px solid transparent;
-  border-radius: 4px;
-  color: var(--foreground);
-  text-decoration: none;
-}
-
-.primary-nav__link:hover {
-  background-color: var(--card);
-  text-decoration: underline;
-}
-
-.primary-nav__link--active {
-  font-weight: 600;
-  border-left-color: var(--accent);
+  gap: var(--space-5);
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-3);
+  border-right: 1px solid var(--border);
   background-color: var(--card);
 }
 
-.app-sidebar__section + .app-sidebar__section {
-  margin-top: var(--space-5);
+.app-sidebar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .app-sidebar__heading {
-  margin: 0 0 var(--space-2);
+  margin: 0 var(--space-2) var(--space-2);
   font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -199,59 +272,168 @@
 
 /* A failed folder action from the tree (t_37fc5ece). */
 .app-sidebar__error {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-2) var(--space-2) 0;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--foreground);
 }
 
-.app-sidebar ul {
-  margin: 0;
-  padding: 0 0 0 var(--space-3);
-  list-style: none;
+/* Navigation rows: primary links, folder rows and tag filters share one look.
+   The current entry is marked by a filled row, the text weight and an accent
+   bar — never by colour alone; aria-current / aria-pressed carry it for
+   assistive tech. --muted-foreground on --card is ≥ 4.5:1 in both themes
+   (contrast.a11y.test.ts). */
+.primary-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.app-sidebar li {
-  padding: var(--space-1) 0;
-  color: var(--foreground);
-}
-
-/* Sidebar buttons (t_2a31a1f1): token colours instead of the browser's default
-   button colours; at least 24×24 px (WCAG 2.5.8). */
+.primary-nav__link,
 .tags-list__tag {
-  min-height: 24px;
-  padding: 2px var(--space-2);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 32px;
+  padding: 6px var(--space-2);
   font: inherit;
   text-align: left;
-  color: var(--foreground);
+  text-decoration: none;
+  color: var(--muted-foreground);
   background-color: transparent;
-  border: 1px solid transparent;
-  border-radius: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
 }
 
+.primary-nav__link:hover,
 .tags-list__tag:hover {
-  text-decoration: underline;
+  color: var(--foreground);
+  background-color: var(--background);
 }
 
+.primary-nav__link--active,
 .tags-list__tag--active {
   font-weight: 600;
-  background-color: var(--card);
-  border-color: var(--accent);
+  color: var(--foreground);
+  background-color: var(--background);
+}
+
+/* The accent bar, on the sidebar's left edge. */
+.primary-nav__link--active::before,
+.tags-list__tag--active::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--space-3));
+  top: var(--space-2);
+  bottom: var(--space-2);
+  width: 3px;
+  background-color: var(--accent);
+  border-radius: 0 3px 3px 0;
+}
+
+.primary-nav__link .icon {
+  flex: none;
+}
+
+/* Inside the row, so the sidebar's scroll box cannot clip the ring. */
+.primary-nav__link:focus-visible,
+.tags-list__tag:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* A tag's dot: drawn by CSS, so the button's text is the tag name alone. */
+.tags-list__tag::after {
+  content: '';
+  order: -1;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background-color: var(--muted-foreground);
+  border-radius: var(--radius-full);
+}
+
+.tags-list__tag--active::after {
+  background-color: var(--accent);
+}
+
+.tags-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Folder tree. The <li> is the treeitem (and carries the roving tab stop);
+   its first child is the visible row. */
+.folder-tree__item {
+  display: block;
+}
+
+.folder-tree__item > .folder-tree__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding-right: var(--space-2);
+  color: var(--muted-foreground);
+  border-radius: var(--radius-sm);
+  cursor: default;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.folder-tree__item > .folder-tree__row:hover {
+  color: var(--foreground);
+  background-color: var(--background);
+}
+
+.folder-tree__item > .folder-tree__row .icon {
+  flex: none;
+  margin-right: var(--space-2);
+}
+
+.folder-tree__name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.folder-tree__spacer {
+  flex: none;
+  width: 24px;
 }
 
 .folder-tree__toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   min-width: 24px;
   min-height: 24px;
   padding: 0;
-  color: var(--foreground);
+  color: inherit;
   background-color: transparent;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
+}
+
+/* Drag and drop (FE-003f): the dragged row fades, the drop target is ringed. */
+.folder-tree__row--dragged {
+  opacity: 0.5;
+}
+
+.folder-tree__row.drop-target {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
 }
 
 /* Tree keyboard focus (t_a79d6edc): ring the focused folder's own row, not the
@@ -261,19 +443,19 @@
 }
 
 .folder-tree__item:focus-visible > .folder-tree__row {
+  color: var(--foreground);
   outline: 2px solid var(--accent);
   outline-offset: -2px;
-  border-radius: 4px;
 }
 
 /* --- Folder context menu --- */
 .folder-context-menu {
   min-width: 180px;
-  padding: var(--space-1) 0;
+  padding: var(--space-1);
   background-color: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
   overflow: hidden;
 }
 
@@ -286,6 +468,7 @@
   color: var(--foreground);
   background: transparent;
   border: 0;
+  border-radius: var(--radius-sm);
   text-align: left;
   cursor: pointer;
   transition: background-color 0.1s ease;
@@ -413,6 +596,95 @@
 .app-main {
   grid-area: main;
   overflow-y: auto;
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-6);
   color: var(--foreground);
+}
+
+/* --- Narrow screens: collapsible sidebar (criterion 2, usable at 360px) --- */
+@media (max-width: 768px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'sidebar'
+      'main';
+  }
+
+  /* Brand + toggle on the left, actions on the right; the page slot (search)
+     takes a second row of its own when it has content. */
+  .app-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'start actions'
+      'page page';
+  }
+
+  .app-header__start {
+    grid-area: start;
+    height: 56px;
+    padding: 0 var(--space-2) 0 var(--space-3);
+    background-color: transparent;
+    border-right: 0;
+  }
+
+  .app-header__actions {
+    grid-area: actions;
+    padding-right: var(--space-3);
+  }
+
+  .app-header__page {
+    grid-area: page;
+    padding: 0 var(--space-3) var(--space-3);
+  }
+
+  .app-header__page:empty {
+    display: none;
+  }
+
+  .app-header .app-header__nav-toggle {
+    display: inline-flex;
+  }
+
+  .vault-search {
+    max-width: none;
+  }
+
+  /* Collapsed by default: out of the layout, the tab order and the
+     accessibility tree. Open: a row of its own, capped so the content stays
+     reachable below it. */
+  .app-sidebar {
+    display: none;
+    max-height: 60vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-2);
+  }
+
+  .app-shell--nav-open .app-sidebar {
+    display: flex;
+  }
+
+  .app-main {
+    padding: var(--space-4) var(--space-3);
+  }
+}
+
+/* Very narrow: the brand keeps its mark, its name is kept for assistive tech
+   only (the link's accessible name), and the header buttons show icons. */
+@media (max-width: 480px) {
+  .app-header__brand-name,
+  .app-header__label,
+  .app-header__user-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
 }

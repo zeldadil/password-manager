@@ -1,7 +1,8 @@
 /**
  * QA-002d (t_0c22d797) — visual regression of the production build.
  *
- * Screens: the vault (dark and light), the forms (login, register, unlock — dark and
+ * Screens: the vault (dark and light, and at 360 px with the navigation collapsed
+ * and open), the forms (login, register, unlock — dark and
  * light —, new and
  * edit resource, change master password, generator, tags) and the resource detail
  * modal. Each is compared with `toHaveScreenshot` against a baseline COMMITTED in
@@ -180,6 +181,23 @@ test.describe('visual regression — committed baselines', () => {
     await snap(page, 'form-tags', [page.locator('.tags-card__id')]);
 
     await ui.openFromNav(page, 'Vault');
+    // The shell at 360 px (redesign 4/4, t_f64ea39f): sidebar collapsed, then
+    // open (it takes a row under the header and pushes the list down).
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect(page.locator('.vault-count')).toHaveText('3 resources');
+    await expect(page.locator('#app-sidebar')).toBeHidden();
+    await snap(page, 'vault-narrow');
+    await page.getByRole('button', { name: 'Navigation menu' }).click();
+    await expect(page.locator('#app-sidebar')).toBeVisible();
+    // The first entry takes focus on open. Opened with the pointer here, so no
+    // focus ring is drawn (:focus-visible); the keyboard path is in
+    // shell-responsive.spec.ts.
+    await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Vault' })).toBeFocused();
+    await snap(page, 'vault-narrow-nav-open');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#app-sidebar')).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 1000 });
+
     await page.getByRole('button', { name: 'Switch to light mode' }).click();
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
     await expect(page.locator('.vault-count')).toHaveText('3 resources');

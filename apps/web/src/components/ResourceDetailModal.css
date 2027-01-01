@@ -15,7 +15,7 @@
    t_66e49b6d); this rule only sizes it. */
 .resource-detail {
   width: 100%;
-  max-width: 560px;
+  max-width: 600px;
   max-height: calc(100vh - 32px);
   overflow-y: auto;
 }
@@ -25,39 +25,51 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .resource-detail__title {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--text-xl);
   font-weight: 600;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
+/* The fields (redesign 4/4, t_f64ea39f, after the mockup's detail panel): one
+   framed panel, a label column and a value column, rows split by a rule. */
 .resource-detail__fields {
   margin: 0;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 
 .resource-detail__row {
   display: grid;
   grid-template-columns: 8rem 1fr;
-  gap: var(--space-1) var(--space-3);
-  padding: var(--space-2) 0;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+}
+
+.resource-detail__row + .resource-detail__row {
   border-top: 1px solid var(--border);
 }
 
 .resource-detail__label {
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--muted-foreground);
 }
 
+/* Value on the left, its actions (copy / reveal) on the right of the same
+   line, a hint under both — the mockup's "value · tools" row. */
 .resource-detail__value {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-2) var(--space-3);
   margin: 0;
   min-width: 0;
 }
@@ -75,20 +87,20 @@
 .resource-detail__secret {
   font-family: var(--font-mono);
   padding: 2px 6px;
-  background-color: var(--background);
+  background-color: var(--card);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .resource-detail__masked {
-  letter-spacing: 0.15em;
+  letter-spacing: 0.18em;
 }
 
 .resource-detail__actions {
   display: inline-flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 6px;
-  margin-left: auto;
 }
 
 .resource-detail__empty,
@@ -98,7 +110,7 @@
 }
 
 .resource-detail__hint {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   margin: 0;
   font-size: var(--text-sm);
 }
@@ -129,5 +141,14 @@
 @media (max-width: 480px) {
   .resource-detail__row {
     grid-template-columns: 1fr;
+  }
+
+  /* Too narrow for value and actions side by side: the actions go under it. */
+  .resource-detail__value {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resource-detail__actions {
+    justify-content: flex-start;
   }
 }
