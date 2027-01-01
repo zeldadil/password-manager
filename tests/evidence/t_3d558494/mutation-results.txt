@@ -1,0 +1,70 @@
+M1 lead sentence weakened: KILLED — Tests  3 failed | 26 passed (29)
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > warns before any input that the master password cannot be reset, and losing it loses the vault
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > is the accessible description of the master password field
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning after an identity error (the error is then on the email field)
+M2 "permanently unreadable" dropped: KILLED — Tests  2 failed | 27 passed (29)
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > warns before any input that the master password cannot be reset, and losing it loses the vault
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > is the accessible description of the master password field
+M3 "no account recovery" dropped: KILLED — Tests  2 failed | 27 passed (29)
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > warns before any input that the master password cannot be reset, and losing it loses the vault
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > is the accessible description of the master password field
+M4 warning not in aria-describedby: KILLED — Tests  2 failed | 27 passed (29)
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > is the accessible description of the master password field
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning after an identity error (the error is then on the email field)
+M5 warning hidden: KILLED — Tests  2 failed | 27 passed (29)
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > warns before any input that the master password cannot be reset, and losing it loses the vault
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning after an identity error (the error is then on the email field)
+M6 warning block removed: KILLED — Tests  6 failed | 23 passed (29)
+    × pre-auth screens follow the redesign layout (t_c712af2c) > register: the mismatch error is a danger block linked to the password
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > warns before any input that the master password cannot be reset, and losing it loses the vault
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > is the accessible description of the master password field
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning in the description alongside a password error
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning after an identity error (the error is then on the email field)
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > is a required, unticked checkbox with a visible label linked by for/id, after the warning and before the submit
+M7 error dropped from describedby: KILLED — Tests  2 failed | 27 passed (29)
+    × pre-auth screens follow the redesign layout (t_c712af2c) > register: the mismatch error is a danger block linked to the password
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning in the description alongside a password error
+M8 stripe not --warning: KILLED — Tests  1 failed | 28 passed (29)
+    × auth.css (t_c712af2c) > gives each message kind its own status token
+M9 gate dropped from isSubmitDisabled: KILLED — Tests  2 failed | 27 passed (29)
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > keeps "Create account" disabled and sends nothing while unticked, even with every field filled
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > enables "Create account" once ticked, and the POST goes out
+M10 submit guard dropped (bypass of the disabled button): KILLED — Tests  1 failed | 28 passed (29)
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > refuses a submit that bypasses the disabled button while unticked (no POST); the same submit goes out once ticked
+M11 box starts ticked: KILLED — Tests  16 failed | 13 passed (29)
+    × pre-auth screens follow the redesign layout (t_c712af2c) > register: the mismatch error is a danger block linked to the password
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning in the description alongside a password error
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning after an identity error (the error is then on the email field)
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > is a required, unticked checkbox with a visible label linked by for/id, after the warning and before the submit
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > keeps "Create account" disabled and sends nothing while unticked, even with every field filled
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > refuses a submit that bypasses the disabled button while unticked (no POST); the same submit goes out once ticked
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > enables "Create account" once ticked, and the POST goes out
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > starts unticked again when the page is mounted again
+    × RegisterPage > POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in
+    × RegisterPage > refuses mismatched master passwords without calling the API
+    × RegisterPage > shows the "deriving" state while Argon2id runs
+    × RegisterPage > shows a fixed message on 409 (never the server text) and clears both passwords
+    × RegisterPage > shows a fixed message on 400 (never the server text) and clears both passwords
+    × RegisterPage > shows a fixed message on 500 (never the server text) and clears both passwords
+    × RegisterPage > shows a network message when the request cannot be sent
+    × RegisterPage > leaves the busy state with a generic error when the Argon2id WASM cannot be compiled (t_3e3fbc0f)
+M12 label not linked by for/id: KILLED — Tests  15 failed | 14 passed (29)
+    × pre-auth screens follow the redesign layout (t_c712af2c) > register: the mismatch error is a danger block linked to the password
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning in the description alongside a password error
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > keeps the warning after an identity error (the error is then on the email field)
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > is a required, unticked checkbox with a visible label linked by for/id, after the warning and before the submit
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > refuses a submit that bypasses the disabled button while unticked (no POST); the same submit goes out once ticked
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > enables "Create account" once ticked, and the POST goes out
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > starts unticked again when the page is mounted again
+    × RegisterPage > POSTs the ADR-008 A §2.1 body — never the master password — then sends the user to sign in
+    × RegisterPage > refuses mismatched master passwords without calling the API
+    × RegisterPage > shows the "deriving" state while Argon2id runs
+    × RegisterPage > shows a fixed message on 409 (never the server text) and clears both passwords
+    × RegisterPage > shows a fixed message on 400 (never the server text) and clears both passwords
+    × RegisterPage > shows a fixed message on 500 (never the server text) and clears both passwords
+    × RegisterPage > shows a network message when the request cannot be sent
+    × RegisterPage > leaves the busy state with a generic error when the Argon2id WASM cannot be compiled (t_3e3fbc0f)
+M13 box not required: KILLED — Tests  1 failed | 28 passed (29)
+    × RegisterPage > acknowledgement of the warning (SEC-001 V6 amended, t_3d558494) > is a required, unticked checkbox with a visible label linked by for/id, after the warning and before the submit
+M14 warning aria-hidden: KILLED — Tests  1 failed | 28 passed (29)
+    × RegisterPage > lost master password warning (SEC-001 V6, t_3d558494) > warns before any input that the master password cannot be reset, and losing it loses the vault

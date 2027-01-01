@@ -134,6 +134,7 @@ const ui: Ui = {
     await page.getByLabel('Username').fill(account.username);
     await page.getByLabel('Master password', { exact: true }).fill(account.masterPassword);
     await page.getByLabel('Confirm master password').fill(account.masterPassword);
+    await page.getByRole('checkbox', { name: 'I understand that my master password cannot be recovered' }).check();
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page).toHaveURL(/\/login$/, { timeout: DERIVATION_TIMEOUT_MS });
     await expect(page.getByRole('main').getByRole('status')).toHaveText('Account created. Sign in to unlock your vault.');
