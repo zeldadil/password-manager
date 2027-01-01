@@ -1,0 +1,10 @@
+--- /home/sap/.hermes/profiles/backend/cache/scratch/tdb0-mut-142433/control/deploy/web/Caddyfile	2027-01-01 09:05:34.000000000 +0000
++++ /home/sap/.hermes/profiles/backend/cache/scratch/tdb0-mut-142433/mut-server/deploy/web/Caddyfile	2027-01-01 09:10:10.380447306 +0000
+@@ -34,7 +34,6 @@
+ 	header {
+ 		>X-Content-Type-Options "nosniff"
+ 		>Referrer-Policy "no-referrer"
+-		-Server
+ 		-Via
+ 	}
+ 

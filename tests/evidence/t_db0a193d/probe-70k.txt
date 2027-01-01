@@ -1,0 +1,5 @@
+bash=5.2.21(1)-release bytes=70827 runs=3000
+old printf|grep -q : false_fail=1963 false_pass=1952
+new grep -q <<<    : false_fail=0 false_pass=0
+sanity: new pattern reports absent on a block without Referrer-Policy
+exit=0

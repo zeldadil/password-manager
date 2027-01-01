@@ -42,6 +42,10 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Pattern checks grep a here-string (`grep -q PAT <<<"$var"`), never a
+# producer piped into grep -q: grep -q exits on its first match, the producer
+# can then die of SIGPIPE, and under pipefail the pipeline returns 141 — a
+# false FAIL on a positive check, a false PASS on a negative one (t_db0a193d).
 pass() { echo "PASS  $*"; }
 fail() { echo "FAIL  $*"; FAILS=$((FAILS + 1)); }
 
@@ -80,7 +84,7 @@ status_of() { curl -sk -o /dev/null -w '%{http_code}' "$1"; }
 # 1. /health through the proxy
 body=$(curl -sk "${BASE}/health")
 code=$(status_of "${BASE}/health")
-if [ "$code" = 200 ] && printf '%s' "$body" | grep -q '"status":"ok"'; then
+if [ "$code" = 200 ] && grep -q '"status":"ok"' <<<"$body"; then
 	pass "GET /health → 200 ${body}"
 else
 	fail "GET /health → ${code} ${body}"
@@ -95,7 +99,7 @@ pl=$(curl -sk -X POST -H 'content-type: application/json' \
 	--data '{"identifier":"smoke@example.test"}' -w '\n%{http_code}' "${BASE}/auth/prelogin" || true)
 pl_code=$(printf '%s\n' "$pl" | tail -n 1)
 pl_body=$(printf '%s\n' "$pl" | sed '$d')
-if [ "$pl_code" = 200 ] && printf '%s' "$pl_body" | grep -q '"salt":"'; then
+if [ "$pl_code" = 200 ] && grep -q '"salt":"' <<<"$pl_body"; then
 	pass "POST /auth/prelogin → 200 with salt (users table present: database migrated)"
 else
 	fail "POST /auth/prelogin → ${pl_code} $(printf '%s' "$pl_body" | head -c 200) (database not migrated?)"
@@ -112,7 +116,7 @@ console.log(db.prepare("SELECT count(*) AS n FROM __drizzle_migrations").get().n
 if [ "$(printf '%s\n' "$applied_migrations" | tail -n 1)" = "$expected_migrations" ]; then
 	pass "api database records ${expected_migrations}/${expected_migrations} migrations of the journal"
 else
-	fail "api database migrations, expected ${expected_migrations}: $(printf '%s\n' "$applied_migrations" | grep -m 1 -E 'Error|^[0-9]+$' || printf '%s\n' "$applied_migrations" | tail -n 1)"
+	fail "api database migrations, expected ${expected_migrations}: $(grep -m 1 -E 'Error|^[0-9]+$' <<<"$applied_migrations" || tail -n 1 <<<"$applied_migrations")"
 fi
 
 # 2. documents and deep link: status + exact CSP + other headers
@@ -122,16 +126,16 @@ for path in / /login /vault; do
 	csp=$(printf '%s\n' "$h" | sed -n 's/^[Cc]ontent-[Ss]ecurity-[Pp]olicy: //p')
 	[ "$code" = 200 ] && pass "GET ${path} → 200" || fail "GET ${path} → ${code}"
 	if [ "$csp" = "$EXPECTED_CSP" ]; then pass "GET ${path} CSP exact: ${csp}"; else fail "GET ${path} CSP '${csp}'"; fi
-	printf '%s\n' "$h" | grep -qi '^x-content-type-options: nosniff$' && pass "GET ${path} nosniff" || fail "GET ${path} nosniff missing"
-	printf '%s\n' "$h" | grep -qi '^referrer-policy: no-referrer$' && pass "GET ${path} no-referrer" || fail "GET ${path} Referrer-Policy missing"
-	printf '%s\n' "$h" | grep -qi '^server:' && fail "GET ${path} Server header present" || pass "GET ${path} no Server header"
-	printf '%s\n' "$h" | grep -qi '^via:' && fail "GET ${path} Via header present" || pass "GET ${path} no Via header"
-	printf '%s\n' "$h" | grep -qi '^strict-transport-security:' && fail "GET ${path} HSTS sent with tls internal" || pass "GET ${path} no HSTS (tls internal)"
+	grep -qi '^x-content-type-options: nosniff$' <<<"$h" && pass "GET ${path} nosniff" || fail "GET ${path} nosniff missing"
+	grep -qi '^referrer-policy: no-referrer$' <<<"$h" && pass "GET ${path} no-referrer" || fail "GET ${path} Referrer-Policy missing"
+	grep -qi '^server:' <<<"$h" && fail "GET ${path} Server header present" || pass "GET ${path} no Server header"
+	grep -qi '^via:' <<<"$h" && fail "GET ${path} Via header present" || pass "GET ${path} no Via header"
+	grep -qi '^strict-transport-security:' <<<"$h" && fail "GET ${path} HSTS sent with tls internal" || pass "GET ${path} no HSTS (tls internal)"
 done
 h=$(hdr "${BASE}/health")
 csp=$(printf '%s\n' "$h" | sed -n 's/^[Cc]ontent-[Ss]ecurity-[Pp]olicy: //p')
 [ "$csp" = "$EXPECTED_CSP" ] && pass "GET /health CSP exact (proxied response)" || fail "GET /health CSP '${csp}'"
-printf '%s\n' "$h" | grep -qiE '^(via|server):' && fail "GET /health leaks Via/Server" || pass "GET /health no Via/Server header"
+grep -qiE '^(via|server):' <<<"$h" && fail "GET /health leaks Via/Server" || pass "GET /health no Via/Server header"
 
 # 3. API not published; /openapi.json not proxied; no plain HTTP
 api_id=$(compose ps -q api)
@@ -141,7 +145,8 @@ for svc in api web; do
 	u=$(docker inspect "$(compose ps -q "$svc")" --format '{{.Config.User}}')
 	[ "$u" = "10001:10001" ] && pass "${svc} runs as non-root ${u}" || fail "${svc} user '${u}'"
 done
-if curl -s -m 3 "http://${IP}:3000/health" 2>/dev/null | grep -q '"version":'; then
+api3000=$(curl -s -m 3 "http://${IP}:3000/health" 2>/dev/null || true)
+if grep -q '"version":' <<<"$api3000"; then
 	fail "http://${IP}:3000/health answers like the API"
 else
 	pass "http://${IP}:3000 does not reach the API (refused, or another host service)"
@@ -165,7 +170,8 @@ if compose up -d --wait --wait-timeout 60 >"$WORK/up2.txt" 2>&1; then
 else
 	pass "compose up fails without JWT_SECRET ($(tail -n 1 "$WORK/up2.txt"))"
 fi
-if compose logs --no-color api | grep -q 'startup refused: JWT_SECRET must be set in production'; then
+api_logs=$(compose logs --no-color api 2>&1 || true)
+if grep -q 'startup refused: JWT_SECRET must be set in production' <<<"$api_logs"; then
 	pass "api log: startup refused: JWT_SECRET must be set in production"
 else
 	fail "api refusal message not found"
