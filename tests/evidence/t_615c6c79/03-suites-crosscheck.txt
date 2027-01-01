@@ -1,0 +1,29 @@
+node v22.23.5  head 19cf036c24d0b6d370e93c6a4ccc8c517f03c464
+crypto rc=0
+api rc=0
+web rc=0
+integration-web rc=0
+api.json: files 258 · tests 1297/1297 passed, 0 failed, success=true
+crypto.json: files 35 · tests 150/150 passed, 0 failed, success=true
+integration-web.json: files 21 · tests 38/38 passed, 0 failed, success=true
+web.json: files 288 · tests 1036/1036 passed, 0 failed, success=true
+
+cited vitest file references: 83; missing or failing: 0
+quoted test titles matched to a passed test: 64; paraphrased (checked by hand): 16
+  paraphrase: CRY-05 packages/crypto/tests/resource-secret.test.ts «refuses a blob sealed without AAD»
+  paraphrase: CRY-07 packages/crypto/tests/resource-secret.test.ts «v ≠ 1 → identical errors»
+  paraphrase: CRY-09 apps/services/api/tests/auth/register-body.unit.test.ts «kdfParamsError: deep-equal KDF_PARAMS, strict comparison, extra or missing key»
+  paraphrase: AUTH-08 apps/services/api/tests/auth/security.test.ts «access token rejected after /auth/lock»
+  paraphrase: AUTH-09 apps/services/api/tests/auth/security.test.ts «rejects alg=none»
+  paraphrase: AUTH-09 apps/services/api/tests/auth/security.test.ts «rejects alg=HS512»
+  paraphrase: LEAK-06 apps/services/api/tests/security-be003.test.ts «error never echoes the attempted plaintext»
+  paraphrase: LEAK-08 apps/web/csp.test.ts «`connect-src 'self'` limits where the page can send»
+  paraphrase: PERM-02 apps/services/api/tests/permissions.test.ts «403 below the required level»
+  paraphrase: PERM-09 apps/services/api/tests/folders.test.ts «parentId in a different vault → 400»
+  paraphrase: PERM-09 apps/services/api/tests/folders.test.ts «vaultId mismatch → 403»
+  paraphrase: PERM-09 apps/services/api/tests/resources.test.ts «vaultId mismatch → 403»
+  paraphrase: PERM-11 apps/services/api/tests/permissions.test.ts «highest level across memberships wins»
+  paraphrase: WEB-02 apps/web/src/auth/RequireAuth.test.tsx «redirects to /login when no session is active»
+  paraphrase: MIG-05 apps/services/api/tests/auth/change-password.test.ts «B §4: replaces the verifier and the wrapped vault key in one update»
+  paraphrase: MIG-05 apps/services/api/tests/auth/change-password.test.ts «two concurrent changes, exactly one succeeds»
+exit=0
