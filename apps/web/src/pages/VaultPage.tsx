@@ -386,22 +386,24 @@ export default function VaultPage() {
                   aria-busy={row.pendingSave ? true : undefined}
                 >
                   <td className="vault-td-name">
-                    {/* Decorative monogram, drawn by CSS from data-initial
-                        (::before): no text node, so the row's text still
-                        starts with the resource name. */}
-                    <span
-                      className="vault-monogram"
-                      data-initial={monogram(row.name)}
-                      aria-hidden="true"
-                    />
-                    <Link
-                      to={`/resources/${row.id}`}
-                      className="vault-name-link"
-                      aria-label={`Open ${row.name}`}
-                    >
-                      {row.name}
-                    </Link>
-                    {row.pendingSave ? <span className="vault-saving">Saving…</span> : null}
+                    <span className="vault-name">
+                      {/* Decorative monogram, drawn by CSS from data-initial
+                          (::before): no text node, so the row's text still
+                          starts with the resource name. */}
+                      <span
+                        className="vault-monogram"
+                        data-initial={monogram(row.name)}
+                        aria-hidden="true"
+                      />
+                      <Link
+                        to={`/resources/${row.id}`}
+                        className="vault-name-link"
+                        aria-label={`Open ${row.name}`}
+                      >
+                        {row.name}
+                      </Link>
+                      {row.pendingSave ? <span className="vault-saving">Saving…</span> : null}
+                    </span>
                   </td>
                   <td className="vault-td" data-th="Username">
                     {row.username || <span className="vault-empty-cell">—</span>}
