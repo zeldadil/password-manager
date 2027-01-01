@@ -1,0 +1,24 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/services/api
+
+stdout | tests/qa-probe-t72879f5b.test.ts > QA-PROBE t_72879f5b > P1: IV reuse is refused (409) but the security event reaches no output when NODE_ENV is not development
+QA-PROBE P1 nodeEnv=test logLevel=n/a
+
+stdout | tests/qa-probe-t72879f5b.test.ts > QA-PROBE t_72879f5b > P1: IV reuse is refused (409) but the security event reaches no output when NODE_ENV is not development
+QA-PROBE P1 status=409 bytesWritten=0 securityEventLines=0
+
+stdout | tests/qa-probe-t72879f5b.test.ts > QA-PROBE t_72879f5b > P2: a replayed rotated refresh token is refused, yet the newest token of the same session still refreshes
+QA-PROBE P2 replayOld=401 newestAfterReplay=200
+
+stdout | tests/qa-probe-t72879f5b.test.ts > QA-PROBE t_72879f5b > P3 (AUTH-08/12/13): after POST /auth/lock the still-unexpired access token is refused on /api/v1
+QA-PROBE P3 before=200 lock=200 resourcesAfter=401 foldersAfter=401 secondLock=200
+
+  tests/qa-probe-t72879f5b.test.ts > QA-PROBE t_72879f5b > P1: IV reuse is refused (409) but the security event reaches no output when NODE_ENV is not development 45ms
+  tests/qa-probe-t72879f5b.test.ts > QA-PROBE t_72879f5b > P2: a replayed rotated refresh token is refused, yet the newest token of the same session still refreshes 18ms
+  tests/qa-probe-t72879f5b.test.ts > QA-PROBE t_72879f5b > P3 (AUTH-08/12/13): after POST /auth/lock the still-unexpired access token is refused on /api/v1 21ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  12:16:12
+   Duration  2.00s (import 47%, transform 37%, tests 15%, setup 1%)
+

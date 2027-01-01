@@ -1,0 +1,101 @@
+/** QA probe for t_72879f5b (security review, not a product test — never merged).
+ *
+ * P1 — production logging: outside NODE_ENV=development, createServer() with no
+ *      logger option has the logger OFF (server.ts:69). The SEC-001 D4 / ADR-010 §10
+ *      IV-reuse security event is then written nowhere.
+ * P2 — refresh-token reuse (checklist AUTH-10): replaying a rotated refresh token is
+ *      refused, but the session keeps working with the newest token (no family
+ *      revocation).
+ */
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import './auth/test-env';
+import { randomBytes } from 'node:crypto';
+import { createTestServer, type TestServer } from './helpers/test-server';
+import { syntheticAccount } from './helpers/pm-v1-register';
+import { freshIvB64, newResourceId } from './helpers/resource-fixtures';
+import { config } from '../src/config';
+
+let t: TestServer;
+const written: string[] = [];
+const origOut = process.stdout.write.bind(process.stdout);
+const origErr = process.stderr.write.bind(process.stderr);
+
+beforeAll(async () => {
+  // Same call shape as src/index.ts in production: createServer() with NO options.
+  t = await createTestServer('pm-qa-probe-', {});
+});
+afterAll(async () => {
+  process.stdout.write = origOut;
+  process.stderr.write = origErr;
+  await t.close();
+});
+
+async function account(label: string) {
+  const acct = syntheticAccount({ email: `probe-${label}@example.test`, username: `probe${label}` });
+  expect((await t.server.inject({ method: 'POST', url: '/auth/register', payload: acct.registerBody })).statusCode).toBe(201);
+  const u = await t.server.inject({ method: 'POST', url: '/auth/unlock', payload: acct.unlockBody() });
+  expect(u.statusCode).toBe(200);
+  return u.json() as { accessToken: string; refreshToken: string };
+}
+
+function body(iv: string) {
+  return {
+    id: newResourceId(),
+    name: 'Probe entry',
+    type: 'password-and-description',
+    secretCiphertext: randomBytes(48).toString('base64'),
+    secretIv: iv,
+    secretTag: randomBytes(16).toString('base64'),
+  };
+}
+
+describe('QA-PROBE t_72879f5b', () => {
+  it('P1: IV reuse is refused (409) but the security event reaches no output when NODE_ENV is not development', async () => {
+    console.log(`QA-PROBE P1 nodeEnv=${config.nodeEnv} logLevel=${t.server.log.level ?? 'n/a'}`);
+    const { accessToken } = await account('p1');
+    const auth = { authorization: `Bearer ${accessToken}` };
+    const iv = freshIvB64();
+    expect((await t.server.inject({ method: 'POST', url: '/api/v1/resources', headers: auth, payload: body(iv) })).statusCode).toBe(201);
+
+    process.stdout.write = ((chunk: string | Uint8Array) => { written.push(String(chunk)); return true; }) as typeof process.stdout.write;
+    process.stderr.write = ((chunk: string | Uint8Array) => { written.push(String(chunk)); return true; }) as typeof process.stderr.write;
+    const res = await t.server.inject({ method: 'POST', url: '/api/v1/resources', headers: auth, payload: body(iv) });
+    process.stdout.write = origOut;
+    process.stderr.write = origErr;
+
+    const hits = written.filter((w) => w.includes('resource_secret_iv_reuse') || w.includes('IV reuse'));
+    console.log(`QA-PROBE P1 status=${res.statusCode} bytesWritten=${written.join('').length} securityEventLines=${hits.length}`);
+    expect(res.statusCode).toBe(409);
+    expect(hits).toHaveLength(0);
+  });
+
+  it('P2: a replayed rotated refresh token is refused, yet the newest token of the same session still refreshes', async () => {
+    const { refreshToken: r1 } = await account('p2');
+    const rot = await t.server.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken: r1 } });
+    expect(rot.statusCode).toBe(200);
+    const r2 = (rot.json() as { refreshToken: string }).refreshToken;
+
+    const replay = await t.server.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken: r1 } });
+    const after = await t.server.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken: r2 } });
+    console.log(`QA-PROBE P2 replayOld=${replay.statusCode} newestAfterReplay=${after.statusCode}`);
+    expect(replay.statusCode).toBe(401);
+    // AUTH-10 expects the whole family to be invalidated by the replay: this is 200 on master.
+    expect(after.statusCode).toBe(200);
+  });
+
+  it('P3 (AUTH-08/12/13): after POST /auth/lock the still-unexpired access token is refused on /api/v1', async () => {
+    const { accessToken } = await account('p3');
+    const auth = { authorization: `Bearer ${accessToken}` };
+    const before = await t.server.inject({ method: 'GET', url: '/api/v1/resources', headers: auth });
+    const lock = await t.server.inject({ method: 'POST', url: '/auth/lock', headers: auth });
+    const afterList = await t.server.inject({ method: 'GET', url: '/api/v1/resources', headers: auth });
+    const afterFolders = await t.server.inject({ method: 'GET', url: '/api/v1/folders', headers: auth });
+    const lock2 = await t.server.inject({ method: 'POST', url: '/auth/lock', headers: auth });
+    console.log(`QA-PROBE P3 before=${before.statusCode} lock=${lock.statusCode} resourcesAfter=${afterList.statusCode} foldersAfter=${afterFolders.statusCode} secondLock=${lock2.statusCode}`);
+    expect(before.statusCode).toBe(200);
+    expect(lock.statusCode).toBe(200);
+    expect(afterList.statusCode).toBe(401);
+    expect(afterFolders.statusCode).toBe(401);
+    expect(lock2.statusCode).toBe(200);
+  });
+});

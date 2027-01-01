@@ -1,0 +1,670 @@
+
+> password-manager@0.1.0 test:integration /home/sap/.hermes/kanban/workspaces/t_72879f5b/repo
+> pnpm -r --parallel --filter '**' run test:integration && pnpm run test:integration:web
+
+Scope: 5 of 6 workspace projects
+apps/services/api test:integration$ vitest run
+apps/web test:integration$ vitest run --passWithNoTests --config vitest.integration.config.ts
+apps/services/api test:integration:  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/services/api
+apps/web test:integration:  RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web
+apps/web test:integration: stderr | src/components/layout/FolderTree.integration.test.tsx > FolderTree  context menu integration > keyboard only: Shift+F10  Move  arrows  Enter; the new parent opens and focus returns to the folder
+apps/web test:integration: Warning: An update to FolderTree inside a test was not wrapped in act(...).
+apps/web test:integration: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:integration: act(() => {
+apps/web test:integration:   /* fire events that update state */
+apps/web test:integration: });
+apps/web test:integration: /* assert on the output */
+apps/web test:integration: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:integration:     at FolderTree (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/FolderTree.tsx:248:3)
+apps/web test:integration:     at Live (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/FolderTree.integration.test.tsx:144:71)
+apps/web test:integration: stderr | src/components/layout/FolderTree.integration.test.tsx > FolderTree  context menu integration > Escape in the move dialog cancels and returns focus to the folder
+apps/web test:integration: Warning: An update to FolderTree inside a test was not wrapped in act(...).
+apps/web test:integration: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:integration: act(() => {
+apps/web test:integration:   /* fire events that update state */
+apps/web test:integration: });
+apps/web test:integration: /* assert on the output */
+apps/web test:integration: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:integration:     at FolderTree (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/FolderTree.tsx:248:3)
+apps/web test:integration:   src/components/layout/FolderTree.integration.test.tsx (20 tests) 1860ms
+apps/web test:integration:     FolderTree  context menu integration > keyboard only: Shift+F10  Move  arrows  Enter; the new parent opens and focus returns to the folder  329ms
+apps/web test:integration: stderr | src/pages/FoldersPage.integration.test.tsx > folders  move a resource  vault list (t_37fc5ece) > a folder created on /folders is offered by the form; saving PATCHes only folderId and the vault shows it
+apps/web test:integration: Warning: An update to VaultPage inside a test was not wrapped in act(...).
+apps/web test:integration: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:integration: act(() => {
+apps/web test:integration:   /* fire events that update state */
+apps/web test:integration: });
+apps/web test:integration: /* assert on the output */
+apps/web test:integration: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:integration:     at VaultPage (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/pages/VaultPage.tsx:76:63)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at main
+apps/web test:integration:     at div
+apps/web test:integration:     at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+apps/web test:integration:     at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+apps/web test:integration:     at A11yLayout
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at RenderErrorBoundary (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6280:5)
+apps/web test:integration:     at DataRoutes2 (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7093:3)
+apps/web test:integration:     at Router (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7199:13)
+apps/web test:integration:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:integration:     at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+apps/web test:integration: Warning: An update to SaveNotices inside a test was not wrapped in act(...).
+apps/web test:integration: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:integration: act(() => {
+apps/web test:integration:   /* fire events that update state */
+apps/web test:integration: });
+apps/web test:integration: /* assert on the output */
+apps/web test:integration: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:integration:     at SaveNotices (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/SaveNotices.tsx:9:65)
+apps/web test:integration:     at div
+apps/web test:integration:     at VaultPage (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/pages/VaultPage.tsx:76:63)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at main
+apps/web test:integration:     at div
+apps/web test:integration:     at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+apps/web test:integration:     at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+apps/web test:integration:     at A11yLayout
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at RenderErrorBoundary (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6280:5)
+apps/web test:integration:     at DataRoutes2 (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7093:3)
+apps/web test:integration:     at Router (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7199:13)
+apps/web test:integration:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:integration:     at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+apps/web test:integration: stderr | src/App.integration.test.tsx > App  route transitions (integration) > back from a guarded path lands on the previous real screen
+apps/web test:integration: Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+apps/web test:integration: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:integration: act(() => {
+apps/web test:integration:   /* fire events that update state */
+apps/web test:integration: });
+apps/web test:integration: /* assert on the output */
+apps/web test:integration: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:integration:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:integration:     at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+apps/web test:integration: stderr | src/pages/FoldersPage.integration.test.tsx > folders  move a resource  vault list (t_37fc5ece) > negative: a refused move is rolled back  the vault shows no folder for the resource
+apps/web test:integration: Warning: An update to VaultPage inside a test was not wrapped in act(...).
+apps/web test:integration: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:integration: act(() => {
+apps/web test:integration:   /* fire events that update state */
+apps/web test:integration: });
+apps/web test:integration: /* assert on the output */
+apps/web test:integration: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:integration:     at VaultPage (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/pages/VaultPage.tsx:76:63)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at main
+apps/web test:integration:     at div
+apps/web test:integration:     at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+apps/web test:integration:     at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+apps/web test:integration:     at A11yLayout
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at RenderErrorBoundary (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6280:5)
+apps/web test:integration:     at DataRoutes2 (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7093:3)
+apps/web test:integration:     at Router (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7199:13)
+apps/web test:integration:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:integration:     at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+apps/web test:integration: Warning: An update to SaveNotices inside a test was not wrapped in act(...).
+apps/web test:integration: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test:integration: act(() => {
+apps/web test:integration:   /* fire events that update state */
+apps/web test:integration: });
+apps/web test:integration: /* assert on the output */
+apps/web test:integration: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+apps/web test:integration:     at SaveNotices (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/SaveNotices.tsx:9:65)
+apps/web test:integration:     at div
+apps/web test:integration:     at VaultPage (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/pages/VaultPage.tsx:76:63)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at main
+apps/web test:integration:     at div
+apps/web test:integration:     at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+apps/web test:integration:     at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at Outlet (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7190:26)
+apps/web test:integration:     at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+apps/web test:integration:     at A11yLayout
+apps/web test:integration:     at RenderedRoute (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6374:26)
+apps/web test:integration:     at RenderErrorBoundary (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6280:5)
+apps/web test:integration:     at DataRoutes2 (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7093:3)
+apps/web test:integration:     at Router (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:7199:13)
+apps/web test:integration:     at RouterProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-RDDDY3DX.mjs:6859:3)
+apps/web test:integration:     at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+apps/web test:integration:   src/pages/FoldersPage.integration.test.tsx (2 tests) 1525ms
+apps/web test:integration:     folders  move a resource  vault list (t_37fc5ece) > a folder created on /folders is offered by the form; saving PATCHes only folderId and the vault shows it  1156ms
+apps/web test:integration:     folders  move a resource  vault list (t_37fc5ece) > negative: a refused move is rolled back  the vault shows no folder for the resource  361ms
+apps/web test:integration:   src/App.integration.test.tsx (28 tests) 1849ms
+apps/web test:integration:  Test Files  3 passed (3)
+apps/web test:integration:       Tests  50 passed (50)
+apps/web test:integration:    Start at  12:09:59
+apps/web test:integration:    Duration  9.21s (transform 4.82s, setup 530ms, collect 16.95s, tests 5.23s, environment 2.27s, prepare 564ms)
+apps/web test:integration: Done
+apps/services/api test:integration: (node:598700) [FSTWRN004] FastifyWarning: It seems that you are overriding an errorHandler in the same scope, which can lead to subtle bugs. To disable this behavior, set 'allowErrorHandlerOverride' to false. For more information, visit: https://fastify.dev/docs/latest/Reference/Server/#allowerrorhandleroverride
+apps/services/api test:integration: (Use `node --trace-warnings ...` to show where the warning was created)
+apps/services/api test:integration:  Test Files  51 passed (51)
+apps/services/api test:integration:       Tests  1285 passed (1285)
+apps/services/api test:integration:    Start at  12:09:59
+apps/services/api test:integration:    Duration  65.03s (import 45%, tests 44%, transform 10%, setup 1%)
+apps/services/api test:integration:      Import  104 modules were evaluated 154 times  26.09s total, 45% of tracked time
+apps/services/api test:integration:              ~8.47s faster with isolate: false  shared modules are evaluated once per worker instead of once per file
+apps/services/api test:integration:              learn more: https://vitest.dev/guide/improving-performance#test-isolation
+apps/services/api test:integration: Done
+
+> password-manager@0.1.0 test:integration:web /home/sap/.hermes/kanban/workspaces/t_72879f5b/repo
+> vitest run --config tests/integration/web/vitest.config.ts
+
+
+ RUN  v3.2.7 /home/sap/.hermes/kanban/workspaces/t_72879f5b/repo
+
+stderr | tests/integration/web/resource-form.integration.test.tsx > FE-003e: resource form against the real API > creates a resource with every field, a folder, tags and a generated password; the server stores the client id
+Warning: An update to VaultPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at VaultPage (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/pages/VaultPage.tsx:76:63)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at main
+    at div
+    at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+    at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+    at A11yLayout
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/resource-form.integration.test.tsx > FE-003e: resource form against the real API > creates a resource with every field, a folder, tags and a generated password; the server stores the client id
+Warning: An update to ConnectedAppShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+    at A11yLayout
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/resource-form.integration.test.tsx > FE-003e: resource form against the real API > creates a resource with every field, a folder, tags and a generated password; the server stores the client id
+Warning: An update to VaultPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at VaultPage (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/pages/VaultPage.tsx:76:63)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at main
+    at div
+    at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+    at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+    at A11yLayout
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key
+Warning: An update to VaultPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at VaultPage (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/pages/VaultPage.tsx:76:63)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at main
+    at div
+    at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+    at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+    at A11yLayout
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key
+Warning: An update to ConnectedAppShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+    at A11yLayout
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-register-unlock.integration.test.tsx > FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key
+Warning: An update to VaultPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at VaultPage (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/pages/VaultPage.tsx:76:63)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at main
+    at div
+    at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+    at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+    at A11yLayout
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/resource-form.integration.test.tsx > FE-003e: resource form against the real API > edits: a metadata-only save sends no secret and is accepted; a password change is accepted with a fresh IV
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+  tests/integration/web/auth-flow.integration.test.tsx (10 tests) 6651ms
+    AC-a: full login  vault  lock  unlock lifecycle > login runs prelogin  client derivation  unlock (no master password on the wire) and redirects to /vault  1608ms
+    AC-a: full login  vault  lock  unlock lifecycle > lock navigates to /unlock after clicking the lock button on the vault page  1291ms
+    AC-a: full login  vault  lock  unlock lifecycle > re-unlock after lock returns to /vault  2252ms
+stderr | tests/integration/web/resource-form.integration.test.tsx > FE-003e: resource form against the real API > edits: a metadata-only save sends no secret and is accepted; a password change is accepted with a fresh IV
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/resource-form.integration.test.tsx > FE-003e: resource form against the real API > FE-003i: an edit shows on the vault before the server has it; the real server commits it
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/resource-form.integration.test.tsx > FE-003e: resource form against the real API > FE-003i: the real server rejects an edit (tag deleted meanwhile): rolled back, with a notice
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+  tests/integration/web/resource-form.integration.test.tsx (5 tests) 9737ms
+    FE-003e: resource form against the real API > creates a resource with every field, a folder, tags and a generated password; the server stores the client id  2545ms
+    FE-003e: resource form against the real API > a lost create reply, then a retry: the real server answers 409 /id, the form finds its own resource, no duplicate  1533ms
+    FE-003e: resource form against the real API > edits: a metadata-only save sends no secret and is accepted; a password change is accepted with a fresh IV  1595ms
+    FE-003e: resource form against the real API > FE-003i: an edit shows on the vault before the server has it; the real server commits it  1373ms
+    FE-003e: resource form against the real API > FE-003i: the real server rejects an edit (tag deleted meanwhile): rolled back, with a notice  1343ms
+  tests/integration/web/pm-v1-register-unlock.integration.test.tsx (6 tests) 10445ms
+    FE-OPB-1: pm-v1 registration through the web UI (AC1) > registers with a client-derived A 2.1 body, shows "deriving", and no request carries the master password  2214ms
+    FE-OPB-1: pm-v1 registration through the web UI (AC1) > a second registration with the same email shows the fixed conflict message  1478ms
+    FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > signs in with prelogin then unlock; the unwrapped vault key is in memory only and is the account key  1957ms
+    FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > lock clears the vault key; unlocking again restores it; sign-out clears it  2388ms
+    FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > a wrong password shows one generic message (no server detail) and leaves no session  1105ms
+    FE-OPB-1: pm-v1 two-step unlock through the web UI (AC2, AC3) > an unknown account gets the same generic message (prelogin answers with stable fake parameters)  1086ms
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a wrong current password shows the generic message, sends no change request and keeps the session
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC1 + AC2: one C 6 request without password or key; session ended, tokens revoked; unlock with the new password gives the same vault key
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C 10), full stack > AC1: 3 wrong current passwords (real AES-GCM tag failures) lock the session; nothing reached /auth/change-password; a new unlock is required and resets the count
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC1 + AC2: one C 6 request without password or key; session ended, tokens revoked; unlock with the new password gives the same vault key
+Warning: An update to AutoLockBanner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at AutoLockBanner (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/AutoLockBanner.tsx:31:3)
+    at main
+    at div
+    at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+    at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+    at A11yLayout
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a real server 401 (account locked by failed unlocks) shows the same generic message without server text
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+  tests/integration/web/rate-limit.integration.test.tsx (4 tests) 10598ms
+    AC-3: rate-limit UI (backend + frontend) > UI shows rate-limit countdown after 5 consecutive failed attempts  4707ms
+    AC-3: rate-limit UI (backend + frontend) > countdown decrements and form re-enables when it expires  5631ms
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a real server 401 (account locked by failed unlocks) shows the same generic message without server text
+Warning: An update to AutoLockBanner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at AutoLockBanner (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/AutoLockBanner.tsx:31:3)
+    at main
+    at div
+    at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+    at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+    at A11yLayout
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+  tests/integration/web/token-refresh.integration.test.ts (4 tests) 351ms
+stderr | tests/integration/web/pm-v1-change-password.integration.test.tsx > FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a real server 401 (account locked by failed unlocks) shows the same generic message without server text
+Warning: An update to AutoLockBanner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at AutoLockBanner (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/AutoLockBanner.tsx:31:3)
+    at main
+    at div
+    at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+    at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+    at A11yLayout
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C 10), full stack > AC1: 3 wrong current passwords (real AES-GCM tag failures) lock the session; nothing reached /auth/change-password; a new unlock is required and resets the count
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+  tests/integration/web/test-db-pragmas.test.ts (3 tests) 7ms
+  tests/integration/web/pm-v1-change-password.integration.test.tsx (3 tests) 19921ms
+    FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a wrong current password shows the generic message, sends no change request and keeps the session  3753ms
+    FE-OPB-2: master-password change through the web UI (pm-v1) > AC1 + AC2: one C 6 request without password or key; session ended, tokens revoked; unlock with the new password gives the same vault key  6553ms
+    FE-OPB-2: master-password change through the web UI (pm-v1) > AC3: a real server 401 (account locked by failed unlocks) shows the same generic message without server text  7744ms
+stderr | tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C 10), full stack > AC1: 3 wrong current passwords (real AES-GCM tag failures) lock the session; nothing reached /auth/change-password; a new unlock is required and resets the count
+Warning: An update to AutoLockBanner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at AutoLockBanner (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/AutoLockBanner.tsx:31:3)
+    at main
+    at div
+    at AppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/AppShell.tsx:26:3)
+    at ConnectedAppShell (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/components/layout/ConnectedAppShell.tsx:17:61)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at RequireAuth (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/RequireAuth.tsx:9:58)
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at Outlet (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10087:26)
+    at SessionProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/apps/web/src/auth/SessionProvider.tsx:64:28)
+    at A11yLayout
+    at RenderedRoute (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7645:26)
+    at RenderErrorBoundary (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:7551:5)
+    at DataRoutes2 (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9990:3)
+    at Router (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:10096:13)
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C 10), full stack > AC2: reply lost after the server committed  unknown-outcome guidance + locked session; the new password then unlocks
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+stderr | tests/integration/web/pm-v1-change-password-bound.integration.test.tsx > t_5ab15091: change-password bound + unknown outcome (ADR-008 C 10), full stack > AC2: proxy 504 after the server committed  unknown-outcome guidance + locked session; the new password then unlocks
+Warning: An update to RouterProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at RouterProvider (/home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/react-router@7.18.8_@types+react@18.3.31_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-DY2WSBV7.js:9756:3)
+    at QueryClientProvider (file:///home/sap/.hermes/kanban/workspaces/t_72879f5b/repo/node_modules/.pnpm/@tanstack+react-query@5.103.1_react@18.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:42:32)
+
+  tests/integration/web/pm-v1-change-password-bound.integration.test.tsx (3 tests) 24160ms
+    t_5ab15091: change-password bound + unknown outcome (ADR-008 C 10), full stack > AC1: 3 wrong current passwords (real AES-GCM tag failures) lock the session; nothing reached /auth/change-password; a new unlock is required and resets the count  14563ms
+    t_5ab15091: change-password bound + unknown outcome (ADR-008 C 10), full stack > AC2: reply lost after the server committed  unknown-outcome guidance + locked session; the new password then unlocks  3502ms
+    t_5ab15091: change-password bound + unknown outcome (ADR-008 C 10), full stack > AC2: proxy 504 after the server committed  unknown-outcome guidance + locked session; the new password then unlocks  3383ms
+
+ Test Files  8 passed (8)
+      Tests  38 passed (38)
+   Start at  12:11:05
+   Duration  39.36s (transform 1.24s, setup 1.26s, collect 10.85s, tests 81.87s, environment 4.81s, prepare 1.04s)
+
