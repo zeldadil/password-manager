@@ -1,6 +1,7 @@
 # ADR-015: Operator backup and restore of the Docker deployment
 
-- **Status:** Accepted (revision 4, qa pass 1785 on `t_1ef5e5c8`, 2027-01-01).
+- **Status:** Accepted (revision 4, qa pass 1785 on `t_1ef5e5c8`, 2027-01-01). Revision 5 (§12, card `t_d25c3026`):
+  Proposed.
 - **Date:** 2027-01-01
 - **Card:** `t_1ef5e5c8`. Implementation: `t_41f1c1ec` (backend). Verification: `t_148caf70` (qa). Documentation:
   `t_d09c94a9` (docs, user guide, backup section).
@@ -12,6 +13,9 @@
   - ADR-012 (Docker deployment: `pm_data` volume, secrets in `.env`, no secret in images, migrations at start);
   - the file modes set by `t_8ec891a1` (`/data` 0700, `pm.db` 0600, `umask 077` in `docker-start.sh`).
 - **Origin:** this decision is original to this project.
+- **Revision 5** (`t_d25c3026`) specifies the option of §1 that includes Caddy's internal certificate authority, in
+  a new §12. The backend card `t_41f1c1ec` left it out and asked for the design. Nothing in §1 to §11 changes, except
+  the pointer in §1, one line in §10, one consequence, four rejected alternatives and the acceptance mapping.
 - **Revision 4** answers qa fail B6 (the 7-day limit is enforced by the daily backup job, not only at start)
   and aligns SEC-001 V7 on backup integrity.
 - **Revision 3** answers qa fail B5 on revision 2 (old key wraps in the §8 snapshot) and its notes 1 to 3.
@@ -49,7 +53,7 @@ sensitive as the live database (SEC-001 Vector 1), so **a backup must never be w
 - The snapshot is written on the `pm_data` volume (mode 0600, under the 0700 `/data`), or on a tmpfs, and never in
   `PM_BACKUP_DIR` in clear. It is deleted as soon as it is encrypted, and on any failure.
 - Caddy's internal certificate authority (`caddy_data`) is **not** backed up by default: it can be re-created, and
-  users then accept a new certificate once. An option includes it, documented with that trade-off.
+  users then accept a new certificate once. An option includes it, documented with that trade-off (§12).
 - `.env` is **never** in the archive. Losing it has consequences that the docs state:
   - losing `JWT_SECRET` ends the current sessions;
   - losing `PRELOGIN_FAKE_KEY` changes the fake prelogin parameters of unknown accounts. Someone who watched prelogin
@@ -212,7 +216,8 @@ The same test checks these refusals:
 It also checks §8: with a pending migration, the start leaves exactly one `pm.db.pre-migration-*` file in mode 0600;
 a **backup run** with the recorded date moved back 8 days deletes it (and so does a start); a first start without
 `pm.db` succeeds without a snapshot. It checks
-that every file written by the backup is 0600, and that `.env` is not in the archive.
+that every file written by the backup is 0600, and that `.env` is not in the archive. The tests of the §12 option are
+listed in §12.6.
 
 The docs ask operators to run a restore drill on a spare machine after setup, and periodically (SEC-001 Vector 7).
 
@@ -222,6 +227,130 @@ The docs ask operators to run a restore drill on a spare machine after setup, an
 - Point-in-time recovery and continuous replication are not needed for a single-host LAN deployment. They can be
   reconsidered with the PostgreSQL move.
 - Off-site upload is left to the operator's tooling, pointed at `PM_BACKUP_DIR`.
+
+### §12 Optional backup of Caddy's internal certificate authority (revision 5)
+
+This section defines the option announced in §1. It applies only to the default TLS mode of ADR-012 §2 (`tls
+internal`). In the operator-certificate mode, the operator owns the certificate and key and backs them up with their
+own tooling.
+
+#### §12.1 What the option protects against, and what it costs
+
+Without the option, a lost `caddy_data` volume makes Caddy create a new certificate authority at the next start. Each
+user then sees a new certificate warning, or must install the new root again on every device that trusted the old one.
+The option avoids that, at a real cost:
+
+- Caddy's local root is **not name-constrained**. A device that installed it into its trust store trusts it for
+  **every** HTTPS site, not only this server.
+- So whoever holds a CA archive **and** one of the age private keys can impersonate any HTTPS site to those devices.
+  Without the option, the root key exists only on the `caddy_data` volume. With it, encrypted copies exist in
+  `PM_BACKUP_DIR` and wherever the operator copies the archives.
+- The age private key stays offline (§2), so this adds no exposure against someone who only takes the server. It
+  raises the value of the offline key, and of every off-site copy of the archives.
+
+The option is therefore **off by default**. The docs state this trade-off, recommend the option only when installing a
+new root on every device is a real burden, and point to the operator-certificate mode for larger deployments.
+
+#### §12.2 How the option is set
+
+- A `.env` variable: `PM_BACKUP_INCLUDE_CADDY_CA`. Empty or `false`: no CA archive (the default). `true`: every backup
+  run also writes the CA archive. Any other value stops the command before any work, with an error that names the
+  variable.
+- Not a flag of `pm-backup.sh backup`. The daily run is started by the host scheduler (§4), and the other backup
+  settings already live in `.env`. A flag would have to be repeated in each cron or timer line, and a manual run could
+  silently differ from the scheduled one.
+
+#### §12.3 What is archived, and the format
+
+- **Only the root certificate and the root private key** of Caddy's local authority:
+  `caddy/pki/authorities/local/root.crt` and `root.key` on the `caddy_data` volume. Nothing else: not the
+  intermediate, not the site certificates, not the locks.
+  - At its next start, Caddy loads the restored root, creates a new intermediate signed by it, and issues a new site
+    certificate under it. Devices that trust the root therefore see no warning. Architect checked this on
+    `caddy:2.11-alpine`, the image named by `deploy/web/Dockerfile`: with only these two files on a fresh volume,
+    the root files were unchanged after the start, the intermediate was new, and the new site certificate verified
+    against the old root with `openssl verify`. The §12.6 test re-checks this in CI.
+  - The root files are written once, when the authority is created. Copying them while Caddy runs cannot catch a
+    half-written file, unlike the site certificates, which Caddy renews. This is why no snapshot is needed here,
+    unlike `pm.db` in §1.
+- **A companion archive, not a change of the §3 format.** The `.db.age` archive stays exactly as §3 defines it. Next
+  to it, the same run writes `pm-backup-<UTC timestamp>-<schema tag>.caddy-ca.tar.age`, with the **same** timestamp
+  and schema tag. It is a plain tar (no compression) of exactly two regular files, `root.crt` and `root.key`, with
+  no directory part. It is encrypted by `age` to the **same** recipients (§2), and gets its own `.sha256` file.
+  Everything in §2 and §3 applies to it: mode 0600, `umask 077`, the plaintext tar only on a tmpfs, deleted as soon
+  as it is encrypted and on any failure.
+- The run prints **both** SHA-256 values, each with a label saying which archive it belongs to. The operator records
+  both off the host (§3).
+- **Order and failure.** The `.db.age` archive is written and verified first (§1 to §3). The CA archive comes next.
+  If the option is `true` and the two root files are missing (the operator-certificate mode, or a `web` service that
+  never started), or if any step of the CA archive fails, the command **exits non-zero** and removes the partial CA
+  files. The verified `.db.age` archive is kept, and **nothing is pruned** in that run (§4). A silent skip would give
+  the operator false confidence in a backup they asked for.
+- **Retention.** A CA archive, and its `.sha256`, is kept exactly as long as the `.db.age` archive with the same
+  timestamp and schema tag. When pruning removes that archive, it removes the companion too. A companion whose
+  `.db.age` archive no longer exists is removed at the next successful run. Pruning still deletes only names that
+  match the naming scheme (§4).
+
+#### §12.4 Volumes
+
+- The `backup` service mounts `caddy_data` **read-only** (at `/caddy`, for example). Compose cannot mount a volume
+  only when a variable is set, so the mount is always there. The backup code reads the two root files only when the
+  option is `true`. The `backup` service already reads `pm.db` and has no network (`network_mode: none`), so the
+  read-only mount adds no new exposure path.
+- The restore (§12.5) runs in a **separate** service of the same image, in the `backup` profile, for example
+  `caddy-ca-restore`. It is the only service besides `web` that mounts `caddy_data` **read-write**. It mounts
+  `PM_BACKUP_DIR` read-only and does **not** mount `pm_data`. It has the same hardening as `backup`: no network,
+  read-only root file system, a tmpfs at `/tmp`, `cap_drop: ALL`, `no-new-privileges`, user 10001.
+
+#### §12.5 Restore: a `restore-caddy` command
+
+`deploy/backup/pm-backup.sh restore-caddy --archive <file> --identity <key file> --expect-sha256 <value>` takes the
+CA archive, the private key (streamed on stdin as for §5, never copied), and the CA archive's own recorded SHA-256. A
+documented manual procedure was rejected: it would repeat by hand the checks below, which are exactly the ones an
+operator skips under pressure. Each step is required, and the command stops at the first failure:
+
+1. The archive's SHA-256 matches `--expect-sha256` (§3). The adjacent `.sha256` is never read for this.
+2. `age` decrypts the archive to the tmpfs (mode 0600), never to `PM_BACKUP_DIR` or to `caddy_data`.
+3. The tar is checked **before anything is extracted**. It must hold exactly two entries, `root.crt` and `root.key`,
+   both regular files. Any other entry is refused: a link, a directory, an absolute path, a `..` component, or a
+   third file.
+4. `root.crt` parses as one PEM X.509 certificate, `root.key` as one PEM private key, and the key matches the
+   certificate's public key (Node's `X509Certificate.checkPrivateKey`, a standard library check; no project
+   cryptography).
+5. The `web` container is stopped. As in §5 step 5, any state other than stopped refuses, and so does a failing
+   `docker compose ps`.
+6. The current `caddy/pki/authorities/local` directory **and** the site certificates issued by it
+   (`caddy/certificates/local`) are renamed `*.before-restore-<timestamp>`, never deleted. Without the second rename,
+   Caddy would keep serving a site certificate from the replaced authority until it renews it.
+7. The two files are written under `caddy/pki/authorities/local/`, mode 0600, in directories of mode 0700, owned by
+   uid 10001 (the `web` user).
+
+The command output then says: start `web`; Caddy creates a new intermediate and site certificate under the restored
+root; delete the `*.before-restore-*` directories once the site works, because they hold another root private key.
+
+#### §12.6 Tests
+
+The §10 cycle test gets a run with `PM_BACKUP_INCLUDE_CADDY_CA=true`:
+
+1. Before the backup, save the root certificate from `caddy_data` and check that the served chain verifies against it.
+2. Back up; record both printed SHA-256 values; `down -v`; restore the database (§5) and the CA (`restore-caddy`).
+3. Start the stack. The served chain verifies against the root saved at step 1 (for example `openssl s_client
+   -CAfile <saved root> -verify_return_error`), and the root's SHA-256 fingerprint is unchanged. So no new warning
+   appears on a device that trusted the old root.
+
+It also checks these refusals and properties:
+
+- `restore-caddy` while `web` runs (step 5), and with a wrong `--expect-sha256` (step 1);
+- an archive encrypted with the test key whose tar holds a third entry, a `../` entry, or a symbolic link (step 3);
+- a key that does not match the certificate (step 4);
+- the option set to `true` with no root files: the command exits non-zero, the `.db.age` archive is kept, nothing is
+  pruned (§12.3);
+- an invalid value of `PM_BACKUP_INCLUDE_CADDY_CA` stops the command before any work;
+- with the option off, no `.caddy-ca.tar.age` file is written;
+- every file the option writes is mode 0600.
+
+Unit tests cover the pairing rule of retention (§12.3): a companion goes with its `.db.age` archive, and an orphan
+companion is removed.
 
 ## Consequences
 
@@ -234,6 +363,8 @@ The docs ask operators to run a restore drill on a spare machine after setup, an
   insist on two keys kept in two places.
 - The API refuses to start on a database newer than its code. This protects against a downgrade after a restore or
   by mistake.
+- With the §12 option, a lost `caddy_data` no longer means a new certificate on every device. The price is a copy of
+  an unconstrained root private key in every CA archive, protected by the offline age keys.
 
 ## Rejected alternatives
 
@@ -248,6 +379,13 @@ The docs ask operators to run a restore drill on a spare machine after setup, an
   and add a failure mode at every start. The 7-day limit bounds the old-wrap exposure instead.
 - **Deleting snapshots on every password change:** rejected. It would couple the auth code to backup files, and the
   7-day limit already bounds the exposure.
+- **§12: one archive holding both `pm.db` and the CA:** rejected. It changes the §3 format, makes every database
+  restore touch `caddy_data`, and ties the CA copies to a file that also holds every account.
+- **§12: archiving the whole `caddy_data` volume:** rejected. The site certificates and locks change while Caddy runs,
+  so a hot copy could catch a half-written file. Caddy re-creates them from the root anyway.
+- **§12: archiving the intermediate too:** rejected. It is not needed (Caddy creates a new one from the root), and an
+  old intermediate may have expired by the time of the restore.
+- **§12: a `backup` flag instead of a `.env` variable:** rejected (§12.2).
 
 ## Acceptance mapping
 
@@ -257,3 +395,4 @@ The docs ask operators to run a restore drill on a spare machine after setup, an
 | `t_148caf70` (qa) | §2 (no clear data in the archive, wrong key refused), §3 (forged archive refused without the recorded SHA-256), §6 (old refresh token refused), §7 (newer schema refused), §1 (`.env` not in the archive, file modes) |
 | `t_d09c94a9` (docs) | §1 (`.env` backup), §2 (key generation, two keys), §3 (recording the SHA-256 off the host), §4 (off-disk destination, scheduling), §5 and §6 (restore, telling users), §8 (rollback commands), §10 (drills) |
 | `t_80e31cae` (amendments) | AR-5 cites §8 |
+| `t_d25c3026` follow-up cards (backend, docs) | §12: backup side (§12.2 to §12.4), `restore-caddy` and its tests (§12.5, §12.6), docs (§12.1 trade-off, §12.5 steps) |
