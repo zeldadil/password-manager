@@ -12,7 +12,7 @@
   - ADR-012 (Docker deployment: `pm_data` volume, secrets in `.env`, no secret in images, migrations at start);
   - the file modes set by `t_8ec891a1` (`/data` 0700, `pm.db` 0600, `umask 077` in `docker-start.sh`).
 - **Origin:** this decision is original to this project.
-- **Revision 2** answers qa fail 1707 on `t_1ef5e5c8` (B1 to B4 and notes 1 to 5), qa fail B1 on `t_80e31cae` (the
+- **Revision 2** answers qa fail 1700 on `t_1ef5e5c8` (B1 to B4 and notes 1 to 5), qa fail B1 on `t_80e31cae` (the
   pre-migration backup is now defined here, in §8), and the file-mode constraint from backend on `t_1ef5e5c8`.
 
 ## Context
