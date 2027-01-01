@@ -187,27 +187,34 @@ export function createErrorHandler(opts: ErrorHandlerOptions = {}): (
     request: FastifyRequest,
     reply: FastifyReply,
   ): void {
-    // ── Server-side logging (SEC-001 Vector 4: redact + bound) ────
-    // Dev: log redacted message + redacted stack (server-side only).
-    // Prod: one redacted, bounded warning line — no stack, no raw message.
-    const safeMessage = redactSecrets(error.message);
-    if (log) {
-      if (nodeEnv === 'development') {
-        log.error(
-          { statusCode: error.statusCode, stack: redactSecrets(error.stack) },
-          safeMessage,
-        );
-      } else {
-        log.warn({ statusCode: error.statusCode }, safeMessage);
-      }
-    }
-
-    // ── Client response ────────────────────────────────────────────
     // `buildErrorEnvelope` returns a complete ErrorEnvelope (isEnvelope
     // === true), so BE-001d's preSerialization hook passes it through —
     // even on /api/v1 — with no double-wrapping.
     const envelope = buildErrorEnvelope(error, request);
-    reply.code(envelope.header.code).send(envelope);
+    const statusCode = envelope.header.code;
+
+    // ── Server-side logging (SEC-001 Vector 4: redact + bound) ────
+    // Dev: log redacted message + redacted stack (server-side only).
+    // Prod: one redacted, bounded line — no stack, no raw message. A 5xx is
+    // logged at `error`, anything else at `warn` (t_3dde3705: both reach the
+    // production logger, whose level is warn). `route` is the route PATTERN
+    // (e.g. /api/v1/resources/:id), never the raw URL: no id, no query string.
+    const safeMessage = redactSecrets(error.message);
+    if (log) {
+      if (nodeEnv === 'development') {
+        log.error(
+          { statusCode, stack: redactSecrets(error.stack) },
+          safeMessage,
+        );
+      } else {
+        const fields = { statusCode, method: request.method, route: request.routeOptions?.url };
+        if (statusCode >= 500) log.error(fields, safeMessage);
+        else log.warn(fields, safeMessage);
+      }
+    }
+
+    // ── Client response ────────────────────────────────────────────
+    reply.code(statusCode).send(envelope);
   };
 }
 

@@ -1,0 +1,13 @@
+# t_3dde3705 mutants — 2027-01-01T13:10:26Z — HEAD 1103068
+CONTROL (no mutation): PASS
+M0-master-logger-off: KILLED (12 failing test lines)
+M1-level-info: KILLED (12 failing test lines)
+M2-level-error: KILLED (20 failing test lines)
+M3-no-redact: KILLED (8 failing test lines)
+M4-only-exact-production: KILLED (4 failing test lines)
+M5-5xx-at-warn: KILLED (2 failing test lines)
+M6-raw-url: KILLED (2 failing test lines)
+M7-iv-event-info: KILLED (6 failing test lines)
+M8-iv-event-dropped: KILLED (6 failing test lines)
+M9-raw-message: KILLED (2 failing test lines)
+src restored: identical to backup
