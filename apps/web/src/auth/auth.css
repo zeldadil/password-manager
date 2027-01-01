@@ -1,0 +1,166 @@
+/*
+ * Pre-auth screens — /login, /register, /unlock — FE redesign 3/4 (t_c712af2c).
+ *
+ * Layout after the approved mockup (design/ui-redesign-2026-12/redesign-mockup.html):
+ * a card centred on the page, the brand mark beside the heading, fields stacked
+ * with the 2/4 primitives (`.field`, `.input`, `.btn`), then the status and
+ * error messages as framed blocks so they read apart from the fields.
+ *
+ * Every colour, spacing step, radius, type size and shadow is a theme.css
+ * token (theme.test.ts). Literals with no token: the 1px/3px borders, the 2px
+ * subtitle gap, the 40px brand mark and submit height, the 400px card width.
+ * Deviations from the mockup, each because it would need a colour that is not
+ * a token: no accent glow behind the card, and a flat --accent brand mark
+ * instead of the accent→violet gradient.
+ *
+ * No transition or animation here; the only motion on these screens is the
+ * colour transitions of the primitives, which index.css ends at once under
+ * prefers-reduced-motion.
+ *
+ * Message contrast (WCAG 1.4.3, measured by contrast.a11y.test.ts): message
+ * text sits on --background inside the --card; the coloured 3px stripe on the
+ * left repeats the kind of message, the text itself carries it.
+ */
+
+.auth-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-4);
+}
+
+.auth-page > .auth-card {
+  width: min(400px, 100%);
+  padding: var(--space-6);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.auth-brand__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--card);
+  background-color: var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+
+.auth-brand__text {
+  min-width: 0;
+}
+
+.auth-brand__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: 1.3;
+}
+
+.auth-brand__subtitle {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Full-width submit, the card's main action. */
+.auth-submit {
+  width: 100%;
+  min-height: 40px;
+}
+
+/* ── Messages ──────────────────────────────────────────────────────────────
+ * `.auth-message` frames a notice; the modifier sets the stripe:
+ *   --success  confirmation (account created, password changed)
+ *   --info     work in progress (key derivation) or guidance
+ *   --danger   the error block (message, countdown, Retry)
+ */
+.auth-message {
+  margin: 0;
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+}
+
+.auth-message--success {
+  border-left-color: var(--success);
+}
+
+.auth-message--info {
+  border-left-color: var(--accent);
+}
+
+.auth-message--danger {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  border-left-color: var(--danger);
+}
+
+/* The error sentence inside the danger block (also `.field__error`, linked to
+   the field it is about through aria-describedby). */
+.auth-message__error {
+  color: var(--danger);
+  background-color: var(--background);
+}
+
+.auth-message__meta {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Where the keys come from: quiet, under the submit button. */
+.auth-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+  background-color: var(--background);
+  border-radius: var(--radius-md);
+}
+
+.auth-note__icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+.auth-foot {
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+.auth-foot a {
+  color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .auth-page > .auth-card {
+    padding: var(--space-5);
+  }
+}

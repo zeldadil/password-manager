@@ -145,7 +145,7 @@ function motionFindings(rules: readonly Rule[]): string[] {
 
 // ── Adoption scan (JSX) ────────────────────────────────────────────────────
 
-/** The screens redesign 2/4 moves onto the primitives. */
+/** The screens redesigns 2/4 and 3/4 (auth, t_c712af2c) move onto the primitives. */
 const ADOPTERS = [
   'components/ResourceForm.tsx',
   'components/PasswordGeneratorPanel.tsx',
@@ -155,6 +155,8 @@ const ADOPTERS = [
   'pages/TagsPage.tsx',
   'pages/FoldersPage.tsx',
   'pages/VaultPage.tsx',
+  'auth/MasterPasswordForm.tsx',
+  'pages/RegisterPage.tsx',
 ] as const
 
 /**

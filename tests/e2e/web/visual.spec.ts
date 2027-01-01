@@ -1,7 +1,8 @@
 /**
  * QA-002d (t_0c22d797) — visual regression of the production build.
  *
- * Screens: the vault (dark and light), the forms (login, register, unlock, new and
+ * Screens: the vault (dark and light), the forms (login, register, unlock — dark and
+ * light —, new and
  * edit resource, change master password, generator, tags) and the resource detail
  * modal. Each is compared with `toHaveScreenshot` against a baseline COMMITTED in
  * `visual.spec.ts-snapshots/` (one PNG per screen and engine), never generated on
@@ -183,5 +184,20 @@ test.describe('visual regression — committed baselines', () => {
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
     await expect(page.locator('.vault-count')).toHaveText('3 resources');
     await snap(page, 'vault-light');
+
+    // The pre-auth screens in the light theme (redesign 3/4, t_c712af2c). The
+    // theme is in-memory state that outlives the shell, so after Lock /unlock,
+    // then /login and /register reached in-app, render light (no reload).
+    await page.getByRole('button', { name: 'Lock vault' }).click();
+    await expect(page).toHaveURL(/\/unlock$/);
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await snap(page, 'form-unlock-light');
+    for (const path of ['/login', '/register']) {
+      await ui.navigateInApp(page, path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
+      await snap(page, `form-${path.slice(1)}-light`);
+    }
   });
 });

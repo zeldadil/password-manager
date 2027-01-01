@@ -6,7 +6,7 @@ import {
   registerAccount,
   type AuthPhase,
 } from '../auth/pmV1'
-import { MAIN_CONTENT_ID } from '../a11y/RouteFocusManager'
+import AuthLayout, { AuthSecureNote } from '../auth/AuthLayout'
 
 /**
  * Account registration on pm-v1 (FE-OPB-1, t_2d3834a5; ADR-008 A §2).
@@ -104,95 +104,124 @@ export default function RegisterPage() {
   const isSubmitDisabled = loading || !email || !username || !masterPassword || !confirmPassword
 
   return (
-    <main id={MAIN_CONTENT_ID} tabIndex={-1} className="register-page" aria-live="polite">
-      <form onSubmit={handleSubmit} className="register-form" noValidate aria-busy={loading}>
-        <h1 className="register-heading">Create account</h1>
+    <AuthLayout
+      variant="register"
+      heading="Create account"
+      subtitle="Set up your encrypted vault"
+      footer={
+        <>
+          Already have an account? <Link to="/login">Sign in</Link>
+        </>
+      }
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="auth-form register-form"
+        noValidate
+        aria-busy={loading}
+      >
+        <div className="field">
+          <label className="field__label register-label" htmlFor="register-email">
+            Email
+          </label>
+          <input
+            ref={emailRef}
+            id="register-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="input register-input"
+            placeholder="you@example.test"
+            required
+            disabled={loading}
+            aria-describedby={error && errorField === 'identity' ? 'register-error' : undefined}
+          />
+        </div>
 
-        <label className="register-label" htmlFor="register-email">
-          Email
-        </label>
-        <input
-          ref={emailRef}
-          id="register-email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="register-input"
-          placeholder="you@example.test"
-          required
-          disabled={loading}
-          aria-describedby={error && errorField === 'identity' ? 'register-error' : undefined}
-        />
+        <div className="field">
+          <label className="field__label register-label" htmlFor="register-username">
+            Username
+          </label>
+          <input
+            id="register-username"
+            type="text"
+            autoComplete="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="input register-input"
+            required
+            disabled={loading}
+          />
+        </div>
 
-        <label className="register-label" htmlFor="register-username">
-          Username
-        </label>
-        <input
-          id="register-username"
-          type="text"
-          autoComplete="username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          className="register-input"
-          required
-          disabled={loading}
-        />
+        <div className="field">
+          <label className="field__label register-label" htmlFor="register-master-password">
+            Master password
+          </label>
+          <input
+            ref={passwordRef}
+            id="register-master-password"
+            type="password"
+            autoComplete="off"
+            value={masterPassword}
+            onChange={(e) => setMasterPassword(e.target.value)}
+            className="input register-input"
+            required
+            disabled={loading}
+            aria-describedby={error && errorField === 'password' ? 'register-error' : undefined}
+          />
+        </div>
 
-        <label className="register-label" htmlFor="register-master-password">
-          Master password
-        </label>
-        <input
-          ref={passwordRef}
-          id="register-master-password"
-          type="password"
-          autoComplete="off"
-          value={masterPassword}
-          onChange={(e) => setMasterPassword(e.target.value)}
-          className="register-input"
-          required
-          disabled={loading}
-          aria-describedby={error && errorField === 'password' ? 'register-error' : undefined}
-        />
-
-        <label className="register-label" htmlFor="register-confirm-password">
-          Confirm master password
-        </label>
-        <input
-          id="register-confirm-password"
-          type="password"
-          autoComplete="off"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          className="register-input"
-          required
-          disabled={loading}
-        />
+        <div className="field">
+          <label className="field__label register-label" htmlFor="register-confirm-password">
+            Confirm master password
+          </label>
+          <input
+            id="register-confirm-password"
+            type="password"
+            autoComplete="off"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="input register-input"
+            required
+            disabled={loading}
+          />
+        </div>
 
         {isDeriving ? (
-          <p className="register-deriving" id="register-deriving" role="status">
+          <p
+            className="auth-message auth-message--info register-deriving"
+            id="register-deriving"
+            role="status"
+          >
             {REGISTER_MESSAGES.deriving}
           </p>
         ) : null}
 
         {error ? (
-          <p className="register-error" id="register-error" role="alert" aria-live="assertive">
-            {error}
-          </p>
+          <div className="auth-message auth-message--danger">
+            <p
+              className="field__error auth-message__error register-error"
+              id="register-error"
+              role="alert"
+              aria-live="assertive"
+            >
+              {error}
+            </p>
+          </div>
         ) : null}
 
         <button
           type="submit"
-          className="form-button form-button--primary register-button"
+          className="btn btn--primary auth-submit register-button"
           disabled={isSubmitDisabled}
         >
           {loading ? (isDeriving ? 'Deriving key...' : 'Creating account...') : 'Create account'}
         </button>
 
-        <p className="register-alt">
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
+        <AuthSecureNote />
       </form>
-    </main>
+    </AuthLayout>
   )
 }
