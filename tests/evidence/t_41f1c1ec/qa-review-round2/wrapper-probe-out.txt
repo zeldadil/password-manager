@@ -1,0 +1,20 @@
+new wrapper sha256 b046cfbb0b9e9ab84fa4997258c9251fbcf8f39b1f6abf59d512d62a9e548f63
+old wrapper sha256 372a296fae72527c67476bac4340e7e2edfceeae6c84ae6a3d1c4583d7e45a32
+new  api running                        rc=1  refused: [pm-backup] refused: the api container is running; stop it first: docker compose stop api
+new  api restarting                     rc=1  refused: [pm-backup] refused: the api container is restarting; stop it first: docker compose stop api
+new  api paused                         rc=1  refused: [pm-backup] refused: the api container is paused; stop it first: docker compose stop api
+new  api removing                       rc=1  refused: [pm-backup] refused: the api container is removing; stop it first: docker compose stop api
+new  api exited                         rc=0  RAN restore container
+new  api created                        rc=0  RAN restore container
+new  no api container                   rc=0  RAN restore container
+new  2 containers exited+running        rc=1  refused: [pm-backup] refused: the api container is running; stop it first: docker compose stop api
+new  compose ps fails                   rc=1  refused: [pm-backup] refused: cannot check whether the api container runs (docker compose ps failed)
+old  api running                        rc=1  refused: [pm-backup] refused: the api container is running; stop it first: docker compose stop api
+old  api restarting                     rc=1  refused: [pm-backup] refused: the api container is running; stop it first: docker compose stop api
+old  api paused                         rc=0  RAN restore container
+old  api removing                       rc=0  RAN restore container
+old  api exited                         rc=0  RAN restore container
+old  api created                        rc=0  RAN restore container
+old  no api container                   rc=0  RAN restore container
+old  2 containers exited+running        rc=1  refused: [pm-backup] refused: the api container is running; stop it first: docker compose stop api
+old  compose ps fails                   rc=0  RAN restore container

@@ -1,0 +1,13 @@
+building old from c896ad2290700f0b4da3150f6c57990b7d335819
+#26 DONE 0.1s
+genuine archive sha256 = 3b54895b3278f24a1981837f511d72253aa311360a5b68b477042b1ae7d7f55e (the value the operator recorded)
+forged  archive sha256 = 13f75460ea0f5ca752e1981181b738b6613bd2ef77cea725deeec979f66c1e5a
+== control: genuine archive, no attacker
+control -> restored:GENUINE
+== control: forged archive in place, no race
+control -> refused:sha
+== race: attacker flips a.db.age between genuine and forged (atomic rename), 20 restores
+  restored:GENUINE : 9/20
+  refused:sha : 7/20
+  restored:FORGED : 4/20
+dir: /home/sap/.hermes/profiles/qa/cache/scratch/rv288r2/probe/run-toctou-EwVY

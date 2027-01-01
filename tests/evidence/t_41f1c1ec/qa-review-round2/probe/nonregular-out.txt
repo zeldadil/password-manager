@@ -1,0 +1,13 @@
+== a) FIFO
+fifo -> refused:rc=1:refused: archive fifo.db.age is not a regular file  (230 ms)   data after: []
+== b) symlink to the genuine archive (right SHA-256)
+symlink -> refused:rc=1:refused: archive link.db.age is not a regular file (symbolic link)   data after: []
+== control: genuine regular file
+control -> restored:GENUINE
+== c) attacker rewrites a.db.age IN PLACE (same inode, no rename), 20 restores
+  restored:GENUINE : 1/20
+  refused:rc=1:refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored : 19/20
+== d) leftovers
+data dir after last run: []  (expect no .pm-restore-*)
+backup dir: [a.db.age ]  (expect a.db.age only)
+dir: /home/sap/.hermes/profiles/qa/cache/scratch/rv288r2/probe/run-nonregular-ixHB

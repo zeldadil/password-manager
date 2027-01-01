@@ -1,0 +1,186 @@
+export of 6040435
+== backup/restore drill, target https://<host-ip>:18553 (project pm-qar2-drill)
+ Image pm-qar2-web:local Building 
+ Image pm-qar2-api:local Building 
+ Image pm-qar2-backup:local Building 
+ Image pm-qar2-api:local Built 
+ Image pm-qar2-backup:local Built 
+ Image pm-qar2-web:local Built 
+backup image: pm-qar2-backup:local (1.1.1)
+== 1. stack, synthetic account, entry
+PASS  stack healthy
+PASS  §8 first start without pm.db: no pre-migration snapshot
+PASS  registered a synthetic account
+PASS  created entry "before"
+PASS  kept refresh token is valid before the backup (rotated, new one kept)
+== 2. backup
+[pm-backup] refused: the api container is running; stop it first: docker compose stop api
+PASS  §5 step 5: restore refused while api runs
+[pm-backup] refused: the api container is paused; stop it first: docker compose stop api
+PASS  §5 step 5: restore refused while api is paused
+Cannot connect to the Docker daemon (drill shim)
+[pm-backup] refused: cannot check whether the api container runs (docker compose ps failed)
+PASS  §5 step 5: restore refused when docker compose ps fails
+ Container pm-qar2-drill-backup-run-16174f0220ba Creating 
+ Container pm-qar2-drill-backup-run-16174f0220ba Created 
+[backup] archive: pm-backup-20270101T222529Z-1798583150666.db.age (schema 1798583150666, mode 0600)
+[backup] SHA-256: cc109b0232d886e6acc363670338596ffdc47b6eeb64bf727e6c6229eb28dc47
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+PASS  backup #1 → pm-backup-20270101T222529Z-1798583150666.db.age, SHA-256 printed
+PASS  archive name carries the schema tag 1798583150666
+700 10001:10001 /b
+600 10001:10001 /b/pm-backup-20270101T222529Z-1798583150666.db.age
+600 10001:10001 /b/pm-backup-20270101T222529Z-1798583150666.db.age.sha256
+PASS  PM_BACKUP_DIR mode 700 owner 10001
+PASS  archive mode 600 owner 10001
+PASS  .sha256 mode 600 owner 10001
+PASS  .sha256 next to the archive = printed SHA-256
+PASS  no clear snapshot left on the data volume
+PASS  archive is an age v1 file
+PASS  archive holds no clear SQLite header
+PASS  archive holds no clear account e-mail
+PASS  decrypted with the private key: a SQLite database
+PASS  decrypted database holds the account
+PASS  .env is not in the archive (no JWT_SECRET / PRELOGIN_FAKE_KEY value)
+ Container pm-qar2-drill-backup-run-048b312ef73f Creating 
+ Container pm-qar2-drill-backup-run-048b312ef73f Created 
+[pm-backup] refused: PM_BACKUP_RECIPIENT entry 1 is not an age X25519 public key (age1...)
+PASS  failed backup (bad recipient) exits 1 and prunes nothing
+ Container pm-qar2-drill-backup-run-cd9dc4a7eaf6 Creating 
+ Container pm-qar2-drill-backup-run-cd9dc4a7eaf6 Created 
+[backup] retention: deleted pm-backup-20270101T222529Z-1798583150666.db.age
+[backup] archive: pm-backup-20270101T222534Z-1798583150666.db.age (schema 1798583150666, mode 0600)
+[backup] SHA-256: 856c262a3396d0b6ab70187a60f486a95a2e6144c356257dc80093098736caab
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+PASS  retention: backup #2 kept, older same-day #1 and its .sha256 pruned after #2 was verified, other files untouched
+== 3. simulated loss (down -v) and refusals
+PASS  pm_data volume deleted
+ Volume pm-qar2-drill_pm_data Creating 
+ Volume pm-qar2-drill_pm_data Creating 
+ Volume pm-qar2-drill_pm_data Created 
+ Volume pm-qar2-drill_pm_data Created 
+ Container pm-qar2-drill-backup-run-5ade5f26937d Creating 
+ Container pm-qar2-drill-backup-run-5ade5f26937d Created 
+[pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  wrong --expect-sha256 refused
+ Container pm-qar2-drill-backup-run-7f6720960cdc Creating 
+ Container pm-qar2-drill-backup-run-7f6720960cdc Created 
+[pm-backup] refused: SHA-256 mismatch: the archive is not the one whose SHA-256 you recorded (altered, truncated or replaced); nothing was restored
+PASS  modified archive refused by the recorded SHA-256
+ Container pm-qar2-drill-backup-run-99a03c219c90 Creating 
+ Container pm-qar2-drill-backup-run-99a03c219c90 Created 
+[restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+[pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: failed to decrypt and authenticate payload chunk
+PASS  modified archive with its own SHA-256: age refuses it
+ Container pm-qar2-drill-backup-run-07a5b77a8778 Creating 
+ Container pm-qar2-drill-backup-run-07a5b77a8778 Created 
+[restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+[pm-backup] refused: age could not decrypt the archive (wrong identity, or not an archive for these keys): age: error: no identity matched any of the recipients
+PASS  wrong private key refused
+PASS  refused restores created nothing in the fresh volume
+== 4. restore into the fresh volume
+ Container pm-qar2-drill-backup-run-afe27d5b1234 Creating 
+ Container pm-qar2-drill-backup-run-afe27d5b1234 Created 
+[restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+[restore] 2/7 archive decrypted to the data volume (mode 0600)
+[restore] 3/7 integrity_check and foreign_key_check passed
+[restore] 4/7 backup schema 1798583150666 is not newer than this build (1798583150666)
+[restore] 5/7 api is stopped (checked by pm-backup.sh before this container started)
+[restore] 6/7 every session invalidated (1 session(s), 2 refresh token(s) deleted)
+[restore] 7/7 restored database in place; previous files kept as: (none, fresh volume)
+IMPORTANT — the database is back to the moment of the backup:
+  - everything since then is LOST: new entries, edits, deletions, new accounts, and MASTER PASSWORD CHANGES;
+  - a user who changed their master password since the backup has the OLD one again and must change it again;
+  - every user must unlock again (all sessions were invalidated).
+Tell every user. After a restore that follows a compromise, also rotate JWT_SECRET.
+Then start the API: docker compose up -d
+PASS  restore succeeded
+PASS  restore output warns about lost changes and password changes
+PASS  stack healthy on the restored volume
+PASS  the account unlocks (master password → vault key unwrapped)
+PASS  entry "before" is back and decrypts to the same secret
+PASS  refresh token kept before the backup → 401 (sessions invalidated by the restore)
+PASS  after restore: every /data file is 600 10001:10001 (600 10001:10001 pm.db)
+== 5. database newer than the build (§7)
+ Container pm-qar2-drill-backup-run-fe5de74664c8 Creating 
+ Container pm-qar2-drill-backup-run-fe5de74664c8 Created 
+PASS  API start refused: database schema is newer than this build
+PASS  api never healthy on the newer schema (starting)
+ Container pm-qar2-drill-backup-run-073aa8ee73fc Creating 
+ Container pm-qar2-drill-backup-run-073aa8ee73fc Created 
+[backup] retention: deleted pm-backup-20270101T222534Z-1798583150666.db.age
+[backup] archive: pm-backup-20270101T222559Z-1798583151666.db.age (schema 1798583151666, mode 0600)
+[backup] SHA-256: 2ea9c0bc496bd79805caa9ec2de9441df0a9afab17f91dad252b6de04b810982
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+ Container pm-qar2-drill-backup-run-b55c2bf9c9c3 Creating 
+ Container pm-qar2-drill-backup-run-b55c2bf9c9c3 Created 
+[restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+[restore] 2/7 archive decrypted to the data volume (mode 0600)
+[restore] 3/7 integrity_check and foreign_key_check passed
+[pm-backup] refused: database schema is newer than this build (backup schema tag 1798583151666, build 1798583150666): restore it with the image of the version that made it; nothing was restored
+PASS  restore refused: backup schema newer than the build
+ Container pm-qar2-drill-backup-run-36b7ad37b3d4 Creating 
+ Container pm-qar2-drill-backup-run-36b7ad37b3d4 Created 
+== 6. pending migration: snapshot, then restore of the backup taken before it (§8)
+ Container pm-qar2-drill-backup-run-b64cea43e8a7 Creating 
+ Container pm-qar2-drill-backup-run-b64cea43e8a7 Created 
+ Container pm-qar2-drill-backup-run-825d2f880650 Creating 
+ Container pm-qar2-drill-backup-run-825d2f880650 Created 
+[backup] retention: deleted pm-backup-20270101T222559Z-1798583151666.db.age
+[backup] archive: pm-backup-20270101T222601Z-1798575205565.db.age (schema 1798575205565, mode 0600)
+[backup] SHA-256: 55c8311a4faf1809a046aeff685820cafaabe6482f754b0542e2efc9b9ce1ec0
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+PASS  backup before the migration carries the previous schema tag 1798575205565
+PASS  api started with a pending migration
+PASS  exactly one snapshot: pm.db.pre-migration-1798575205565
+PASS  first-start date recorded next to it
+PASS  migration applied (6/6)
+PASS  after the pending migration: every /data file is 600 10001:10001 (600 10001:10001 pm.db 600 10001:10001 pm.db.pre-migration-1798575205565 600 10001:10001 pm.db.pre-migration-1798575205565.first-start)
+PASS  created entry "after"
+ Container pm-qar2-drill-backup-run-09d67ee7adf5 Creating 
+ Container pm-qar2-drill-backup-run-09d67ee7adf5 Created 
+[restore] 1/7 SHA-256 matches the recorded value (private copy on the data volume, the copy that is decrypted)
+[restore] 2/7 archive decrypted to the data volume (mode 0600)
+[restore] 3/7 integrity_check and foreign_key_check passed
+[restore] 4/7 backup schema 1798575205565 is not newer than this build (1798583150666)
+[restore] 5/7 api is stopped (checked by pm-backup.sh before this container started)
+[restore] 6/7 every session invalidated (1 session(s), 1 refresh token(s) deleted)
+[restore] 7/7 restored database in place; previous files kept as: pm.db.before-restore-20270101T222612Z
+IMPORTANT — the database is back to the moment of the backup:
+  - everything since then is LOST: new entries, edits, deletions, new accounts, and MASTER PASSWORD CHANGES;
+  - a user who changed their master password since the backup has the OLD one again and must change it again;
+  - every user must unlock again (all sessions were invalidated).
+Tell every user. After a restore that follows a compromise, also rotate JWT_SECRET.
+Then start the API: docker compose up -d
+PASS  restored the backup taken before the migration
+PASS  api restarted (migrated the restored database again)
+PASS  the account unlocks (master password → vault key unwrapped)
+PASS  entry "before" is back and decrypts to the same secret
+PASS  entry "after" (made after the backup) is gone, as documented
+PASS  still exactly one snapshot (replaced): pm.db.pre-migration-1798575205565
+ Container pm-qar2-drill-backup-run-9192e942eddc Creating 
+ Container pm-qar2-drill-backup-run-9192e942eddc Created 
+ Container pm-qar2-drill-backup-run-817e9d0403af Creating 
+ Container pm-qar2-drill-backup-run-817e9d0403af Created 
+[backup] pre-migration snapshot pm.db.pre-migration-1798575205565 expired (7 days after the first start): deleted
+[backup] retention: deleted pm-backup-20270101T222601Z-1798575205565.db.age
+[backup] archive: pm-backup-20270101T222622Z-1798583150666.db.age (schema 1798583150666, mode 0600)
+[backup] SHA-256: 0d951dde9bbf7e6bff7fd04dd9ff3e65694f9b7ebd00ad3db16e9ccedbb3109c
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+PASS  backup run deleted the snapshot 8 days after the first start
+ Container pm-qar2-drill-backup-run-8a2152f1e39c Creating 
+ Container pm-qar2-drill-backup-run-8a2152f1e39c Created 
+PASS  second pending migration: snapshot taken
+ Container pm-qar2-drill-backup-run-347ddb93a080 Creating 
+ Container pm-qar2-drill-backup-run-347ddb93a080 Created 
+PASS  API start deleted the snapshot 8 days after the first start
+PASS  end of drill: every /data file is 600 10001:10001 (600 10001:10001 pm.db 600 10001:10001 pm.db.before-restore-20270101T222612Z)
+== 7. secrets in outputs and logs
+PASS  none of 9 secret values appears in the drill output or the container logs
+== result: 0 failure(s)
+drill exit: 0

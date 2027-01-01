@@ -1,0 +1,5 @@
+CONTROL rc=0 Tests  51 passed (51)
+R11 KILLED   backup dir not restrictable to 0700 accepted  [Tests  1 failed | 50 passed (51)]
+      × refuses a backup directory it cannot restrict to 0700 17ms
+      FAIL  tests/ops-backup-restore.test.ts > backup directory (R11) > refuses a backup directory it cannot restrict to 0700
+src clean

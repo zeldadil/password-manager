@@ -1,0 +1,42 @@
+CONTROL rc=0 Tests  51 passed (51)
+B1a KILLED   restore decrypts the backup-dir path again (the round-1 defect)  [Tests  2 failed | 49 passed (51)]
+      × B1: an archive swapped in the backup dir AFTER the SHA-256 check is never what gets decrypted 582ms
+      × R4/B1: age decrypts a private copy on the data volume; nothing is written to the backup dir 880ms
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > B1: an archive swapped in the backup dir AFTER the SHA-256 check is never what gets decrypted
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R4/B1: age decrypts a private copy on the data volume; nothing is written to the backup dir
+B1b KILLED   private copy placed in the BACKUP dir (attacker-writable)  [Tests  1 failed | 50 passed (51)]
+      × R4/B1: age decrypts a private copy on the data volume; nothing is written to the backup dir 885ms
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R4/B1: age decrypts a private copy on the data volume; nothing is written to the backup dir
+R4 KILLED   clear DB decrypted into the backup dir  [Tests  1 failed | 50 passed (51)]
+      × R4/B1: age decrypts a private copy on the data volume; nothing is written to the backup dir 893ms
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R4/B1: age decrypts a private copy on the data volume; nothing is written to the backup dir
+R12a KILLED   fstat regular-file check removed  [Tests  1 failed | 50 passed (51)]
+      × R12: refuses an archive that is a symbolic link or not a regular file, even with the right SHA-256 508ms
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R12: refuses an archive that is a symbolic link or not a regular file, even with the right SHA-256
+R12b KILLED   O_NOFOLLOW removed (symlink followed)  [Tests  1 failed | 50 passed (51)]
+      × R12: refuses an archive that is a symbolic link or not a regular file, even with the right SHA-256 379ms
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R12: refuses an archive that is a symbolic link or not a regular file, even with the right SHA-256
+K1 KILLED   sealed copy left on the volume on failure (finally)  [Tests  2 failed | 49 passed (51)]
+      × refusals leave the data directory untouched 365ms
+      × refuses a backup whose schema is newer than the build (§7), and one that is not a database 563ms
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > refusals leave the data directory untouched
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > refuses a backup whose schema is newer than the build (§7), and one that is not a database
+K1b SURVIVED sealed copy not removed right after decrypt (success path: finally still removes)  [Tests  51 passed (51)]
+R1 KILLED   backup post-write verification removed entirely  [Tests  1 failed | 50 passed (51)]
+      × R1: an archive that fails the post-write verification: exit 1, archive kept, NOTHING pruned (§4) 215ms
+      FAIL  tests/ops-backup-restore.test.ts > backup command (fake age) > R1: an archive that fails the post-write verification: exit 1, archive kept, NOTHING pruned (§4)
+R3 KILLED   checkDatabase ignores integrity_check  [Tests  2 failed | 49 passed (51)]
+      × R3: a database that opens but fails integrity_check gives no archive and exit 1 18ms
+      × R3: refuses an archive whose database fails integrity_check; the data dir is untouched 197ms
+      FAIL  tests/ops-backup-restore.test.ts > backup command (fake age) > R3: a database that opens but fails integrity_check gives no archive and exit 1
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R3: refuses an archive whose database fails integrity_check; the data dir is untouched
+Q1 SURVIVED backup verify: conjunct "on-disk bytes == hash of age output" dropped  [Tests  51 passed (51)]
+Q2 SURVIVED backup verify: conjunct ".sha256 file == hash" dropped  [Tests  51 passed (51)]
+Q3 KILLED   backup verify: conjunct "age header" dropped  [Tests  1 failed | 50 passed (51)]
+      × R1: an archive that fails the post-write verification: exit 1, archive kept, NOTHING pruned (§4) 212ms
+      FAIL  tests/ops-backup-restore.test.ts > backup command (fake age) > R1: an archive that fails the post-write verification: exit 1, archive kept, NOTHING pruned (§4)
+Q4 SURVIVED O_NONBLOCK removed (a FIFO would block the restore)  [Tests  51 passed (51)]
+Q5 SURVIVED copy taken, but the hash re-reads the backup-dir PATH (split copy/hash: same B1 class, different swap timing)  [Tests  51 passed (51)]
+Q6 SURVIVED private copy created 0644 / non-exclusive  [Tests  51 passed (51)]
+Q7 SURVIVED backup .partial created 0644, non-exclusive (chmodSync after still sets 0600)  [Tests  51 passed (51)]
+src clean
