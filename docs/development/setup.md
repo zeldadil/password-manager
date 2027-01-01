@@ -11,7 +11,7 @@ with a database, and with the tests passing.
   | Section | Latest verification | What was run |
   |---|---|---|
   | §1 Prerequisites, §2 Clone and install | `c587a89`, 2026-12-29 | System-wide Node 22.23.4 in `/usr/bin`, non-root user, `PATH=/usr/bin:/bin`, empty `HOME`, cold pnpm store: `corepack enable` and `npm install -g pnpm@9.12.0` fail with `EACCES`; each of the three rootless pnpm routes gives pnpm 9.12.0 and a working `pnpm install` (better-sqlite3 compiled by node-gyp); the same install with no C++ compiler fails. The first-call prompts of routes 1 and 3, and their non-interactive forms, were captured on a real terminal (pseudo-terminal) on 2026-12-29. The nvm route (`nvm use`): `b8e2c3d`, 2026-12-29. |
-  | §3 Environment variables | `dd7ec14`, 2026-10-10 | Table and `.env.local` loading. Later checks: the `JWT_SECRET` startup refusal at `fd9ccb9`, 2026-12-31 (API image built from that commit, `docker run` with `NODE_ENV=production`), and the `PRELOGIN_FAKE_KEY` row and pitfalls at `8433f69`, 2026-12-29. The `TRUST_PROXY` row and pitfalls at `af4e63c`, 2026-12-30, and the `/0` refusal at `cc354be`, 2026-12-30: every refused value in the pitfalls (exit 1 in `development`, `production`, and `true` in `test`), the production warning when unset or empty, and the per-IP prelogin limit behind a listed proxy (IPv4, IPv4-mapped, and IPv6 /64). |
+  | §3 Environment variables | `dd7ec14`, 2026-10-10 | Table and `.env.local` loading. Later checks: the `JWT_SECRET` startup refusal at `fd9ccb9`, 2026-12-31 (API image built from that commit, `docker run` with `NODE_ENV=production`), and the `PRELOGIN_FAKE_KEY` row and pitfalls at `8433f69`, 2026-12-29. The `TRUST_PROXY` row and pitfalls at `af4e63c`, 2026-12-30, and the `/0` refusal at `cc354be`, 2026-12-30: every refused value in the pitfalls (exit 1 in `development`, `production`, and `true` in `test`), the production warning when unset or empty, and the per-IP prelogin limit behind a listed proxy (IPv4, IPv4-mapped, and IPv6 /64). The production logger (`t_3dde3705`) at `aa80fa1`, 2027-01-01: the `TRUST_PROXY` warning is a JSON line of level 40 on stdout; the `PRELOGIN_FAKE_KEY` warning is written under `development` and `staging`. |
   | §4 Database, §5 Migrations, §6 Seed data | `c587a89`, 2026-12-29 | `migrate` twice, the table list, `rm dev.db` then `migrate`, `migrate:generate` on an unchanged tree, no `db:seed` script. |
   | §7.1 Everything at once | `b8e2c3d`, 2026-12-29 | `pnpm dev`, API `/health` 200, Web UI `/` 200. |
   | §7.2 One app at a time | `dd7ec14`, 2026-10-10 | `pnpm --filter` dev commands for each app. |
@@ -22,6 +22,7 @@ with a database, and with the tests passing.
   | §8 steps 6 and 7 (tests, E2E) | `dd7ec14`, 2026-10-10 | The test counts quoted in step 6 come from that run. |
   | §8 step 8 (documentation checks) | `e5be7ad`, 2026-12-30 | The four `docs-lint` checks, on this version of the guide. |
   | §9 Docker (LAN) | `fd9ccb9`, 2026-12-31 | `.env` from `.env.example` with `openssl rand` secrets, `docker compose up -d --build`, both services healthy, `/health` over HTTPS on the LAN address, root certificate copied and trusted by `curl --cacert`, `down` then `up -d` on the same data and authority, `git pull` + `up -d --build` (no newer commit), every `startup refused` message. Run next to an existing stack, with another project name, port and subnet (§9). Browser steps not run. |
+  | §9.9 Logs | `aa80fa1`, 2027-01-01 | API image built from that commit, run with `docker run` and `NODE_ENV=production`: three error lines of level 40, `route` a pattern, nothing from the `Authorization` header, the query string or the body; `LogConfig` `json-file` with no options, then with `max-size` and `max-file`; `docker compose config` with the override. `tsx src/index.ts` under `staging` and `development`. Not run: an IV collision through Docker, `daemon.json`, a real rotation. |
 
 - **Example values:** all emails, passwords and secrets in this guide are
   **synthetic**. Never put real credentials into examples, `.env` files or issues.
@@ -261,10 +262,12 @@ answered `/health` on port 3101.
   exit code 1. Watch for a trailing newline when you load the value from a file.
 - `PRELOGIN_FAKE_KEY` outside production: if it is unset, the API generates a
   random key for that process and logs a warning (the variable name only, never a
-  value; the request logger, and so the warning, is only on when
-  `NODE_ENV=development`). The fake prelogin parameters for unknown accounts are then stable while
-  the process runs, but **change on every restart**. That is fine for development
-  and tests, not for a deployment.
+  value). The API logger is off only under `NODE_ENV=test`, so the warning is
+  written under `development` (or `NODE_ENV` unset) and under any other value
+  except `production`, such as `staging`: one JSON line of level 40 on stdout
+  (§9.9). Under `test` it is written nowhere. The fake prelogin parameters for
+  unknown accounts are then stable while the process runs, but **change on every
+  restart**. That is fine for development and tests, not for a deployment.
 - `PRELOGIN_FAKE_KEY` handling: treat it like `JWT_SECRET`. Keep it in the
   environment or a secret store, never in the repository and never in logs.
   ADR-008 C §2: there is **no scheduled rotation**. Rotate it only on suspected
@@ -286,11 +289,17 @@ answered `/health` on port 3101.
 
   An empty value (`TRUST_PROXY=`, as in `.env.example`) is the same as unset.
 - `TRUST_PROXY` in production: if it is unset or empty when `NODE_ENV=production`,
-  the API **still starts**, and prints one warning at startup (verified):
+  the API **still starts**, and writes one warning at startup. Since `t_3dde3705` it
+  is a JSON line of level 40 on stdout, written by the production logger (§9.9),
+  before the `listening at` banner (verified; `time`, `pid` and `hostname` vary):
 
   ```text
-  [api] warning: TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP prelogin rate-limit bucket
+  {"level":40,"time":1798812412400,"pid":4242,"hostname":"pm-host","msg":"TRUST_PROXY is not set in production: X-Forwarded-For is ignored, so if the API runs behind a reverse proxy every client shares one per-IP prelogin rate-limit bucket"}
   ```
+
+  Only when the logger is off (an explicit `logger: false` option in a test) does
+  the API print the plain-text form, `[api] warning: TRUST_PROXY is not set in
+  production: …`, on stderr.
 
   Behind a proxy, that means all clients share the proxy's 20-per-minute prelogin
   budget. List exactly the proxy addresses as the API sees them. The leftmost
@@ -1115,6 +1124,127 @@ from the compose smoke evidence of `t_d91d323b`
 ([`compose-smoke.local.txt`](../../tests/evidence/t_d91d323b/compose-smoke.local.txt),
 phase 2), not re-run for this guide. The `port is already allocated` row is
 Docker's standard message and was not reproduced.
+
+### 9.9 Logs
+
+**Implemented** (card `t_3dde3705`, PR #276, `apps/services/api/src/logger.ts`). The
+API writes its log to **stdout**. Docker collects it; the API writes no log file.
+To read it:
+
+```bash
+docker compose logs api                  # add -f to follow, --since 1h to limit
+```
+
+Which logger the API uses depends on `NODE_ENV`:
+
+| `NODE_ENV` | API logger |
+|---|---|
+| `development`, or unset | Fastify default: pino JSON on stdout, level `info`. It includes one line per request and per response, with the URL and the client address. |
+| `test` | Off. |
+| any other value: `production` (the Docker stack), `staging`… | pino JSON on stdout, level **`warn`**, with redaction (below). |
+
+In the Docker stack (`NODE_ENV=production`), the `api` log holds two kinds of lines:
+
+- **Plain text**, not JSON: `[migrate] All migrations applied successfully.`, the
+  `[api] … listening at …` banner, `[api] startup refused: …` (§9.8), and
+  `[api] SIGTERM received — closing server` at shutdown.
+- **One JSON object per line**, at level 40 (`warn`) or 50 (`error`). Every line has
+  `level`, `time` (milliseconds since 1970), `pid`, `hostname` (the container ID)
+  and `msg`. The lines written today:
+
+| Line | Level | Fields |
+|---|---|---|
+| Security event, `"securityEvent":"resource_secret_iv_reuse"`: a resource secret was sent with an IV already used in that vault. The API refuses the write with 409 (ADR-010 §10, SEC-001 Decision 4). | 40 | `reqId`, `operation` (`create` or `update`), `userId`, `vaultId`, `resourceId`. Never the IV, the ciphertext or the tag. |
+| One line per error response | 40 for a 4xx, 50 for a 5xx | `statusCode`, `method`, `route`, and `msg`, the error message after redaction of secret-shaped values. `route` is the route **pattern**, for example `/api/v1/resources/:id`: never the URL, so no id and no query string. It is absent when no route matched (a 404 on an unknown path). No stack trace. |
+| `TRUST_PROXY is not set in production` warning, at startup (§3) | 40 | `msg` only. Not written by the Docker stack: `compose.yaml` sets `TRUST_PROXY`. |
+
+What the production logger does **not** write: the per-request `info` lines
+(`incoming request`, `request completed`, which carry the URL and the client
+address), request bodies, `Authorization` and `Cookie` headers, and secrets. As a
+second line of defence, the logger replaces these fields with `[REDACTED]` if a
+log call ever passes them: `req.headers.authorization`, `req.headers.cookie`,
+`req.body`, the same three under `request.`, `headers.authorization`,
+`headers.cookie`, `res.headers["set-cookie"]` and `body`.
+
+Example: a refused IV reuse, then its 409 line. The IDs are synthetic; `time` and
+`hostname` vary:
+
+```text
+{"level":40,"time":1798812487989,"pid":1,"hostname":"0123456789ab","reqId":"req-4","securityEvent":"resource_secret_iv_reuse","operation":"create","userId":"00000000-0000-4000-8000-000000000001","vaultId":"00000000-0000-4000-8000-000000000002","resourceId":"00000000-0000-4000-8000-000000000003","msg":"security event: resource secret IV reuse rejected (ADR-010 §10)"}
+{"level":40,"time":1798812487990,"pid":1,"hostname":"0123456789ab","statusCode":409,"method":"POST","route":"/api/v1/resources","msg":"secretIv already used in this vault"}
+```
+
+**Alert on an IV collision.** SEC-001 Decision 4 says to log **and alert on** any
+nonce collision. The API writes the event; the repository ships no alerting. Watch
+for it with a filter on the log, for example from a scheduled job or your log
+collector:
+
+```bash
+docker compose logs --no-log-prefix api | grep '"securityEvent":"resource_secret_iv_reuse"'
+```
+
+Any match is a security event to investigate. To catch security events added
+later too, filter on `"securityEvent":` alone.
+
+**Rotation is Docker's job.** The API does not rotate or trim its output.
+`compose.yaml` has no `logging:` block, so both containers use the Docker daemon's
+default log driver. Out of the box that is `json-file`, which keeps **everything,
+with no size limit and no rotation**, unless the daemon sets `log-opts`. To check:
+
+```bash
+docker info --format '{{.LoggingDriver}}'
+docker inspect --format '{{json .HostConfig.LogConfig}}' "$(docker compose ps -q api)"
+```
+
+`{"Type":"json-file","Config":{}}` means no limit. Two ways to set one:
+
+- **For every container of the host:** set `"log-opts": {"max-size": "10m",
+  "max-file": "3"}` in `/etc/docker/daemon.json`, then restart the Docker daemon.
+  The options apply only to containers created afterwards: run
+  `docker compose up -d --force-recreate`.
+- **For this stack only:** a compose override file (example values):
+
+  ```yaml
+  # logging.override.yaml (example values: pick the sizes that fit your disk)
+  services:
+    api:
+      logging:
+        driver: json-file
+        options:
+          max-size: "10m"
+          max-file: "3"
+  ```
+
+  ```bash
+  docker compose -f compose.yaml -f logging.override.yaml up -d
+  ```
+
+  Pass the same `-f` options on every later `docker compose` command of this stack.
+
+The `json-file` log belongs to the container: Docker deletes it with the container,
+so `docker compose down`, and an update that recreates the container (§9.6), drop
+the log written so far (Docker's documented behaviour; not reproduced for this
+guide). Sending the log elsewhere (another log driver, a collector) is the
+operator's choice; the repository decides none.
+
+**Verified:** 2027-01-01, `master` at `aa80fa1` (PR #276), Docker Engine 29.8.0 with
+no `/etc/docker/daemon.json`. The API image was built from that commit and run
+alone with `docker run` (`NODE_ENV=production`, `TRUST_PROXY` set as in
+`compose.yaml`, read-only root filesystem), not through `docker compose`. After a
+`GET /api/v1/resources/:id` with a `Bearer` header and a query string (401), a `GET`
+on an unknown path (404), `GET /health` (200) and a `POST /auth/prelogin` with an
+invalid body (400), `docker logs` held the two plain-text lines, then exactly three
+JSON lines of level 40: 401 with `route` `/api/v1/resources/:id`, 404 with no
+`route`, 400 with `route` `/auth/prelogin`. No line held `Authorization`, `Bearer`,
+the query string, the body or an `incoming request` line. `LogConfig` was
+`{"Type":"json-file","Config":{}}`; with `--log-opt max-size=10m --log-opt
+max-file=3` it listed both options. `docker compose config` with the override above
+showed the `logging:` block on `api`. The security-event example comes from the
+spawned-server test of `t_3dde3705` (`tests/production-logging.test.ts`, run for
+this guide with its lines printed), with the IDs replaced. The `staging` and
+`development` rows of the table were checked by running `tsx src/index.ts` with
+each value. Not run: a real IV collision through the Docker stack, the
+`daemon.json` route, and an actual rotation of a full log file.
 
 ---
 
