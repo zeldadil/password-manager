@@ -1,0 +1,21 @@
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — replay of a replaced refresh token > T1: a replay revokes the session: its refresh token and its access tokens stop working 62ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — replay of a replaced refresh token > T1: the QA probe P2 sequence — unlock → refresh(R1)=200 → refresh(R1)=401 → refresh(R2)=401 14ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — replay of a replaced refresh token > T1: replaying any older token of the chain (not only the last replaced one) revokes the family 17ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — replay of a replaced refresh token > T2: the replay 401 is byte-identical to the 401 of a never-issued token, not the "revoked or expired" body 11ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — replay of a replaced refresh token > T3: one warn event with the session id and client IP — no token, no hash, nothing secret in any log line 11ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — replay of a replaced refresh token > T3: other sessions of the same user keep working after a replay in one of them 16ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — replay of a replaced refresh token > never-issued token, token of a locked session, a second replay: plain 401 and no event 16ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — replay of a replaced refresh token > a second replay after the revocation logs nothing more 10ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — replay of a replaced refresh token > two concurrent refreshes with the same token: one 200, one 401, and the family is revoked (lost reply = replay) 13ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — records of replaced tokens > unlock binds the new session's refresh token row to the session 5ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — records of replaced tokens > each rotation keeps the replaced token bound to its session (hash only), the current one stays unrevoked 9ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — records of replaced tokens > T4: records are purged when a replay revokes the session 12ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — records of replaced tokens > T4: records are purged when the session is locked 11ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — records of replaced tokens > T4: records of an expired session are purged by the next unlock; its current-token row is kept 17ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — records of replaced tokens > T4: records of an idle past auto-lock session are purged by the next unlock; its current-token row is kept 14ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — records of replaced tokens > T4: a refresh also sweeps ended sessions, and never touches live ones 13ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — purgeEndedSessionRecords (unit, crafted rows) > deletes replaced rows of deleted / expired / idle sessions only; keeps current rows and live sessions 11ms
+ ✓ tests/auth/refresh-reuse.test.ts > ADR-008 C §13 — purgeEndedSessionRecords (unit, crafted rows) > a session idle for just under the auto-lock timeout is live 5ms
+ ✓ tests/auth/refresh-reuse.test.ts > migration 0006 — existing sessions > binds each live session's current token to its session; unbound rows stay NULL 11ms
+ ✓ tests/auth/refresh-reuse.test.ts > migration 0006 — existing sessions > the new column is a foreign key to sessions with ON DELETE CASCADE, and indexed 1ms
+      Tests  20 passed (20)

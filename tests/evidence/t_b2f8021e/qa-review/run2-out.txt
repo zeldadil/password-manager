@@ -1,0 +1,48 @@
+== implementer mutants (re-run)
+rc=0
+# t_b2f8021e mutants — 2027-01-01T23:46:09Z — HEAD ece4afc
+# suites: tests/auth/refresh-reuse.test.ts tests/auth/refresh.test.ts tests/auth/security.test.ts tests/auth/fullflow.integration.test.ts tests/auth/lock.test.ts
+CONTROL  GREEN (Tests  88 passed (88))
+M01-skip-revocation  KILLED  (     Tests  9 failed | 79 passed (88))
+M02-replay-revoked-body  KILLED  (     Tests  1 failed | 87 passed (88))
+M03-no-event  KILLED  (     Tests  2 failed | 86 passed (88))
+M04-event-at-debug  KILLED  (     Tests  1 failed | 87 passed (88))
+M05-event-logs-hash  KILLED  (     Tests  1 failed | 87 passed (88))
+M06-replay-lookup-ignores-ended-session  KILLED  (     Tests  1 failed | 87 passed (88))
+M07-refresh-no-purge  KILLED  (     Tests  1 failed | 87 passed (88))
+M08-revoke-keeps-session  KILLED  (     Tests  13 failed | 75 passed (88))
+M09-revoke-keeps-replaced  KILLED  (     Tests  2 failed | 86 passed (88))
+M10-revoke-current-unrevoked  KILLED  (     Tests  2 failed | 86 passed (88))
+M11-purge-noop  KILLED  (     Tests  4 failed | 84 passed (88))
+M12-purge-deletes-current  KILLED  (     Tests  5 failed | 83 passed (88))
+M13-purge-no-idle  KILLED  (     Tests  2 failed | 86 passed (88))
+M14-purge-no-expired  KILLED  (     Tests  3 failed | 85 passed (88))
+M15-purge-no-deleted  KILLED  (     Tests  1 failed | 87 passed (88))
+M16-purge-idle-lte  KILLED  (     Tests  1 failed | 87 passed (88))
+M17-lock-old-path  KILLED  (     Tests  1 failed | 87 passed (88))
+M18-unlock-no-bind  KILLED  (     Tests  15 failed | 73 passed (88))
+M19-unlock-no-purge  KILLED  (     Tests  2 failed | 86 passed (88))
+M20-migration-no-backfill  KILLED  (     Tests  1 failed | 87 passed (88))
+M21-migration-no-cascade  KILLED  (     Tests  1 failed | 87 passed (88))
+M00-master-refresh.ts  KILLED  (Tests  15 failed | 73 passed (88))
+RESTORED  src/ and migrations/ identical to the pre-run copy
+== qa mutants
+rc=0
+# qa mutants 2027-01-01T23:48:54Z HEAD ece4afcb170999dafa46e1131ab03ba05d0077e6
+CONTROL GREEN (Tests  88 passed (88))
+Q01-revoke-with-replayed-hash  KILLED (Tests  1 failed | 87 passed (88)) by: × T4: records are purged when a replay revokes the session 26ms;
+Q02-event-wrong-sessionId  KILLED (Tests  1 failed | 87 passed (88)) by: × T3: one warn event with the session id and client IP — no token, no hash, nothing secret in any log line 22ms;
+Q03-event-no-ip  KILLED (Tests  1 failed | 87 passed (88)) by: × T3: one warn event with the session id and client IP — no token, no hash, nothing secret in any log line 22ms;
+Q04-rotation-row-unbound  KILLED (Tests  6 failed | 82 passed (88)) by: × each rotation keeps the replaced token bound to its session (hash only), the current one stays unrevoked 18ms;× T4: records are purged when a replay revokes the session 15ms;× T4: records are purged when the session is locked 12ms;× T4: records of an expired session are purged by the next unlock; its current-token row is kept 11ms;
+Q05-rotation-old-not-revoked  KILLED (Tests  1 failed | 87 passed (88)) by: × each rotation keeps the replaced token bound to its session (hash only), the current one stays unrevoked 18ms;
+Q06-replay-revokes-all-sessions  KILLED (Tests  2 failed | 86 passed (88)) by: × T3: other sessions of the same user keep working after a replay in one of them 23ms;× rotation chain works under concurrent sessions — refreshing session A does not break session B 22ms;
+Q07-revoke-deletes-current-row  KILLED (Tests  2 failed | 86 passed (88)) by: × T4: records are purged when a replay revokes the session 23ms;× T4: records are purged when the session is locked 14ms;
+Q08-replay-lookup-requires-unrevoked-row  KILLED (Tests  10 failed | 78 passed (88)) by: × T1: a replay revokes the session: its refresh token and its access tokens stop working 60ms;× T1: the QA probe P2 sequence — unlock → refresh(R1)=200 → refresh(R1)=401 → refresh(R2)=401 17ms;× T1: replaying any older token of the chain (not only the last replaced one) revokes the family 18ms;× T3: one warn event with the session id and client IP — no token, no hash, nothing secret in any log line 12ms;
+Q09-no-immediate  SURVIVED (focused + full suite green)
+Q10-purge-after-lookup  KILLED (Tests  1 failed | 87 passed (88)) by: × T4: a refresh also sweeps ended sessions, and never touches live ones 24ms;
+RESTORED ok
+== prod entry probe
+probe rc=0
+      Tests  1 passed | 8 skipped (9)
+{"register":201,"unlock":200,"rotate":200,"replay":401,"replayBody":{"error":"Unauthorized","message":"Invalid refresh token"},"unknown":401,"unknownBody":{"error":"Unauthorized","message":"Invalid refresh token"},"bodiesEqual":true,"currentAfterReplay":401,"currentAfterReplayBody":{"error":"Unauthorized","message":"Invalid refresh token"},"statusWithRotatedAccess":401,"reuseEvents":[{"level":40,"sessionIdIsUuid":true,"ip":"127.0.0.1","msg":"security event: refresh token reuse — session revoked (ADR-008 C §13)","keys":["hostname","ip","level","msg","pid","reqId","securityEvent","sessionId","time"]}],"stdoutJsonLines":1,"stderrBytes":0,"leaks":[]}
+git status after: []

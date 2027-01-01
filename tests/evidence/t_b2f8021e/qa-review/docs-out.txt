@@ -1,0 +1,23 @@
+  gap       2  LEAK-09, MIG-02
+  planned  17  ORG-01, ORG-02, ORG-03, ORG-04, ORG-05, ORG-06, ORG-07, ORG-08, ORG-09, ORG-10, ORG-11, ORG-12, ORG-13, EXT-01, EXT-02, MIG-03, MIG-04
+  N/A       7  AUTH-04, LEAK-05, PERM-03, PERM-04, PERM-05, PERM-08, PERM-12
+
+PASS — tests/security/NEGATIVE_TEST_CHECKLIST.md validates (5 themes, §6.2 A–F covered, 76 cases, one status each, 95 cited paths exist, hygiene clean, SEC-001 referenced).
+validate rc=0
+== status tally of the checklist table (last column)
+     42 covered
+      2 gap
+      7 N/A
+      8 partial
+     17 planned
+== same on origin/master
+     41 covered
+      3 gap
+      7 N/A
+      8 partial
+     17 planned
+== drizzle-kit generate check
+vaults 8 columns 1 indexes 1 fks
+
+No schema changes, nothing to migrate 😴
+git status: []
