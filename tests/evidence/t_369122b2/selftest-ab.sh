@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Non-vacuity A/B: run the new self-test against the master scanner (pre-fix) and against mutants of the new one.
+set -u
+REPO="$1"; OUT="$2"
+S=/home/sap/.hermes/profiles/qa/cache/scratch/t369-ab
+mkdir -p "$S"
+export TMPDIR=/home/sap/.hermes/profiles/qa/cache/scratch
+cp "$REPO/scripts/qa/scan-test-data.selftest.mjs" "$S/"
+run() {
+  label="$1"
+  echo "=== $label" >> "$OUT"
+  node "$S/scan-test-data.selftest.mjs" 2>&1 | grep -E '^(ok|FAIL) |cases passed' >> "$OUT"
+}
+: > "$OUT"
+git -C "$REPO" show 9f7aaa41a04c4bee69650666f731d49b2e51e8bd:scripts/qa/scan-test-data.mjs > "$S/scan-test-data.mjs"
+run "master scanner 9f7aaa4 (pre-fix)"
+NEW="$REPO/scripts/qa/scan-test-data.mjs"
+cp "$NEW" "$S/scan-test-data.mjs"
+sed -i 's/if (masks \&\& masks\[i\]\[start\] === "c") continue;/\/\/ MUTANT no code mask/' "$S/scan-test-data.mjs"
+run "mutant M1: code mask disabled"
+cp "$NEW" "$S/scan-test-data.mjs"
+sed -i 's/if (isBinary(buf)) {/if (false) {/' "$S/scan-test-data.mjs"
+run "mutant M2: binary skip disabled"
+cp "$NEW" "$S/scan-test-data.mjs"
+sed -i 's/if (!tracked.size) return line;/return line;/' "$S/scan-test-data.mjs"
+run "mutant M3: tracked-path masking disabled"
+cp "$NEW" "$S/scan-test-data.mjs"
+sed -i 's/if (m\[1\] === "`" \&\& m\[2\].includes("\${")) continue;/if (m[1] === "`") continue;/' "$S/scan-test-data.mjs"
+run "mutant M4: every backtick credential exempted"
+cp "$NEW" "$S/scan-test-data.mjs"
+sed -i 's/if (masks \&\& masks\[i\]\[start\] === "c") continue;/if (masks) continue;/' "$S/scan-test-data.mjs"
+run "mutant M5: every bare host in code files exempted"
+cp "$NEW" "$S/scan-test-data.mjs"
+sed -i 's/if (!\/\[0-9\]\/.test(m\[0\])) continue;/continue;/' "$S/scan-test-data.mjs"
+run "mutant M6: base64 rule switched off"
+cp "$NEW" "$S/scan-test-data.mjs"
+sed -i 's/const ex = exceptions.find((e) => e.file === rel \&\& /const ex = exceptions.find((e) => /' "$S/scan-test-data.mjs"
+run "mutant M7: exception not scoped to its file"
+cp "$NEW" "$S/scan-test-data.mjs"
+run "new scanner (control)"

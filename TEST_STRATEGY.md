@@ -417,7 +417,8 @@ written to disk, never logged (log redaction applies to tests too), and never co
 **Enforcement (implemented by QA-001e, gated by QA-001d):**
 
 - `pnpm scan:test-data` — pre-commit + CI check for forbidden patterns (real TLDs, dictionary passwords, committed
-  base64 blobs, PII patterns) across `tests/`, fixtures, snapshots, and E2E specs.
+  base64 blobs, PII patterns) across `tests/`, fixtures, snapshots, and E2E specs. CI runs it, with its self-test,
+  in the required `lint-typecheck` job; justified waivers live in `scripts/qa/scan-test-data.exceptions.json`.
 - `gitleaks`/`truffleHog` cover the same ground for anything that looks like a real secret (§3.3.2).
 - Reviewer checklist item on every PR touching tests.
 

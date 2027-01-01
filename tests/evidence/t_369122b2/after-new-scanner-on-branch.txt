@@ -1,0 +1,9 @@
+scan:test-data — synthetic-data enforcement (AR-4)
+repo root: /home/sap/.hermes/kanban/workspaces/t_369122b2/repo
+scanning:  232 test file(s)
+
+  WAIVE apps/web/src/components/PasswordGeneratorPanel.test.tsx line 158: real (non-reserved) domain "https://www.eff.org" — scripts/qa/scan-test-data.exceptions.json
+
+scanned 184 file(s), skipped 48 binary file(s), 1 waived, 0 finding(s)
+RESULT: PASS — no real secret, real domain, or dictionary password in test data
+exit 0
