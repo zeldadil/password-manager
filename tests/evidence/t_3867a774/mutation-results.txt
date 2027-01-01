@@ -1,0 +1,241 @@
+L1 file limit raised to 6 MiB: KILLED — Tests  3 failed | 80 passed (83)
+    × IMPORT_LIMITS > are the ADR-014 §2 values and cannot be changed at run time
+    × parseBrowserCsvBytes > accepts exactly 5 MiB and refuses one byte more
+    × parseBrowserCsvFile > refuses a file over 5 MiB before reading a single byte
+L2 row limit 5,001: KILLED — Tests  4 failed | 79 passed (83)
+    × IMPORT_LIMITS > are the ADR-014 §2 values and cannot be changed at run time
+    × parseBrowserCsvText — row limit > refuses 5,001 rows with the limit shown
+    × parseBrowserCsvText — row limit > invalid rows count toward the limit
+    × parseBrowserCsvText — row limit > stops at row 5,001 while parsing: a later syntax error is never reached
+L3 name cut at 256: KILLED — Tests  5 failed | 78 passed (83)
+    × IMPORT_LIMITS > are the ADR-014 §2 values and cannot be changed at run time
+    × parseBrowserCsvText — name fallback > a name over 255 characters is cut and flagged; the row stays valid
+    × parseBrowserCsvText — name fallback > a derived name over 255 characters is cut too
+    × parseBrowserCsvText — name fallback > the cut never splits a surrogate pair
+    × parseBrowserCsvText — name fallback > the duplicate key uses the name as stored (cut)
+L4 username limit 256: KILLED — Tests  3 failed | 80 passed (83)
+    × IMPORT_LIMITS > are the ADR-014 §2 values and cannot be changed at run time
+    × parseBrowserCsvText — invalid rows > each field limit: at the limit is valid, one over is invalid
+    × parseBrowserCsvText — invalid rows > lists every reason of a row
+L5 uri limit 2,049: KILLED — Tests  3 failed | 80 passed (83)
+    × IMPORT_LIMITS > are the ADR-014 §2 values and cannot be changed at run time
+    × parseBrowserCsvText — invalid rows > each field limit: at the limit is valid, one over is invalid
+    × parseBrowserCsvText — invalid rows > lists every reason of a row
+L6 password limit 4,097: KILLED — Tests  3 failed | 80 passed (83)
+    × IMPORT_LIMITS > are the ADR-014 §2 values and cannot be changed at run time
+    × parseBrowserCsvText — invalid rows > each field limit: at the limit is valid, one over is invalid
+    × parseBrowserCsvText — hostile input > a huge quoted password (~4.9 MiB) is an invalid row with a short message, parsed quickly
+L7 note limit 10,001: KILLED — Tests  3 failed | 80 passed (83)
+    × IMPORT_LIMITS > are the ADR-014 §2 values and cannot be changed at run time
+    × parseBrowserCsvText — invalid rows > each field limit: at the limit is valid, one over is invalid
+    × parseBrowserCsvText — invalid rows > lists every reason of a row
+L8 limits object mutable: KILLED — Tests  1 failed | 82 passed (83)
+    × IMPORT_LIMITS > are the ADR-014 §2 values and cannot be changed at run time
+L9 row limit checked after the file (not while parsing): KILLED — Tests  3 failed | 80 passed (83)
+    × parseBrowserCsvText — row limit > refuses 5,001 rows with the limit shown
+    × parseBrowserCsvText — row limit > invalid rows count toward the limit
+    × parseBrowserCsvText — row limit > stops at row 5,001 while parsing: a later syntax error is never reached
+L10 row limit off by one (>=): KILLED — Tests  3 failed | 80 passed (83)
+    × parseBrowserCsvText — row limit > accepts exactly 5,000 data rows
+    × parseBrowserCsvText — row limit > counts rows, not lines: 5,000 rows with multi-line notes are accepted
+    × parseBrowserCsvText — row limit > blank lines do not count toward the limit
+L11 blank lines counted as rows: KILLED — Tests  3 failed | 80 passed (83)
+    × parseBrowserCsvText — invalid rows > blank lines are skipped and do not take a row number
+    × parseBrowserCsvText — row limit > blank lines do not count toward the limit
+    × parseBrowserCsvBytes > accepts exactly 5 MiB and refuses one byte more
+L12 file size not checked before reading: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvFile > refuses a file over 5 MiB before reading a single byte
+L13 byte size not checked: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvBytes > accepts exactly 5 MiB and refuses one byte more
+L14 byte size off by one (>=): KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvBytes > accepts exactly 5 MiB and refuses one byte more
+D1 UTF-8 decoded leniently (not fatal): KILLED — Tests  2 failed | 81 passed (83)
+    × parseBrowserCsvBytes > refuses invalid UTF-8 as a whole file
+    × parseBrowserCsvFile > rejects invalid UTF-8 and CSV errors as ImportFileError
+D2 BOM kept in the text path: KILLED — Tests  2 failed | 81 passed (83)
+    × parseBrowserCsvText — format detection > strips a UTF-8 BOM before reading the header
+    × parseBrowserCsvText — Chrome mapping > works with CRLF line ends and a BOM
+R1 unterminated quote silently runs to the end of file: KILLED — Tests  5 failed | 78 passed (83)
+    × readCsvRecords — RFC 4180 > an unterminated quoted field refuses the file, naming the line it opens on
+    × readCsvRecords — RFC 4180 > an unterminated quote at the very end is still refused (no silent merge)
+    × readCsvRecords — RFC 4180 > the unterminated error names the opening line even after an escaped quote on a later line
+    × parseBrowserCsvText — hostile input > CSV syntax errors (unterminated or misplaced quote) do not echo the file content
+    × parseBrowserCsvFile > rejects invalid UTF-8 and CSV errors as ImportFileError
+R2 doubled quote not unescaped: KILLED — Tests  3 failed | 80 passed (83)
+    × readCsvRecords — RFC 4180 > quoted fields keep commas, doubled quotes and line breaks verbatim
+    × readCsvRecords — RFC 4180 > a field made of one doubled quote is a single quote
+    × parseBrowserCsvText — hostile input > formula-looking values (=, +, -, @) are kept exactly, as text
+R3 text after a closing quote accepted: KILLED — Tests  1 failed | 82 passed (83)
+    × readCsvRecords — RFC 4180 > text right after a closing quote refuses the file, with the line of the quote
+R4 quote inside an unquoted field accepted: KILLED — Tests  2 failed | 81 passed (83)
+    × readCsvRecords — RFC 4180 > a quote inside an unquoted field refuses the file
+    × parseBrowserCsvText — hostile input > CSV syntax errors (unterminated or misplaced quote) do not echo the file content
+R5 CR not a record end: KILLED — Tests  5 failed | 78 passed (83)
+    × readCsvRecords — RFC 4180 > accepts CRLF and a lone CR as record ends
+    × readCsvRecords — RFC 4180 > a trailing line break does not make an extra record (LF and CRLF)
+    × readCsvRecords — RFC 4180 > reports the physical line each record starts on, across quoted line breaks
+    × parseBrowserCsvText — Chrome mapping > works with CRLF line ends and a BOM
+    × parseBrowserCsvText — invalid rows > blank lines are skipped and do not take a row number
+R6 CRLF read as two breaks: KILLED — Tests  4 failed | 79 passed (83)
+    × readCsvRecords — RFC 4180 > accepts CRLF and a lone CR as record ends
+    × readCsvRecords — RFC 4180 > a trailing line break does not make an extra record (LF and CRLF)
+    × readCsvRecords — RFC 4180 > reports the physical line each record starts on, across quoted line breaks
+    × readCsvRecords — RFC 4180 > a closing quote followed by CR, LF or a comma is fine
+R7 trailing line break makes an empty record: KILLED — Tests  1 failed | 82 passed (83)
+    × readCsvRecords — RFC 4180 > a trailing line break does not make an extra record (LF and CRLF)
+R8 line numbers ignore breaks inside quotes: KILLED — Tests  2 failed | 81 passed (83)
+    × readCsvRecords — RFC 4180 > reports the physical line each record starts on, across quoted line breaks
+    × readCsvRecords — RFC 4180 > text right after a closing quote refuses the file, with the line of the quote
+R9 CRLF counted as two lines: KILLED — Tests  1 failed | 82 passed (83)
+    × readCsvRecords — RFC 4180 > reports the physical line each record starts on, across quoted line breaks
+R10 unterminated error reports the current line, not the opening one: KILLED — Tests  1 failed | 82 passed (83)
+    × readCsvRecords — RFC 4180 > the unterminated error names the opening line even after an escaped quote on a later line
+R11 last record dropped when no trailing break: KILLED — Tests  11 failed | 72 passed (83)
+    × readCsvRecords — RFC 4180 > splits fields on commas and records on LF
+    × readCsvRecords — RFC 4180 > accepts CRLF and a lone CR as record ends
+    × readCsvRecords — RFC 4180 > keeps empty fields, including a trailing one at the end of the file
+    × readCsvRecords — RFC 4180 > reports an empty line as one empty field
+    × readCsvRecords — RFC 4180 > quoted fields keep commas, doubled quotes and line breaks verbatim
+    × readCsvRecords — RFC 4180 > a field made of one doubled quote is a single quote
+    × readCsvRecords — RFC 4180 > a quoted field may end the file
+    × readCsvRecords — RFC 4180 > reports the physical line each record starts on, across quoted line breaks
+    × readCsvRecords — RFC 4180 > a closing quote followed by CR, LF or a comma is fine
+    × parseBrowserCsvText — format detection > an empty file or a blank first line is an unknown format
+    × parseBrowserCsvText — format detection > a header-only file has no rows
+F1 Chrome accepted with httpRealm: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — format detection > a Chrome-like header with httpRealm (but no formActionOrigin) is neither format
+F2 Firefox detection needs only url: KILLED — Tests  2 failed | 81 passed (83)
+    × parseBrowserCsvText — format detection > a Chrome-like header with httpRealm (but no formActionOrigin) is neither format
+    × parseBrowserCsvText — format detection > each Firefox column is required
+F3 header compared case-insensitively: KILLED — Tests  12 failed | 71 passed (83)
+    × parseBrowserCsvText — format detection > detects a Firefox export
+    × parseBrowserCsvText — format detection > column order does not matter and extra columns are ignored
+    × parseBrowserCsvText — format detection > column names are case-sensitive
+    × parseBrowserCsvText — format detection > a Chrome-like header with httpRealm (but no formActionOrigin) is neither format
+    × parseBrowserCsvText — format detection > a column the import reads, named twice, refuses the file
+    × parseBrowserCsvText — format detection > a repeated column the import does not read is ignored
+    × parseBrowserCsvText — Firefox mapping > maps url, username and password; derives the name from the host
+    × parseBrowserCsvText — Firefox mapping > ignores a `name` column: the name still comes from the url
+    × parseBrowserCsvText — Firefox mapping > the host excludes the port, the path and the user info
+    × parseBrowserCsvText — invalid rows > Firefox has no note: a `note` column there is not read nor checked
+    × parseBrowserCsvText — hostile input > formula-looking values (=, +, -, @) are kept exactly, as text
+    × parseBrowserCsvFile > reads a picked file and parses it
+F4 duplicate read column accepted: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — format detection > a column the import reads, named twice, refuses the file
+F5 unused duplicate column refused: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — format detection > a repeated column the import does not read is ignored
+F6 Firefox reads a note column: KILLED — Tests  2 failed | 81 passed (83)
+    × parseBrowserCsvText — format detection > a repeated column the import does not read is ignored
+    × parseBrowserCsvText — invalid rows > Firefox has no note: a `note` column there is not read nor checked
+F7 Firefox reads a name column: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — Firefox mapping > ignores a `name` column: the name still comes from the url
+M1 uri not trimmed: KILLED — Tests  3 failed | 80 passed (83)
+    × parseBrowserCsvText — Chrome mapping > trims name and uri; keeps username, password and note verbatim
+    × parseBrowserCsvText — name fallback > a url without a real host (non-special scheme, file:, not a URL) gives the raw (trimmed) url
+    × parseBrowserCsvText — invalid rows > the uri limit applies to the trimmed value
+M2 username trimmed: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — Chrome mapping > trims name and uri; keeps username, password and note verbatim
+M3 password trimmed: KILLED — Tests  2 failed | 81 passed (83)
+    × parseBrowserCsvText — Chrome mapping > trims name and uri; keeps username, password and note verbatim
+    × parseBrowserCsvText — Chrome mapping > a whitespace-only password is kept (only an empty password is invalid)
+M4 Chrome name not trimmed: KILLED — Tests  2 failed | 81 passed (83)
+    × parseBrowserCsvText — Chrome mapping > trims name and uri; keeps username, password and note verbatim
+    × parseBrowserCsvText — name fallback > a blank Chrome name falls back to the host without a leading www.
+M5 formula neutralised (leading = prefixed): KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — hostile input > formula-looking values (=, +, -, @) are kept exactly, as text
+M6 column-count check removed: KILLED — Tests  2 failed | 81 passed (83)
+    × parseBrowserCsvText — invalid rows > a row with too few or too many columns is skipped (values may have shifted)
+    × parseBrowserCsvText — invalid rows > reports never contain a password, a note, a username or the row
+V1 empty password accepted: KILLED — Tests  3 failed | 80 passed (83)
+    × parseBrowserCsvText — invalid rows > an empty password is invalid, reported by row number and reason
+    × parseBrowserCsvText — invalid rows > lists every reason of a row
+    × parseBrowserCsvText — invalid rows > blank lines are skipped and do not take a row number
+V2 whitespace password refused: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — Chrome mapping > a whitespace-only password is kept (only an empty password is invalid)
+V3 only the first reason reported: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — invalid rows > lists every reason of a row
+V4 message leaks the password: KILLED — Tests  5 failed | 78 passed (83)
+    × parseBrowserCsvText — invalid rows > an empty password is invalid, reported by row number and reason
+    × parseBrowserCsvText — invalid rows > each field limit: at the limit is valid, one over is invalid
+    × parseBrowserCsvText — invalid rows > lists every reason of a row
+    × parseBrowserCsvText — invalid rows > reports never contain a password, a note, a username or the row
+    × parseBrowserCsvText — hostile input > a huge quoted password (~4.9 MiB) is an invalid row with a short message, parsed quickly
+V5 message leaks the note: KILLED — Tests  3 failed | 80 passed (83)
+    × parseBrowserCsvText — invalid rows > each field limit: at the limit is valid, one over is invalid
+    × parseBrowserCsvText — invalid rows > lists every reason of a row
+    × parseBrowserCsvText — invalid rows > reports never contain a password, a note, a username or the row
+V6 invalid row keeps the username: KILLED — Tests  5 failed | 78 passed (83)
+    × parseBrowserCsvText — invalid rows > an empty password is invalid, reported by row number and reason
+    × parseBrowserCsvText — invalid rows > each field limit: at the limit is valid, one over is invalid
+    × parseBrowserCsvText — invalid rows > lists every reason of a row
+    × parseBrowserCsvText — invalid rows > reports never contain a password, a note, a username or the row
+    × parseBrowserCsvText — hostile input > a huge quoted password (~4.9 MiB) is an invalid row with a short message, parsed quickly
+V7 column-count message leaks the row: KILLED — Tests  2 failed | 81 passed (83)
+    × parseBrowserCsvText — invalid rows > a row with too few or too many columns is skipped (values may have shifted)
+    × parseBrowserCsvText — invalid rows > reports never contain a password, a note, a username or the row
+V8 unterminated message leaks the field: KILLED — Tests  2 failed | 81 passed (83)
+    × readCsvRecords — RFC 4180 > an unterminated quoted field refuses the file, naming the line it opens on
+    × parseBrowserCsvText — hostile input > CSV syntax errors (unterminated or misplaced quote) do not echo the file content
+V9 misplaced-quote message leaks the field: KILLED — Tests  2 failed | 81 passed (83)
+    × readCsvRecords — RFC 4180 > a quote inside an unquoted field refuses the file
+    × parseBrowserCsvText — hostile input > CSV syntax errors (unterminated or misplaced quote) do not echo the file content
+N1 www. not stripped: KILLED — Tests  4 failed | 79 passed (83)
+    × parseBrowserCsvText — Firefox mapping > maps url, username and password; derives the name from the host
+    × parseBrowserCsvText — name fallback > a blank Chrome name falls back to the host without a leading www.
+    × parseBrowserCsvText — name fallback > every WHATWG special scheme with a host gives its host
+    × parseBrowserCsvText — name fallback > a host that is only "www." falls back to the raw url
+N2 any 'www' prefix stripped: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — name fallback > only a leading "www." is removed
+N3 android opaque host used as name: KILLED — Tests  2 failed | 81 passed (83)
+    × parseBrowserCsvText — name fallback > a url without a real host (non-special scheme, file:, not a URL) gives the raw (trimmed) url
+    × parseBrowserCsvText — name fallback > a derived name over 255 characters is cut too
+N4 only http(s) hosts: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — name fallback > every WHATWG special scheme with a host gives its host
+N5 raw url fallback skipped: KILLED — Tests  4 failed | 79 passed (83)
+    × parseBrowserCsvText — name fallback > a url without a real host (non-special scheme, file:, not a URL) gives the raw (trimmed) url
+    × parseBrowserCsvText — name fallback > a host that is only "www." falls back to the raw url
+    × parseBrowserCsvText — name fallback > a derived name over 255 characters is cut too
+    × parseBrowserCsvText — hostile input > formula-looking values (=, +, -, @) are kept exactly, as text
+N6 username fallback skipped: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — name fallback > no url: the (trimmed) username
+N7 username fallback not trimmed: KILLED — Tests  2 failed | 81 passed (83)
+    × parseBrowserCsvText — name fallback > no url: the (trimmed) username
+    × parseBrowserCsvText — name fallback > no url and no username: "Imported login <row number>"
+N8 fixed 'Imported login' without row number: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — name fallback > no url and no username: "Imported login <row number>"
+N9 long name makes the row invalid: KILLED — Tests  4 failed | 79 passed (83)
+    × parseBrowserCsvText — name fallback > a name over 255 characters is cut and flagged; the row stays valid
+    × parseBrowserCsvText — name fallback > a derived name over 255 characters is cut too
+    × parseBrowserCsvText — name fallback > the cut never splits a surrogate pair
+    × parseBrowserCsvText — name fallback > the duplicate key uses the name as stored (cut)
+N10 truncation flag always false: KILLED — Tests  3 failed | 80 passed (83)
+    × parseBrowserCsvText — name fallback > a name over 255 characters is cut and flagged; the row stays valid
+    × parseBrowserCsvText — name fallback > a derived name over 255 characters is cut too
+    × parseBrowserCsvText — name fallback > the cut never splits a surrogate pair
+N11 cut splits a surrogate pair: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — name fallback > the cut never splits a surrogate pair
+N12 long name not cut: KILLED — Tests  4 failed | 79 passed (83)
+    × parseBrowserCsvText — name fallback > a name over 255 characters is cut and flagged; the row stays valid
+    × parseBrowserCsvText — name fallback > a derived name over 255 characters is cut too
+    × parseBrowserCsvText — name fallback > the cut never splits a surrogate pair
+    × parseBrowserCsvText — name fallback > the duplicate key uses the name as stored (cut)
+K1 key uses the full uri, not the origin: KILLED — Tests  2 failed | 81 passed (83)
+    × duplicateKey > uses the normalised origin: scheme and host lower-cased, path ignored, default port dropped
+    × duplicateKey > rows of one file that match get the same key
+K2 username compared case-sensitively: KILLED — Tests  2 failed | 81 passed (83)
+    × duplicateKey > compares the username case-insensitively, and only it with the origin
+    × duplicateKey > rows of one file that match get the same key
+K3 name never added: KILLED — Tests  1 failed | 82 passed (83)
+    × duplicateKey > adds the name only when uri and username are both empty
+K4 name always added: KILLED — Tests  5 failed | 78 passed (83)
+    × duplicateKey > uses the normalised origin: scheme and host lower-cased, path ignored, default port dropped
+    × duplicateKey > compares the username case-insensitively, and only it with the origin
+    × duplicateKey > a uri that is not a URL, or has no origin, is used raw
+    × duplicateKey > adds the name only when uri and username are both empty
+    × duplicateKey > rows of one file that match get the same key
+K5 opaque origin 'null' used as key: KILLED — Tests  1 failed | 82 passed (83)
+    × duplicateKey > a uri that is not a URL, or has no origin, is used raw
+K6 row key on the untrimmed/uncut values: KILLED — Tests  1 failed | 82 passed (83)
+    × parseBrowserCsvText — name fallback > the duplicate key uses the name as stored (cut)
+K7 raw uri key lower-cased: KILLED — Tests  1 failed | 82 passed (83)
+    × duplicateKey > a uri that is not a URL, or has no origin, is used raw
