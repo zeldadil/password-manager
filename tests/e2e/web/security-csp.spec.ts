@@ -166,6 +166,7 @@ test.describe('Content Security Policy', () => {
     await page.getByLabel('Username').fill(account.username);
     await page.getByLabel('Master password', { exact: true }).fill(account.masterPassword);
     await page.getByLabel('Confirm master password').fill(account.masterPassword);
+    await page.getByRole('checkbox', { name: 'I understand that my master password cannot be recovered' }).check();
     await page.getByRole('button', { name: 'Create account' }).click();
     // Whichever comes first: registration completes, a violation is reported, or
     // the engine logs a CSP refusal to the console.

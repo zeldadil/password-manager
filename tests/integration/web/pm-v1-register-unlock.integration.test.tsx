@@ -218,6 +218,7 @@ describe('FE-OPB-1: pm-v1 registration through the web UI (AC1)', () => {
       await user.type(screen.getByLabelText('Username'), USERNAME);
       await user.type(screen.getByLabelText('Master password'), MASTER_PW);
       await user.type(screen.getByLabelText('Confirm master password'), MASTER_PW);
+      await user.click(screen.getByRole('checkbox', { name: REGISTER_MESSAGES.acknowledge }));
       await user.click(screen.getByRole('button', { name: 'Create account' }));
 
       // AC3: the derivation state is visible while Argon2id runs.
@@ -265,6 +266,7 @@ describe('FE-OPB-1: pm-v1 registration through the web UI (AC1)', () => {
       await user.type(screen.getByLabelText('Username'), 'feopb1other');
       await user.type(screen.getByLabelText('Master password'), MASTER_PW);
       await user.type(screen.getByLabelText('Confirm master password'), MASTER_PW);
+      await user.click(screen.getByRole('checkbox', { name: REGISTER_MESSAGES.acknowledge }));
       await user.click(screen.getByRole('button', { name: 'Create account' }));
 
       expect(await screen.findByRole('alert')).toHaveTextContent(REGISTER_MESSAGES.conflict);
