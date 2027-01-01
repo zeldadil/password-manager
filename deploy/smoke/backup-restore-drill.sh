@@ -183,8 +183,14 @@ out=$(pmb restore --archive x.db.age --identity "$WORK/id1.txt" --expect-sha256 
 compose unpause api >/dev/null 2>&1
 echo "$out"
 if [ "$rc" = 1 ] && has 'api container is paused' "$out"; then pass "§5 step 5: restore refused while api is paused"; else fail "restore while api is paused: rc=${rc}"; fi
-# Fail closed: if `docker compose ps` itself fails, the restore is refused.
-out=$(COMPOSE_FILE="$WORK/no-such-compose.yaml" pmb restore --archive x.db.age --identity "$WORK/id1.txt" --expect-sha256 "$(printf '0%.0s' {1..64})" 2>&1) && rc=0 || rc=$?
+# Fail closed: if `docker compose ps` itself fails (a `docker` shim first on PATH
+# plays an unreachable daemon), the restore is refused, not waved through.
+mkdir -p "$WORK/nodocker"
+printf '#!/bin/sh\necho "Cannot connect to the Docker daemon (drill shim)" >&2\nexit 1\n' >"$WORK/nodocker/docker"
+chmod 700 "$WORK/nodocker/docker"
+out=$(PATH="$WORK/nodocker:$PATH" pmb restore --archive x.db.age --identity "$WORK/id1.txt" --expect-sha256 "$(printf '0%.0s' {1..64})" 2>&1) && rc=0 || rc=$?
+rm -f "$WORK/nodocker/docker"
+rmdir "$WORK/nodocker"
 echo "$out"
 if [ "$rc" = 1 ] && has 'cannot check whether the api container runs' "$out"; then pass "§5 step 5: restore refused when docker compose ps fails"; else fail "restore with a failing compose ps: rc=${rc}"; fi
 
