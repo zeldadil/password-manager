@@ -1,0 +1,69 @@
+source: gh api repos/zeldadil/password-manager/actions/jobs/164777210602/logs (run 53210252634, push, head 1d5c667)
+full log sha256: 02a7d62d61f891ea5fbf7d6bac5f147deb091b476a3c2f5929e91a4d6b9ce8ea (1489 lines)
+== backup/restore drill, target https://<runner-ip>:<port> (project pm-backup-drill)
+backup image: password-manager-backup:local (1.1.1)
+== 1. stack, synthetic account, entry
+PASS  stack healthy
+PASS  §8 first start without pm.db: no pre-migration snapshot
+PASS  registered a synthetic account
+PASS  created entry "before"
+PASS  kept refresh token is valid before the backup (rotated, new one kept)
+== 2. backup
+PASS  §5 step 5: restore refused while api runs
+PASS  §5 step 5: restore refused while api is paused
+PASS  §5 step 5: restore refused when docker compose ps fails
+PASS  backup #1 → pm-backup-20270101T223758Z-1798583150666.db.age, SHA-256 printed
+PASS  archive name carries the schema tag 1798583150666
+PASS  PM_BACKUP_DIR mode 700 owner 10001
+PASS  archive mode 600 owner 10001
+PASS  .sha256 mode 600 owner 10001
+PASS  .sha256 next to the archive = printed SHA-256
+PASS  no clear snapshot left on the data volume
+PASS  archive is an age v1 file
+PASS  archive holds no clear SQLite header
+PASS  archive holds no clear account e-mail
+PASS  decrypted with the private key: a SQLite database
+PASS  decrypted database holds the account
+PASS  .env is not in the archive (no JWT_SECRET / PRELOGIN_FAKE_KEY value)
+PASS  failed backup (bad recipient) exits 1 and prunes nothing
+PASS  retention: backup #2 kept, older same-day #1 and its .sha256 pruned after #2 was verified, other files untouched
+== 3. simulated loss (down -v) and refusals
+PASS  pm_data volume deleted
+PASS  wrong --expect-sha256 refused
+PASS  modified archive refused by the recorded SHA-256
+PASS  modified archive with its own SHA-256: age refuses it
+PASS  wrong private key refused
+PASS  refused restores created nothing in the fresh volume
+== 4. restore into the fresh volume
+PASS  restore succeeded
+PASS  restore output warns about lost changes and password changes
+PASS  stack healthy on the restored volume
+PASS  the account unlocks (master password → vault key unwrapped)
+PASS  entry "before" is back and decrypts to the same secret
+PASS  refresh token kept before the backup → 401 (sessions invalidated by the restore)
+PASS  after restore: every /data file is 600 10001:10001 (600 10001:10001 pm.db)
+== 5. database newer than the build (§7)
+PASS  API start refused: database schema is newer than this build
+PASS  api never healthy on the newer schema (starting)
+PASS  restore refused: backup schema newer than the build
+== 6. pending migration: snapshot, then restore of the backup taken before it (§8)
+PASS  backup before the migration carries the previous schema tag 1798575205565
+PASS  api started with a pending migration
+PASS  exactly one snapshot: pm.db.pre-migration-1798575205565
+PASS  first-start date recorded next to it
+PASS  migration applied (6/6)
+PASS  after the pending migration: every /data file is 600 10001:10001 (600 10001:10001 pm.db 600 10001:10001 pm.db.pre-migration-1798575205565 600 10001:10001 pm.db.pre-migration-1798575205565.first-start)
+PASS  created entry "after"
+PASS  restored the backup taken before the migration
+PASS  api restarted (migrated the restored database again)
+PASS  the account unlocks (master password → vault key unwrapped)
+PASS  entry "before" is back and decrypts to the same secret
+PASS  entry "after" (made after the backup) is gone, as documented
+PASS  still exactly one snapshot (replaced): pm.db.pre-migration-1798575205565
+PASS  backup run deleted the snapshot 8 days after the first start
+PASS  second pending migration: snapshot taken
+PASS  API start deleted the snapshot 8 days after the first start
+PASS  end of drill: every /data file is 600 10001:10001 (600 10001:10001 pm.db 600 10001:10001 pm.db.before-restore-20270101T223832Z)
+== 7. secrets in outputs and logs
+PASS  none of 9 secret values appears in the drill output or the container logs
+== result: 0 failure(s)
