@@ -22,6 +22,7 @@ harness the other QA-002 cards build on (`t_6adb0178` is the base card).
 | `a11y-axe.spec.ts` | axe-core in the real engine on every route of `apps/web/src/routes.tsx` (tied to it in both directions): 5 pre-auth cases incl. the 2 guards, the 8 shell screens, the detail modal (password revealed), the account disclosure; again in the light theme, and the pre-auth screens after Lock in the light theme. Per state: `violations == []` **and** `incomplete == []`, `color-contrast` and `target-size` each grade ≥ 1 node, every rule axe enables by default ran, and two deliberate mutations must fail (`color-contrast`, `target-size`) | all UI; data seeded through the API (QA-002d, `t_0c22d797`) |
 | `visual.spec.ts` | screenshot comparison against **committed** baselines (`visual.spec.ts-snapshots/`, one PNG per screen and engine): login, register, unlock, vault (dark, light, and at 360 px with the navigation collapsed and open), resource detail modal, new / edit resource, change master password, generator, tags | all UI; fixed synthetic display values, volatile parts masked (QA-002d, `t_0c22d797`) |
 | `performance.spec.ts` | budgets that fail CI: vault of 100 resources listed < 2 s after the unlock response (every sample); search answered < 100 ms after the debounce fires (median of 5) and one request per typing burst; 2 controls that inject a delay above each budget and require the measurement to see it | all UI; 100 resources, 3 folders, 4 tags seeded through the API (QA-002e, `t_c02b7770`). See "Performance budgets" below |
+| `performance-large.spec.ts` | the same operations on a vault of 1 000 resources, plus the tag filter: vault listed after the unlock response (every sample), search answered after the debounce fires (median of 7 + per-sample ceiling, one request per burst), sidebar tag click → tagged rows painted (median of 7 + ceiling); 1 control that delays the tag filter past its budget | all UI; 1 000 resources with ADR-010 encrypted secrets, 10 folders, 27 tags seeded once per file through the API (`t_a1ee8fa8`). See "Large vault (1 000 resources)" below |
 | `argon2-unavailable.spec.ts` | Argon2id WASM unusable (`t_3e3fbc0f`) → register and unlock show one generic error well before the 30 s guard, the form is usable again, no `/auth/register` / `/auth/unlock` is sent, and an unlock retry sends nothing | two faults: WASM compile refused (SEC-001 policy as written, used only as a fault injector; no policy decision implied) and `.wasm` answered 404 (`page.route`) |
 
 The security specs (`t_ee1e9be0`) use `support/security.ts` (page observations, leak needles,
@@ -253,6 +254,38 @@ first API page (20 of 100) and the vault load could not reach its end condition.
 in the table come from draft PR #228 (closed, `DO NOT MERGE`), which fetched every page through
 a `listAll()` spike. Since `e0d60bf`, master itself lists all 100 rows, and this PR's CI run on
 master measures the real fix (`tests/evidence/t_c02b7770/README.md`).
+
+### Large vault (1 000 resources, `performance-large.spec.ts`, `t_a1ee8fa8`)
+
+Same page-clock probes as above, on a vault ten times larger. The 1 000 resources carry real
+ADR-010 encrypted secrets (`support/api.ts`), and they are seeded once per file in `beforeAll`.
+Each sample uses its own search term or tag, so the query cache never answers it.
+
+| Budget (frozen, architect decision A1/A2/A3 on `t_a1ee8fa8`) | Measured from → to (page clock) | Asserted on |
+|---|---|---|
+| Vault load < 2000 ms, 1 000 resources | end of `POST /auth/unlock` → first painted frame listing all 1 000 rows, names resolved (11 sequential `GET /api/v1/resources` pages) | median of 7; each sample < 5000 ms; 11 list requests |
+| Search < 200 ms | debounced `fetch()` call → matching rows painted | median of 7; each sample < 1000 ms; 1 request per burst |
+| Tag filter < 1000 ms | click on the sidebar tag → 125 tagged rows and count painted (no debounce on this path, so the click is the start) | median of 7; each sample < 2000 ms; 2 list requests |
+
+CI ran 3 times × 7 samples per engine, and the local runs used Chromium and Firefox (WebKit cannot
+be launched on the qa host). The table below shows the worst engine. The full tables are in
+`tests/evidence/t_a1ee8fa8/dispersion.txt`.
+
+| Metric (ms) | CI median | CI worst run median | CI max | local max |
+|---|---|---|---|---|
+| vault load | 894–1097 | 1169 (WebKit) | 1368 (Chromium) | 9802 (Firefox, host stall; next worst 2571) |
+| search | 36–86 | 89 (Firefox) | 101 (Firefox) | 171 (Firefox) |
+| tag filter | 338–428 | 496 (Firefox) | 640 (Firefox) | 779 (Firefox) |
+
+Local run medians stay at or below 1462 ms (vault load), 116 ms (search) and 527 ms (tag filter).
+The 9802 ms sample came while the host stalled: the `/auth/unlock` round trip of that same sample
+took 1276 ms, against 26–33 ms for its neighbours. That is why the vault load, like the search,
+carries its tight bound on the median and only a loose ceiling per sample.
+
+`QA-PERF` lines also record, with no budget: the list fetch time, the debounce window (at 1 000 rows
+it is 339–554 ms on CI, against about 305 ms at 100 rows), and the two halves of the tag filter:
+click → `fetch()` (100–486 ms) and `fetch()` → painted. The click → `fetch()` half is React work
+only, and it scales with the row count (see the evidence README, scaling probe).
 
 ## Evidence (criterion 3)
 

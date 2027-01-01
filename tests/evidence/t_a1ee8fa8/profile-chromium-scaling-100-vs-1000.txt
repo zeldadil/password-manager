@@ -1,0 +1,6 @@
+N=100: tag click → filter[tag] fetch() (ms): 38.6 / 14.9 / 18
+N=100: keystroke → next frame (ms), 8 keys typed 40 ms apart: 7.2 / 7.5 / 5.6 / 5.8 / 6.7 / 5 / 7.7 / 16.8
+N=100: main thread during each tag click (trace, ms): [{"busyMs":145.9,"renderingMs":55.9,"gcMs":4.6,"otherMs":85.4},{"busyMs":159,"renderingMs":80.3,"gcMs":13.4,"otherMs":65.3},{"busyMs":109.3,"renderingMs":0,"gcMs":0,"otherMs":109.3}]
+N=1000: tag click → filter[tag] fetch() (ms): 231.7 / 196.4 / 216.4
+N=1000: keystroke → next frame (ms), 8 keys typed 40 ms apart: 50.3 / 41.4 / 39.7 / 38.8 / 39.5 / 39.3 / 42.8 / 39.5
+N=1000: main thread during each tag click (trace, ms): [{"busyMs":492.5,"renderingMs":94.3,"gcMs":9.6,"otherMs":388.6},{"busyMs":404.6,"renderingMs":92.9,"gcMs":11.2,"otherMs":300.6},{"busyMs":421,"renderingMs":91.1,"gcMs":12.9,"otherMs":317}]
