@@ -103,3 +103,6 @@ export function syntheticSecretRecord(
     ...overrides,
   };
 }
+
+// NEGATIVE CONTROL (t_369122b2, DO NOT MERGE): a real, non-reserved domain in a fixture must fail lint-typecheck.
+export const negativeControlLoginUrl = "https://login.acme-negative-control.com/";
