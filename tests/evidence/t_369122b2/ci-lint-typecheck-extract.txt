@@ -1,0 +1,22 @@
+=== PR #284 lint-typecheck job 164675800095 — conclusion: success — head 70ed9f5bddeb8f80c42b86b0aa322762925465bd
+full log sha256: b78bb072f3c7e142c48df73215177b7e845e6d885bf945c6258977db98223dce
+##[group]Run node scripts/qa/scan-test-data.mjs
+[36;1mnode scripts/qa/scan-test-data.mjs[0m
+  WAIVE apps/web/src/components/PasswordGeneratorPanel.test.tsx line 158: real (non-reserved) domain "https://www.eff.org" — scripts/qa/scan-test-data.exceptions.json
+scanned 184 file(s), skipped 48 binary file(s), 1 waived, 0 finding(s)
+RESULT: PASS — no real secret, real domain, or dictionary password in test data
+##[group]Run node scripts/qa/scan-test-data.selftest.mjs
+[36;1mnode scripts/qa/scan-test-data.selftest.mjs[0m
+27/27 cases passed
+
+=== PR #285 lint-typecheck job 164675907191 — conclusion: failure — head eca5b22291d02d8a69b4a3863a130b5a879f4284
+full log sha256: 15cb3cc1870ce299e5e37e5032958ecd665640137cabc209bec72806aa7563ca
+##[group]Run node scripts/qa/scan-test-data.mjs
+[36;1mnode scripts/qa/scan-test-data.mjs[0m
+  WAIVE apps/web/src/components/PasswordGeneratorPanel.test.tsx line 158: real (non-reserved) domain "https://www.eff.org" — scripts/qa/scan-test-data.exceptions.json
+  FAIL  tests/fixtures/resource.ts
+        line 108: real (non-reserved) domain "https://login.acme-negative-control.com"
+scanned 184 file(s), skipped 48 binary file(s), 1 waived, 1 finding(s)
+RESULT: FAIL — synthetic-data policy violated
+##[error]Process completed with exit code 1.
+

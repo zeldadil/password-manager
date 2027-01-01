@@ -71,5 +71,15 @@ PRs #281 and #283 touch test files. Merged onto this branch, the scanner stays a
 
 `lint-typecheck` is a required status check on `master`. It now runs `node scripts/qa/scan-test-data.mjs` and the
 self-test right after `setup-node`, before `pnpm install` (the scanner has no dependency). No branch-protection change
-is needed. The negative control (a real domain added to a fixture makes the job fail) is a draft PR, linked from the
-card.
+is needed. The negative control (a real domain added to a fixture makes the job fail) is draft PR #285, DO NOT MERGE:
+one line in `tests/fixtures/resource.ts` with a URL on a non-reserved `.com` host.
+
+`ci-lint-typecheck-extract.txt` holds the scan lines of both `lint-typecheck` job logs, with each full log's sha256
+(regenerate with `ci-job-extract.sh`):
+
+- PR #284 head `70ed9f5`, job `164675800095`: success, scan `0 finding(s)`, self-test `27/27`;
+- PR #285 head `eca5b22`, job `164675907191`: failure at the scan step, `1 finding(s)` on `tests/fixtures/resource.ts`
+  line 108, `Process completed with exit code 1`. It is the only red check of that PR: the 12 other checks (e2e
+  included) are green.
+
+The commit that adds this extract only touches `tests/evidence/t_369122b2/`.
