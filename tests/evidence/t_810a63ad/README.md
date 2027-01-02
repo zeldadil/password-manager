@@ -46,7 +46,7 @@ Security rules as implemented (ADR-014 §5):
 | gitleaks on the changed files | no finding in any file of this change |
 | Playwright `web-chromium` + `web-firefox`: `import.spec.ts`, `a11y-axe.spec.ts` (now grades `/import`), `resource-form.spec.ts` (manual create unchanged), `shell-nav.spec.ts` | 22/22 passed (private ports 3370/3371/4370) |
 | Playwright `web-webkit` | not run locally (WebKit cannot launch on this host: missing system libraries); CI runs it |
-| Visual baselines (`import-file`, `import-preview`, `import-report` × 3 engines) | rendered by CI only (Visual baselines workflow), never locally — see the PR |
+| Visual baselines (`import-file`, `import-preview`, `import-report` × 3 engines) | rendered by CI only: Visual baselines run 53288559430 on commit 654a24d (9 new PNGs, each reviewed by eye in the three engines; the other 50 byte-identical to master; `form-resource-edit-web-chromium` differed in that run only — identical in the previous run 53288216551 on this branch, Chromium raster noise, not committed) |
 
 New tests:
 
