@@ -1,25 +1,21 @@
-/** @fileoverview Unit tests for crypto package (BE-002a).
+/** @fileoverview Unit tests for the server barrel of the crypto package (BE-002a).
 
- * Test type: unit (per backlog BE-002a).
- * Covers all acceptance criteria:
- *   AC1: Master password registration — KDF derives vault key, encrypts empty vault
- *   AC2: Stored as { kdfParams, salt, ciphertext, iv, tag }
+ * Test type: unit.
+ * Covers: the frozen SEC-001 KDF parameters and the AES-256-GCM primitives that
+ * `src/index.ts` exports.
+ *
+ * The tests of the legacy server derivation (`registerMasterPassword`,
+ * `unlockVaultKey`, `deriveVaultKey`) went away with those functions
+ * (t_5702439c, ADR-008 C §8). The AEAD key below is still derived through the
+ * native Argon2id reference in tests/helpers, so the inputs are unchanged.
  *
  * AR-3 compliance: positive + negative tests for every crypto path.
  * AR-4 compliance: all data is synthetic — generated at test time.
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import {
-  KDF_PARAMS,
-  type StoredKdfParams,
-  type KdfRegistrationRecord,
-  deriveVaultKey,
-  encrypt,
-  decrypt,
-  registerMasterPassword,
-  unlockVaultKey,
-} from '../src/index';
+import { KDF_PARAMS, type StoredKdfParams, encrypt, decrypt } from '../src/index';
+import { nativeArgon2idRaw } from './helpers/native-argon2id-reference';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -31,9 +27,7 @@ function bufEq(a: Buffer, b: Buffer): boolean {
 // ─── Shared test data (synthetic, AR-4 compliant) ──────────────────────────
 
 const SYNTHETIC_PASSWORD = Buffer.from('my-secret-master-password');
-const SYNTHETIC_PASSWORD_ALT = Buffer.from('different-password');
 const SYNTHETIC_PLAINTEXT = Buffer.from('Hello, encrypted vault!');
-const SYNTHETIC_USER_ID = 'user-abc123';
 
 // ─── KDF parameter validation ───────────────────────────────────────────────
 
@@ -73,7 +67,7 @@ describe('encrypt / decrypt (AES-256-GCM)', () => {
   beforeAll(async () => {
     // Derive a deterministic test key from a synthetic password.
     // Use a fixed salt so the key is the same across test runs.
-    key = await deriveVaultKey(SYNTHETIC_PASSWORD, Buffer.alloc(16, 0x42));
+    key = await nativeArgon2idRaw(SYNTHETIC_PASSWORD, Buffer.alloc(16, 0x42));
   });
 
   it('encrypt returns ciphertext, iv (12 bytes), and tag (16 bytes)', () => {
@@ -199,183 +193,5 @@ describe('encrypt / decrypt (AES-256-GCM)', () => {
     const { ciphertext, iv, tag } = encrypt(key, large);
     const recovered = decrypt(key, ciphertext, iv, tag);
     expect(bufEq(recovered, large)).toBe(true);
-  });
-});
-
-// ─── Registration flow (AC1 + AC2) ──────────────────────────────────────────
-
-describe('registerMasterPassword (AC1 + AC2)', () => {
-  it('returns a record with all required fields', async () => {
-    const record = await registerMasterPassword(SYNTHETIC_PASSWORD, SYNTHETIC_USER_ID);
-    expect(record).toHaveProperty('kdfParams');
-    expect(record).toHaveProperty('salt');
-    expect(record).toHaveProperty('vaultKeyEncrypted');
-    expect(record).toHaveProperty('vaultKeyIv');
-    expect(record).toHaveProperty('vaultKeyTag');
-  });
-
-  it('kdfParams matches KDF_PARAMS', async () => {
-    const record = await registerMasterPassword(SYNTHETIC_PASSWORD);
-    expect(record.kdfParams).toEqual(KDF_PARAMS);
-  });
-
-  it('salt is 16 bytes (random)', async () => {
-    const r1 = await registerMasterPassword(SYNTHETIC_PASSWORD);
-    const r2 = await registerMasterPassword(SYNTHETIC_PASSWORD);
-    expect(r1.salt.length).toBe(16);
-    expect(r2.salt.length).toBe(16);
-    expect(r1.salt.equals(r2.salt)).toBe(false); // different per registration
-  });
-
-  it('vaultKeyEncrypted is non-empty ciphertext', async () => {
-    const record = await registerMasterPassword(SYNTHETIC_PASSWORD);
-    expect(record.vaultKeyEncrypted.length).toBeGreaterThan(0);
-  });
-
-  it('vaultKeyIv is 12 bytes', async () => {
-    const record = await registerMasterPassword(SYNTHETIC_PASSWORD);
-    expect(record.vaultKeyIv.length).toBe(12);
-  });
-
-  it('vaultKeyTag is 16 bytes', async () => {
-    const record = await registerMasterPassword(SYNTHETIC_PASSWORD);
-    expect(record.vaultKeyTag.length).toBe(16);
-  });
-
-  it('different passwords produce different encrypted vault keys', async () => {
-    const r1 = await registerMasterPassword(SYNTHETIC_PASSWORD);
-    const r2 = await registerMasterPassword(SYNTHETIC_PASSWORD_ALT);
-    expect(r1.vaultKeyEncrypted.equals(r2.vaultKeyEncrypted)).toBe(false);
-  });
-
-  it('AAD binds encrypted key to user ID', async () => {
-    // When AAD differs, the ciphertext differs even with same password.
-    const r1 = await registerMasterPassword(SYNTHETIC_PASSWORD, 'user-1');
-    const r2 = await registerMasterPassword(SYNTHETIC_PASSWORD, 'user-2');
-    const rNoAAD = await registerMasterPassword(SYNTHETIC_PASSWORD);
-    // Both AAD cases differ from each other
-    expect(r1.vaultKeyEncrypted.equals(r2.vaultKeyEncrypted)).toBe(false);
-  });
-});
-
-// ─── Unlock flow (AC1 — verify correct password opens vault) ───────────────
-
-describe('unlockVaultKey (AC1 — verification)', () => {
-  let record: KdfRegistrationRecord;
-
-  beforeAll(async () => {
-    record = await registerMasterPassword(SYNTHETIC_PASSWORD, SYNTHETIC_USER_ID);
-  });
-
-  it('correct password returns the vault key', async () => {
-    const vaultKey = await unlockVaultKey(SYNTHETIC_PASSWORD, record);
-    expect(vaultKey.length).toBe(32);
-  });
-
-  it('unlock key can decrypt data encrypted with the registration key', async () => {
-    const vaultKey = await unlockVaultKey(SYNTHETIC_PASSWORD, record);
-    const { ciphertext, iv, tag } = encrypt(vaultKey, SYNTHETIC_PLAINTEXT);
-    const recovered = decrypt(vaultKey, ciphertext, iv, tag);
-    expect(bufEq(recovered, SYNTHETIC_PLAINTEXT)).toBe(true);
-  });
-
-  // ── negative: wrong password ──
-  it('wrong password throws authentication failure', async () => {
-    await expect(
-      unlockVaultKey(SYNTHETIC_PASSWORD_ALT, record),
-    ).rejects.toThrow(/authentication failed/i);
-  });
-
-  // ── negative: empty password ──
-  it('empty password throws (different key → tag mismatch)', async () => {
-    await expect(
-      unlockVaultKey(Buffer.alloc(0), record),
-    ).rejects.toThrow(/authentication failed/i);
-  });
-
-  // ── negative: tampered storage record ──
-  it('tampered salt breaks unlock (different derived key)', async () => {
-    const tampered = { ...record, salt: Buffer.alloc(16, 0x11) };
-    await expect(
-      unlockVaultKey(SYNTHETIC_PASSWORD, tampered),
-    ).rejects.toThrow(/authentication failed/i);
-  });
-
-  // ── negative: tampered ciphertext ──
-  it('tampered ciphertext breaks unlock', async () => {
-    const tampered = {
-      ...record,
-      vaultKeyEncrypted: Buffer.from(record.vaultKeyEncrypted),
-    };
-    tampered.vaultKeyEncrypted[0] ^= 0xff;
-    await expect(
-      unlockVaultKey(SYNTHETIC_PASSWORD, tampered),
-    ).rejects.toThrow(/authentication failed/i);
-  });
-
-  // ── negative: tampered tag ──
-  it('tampered tag breaks unlock', async () => {
-    const tampered = {
-      ...record,
-      vaultKeyTag: Buffer.from(record.vaultKeyTag),
-    };
-    tampered.vaultKeyTag[0] ^= 0x01;
-    await expect(
-      unlockVaultKey(SYNTHETIC_PASSWORD, tampered),
-    ).rejects.toThrow(/authentication failed/i);
-  });
-});
-
-// ─── Deterministic KDF test (no argon2 randomness) ─────────────────────────
-
-describe('deriveVaultKey determinism', () => {
-  it('same password + same salt → same vault key', async () => {
-    const salt = Buffer.from('fixed-salt-12345', 'utf-8');
-    const k1 = await deriveVaultKey(SYNTHETIC_PASSWORD, salt);
-    const k2 = await deriveVaultKey(SYNTHETIC_PASSWORD, salt);
-    expect(bufEq(k1, k2)).toBe(true);
-    expect(k1.length).toBe(32);
-  });
-
-  it('different passwords → different keys', async () => {
-    const salt = Buffer.from('fixed-salt-12345', 'utf-8');
-    const k1 = await deriveVaultKey(SYNTHETIC_PASSWORD, salt);
-    const k2 = await deriveVaultKey(SYNTHETIC_PASSWORD_ALT, salt);
-    expect(bufEq(k1, k2)).toBe(false);
-  });
-});
-
-// ─── Storage format round-trip (AC2 — persist and restore) ─────────────────
-
-describe('Storage format round-trip (AC2)', () => {
-  it('register → serialize → deserialize → unlock works end-to-end', async () => {
-    const password = Buffer.from('test-password-123');
-    const record = await registerMasterPassword(password, 'user-storage-test');
-
-    // Simulate DB persistence: convert buffers to base64 strings.
-    const serialized = {
-      kdfParams: record.kdfParams,
-      salt: record.salt.toString('base64'),
-      vaultKeyEncrypted: record.vaultKeyEncrypted.toString('base64'),
-      vaultKeyIv: record.vaultKeyIv.toString('base64'),
-      vaultKeyTag: record.vaultKeyTag.toString('base64'),
-    };
-
-    // Simulate DB read: reconstruct buffers.
-    const restored: KdfRegistrationRecord = {
-      kdfParams: serialized.kdfParams,
-      salt: Buffer.from(serialized.salt, 'base64'),
-      vaultKeyEncrypted: Buffer.from(serialized.vaultKeyEncrypted, 'base64'),
-      vaultKeyIv: Buffer.from(serialized.vaultKeyIv, 'base64'),
-      vaultKeyTag: Buffer.from(serialized.vaultKeyTag, 'base64'),
-    };
-
-    const vaultKey = await unlockVaultKey(password, restored);
-    expect(vaultKey.length).toBe(32);
-
-    // Verify the restored key can decrypt.
-    const { ciphertext, iv, tag } = encrypt(vaultKey, Buffer.from('hello'));
-    const decrypted = decrypt(vaultKey, ciphertext, iv, tag);
-    expect(decrypted.toString()).toBe('hello');
   });
 });

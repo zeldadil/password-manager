@@ -35,7 +35,8 @@ import {
   type ClientCryptoKey,
   type WrappedVaultKey,
 } from '../src/client-derivation';
-import { KDF_PARAMS, deriveVaultKey } from '../src/index';
+import { KDF_PARAMS } from '../src/index';
+import { nativeArgon2idRaw } from './helpers/native-argon2id-reference';
 import { SEC001_VECTORS, toHex } from './vectors/argon2id-vectors';
 import { PM_V1_REFERENCE as REF, RFC5869_CASE_1 } from './vectors/pm-v1-client-vectors';
 
@@ -160,7 +161,7 @@ describe('Argon2id step — argon2-browser 1.18.0 under Node matches the server 
 
 describe('reference vector (password, salt, verifier_secret → vaultKey, authProof)', () => {
   it('the frozen values are reproduced by an independent implementation (argon2 + node:crypto)', async () => {
-    const a = await deriveVaultKey(Buffer.from(REF.passphraseNfc, 'utf8'), Buffer.from(REF.salt));
+    const a = await nativeArgon2idRaw(Buffer.from(REF.passphraseNfc, 'utf8'), Buffer.from(REF.salt));
     expect(toHex(a)).toBe(toHex(REF.argon2Output));
     const vk = new Uint8Array(hkdfSync('sha256', a, REF.salt, 'pm-v1/vault-encryption-key', 32));
     expect(toHex(vk)).toBe(toHex(REF.vaultKey));
@@ -243,7 +244,7 @@ describe('Unicode normalization (ADR-008 C §1 — NFC before Argon2id)', () => 
   }, KDF_TIMEOUT);
 
   it('negative control: Argon2id over the raw (un-normalized) NFD bytes gives a different IKM', async () => {
-    const raw = await deriveVaultKey(Buffer.from(REF.passphraseNfd, 'utf8'), Buffer.from(REF.salt));
+    const raw = await nativeArgon2idRaw(Buffer.from(REF.passphraseNfd, 'utf8'), Buffer.from(REF.salt));
     expect(toHex(raw)).not.toBe(toHex(REF.argon2Output));
   }, KDF_TIMEOUT);
 
@@ -271,7 +272,7 @@ describe('Unicode normalization (ADR-008 C §1 — NFC before Argon2id)', () => 
 
   it('deriveClientKeys over a U+FB01 password matches the NFC bytes, not the NFKC bytes (independent path)', async () => {
     const independentProof = async (s: string) => {
-      const a = await deriveVaultKey(Buffer.from(s, 'utf8'), Buffer.from(COMPAT_SALT));
+      const a = await nativeArgon2idRaw(Buffer.from(s, 'utf8'), Buffer.from(COMPAT_SALT));
       const avk = hkdfSync('sha256', a, COMPAT_SALT, 'pm-v1/auth-verifier', 32);
       return toHex(createHmac('sha256', Buffer.from(avk)).update(REF.verifierBytes).digest());
     };
