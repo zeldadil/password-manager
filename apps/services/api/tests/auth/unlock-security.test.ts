@@ -9,7 +9,9 @@
  *     unwraps the vault key: the server crypto barrel offers no
  *     `unlockVaultKey`, `deriveVaultKey` or `registerMasterPassword` (removed by
  *     t_5702439c), and no source file under src/ references them,
- *     `burnDummyKdf`, or an Argon2 binding (static).
+ *     `burnDummyKdf`, or an Argon2 binding (static; any quoted specifier, so
+ *     dynamic import, require and createRequire(…)(…) are caught too —
+ *     t_03dc27f5).
  *   AC1 — same computation shape whatever the outcome: one HMAC-SHA256 keyed
  *     with a 32-byte serverSalt + one timingSafeEqual over 32-byte values, for
  *     a wrong proof AND for an unknown account (random salt, random target);
@@ -28,6 +30,8 @@ import { eq } from 'drizzle-orm';
 import { users } from '../../src/schema';
 import { createTestServer, type TestServer } from '../helpers/test-server';
 import { registerAccount, syntheticAccount, type PmV1TestAccount } from '../helpers/pm-v1-register';
+import { codeOnly, forbiddenModuleRefs } from '../helpers/module-specifier-scan';
+import { API_FORBIDDEN_MODULES } from '../helpers/server-derivation-rules';
 
 vi.mock('node:crypto', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:crypto')>();
@@ -118,11 +122,12 @@ describe('BE-OPB-5: unlock security (pm-v1)', () => {
     const offenders: string[] = [];
     for (const file of files) {
       // Code only: comments may name the removed functions to explain why.
-      const code = readFileSync(file, 'utf8')
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/(^|[^:])\/\/.*$/gm, '$1');
+      const source = readFileSync(file, 'utf8');
+      const code = codeOnly(source);
       if (/\b(unlockVaultKey|burnDummyKdf|deriveVaultKey|registerMasterPassword)\b/.test(code)) offenders.push(file);
-      if (/from\s+['"](argon2|argon2-browser|@password-manager\/crypto\/client)['"]/.test(code)) offenders.push(file);
+      // Any quoted forbidden specifier: static/dynamic import, require,
+      // createRequire(…)(…), a const holding the name… (t_03dc27f5, qa Q6b).
+      for (const spec of forbiddenModuleRefs(source, API_FORBIDDEN_MODULES)) offenders.push(`${file}: '${spec}'`);
     }
     expect(offenders).toEqual([]);
   });
