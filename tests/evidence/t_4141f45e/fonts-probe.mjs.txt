@@ -1,0 +1,15 @@
+// t_4141f45e probe: widths of the monospace and sans stacks per engine, and bold vs regular.
+import { chromium, firefox, webkit } from '@playwright/test';
+const mono = `font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;`;
+const sans = `font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; font-size: 16px;`;
+const samples = ['0123abcd…', 'ffffffff…', '11111111…', 'wwwwwwww…'];
+for (const [name, bt] of Object.entries({ chromium, firefox, webkit })) {
+  const b = await bt.launch();
+  const p = await b.newPage();
+  await p.setContent(`<div>${samples.map((s) => `<span class=m style="${mono}">${s}</span><br>`).join('')}
+    <span class=s style="${sans}">Vault resources</span><br><span class=s style="${sans} font-weight:600">Vault resources</span><br>
+    <span class=s style="${sans}">iiiiwwww</span></div>`);
+  const w = await p.$$eval('span', (els) => els.map((e) => e.getBoundingClientRect().width.toFixed(2)));
+  console.log(name, process.env.FONTCONFIG_FILE ? 'fonts.conf' : 'image-default', 'mono', JSON.stringify(w.slice(0, 4)), 'sans regular/600/iw', JSON.stringify(w.slice(4)));
+  await b.close();
+}
