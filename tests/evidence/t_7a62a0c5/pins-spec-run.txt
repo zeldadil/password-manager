@@ -1,0 +1,9 @@
+ ✓ tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > control: the in-process restore of the genuine archive installs the genuine database 49ms
+ ✓ tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q6: the private copy is created mode 0600 whatever the process umask, and a new file (O_EXCL) 27ms
+ ✓ tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q5: a genuine archive renamed over the forged one right AFTER the open is not used to pass the check — refused, forged DB never installed 21ms
+ ✓ tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q5 (reverse swap): a forged archive renamed over the genuine one right after the open is never installed 28ms
+ ✓ tests/ops-backup-restore-pins.test.ts > restore: a FIFO in the backup dir (Q4) > Q4: a FIFO named like an archive is refused as "not a regular file" at once, the restore never blocks 153ms
+ ✓ tests/ops-backup-restore-pins.test.ts > backup: post-write verification of what is on disk (Q1, Q2) > control: the in-process backup verifies, returns the SHA-256 of the archive on disk, then prunes 52ms
+ ✓ tests/ops-backup-restore-pins.test.ts > backup: post-write verification of what is on disk (Q1, Q2) > Q1: an archive altered on disk right after the rename (age header and .sha256 intact) fails verification — rejected, nothing pruned, no SHA-256 returned 36ms
+ ✓ tests/ops-backup-restore-pins.test.ts > backup: post-write verification of what is on disk (Q1, Q2) > Q2: a .sha256 replaced right after it was written (archive intact) fails verification — rejected, nothing pruned, no SHA-256 returned 34ms
+      Tests  8 passed (8)

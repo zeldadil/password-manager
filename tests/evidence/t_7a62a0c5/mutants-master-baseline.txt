@@ -1,0 +1,9 @@
+HEAD fbb7f85  specs: tests/ops-archive.unit.test.ts tests/ops-backup-restore.test.ts tests/ops-pre-migration.test.ts
+CONTROL rc=0 Tests  51 passed (51)
+Q1 SURVIVED backup verify: conjunct "on-disk bytes == hash of age output" dropped  [Tests  51 passed (51)]
+Q2 SURVIVED backup verify: conjunct ".sha256 file == hash" dropped  [Tests  51 passed (51)]
+Q4 SURVIVED O_NONBLOCK removed (a FIFO would block the restore)  [Tests  51 passed (51)]
+Q5 SURVIVED copy taken, but the hash re-reads the backup-dir PATH (split copy/hash: B1 class)  [Tests  51 passed (51)]
+Q6 SURVIVED private copy created 0644 / non-exclusive  [Tests  51 passed (51)]
+Q7 SURVIVED backup .partial created 0644, non-exclusive (chmodSync after still sets 0600)  [Tests  51 passed (51)]
+src clean

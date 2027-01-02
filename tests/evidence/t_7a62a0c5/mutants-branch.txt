@@ -1,0 +1,46 @@
+HEAD fbb7f85  specs: tests/ops-archive.unit.test.ts tests/ops-backup-restore-pins.test.ts tests/ops-backup-restore.test.ts tests/ops-pre-migration.test.ts
+CONTROL rc=0 Tests  59 passed (59)
+B1a KILLED   restore decrypts the backup-dir path again (the round-1 defect)  [Tests  3 failed | 56 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q5 (reverse swap): a forged archive renamed over the genuine one right after the open is never installed
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > B1: an archive swapped in the backup dir AFTER the SHA-256 check is never what gets decrypted
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R4/B1: age decrypts a private copy on the data volume; nothing is written to the backup dir
+B1b KILLED   private copy placed in the BACKUP dir (attacker-writable)  [Tests  2 failed | 57 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q6: the private copy is created mode 0600 whatever the process umask, and a new file (O_EXCL)
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R4/B1: age decrypts a private copy on the data volume; nothing is written to the backup dir
+R4 KILLED   clear DB decrypted into the backup dir  [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R4/B1: age decrypts a private copy on the data volume; nothing is written to the backup dir
+R12a KILLED   fstat regular-file check removed  [Tests  2 failed | 57 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: a FIFO in the backup dir (Q4) > Q4: a FIFO named like an archive is refused as "not a regular file" at once, the restore never blocks
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R12: refuses an archive that is a symbolic link or not a regular file, even with the right SHA-256
+R12b KILLED   O_NOFOLLOW removed (symlink followed)  [Tests  3 failed | 56 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q5 (reverse swap): a forged archive renamed over the genuine one right after the open is never installed
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q5: a genuine archive renamed over the forged one right AFTER the open is not used to pass the check — refused, forge
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R12: refuses an archive that is a symbolic link or not a regular file, even with the right SHA-256
+K1 KILLED   sealed copy left on the volume on failure (finally)  [Tests  3 failed | 56 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q5: a genuine archive renamed over the forged one right AFTER the open is not used to pass the check — refused, forge
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > refusals leave the data directory untouched
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > refuses a backup whose schema is newer than the build (§7), and one that is not a database
+K1b SURVIVED sealed copy not removed right after decrypt (success path: finally still removes)  [Tests  59 passed (59)]
+R1 KILLED   backup post-write verification removed entirely  [Tests  3 failed | 56 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > backup: post-write verification of what is on disk (Q1, Q2) > Q1: an archive altered on disk right after the rename (age header and .sha256 intact) fails verification — rejec
+      FAIL  tests/ops-backup-restore-pins.test.ts > backup: post-write verification of what is on disk (Q1, Q2) > Q2: a .sha256 replaced right after it was written (archive intact) fails verification — rejected, nothing pruned
+      FAIL  tests/ops-backup-restore.test.ts > backup command (fake age) > R1: an archive that fails the post-write verification: exit 1, archive kept, NOTHING pruned (§4)
+R3 KILLED   checkDatabase ignores integrity_check  [Tests  2 failed | 57 passed (59)]
+      FAIL  tests/ops-backup-restore.test.ts > backup command (fake age) > R3: a database that opens but fails integrity_check gives no archive and exit 1
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R3: refuses an archive whose database fails integrity_check; the data dir is untouched
+R11 KILLED   backup dir not restrictable to 0700 accepted  [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore.test.ts > backup directory (R11) > refuses a backup directory it cannot restrict to 0700
+Q1 KILLED   backup verify: conjunct "on-disk bytes == hash of age output" dropped  [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > backup: post-write verification of what is on disk (Q1, Q2) > Q1: an archive altered on disk right after the rename (age header and .sha256 intact) fails verification — rejec
+Q2 KILLED   backup verify: conjunct ".sha256 file == hash" dropped  [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > backup: post-write verification of what is on disk (Q1, Q2) > Q2: a .sha256 replaced right after it was written (archive intact) fails verification — rejected, nothing pruned
+Q3 KILLED   backup verify: conjunct "age header" dropped  [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore.test.ts > backup command (fake age) > R1: an archive that fails the post-write verification: exit 1, archive kept, NOTHING pruned (§4)
+Q4 KILLED   O_NONBLOCK removed (a FIFO would block the restore)  [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: a FIFO in the backup dir (Q4) > Q4: a FIFO named like an archive is refused as "not a regular file" at once, the restore never blocks
+Q5 KILLED   copy taken, but the hash re-reads the backup-dir PATH (split copy/hash: B1 class)  [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q5: a genuine archive renamed over the forged one right AFTER the open is not used to pass the check — refused, forge
+Q6 KILLED   private copy created 0644 / non-exclusive  [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q6: the private copy is created mode 0600 whatever the process umask, and a new file (O_EXCL)
+Q7 SURVIVED backup .partial created 0644, non-exclusive (chmodSync after still sets 0600)  [Tests  59 passed (59)]
+src clean
