@@ -1,0 +1,22 @@
+Round-2 self-test (packages/crypto/tests/module-specifier-scan.test.ts at a4d1187) run against the round-1 helper from PR head 1641f69 (both copies not needed: self-test only).
+Command: git show 1641f69:packages/crypto/tests/helpers/module-specifier-scan.ts > packages/crypto/tests/helpers/module-specifier-scan.ts; npx vitest run tests/module-specifier-scan.test.ts; git checkout -- packages
+
+     × stays in step: catches P1 — non-null `!` then a division (t_7ae3fc03 round 2) 13ms
+     × stays in step: catches P1b — non-null `!`, then a glob string, import on the next line (t_7ae3fc03 round 2) 1ms
+     × stays in step: catches P3b — `]` then non-null `!` then a division (t_7ae3fc03 round 2) 5ms
+     × stays in step: catches P2 — a variable named `of`, then a division (t_7ae3fc03 round 2) 1ms
+     × stays in step: catches P4 — CRLF line continuation inside a string (t_7ae3fc03 round 2) 1ms
+     × stays in step: catches D — regex right after `if (…)` (was a known limit) (t_7ae3fc03 round 2) 1ms
+     × stays in step: catches P5 — `export default` regex, `//` in a class (t_7ae3fc03 round 2) 1ms
+     × stays in step: catches regex after `while (…)` with a nested call (t_7ae3fc03 round 2) 1ms
+     × stays in step: catches regex after `for (;;)` (t_7ae3fc03 round 2) 1ms
+     × stays in step: catches regex after `for await (…)` (t_7ae3fc03 round 2) 1ms
+     × stays in step: catches a variable named `of` after a name, outside a `for` head (ASI) (t_7ae3fc03 round 2) 1ms
+     × stays in step: catches regex after default (t_7ae3fc03 round 2) 1ms
+     × stays in step: catches U+2028 inside a string does not end it (ES2019) (t_7ae3fc03 round 2) 0ms
+     × stays in step: catches U+2029 inside a string does not end it (ES2019) (t_7ae3fc03 round 2) 0ms
+     × stays in step: catches hashbang line is a comment (a backtick in it opens nothing) (t_7ae3fc03 round 2) 0ms
+     × stays in step: does not flag non-null `!` then a division, then a comment (t_7ae3fc03 round 2) 1ms
+     × stays in step: does not flag division by a variable named `of` in a `for` head (t_7ae3fc03 round 2) 0ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  17 failed | 103 passed (120)

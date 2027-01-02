@@ -1,0 +1,83 @@
+HEAD d2bf0a44eb70b76cc378a5d0826f5c22c13a8f04 docs(adr): ADR-008 C §14 — session lifetime follows AUTO_LOCK_TIMEOUT_MS, bounded 1–60 min (t_d4f78c48)
+== control (no mutation)
+  -- api (exit 0)
+     Tests  52 passed (52)
+  -- crypto (exit 0)
+     Tests  48 passed (48)
+  => GREEN
+== B1-string-with-double-slash-same-line [api]
+  -- api (exit 0)
+     Tests  52 passed (52)
+  => SURVIVED
+== B2-glob-string-opens-block-comment [api]
+  -- api (exit 0)
+     Tests  52 passed (52)
+  => SURVIVED
+== B3-regex-literal-slash-same-line [pkg]
+  -- crypto (exit 0)
+     Tests  48 passed (48)
+  => SURVIVED
+== B4-runtime-built-specifier (documented limit, expected to survive) [pkg]
+  -- crypto (exit 0)
+     Tests  48 passed (48)
+  => SURVIVED
+== H11-api-callsite-narrowed [api]
+  -- api (exit 0)
+     Tests  52 passed (52)
+  => SURVIVED
+== H12-crypto-callsite-typo [pkg]
+  -- crypto (exit 0)
+     Tests  48 passed (48)
+  => SURVIVED
+== H13-api-scan-reads-codeOnly-first (equivalent: codeOnly is idempotent) [api]
+  -- api (exit 0)
+     Tests  52 passed (52)
+  => SURVIVED
+== C1-api-drops-removed-name-check [api]
+  INVALID: 0 occurrences of '      offenders.push(`${file}: removed function`);\n' in apps/services/api/tests/auth/unlock-security.test.ts
+== C2-api-walk-skips-subdirectories [api]
+  INVALID: 0 occurrences of 'isDirectory()) walk(rel);' in apps/services/api/tests/auth/unlock-security.test.ts
+== C3-crypto-call-site-back-to-old-regex-stripper [pkg]
+  INVALID: 0 occurrences of "import { codeOnly, forbiddenModuleRefs } from './helpers/module-specif" in packages/crypto/tests/server-barrel-surface.test.ts
+== C4-api-rule-constant-drops-crypto-client [api]
+  -- api (exit 1)
+     × rule list is the reviewed one 10ms
+     Tests  1 failed | 39 passed (40)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > rule list is the reviewed one
+  => KILLED
+== L0-helper-back-to-regex-stripper [both]
+  -- api (exit 0)
+     Tests  52 passed (52)
+  -- crypto (exit 0)
+     Tests  48 passed (48)
+  => SURVIVED
+== L1-no-string-literals [both]
+  INVALID: 0 occurrences of 'if (ch === "\'" || ch === \'"\') {' in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L2-no-regex-literals [both]
+  INVALID: 0 occurrences of '      if (regexAllowed) {\n' in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L3-no-template-literals [both]
+  INVALID: 0 occurrences of "    if (ch === '`') {\n" in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L4-no-return-to-template-after-substitution [both]
+  INVALID: 0 occurrences of 'if (depth > 0 && templateBraces[depth - 1] === 0) {' in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L5-regex-allowed-after-paren-bracket [both]
+  INVALID: 0 occurrences of "regexAllowed = ch !== ')' && ch !== ']';" in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L6-regex-after-postfix [both]
+  INVALID: 0 occurrences of 'regexAllowed = false; // postfix' in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L7-keyword-check-ignores-member-access [both]
+  INVALID: 0 occurrences of 'regexAllowed = !wasAfterDot && REGEX_AFTER_KEYWORD.has(word);' in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L8-division-after-block-end [both]
+  INVALID: 0 occurrences of 'regexAllowed = true; // end of a block' in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L9-no-regex-character-class [both]
+  INVALID: 0 occurrences of "if (r === '[') inClass = true;" in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L10-no-escape-in-regex [both]
+  INVALID: 0 occurrences of "          if (r === '\\\\') {\n            j += 2;" in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L11-no-escape-in-string [both]
+  INVALID: 0 occurrences of "j += source[j] === '\\\\' ? 2 : 1;" in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L12-unterminated-block-comment-dropped [both]
+  INVALID: 0 occurrences of '        out += source.slice(i);\n        break;' in apps/services/api/tests/helpers/module-specifier-scan.ts
+== L13-no-keyword-regex-context [both]
+  INVALID: 0 occurrences of "  'new', 'of', 'return', 'throw', 'typeof', 'void', 'yield',\n" in apps/services/api/tests/helpers/module-specifier-scan.ts
+== P1-helper-copies-drift (api copy only) [api]
+  INVALID: 0 occurrences of 'regexAllowed = true; // end of a block' in apps/services/api/tests/helpers/module-specifier-scan.ts
+== tally {'KILLED': 1, 'SURVIVED': 8, 'INVALID': 17}
+== final status: 0 dirty paths
