@@ -58,6 +58,25 @@ permissions:
 env:
   NODE_VERSION: "22"
   PNPM_VERSION: "9.12.0"
+  # t_4141f45e — the image the e2e-engine jobs run Playwright in (scripts/qa/e2e-in-image.sh).
+  # Official Playwright image, pinned by tag AND digest. Rules:
+  #   - tag version = `@playwright/test` in package.json (the browsers in the image are
+  #     the builds that version expects);
+  #   - Ubuntu release = the runner's (`-resolute` = 26.04 = ubuntu-latest): the native
+  #     modules built on the runner (better-sqlite3) must find the same glibc inside;
+  #   - the SAME value in .github/workflows/visual-baselines.yml (baselines are rendered
+  #     in this image).
+  # The step "Playwright image matches @playwright/test" (scripts/qa/check-playwright-image.mjs)
+  # fails when one of these is broken or a browser build is missing from the image.
+  # To update (every `@playwright/test` bump, in the same PR):
+  #   1. read the digest of the new tag:
+  #        docker buildx imagetools inspect mcr.microsoft.com/playwright:v<version>-resolute
+  #      or: curl -sI -H 'Accept: application/vnd.oci.image.index.v1+json' \
+  #            https://mcr.microsoft.com/v2/playwright/manifests/v<version>-resolute
+  #          (header `docker-content-digest`);
+  #   2. replace tag and digest here and in visual-baselines.yml;
+  #   3. re-render the visual baselines (tests/e2e/web/README.md) and review them.
+  PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.63.0-resolute@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
 
 # t_694c9e37 — never cancel (or drop) a run on the default branch.
 #
@@ -215,31 +234,16 @@ jobs:
   # the matrix check fails. `e2e-engine (<engine>)` are not required checks on their
   # own; `e2e` carries their result.
   #
-  # No apt on the critical path: the engine jobs run in the official Playwright image,
-  # which ships the three browsers and their system libraries. `playwright install
-  # --with-deps` is gone, and with it the slow-mirror apt runs (11–46 min on 4 of 63
-  # attempts, t_cc151ab5).
+  # No apt on the critical path: the engine jobs install the workspace on the runner
+  # as every job does, then run Playwright inside the official Playwright image
+  # (PLAYWRIGHT_IMAGE, pinned by digest at the top of this file), which ships the three
+  # browsers and their system libraries (scripts/qa/e2e-in-image.sh says why it is a
+  # `docker run` and not a job `container:`). `playwright install --with-deps` is gone,
+  # and with it the slow-mirror apt runs (11–46 min on 4 of 63 attempts, t_cc151ab5).
   e2e-engine:
     name: e2e-engine (${{ matrix.engine }})
     needs: [install-lockfile]
     runs-on: ubuntu-latest
-    # Playwright image — pinned by digest, version = `@playwright/test` in package.json.
-    # To update (every `@playwright/test` bump, in the same PR):
-    #   1. set the new version in package.json / pnpm-lock.yaml;
-    #   2. docker buildx imagetools inspect mcr.microsoft.com/playwright:v<version>-noble
-    #      (or: curl -sI -H 'Accept: application/vnd.oci.image.index.v1+json'
-    #       https://mcr.microsoft.com/v2/playwright/manifests/v<version>-noble
-    #       and read `docker-content-digest`);
-    #   3. replace tag AND digest below, and in .github/workflows/visual-baselines.yml
-    #      (the baselines must be rendered in the same image);
-    #   4. re-render the visual baselines if the image changed the rendering.
-    # The "Playwright image matches @playwright/test" step fails when the image does
-    # not carry the browser builds this `@playwright/test` expects.
-    # --user 1001 = the runner user (checkout and caches stay writable; Playwright's CI
-    # guide); --ipc=host keeps Chromium off the small default /dev/shm.
-    container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
-      options: --user 1001 --ipc=host
     strategy:
       # Every engine reports its own result: one failing engine must not cancel the
       # other two (their reports are part of the verdict).
@@ -260,13 +264,16 @@ jobs:
           cache: pnpm
       - name: Install dependencies (frozen lockfile)
         run: pnpm install --frozen-lockfile
+      - name: Pull the Playwright image (pinned by digest)
+        timeout-minutes: 5
+        run: docker pull "$PLAYWRIGHT_IMAGE"
       - name: Playwright image matches @playwright/test
-        run: node scripts/qa/check-playwright-image.mjs ${{ matrix.engine }}
+        run: bash scripts/qa/e2e-in-image.sh node scripts/qa/check-playwright-image.mjs ${{ matrix.engine }}
       - name: E2E tests (${{ matrix.engine }} + web-${{ matrix.engine }})
         timeout-minutes: 27 # backstop above Playwright's globalTimeout (playwright.config.ts)
         env:
           E2E_BLOB_NAME: ${{ matrix.engine }}
-        run: pnpm exec playwright test --project=${{ matrix.engine }} --project=web-${{ matrix.engine }}
+        run: bash scripts/qa/e2e-in-image.sh pnpm exec playwright test --project=${{ matrix.engine }} --project=web-${{ matrix.engine }}
       - name: Upload the blob report (merged by the e2e job)
         uses: actions/upload-artifact@v4
         if: always()

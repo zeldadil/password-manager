@@ -26,6 +26,21 @@ if (engines.length === 0 || engines.some((e) => !ENGINES.has(e))) {
 }
 
 const version = JSON.parse(readFileSync('node_modules/@playwright/test/package.json', 'utf8')).version;
+
+// 1. The pinned image reference: same in both workflows, and its tag = @playwright/test.
+const WORKFLOWS = ['.github/workflows/ci.yml', '.github/workflows/visual-baselines.yml'];
+const IMAGE_RE = /^\s*PLAYWRIGHT_IMAGE:\s*"?(\S+?)"?\s*$/m;
+const image = process.env.PLAYWRIGHT_IMAGE ?? '';
+const refs = WORKFLOWS.map((f) => [f, (readFileSync(f, 'utf8').match(IMAGE_RE) ?? [])[1] ?? null]);
+const tag = image.match(/^mcr\.microsoft\.com\/playwright:v(\d+\.\d+\.\d+)-[a-z]+@sha256:[0-9a-f]{64}$/);
+const imageErrors = [];
+if (!tag) imageErrors.push(`PLAYWRIGHT_IMAGE (${image || 'unset'}) is not mcr.microsoft.com/playwright:v<version>-<ubuntu>@sha256:<64 hex>`);
+else if (tag[1] !== version) imageErrors.push(`the image tag is v${tag[1]} but @playwright/test is ${version}`);
+for (const [f, ref] of refs) if (ref !== image) imageErrors.push(`${f} pins ${ref ?? 'no PLAYWRIGHT_IMAGE'}, this job runs ${image || 'none'}`);
+for (const e of imageErrors) console.error(`FAIL ${e}`);
+if (!imageErrors.length) console.log(`OK      image ${image} (tag = @playwright/test ${version}, same in ${WORKFLOWS.join(' and ')})`);
+
+// 2. The browser builds this Playwright expects are installed in the image.
 let out;
 try {
   out = execFileSync('pnpm', ['exec', 'playwright', 'install', '--dry-run', ...engines], { encoding: 'utf8' });
@@ -47,10 +62,10 @@ for (const dir of locations) {
   if (!ok) missing += 1;
 }
 console.log(`@playwright/test ${version}, PLAYWRIGHT_BROWSERS_PATH=${process.env.PLAYWRIGHT_BROWSERS_PATH ?? '(unset)'}`);
-if (missing) {
-  const msg = `${missing} browser build(s) expected by @playwright/test ${version} are not in the container image. ` +
-    `Update the image tag AND digest in .github/workflows/ci.yml and visual-baselines.yml to ` +
-    `mcr.microsoft.com/playwright:v${version}-noble (procedure in the ci.yml comment above the e2e-engine container).`;
+if (missing || imageErrors.length) {
+  const msg = `${missing} browser build(s) expected by @playwright/test ${version} missing from the image, ` +
+    `${imageErrors.length} image pin error(s). Pin mcr.microsoft.com/playwright:v${version}-<ubuntu>@sha256:<digest> ` +
+    `as PLAYWRIGHT_IMAGE in .github/workflows/ci.yml and visual-baselines.yml (procedure in the ci.yml comment).`;
   console.error(`FAIL ${msg}`);
   if (process.env.GITHUB_ACTIONS) console.log(`::error title=Playwright image out of date::${msg}`);
   process.exit(1);

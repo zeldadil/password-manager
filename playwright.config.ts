@@ -24,7 +24,7 @@ import { E2E_API_PORT, E2E_API_URL, E2E_CLOCK_PORT, E2E_WEB_PORT, E2E_WEB_URL } 
  * Evidence (TEST_STRATEGY.md §9, §11), for every project and every QA-002 sub-card:
  * trace.zip, screenshot and video are retained on failure; the HTML report lands
  * in playwright-report/ and raw artifacts in test-results/ (both git-ignored). The
- * CI `e2e` job uploads both with `if: always()`, so a failing run's report is kept.
+ * CI `e2e-engine` jobs upload both with `if: always()`, so a failing run's report is kept.
  *
  * Flake policy (TEST_STRATEGY.md §10): retries are forced to 0 so a flaky test
  * surfaces as a P1 defect instead of being silently retried in CI.

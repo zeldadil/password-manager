@@ -26,7 +26,7 @@ Defined in `playwright.config.ts` (repo root):
 ## Run
 
 ```bash
-# Install browsers once (CI uses the same command with sudo-capable --with-deps):
+# Install browsers once (CI needs no install: it runs in the Playwright image, see CI):
 pnpm test:e2e:install          # = playwright install --with-deps chromium firefox webkit
 
 # Run the full matrix:
@@ -35,32 +35,51 @@ pnpm test:e2e                  # = playwright test
 # Run a single project:
 pnpm exec playwright test --project=firefox
 
+# Run one engine the way CI does (both of its projects):
+pnpm exec playwright test --project=webkit --project=web-webkit
+
 # Open the last HTML report:
 pnpm test:e2e:report
 ```
 
 ## CI
 
-The `e2e` job (`.github/workflows/ci.yml`) installs the three browser binaries
-(`playwright install --with-deps chromium firefox webkit`, cached under
-`~/.cache/ms-playwright`) and then runs `pnpm test:e2e`. Playwright's `webServer`
-starts the API and the production build of `apps/web` for the `web-*` projects
-(see [web/README.md](web/README.md)). On failure, Playwright's
-trace/screenshot/video are retained under `test-results/` and the HTML report under
-`playwright-report/`; the job uploads both with `if: always()`.
+Since `t_4141f45e` the suite runs as **one job per engine**, then an aggregator job:
 
-After the run, the step **E2E per-engine verdict** gives each engine its own verdict
-(next section) and fails the job when an engine did not really pass.
+- `e2e-engine (chromium)`, `e2e-engine (firefox)`, `e2e-engine (webkit)`
+  (`.github/workflows/ci.yml`, matrix with `fail-fast: false`) each run
+  `playwright test --project=<engine> --project=web-<engine>`. Playwright's `webServer`
+  starts the API and the production build of `apps/web` inside each job (see
+  [web/README.md](web/README.md)), so `workers: 1` and the shared server clock stay as
+  they were within a job, and the wall time is the slowest engine rather than the sum of
+  the three. On failure, trace/screenshot/video are retained under `test-results/` and
+  the HTML report under `playwright-report/`; each job uploads both as
+  `playwright-report-<engine>`, plus its blob report `blob-report-<engine>`.
+- The workspace is installed on the runner (as in every job), then Playwright runs inside
+  the official Playwright container image (`PLAYWRIGHT_IMAGE` in `ci.yml`,
+  `mcr.microsoft.com/playwright:v<version>-resolute`, **pinned by digest**) through
+  `scripts/qa/e2e-in-image.sh`. The image carries the three browsers and their system
+  libraries, so nothing is installed with `apt` during the run. Its version must equal
+  `@playwright/test` in `package.json` and its Ubuntu release the runner's; the step
+  *Playwright image matches @playwright/test* (`scripts/qa/check-playwright-image.mjs`)
+  fails when the pin is wrong or a browser build is missing. The update procedure is in the
+  `ci.yml` comment above `PLAYWRIGHT_IMAGE`.
+- `e2e` — the **required status check** (never rename it) — merges the three blob
+  reports (`playwright merge-reports`) into one HTML report and
+  `test-results/report.json`, runs the per-engine verdict (next section) over all six
+  projects, uploads the merged report as `playwright-report`, and fails unless every
+  engine job succeeded. A missing engine report is `M1_PROJECT_MISSING`.
 
-**Time budget (`t_cc151ab5`).** In CI the whole Playwright run is capped by
-`globalTimeout` (25 min, `playwright.config.ts`; green runs take 12–19 min). A stuck
-run ends there: Playwright reports the stuck test only as "did not run" (no error, no
-trace), so `tests/e2e/support/stuck-test-reporter.ts` names it (job log, `::error`
-annotation, job summary and `test-results/stuck-tests.json`). The HTML/JSON report
-is still written and the job fails and uploads it. `ci.yml` backs this with step caps
-(browser install 5 min, E2E tests 27 min) and a job cap of 35 min; the measured
-durations behind each value are in `tests/evidence/t_cc151ab5/`. Let a stuck run hit
-these caps rather than cancelling it by hand: a cancelled job uploads nothing.
+**Time budget (`t_cc151ab5`, re-derived in `t_4141f45e`).** In CI each engine's
+Playwright run is capped by `globalTimeout` (`playwright.config.ts`). A stuck run ends
+there: Playwright reports the stuck test only as "did not run" (no error, no trace), so
+`tests/e2e/support/stuck-test-reporter.ts` names it (job log, `::error` annotation, job
+summary and `test-results/stuck-tests.json`). The HTML/JSON/blob reports are still
+written and the job fails and uploads them. `ci.yml` backs this with a step cap on the
+E2E tests and a job cap; the values and the measured durations behind them are in the
+`ci.yml` comment and in `tests/evidence/t_4141f45e/` (single-job history:
+`tests/evidence/t_cc151ab5/`). Let a stuck run hit these caps rather than cancelling it
+by hand: a cancelled job uploads nothing.
 
 ## Cross-browser matrix — one verdict per engine (QA-002c, `t_c3b98d8e`)
 
@@ -84,8 +103,9 @@ run" or "WebKit skipped half the suite". `scripts/qa/e2e-engine-matrix.mjs` read
 A skipped engine is never counted as a pass. In CI the verdicts show up in three
 places: a per-engine table in the job summary (the run page linked from the PR
 checks), one `::notice`/`::error` annotation per engine on the PR, and
-`test-results/engine-matrix.json` inside the uploaded `playwright-report` artifact.
-The checker is self-tested before the E2E run (`scripts/qa/e2e-engine-matrix.selftest.mjs`,
+`test-results/engine-matrix.json` inside the uploaded `playwright-report` artifact
+(all three on the `e2e` job, over the merged report of the three engine jobs).
+The checker is self-tested before it runs (`scripts/qa/e2e-engine-matrix.selftest.mjs`,
 synthetic reports: each rule fires on the right engine only, compliant controls pass).
 
 ```bash
@@ -125,7 +145,7 @@ per-engine skip, no per-engine `test.fail()`. The only per-engine items are:
 | # | Difference | Engines | Status | Handling |
 |---|---|---|---|---|
 | D1 | Under the SEC-001 CSP as written, the Argon2id WASM module is blocked on every engine, but **WebKit raises no `securitypolicyviolation` event** (console line only). Chromium and Firefox report `script-src:wasm-eval`. | WebKit | known engine limitation (not fixable in the app) | `security-csp.spec.ts` waits for a violation **or** a CSP console line, so a regression of the served policy is caught at the same assertion on all three engines. Its `test.fail()` pin (`t_c1c9b52e`) was removed by `t_8e08359a`: the served policy carries `'wasm-unsafe-eval'`. The refusal is still produced on purpose, as a fault injector, by `argon2-unavailable.spec.ts`. It records the per-engine observation (`observed` annotation, copied to the job summary). Consequence for the product: CSP violation reporting would not see this refusal from Safari users. That is an input for the policy decision on `t_c1c9b52e`, not a test gap. |
-| D2 | WebKit **cannot launch on the team's local host** (missing system libraries such as `libgstapp-1.0`, `libmanette-0.2`, `libenchant-2`, `libsecret-1`; `playwright install-deps` needs root, finding #387 of spike `t_b37ce45a`, re-checked on 2026-12-30). | WebKit (local only) | host limitation, not an engine difference | CI (`ubuntu-latest`, `--with-deps`) installs them and runs WebKit for real. The CI verdict is the reference for WebKit. Locally the launch **fails** (`M3`), it is never skipped, so a local run cannot pass WebKit by accident. |
+| D2 | WebKit **cannot launch on the team's local host** (missing system libraries such as `libgstapp-1.0`, `libmanette-0.2`, `libenchant-2`, `libsecret-1`; `playwright install-deps` needs root, finding #387 of spike `t_b37ce45a`, re-checked on 2026-12-30). | WebKit (local only) | host limitation, not an engine difference | CI runs WebKit for real in the Playwright image, which carries them (`t_4141f45e`); the same pinned image can run WebKit on the host too (`docker run` with the repo mounted). The CI verdict is the reference for WebKit. Locally the launch **fails** (`M3`), it is never skipped, so a local run cannot pass WebKit by accident. |
 | D3 | **WebKit desktop is not Safari on iOS** (no mobile viewport, touch, iOS WebKit build, memory limits, autofill or keychain). | — | **not verified**: residual risk | The Argon2id conformance and every web flow pass on WebKit desktop in CI. That does not cover iOS. The human card `t_144763e4` (physical device) was **archived without being run** on 2026-12-29 because no device was available, so mobile Safari conformance is **not verified**. The residual risk is carried on `t_bf583105` (release). If a device becomes available, the card is recreated. |
 | D4 | The Firefox MV3 extension project is still a stub (`firefox-extension`, commented out in `playwright.config.ts`). | Firefox | not yet built | Activated by the BR-* cards once `apps/browser-firefox/dist` exists. It is not one of the 6 required projects until then. |
 
