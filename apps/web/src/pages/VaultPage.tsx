@@ -10,7 +10,7 @@ import SaveNotices from '../components/SaveNotices'
 import ImportStoppedNotice from '../components/ImportStoppedNotice'
 import TopbarPortal from '../components/layout/TopbarPortal'
 import { PlusIcon, SearchIcon } from '../components/layout/icons'
-import { monogram } from './vaultMonogram'
+import VaultTable, { LOADING_LABEL, UNKNOWN_TAG, type NameOf, type ResourceRow } from './VaultTable'
 import { overlayRow, useResourceSaveStore } from '../stores/resourceSaveStore'
 import { listAll, listAllPages } from '../api/resources'
 import {
@@ -26,29 +26,13 @@ import './VaultPage.css'
  *  responsive. */
 const SEARCH_DEBOUNCE_MS = 300
 
-/**
- * One row of GET /api/v1/resources (ADR-004 Resource, list subset). The API
- * returns ids only for the folder and the tags; their names are resolved
- * here against GET /folders and GET /tags (t_af3091c3).
- */
-export interface ResourceRow {
-  id: string
-  name: string
-  username: string | null
-  uri: string | null
-  folderId: string | null
-  tagIds?: readonly string[] | null
-}
+export type { ResourceRow } from './VaultTable'
+export { vaultColumns } from './vaultColumns'
 
 interface NamedItem {
   id: string
   name: string
 }
-
-/** What the Folder / Tags cells show for an id that has no name (yet). */
-const LOADING_LABEL = 'Loading…'
-const UNKNOWN_FOLDER = 'Unknown folder'
-const UNKNOWN_TAG = 'Unknown tag'
 
 /**
  * id → name lookup for a list endpoint, fetched (every page) only when a row
@@ -74,8 +58,8 @@ function useNameLookup(path: '/folders' | '/tags', needed: boolean, enabled: boo
   // an id that is still unnamed once no fetch is running (failed or absent).
   const loading = query.isPending || query.isFetching
   /** The name of `id`, or the label to show while it cannot be named. */
-  const nameOf = useCallback(
-    (id: string, unknown: string): { text: string; known: boolean } => {
+  const nameOf = useCallback<NameOf>(
+    (id, unknown) => {
       const name = names.get(id)
       if (name !== undefined) return { text: name, known: true }
       return { text: loading ? LOADING_LABEL : unknown, known: false }
@@ -83,21 +67,6 @@ function useNameLookup(path: '/folders' | '/tags', needed: boolean, enabled: boo
     [names, loading],
   )
   return { nameOf, isPending: query.isPending }
-}
-
-/**
- * Compact entrypoint for tests — returns the columns the task specifies so
- * unit tests can assert the contract without walking the DOM.
- */
-export function vaultColumns() {
-  return [
-    { key: 'name', label: 'Name' },
-    { key: 'username', label: 'Username' },
-    { key: 'uri', label: 'URI' },
-    { key: 'folder', label: 'Folder' },
-    { key: 'tags', label: 'Tags' },
-    { key: 'actions', label: 'Actions' },
-  ]
 }
 
 export default function VaultPage() {
@@ -126,19 +95,22 @@ export default function VaultPage() {
     return allTagsPending ? LOADING_LABEL : UNKNOWN_TAG
   }, [activeTagId, allTags, allTagsPending])
 
+  const listQueryKey = activeTagId
+    ? ['resources', trimmedSearch, { tag: activeTagId }]
+    : ['resources', trimmedSearch]
+
   const {
     data: listed,
     isLoading,
     isFetching,
+    isPlaceholderData,
     error,
     refetch,
   } = useQuery({
     // Keying on the debounced term (not the raw input) means the query
     // only re-runs once typing settles, not on every keystroke. The
     // unfiltered key stays ['resources', term] (shared with the Tags screen).
-    queryKey: activeTagId
-      ? ['resources', trimmedSearch, { tag: activeTagId }]
-      : ['resources', trimmedSearch],
+    queryKey: listQueryKey,
     queryFn: () => {
       // `search` is a virtual filter field the API resolves as a
       // case-insensitive substring match across name/username/uri
@@ -161,6 +133,15 @@ export default function VaultPage() {
   const resources = useMemo(() => listed?.items ?? [], [listed])
   /** False when the read stopped at its page cap: more rows may exist. */
   const listComplete = listed?.complete ?? true
+
+  // Which list the table shows (t_87e6d6ca): the query key of the shown rows,
+  // not of the request — while a new term/tag loads, the previous rows stay
+  // (placeholder). When it changes, the table body is replaced as a whole:
+  // one DOM removal instead of one per row (1 000 → 3 rows on a search).
+  const requestedListKey = JSON.stringify(listQueryKey)
+  const [shownListKey, setShownListKey] = useState(requestedListKey)
+  const listKey = isPlaceholderData ? shownListKey : requestedListKey
+  if (listKey !== shownListKey) setShownListKey(listKey)
 
   // FE-003i: pending optimistic edits are shown on top of the server rows.
   const pending = useResourceSaveStore((s) => s.pending)
@@ -185,23 +166,6 @@ export default function VaultPage() {
 
   const { nameOf: folderName } = folderLookup
   const { nameOf: tagName, isPending: tagsPending } = tagLookup
-  const rows = useMemo(
-    () =>
-      overlaid.map((r) => {
-        const tagIds = r.tagIds ?? []
-        return {
-          ...r,
-          username: r.username ?? '',
-          uri: r.uri ?? '',
-          folder: r.folderId ? folderName(r.folderId, UNKNOWN_FOLDER) : null,
-          // While the tag names load, the cell says so once, not once per tag.
-          tagsLoading: tagIds.length > 0 && tagsPending,
-          tags: tagIds.map((id, i) => ({ key: `${id}-${i}`, ...tagName(id, UNKNOWN_TAG) })),
-          pendingSave: r.pendingSave === true,
-        }
-      }),
-    [overlaid, folderName, tagName, tagsPending],
-  )
 
   const handleRefresh = useCallback(() => {
     refetch().catch(() => {})
@@ -370,8 +334,8 @@ export default function VaultPage() {
             'Searching…'
           ) : (
             <>
-              {rows.length}
-              {listComplete ? '' : '+'} resource{rows.length !== 1 ? 's' : ''}
+              {overlaid.length}
+              {listComplete ? '' : '+'} resource{overlaid.length !== 1 ? 's' : ''}
               {filterSuffix}
             </>
           )}
@@ -392,12 +356,12 @@ export default function VaultPage() {
 
       {listComplete ? null : (
         <p className="vault-truncated" role="status">
-          Showing the first {rows.length} resources. More may exist: use the search to narrow the
-          list.
+          Showing the first {overlaid.length} resources. More may exist: use the search to narrow
+          the list.
         </p>
       )}
 
-      {rows.length === 0 ? (
+      {overlaid.length === 0 ? (
         <p className="vault-empty">
           {activeTagName !== null
             ? `No resources${filterSuffix}.`
@@ -406,108 +370,14 @@ export default function VaultPage() {
               : 'No resources yet.'}
         </p>
       ) : (
-        <div className="vault-table-wrap">
-          <table className="vault-table">
-            <thead>
-              <tr>
-                {vaultColumns().map((col) => (
-                  <th key={col.key} scope="col" className="vault-th">
-                    {col.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className={row.pendingSave ? 'vault-tr vault-tr--saving' : 'vault-tr'}
-                  aria-busy={row.pendingSave ? true : undefined}
-                >
-                  <td className="vault-td-name">
-                    <span className="vault-name">
-                      {/* Decorative monogram, drawn by CSS from data-initial
-                          (::before): no text node, so the row's text still
-                          starts with the resource name. */}
-                      <span
-                        className="vault-monogram"
-                        data-initial={monogram(row.name)}
-                        aria-hidden="true"
-                      />
-                      <Link
-                        to={`/resources/${row.id}`}
-                        className="vault-name-link"
-                        aria-label={`Open ${row.name}`}
-                      >
-                        {row.name}
-                      </Link>
-                      {row.pendingSave ? <span className="vault-saving">Saving…</span> : null}
-                    </span>
-                  </td>
-                  <td className="vault-td" data-th="Username">
-                    {row.username || <span className="vault-empty-cell">—</span>}
-                  </td>
-                  <td className="vault-td" data-th="URI">
-                    {row.uri || <span className="vault-empty-cell">—</span>}
-                  </td>
-                  <td className="vault-td" data-th="Folder">
-                    {row.folder ? (
-                      row.folder.known ? (
-                        row.folder.text
-                      ) : (
-                        <span className="vault-unresolved-cell">{row.folder.text}</span>
-                      )
-                    ) : (
-                      <span className="vault-empty-cell">—</span>
-                    )}
-                  </td>
-                  <td className="vault-td" data-th="Tags">
-                    {row.tagsLoading ? (
-                      <span className="vault-unresolved-cell">{LOADING_LABEL}</span>
-                    ) : row.tags.length > 0 ? (
-                      <ul className="vault-tags" aria-label={`Tags for ${row.name}`}>
-                        {row.tags.map((tag) => (
-                          <li
-                            key={tag.key}
-                            className={
-                              tag.known
-                                ? 'badge vault-tag'
-                                : 'badge vault-tag vault-tag--unresolved'
-                            }
-                          >
-                            {tag.text}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <span className="vault-empty-cell">—</span>
-                    )}
-                  </td>
-                  <td className="vault-td vault-td-actions" data-th="Actions">
-                    <span className="vault-actions">
-                      <button
-                        type="button"
-                        className="btn btn--sm vault-action-button"
-                        onClick={() => setDetailId(row.id)}
-                        aria-label={`View ${row.name}`}
-                        aria-haspopup="dialog"
-                      >
-                        View
-                      </button>{' '}
-                      <Link
-                        to={`/resources/${row.id}`}
-                        className="btn btn--sm btn--ghost vault-action-link"
-                        aria-label={`Edit ${row.name}`}
-                      >
-                        Edit
-                      </Link>
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <VaultTable
+          listKey={listKey}
+          rows={overlaid}
+          folderName={folderName}
+          tagName={tagName}
+          tagsPending={tagsPending}
+          onView={setDetailId}
+        />
       )}
 
       {detailId !== null ? (

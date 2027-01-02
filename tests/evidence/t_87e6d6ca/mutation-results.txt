@@ -1,0 +1,126 @@
+C1 rows not memoized: KILLED — Tests  5 failed | 13 passed (18)
+    × VaultPage render cost (t_87e6d6ca) > renders no row between a tag click and its answer
+      → rows rendered before the tagged rows arrive: expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal []
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the row whose data changed on a refresh
+      → expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal [ 'Renamed entry' ]
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the edited row when an optimistic edit starts and settles
+      → expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal [ 'Edited entry' ]
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the 'tagged' rows when the '/tags' names arrive
+      → expected Set{ 'Entry 00', 'Entry 01', …(28) } to deeply equal Set{ 'Entry 00', 'Entry 05', …(8) }
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the 'foldered' rows when the '/folders' names arrive
+      → expected Set{ 'Entry 00', 'Entry 01', …(28) } to deeply equal Set{ 'Entry 00', 'Entry 03', …(8) }
+C2 table not memoized (rows still are): KILLED — Tests  1 failed | 17 passed (18)
+    × VaultPage render cost (t_87e6d6ca) > does not render the table itself on a keystroke
+      → table renders caused by the keystrokes: expected "vaultColumns" to not be called at all, but actually been called 7 times[90m
+C3 neither table nor rows memoized: KILLED — Tests  8 failed | 10 passed (18)
+    × VaultPage render cost (t_87e6d6ca) > does not render the table itself on a keystroke
+      → table renders caused by the keystrokes: expected "vaultColumns" to not be called at all, but actually been called 7 times[90m
+    × VaultPage render cost (t_87e6d6ca) > renders no row while typing in the search box, nor while the search is in flight
+      → rows rendered by the keystrokes: expected [ 'Entry 00', 'Entry 01', …(208) ] to deeply equal []
+    × VaultPage render cost (t_87e6d6ca) > renders no row between a tag click and its answer
+      → rows rendered before the tagged rows arrive: expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal []
+    × VaultPage render cost (t_87e6d6ca) > re-renders no row when a refresh brings back the same rows
+      → rows rendered while the refresh is in flight: expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal []
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the row whose data changed on a refresh
+      → expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal [ 'Renamed entry' ]
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the edited row when an optimistic edit starts and settles
+      → expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal [ 'Edited entry' ]
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the 'tagged' rows when the '/tags' names arrive
+      → expected Set{ 'Entry 00', 'Entry 01', …(28) } to deeply equal Set{ 'Entry 00', 'Entry 05', …(8) }
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the 'foldered' rows when the '/folders' names arrive
+      → expected Set{ 'Entry 00', 'Entry 01', …(28) } to deeply equal Set{ 'Entry 00', 'Entry 03', …(8) }
+C4 onView re-created on each page render: KILLED — Tests  8 failed | 10 passed (18)
+    × VaultPage render cost (t_87e6d6ca) > does not render the table itself on a keystroke
+      → table renders caused by the keystrokes: expected "vaultColumns" to not be called at all, but actually been called 7 times[90m
+    × VaultPage render cost (t_87e6d6ca) > renders no row while typing in the search box, nor while the search is in flight
+      → rows rendered by the keystrokes: expected [ 'Entry 00', 'Entry 01', …(208) ] to deeply equal []
+    × VaultPage render cost (t_87e6d6ca) > renders no row between a tag click and its answer
+      → rows rendered before the tagged rows arrive: expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal []
+    × VaultPage render cost (t_87e6d6ca) > re-renders no row when a refresh brings back the same rows
+      → rows rendered while the refresh is in flight: expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal []
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the row whose data changed on a refresh
+      → expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal [ 'Renamed entry' ]
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the edited row when an optimistic edit starts and settles
+      → expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal [ 'Edited entry' ]
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the 'tagged' rows when the '/tags' names arrive
+      → expected Set{ 'Entry 00', 'Entry 01', …(28) } to deeply equal Set{ 'Entry 00', 'Entry 05', …(8) }
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the 'foldered' rows when the '/folders' names arrive
+      → expected Set{ 'Entry 00', 'Entry 01', …(28) } to deeply equal Set{ 'Entry 00', 'Entry 03', …(8) }
+C5 rows re-created on each page render: KILLED — Tests  8 failed | 10 passed (18)
+    × VaultPage render cost (t_87e6d6ca) > does not render the table itself on a keystroke
+      → table renders caused by the keystrokes: expected "vaultColumns" to not be called at all, but actually been called 7 times[90m
+    × VaultPage render cost (t_87e6d6ca) > renders no row while typing in the search box, nor while the search is in flight
+      → rows rendered by the keystrokes: expected [ 'Entry 00', 'Entry 01', …(208) ] to deeply equal []
+    × VaultPage render cost (t_87e6d6ca) > renders no row between a tag click and its answer
+      → rows rendered before the tagged rows arrive: expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal []
+    × VaultPage render cost (t_87e6d6ca) > re-renders no row when a refresh brings back the same rows
+      → rows rendered while the refresh is in flight: expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal []
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the row whose data changed on a refresh
+      → expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal [ 'Renamed entry' ]
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the edited row when an optimistic edit starts and settles
+      → expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal [ 'Edited entry' ]
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the 'tagged' rows when the '/tags' names arrive
+      → expected Set{ 'Entry 00', 'Entry 01', …(28) } to deeply equal Set{ 'Entry 00', 'Entry 05', …(8) }
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the 'foldered' rows when the '/folders' names arrive
+      → expected Set{ 'Entry 00', 'Entry 01', …(28) } to deeply equal Set{ 'Entry 00', 'Entry 03', …(8) }
+C6 folder lookup passed to every row: KILLED — Tests  1 failed | 17 passed (18)
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the 'foldered' rows when the '/folders' names arrive
+      → expected Set{ 'Entry 00', 'Entry 01', …(28) } to deeply equal Set{ 'Entry 00', 'Entry 03', …(8) }
+C7 tag lookup passed to every row: KILLED — Tests  1 failed | 17 passed (18)
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the 'tagged' rows when the '/tags' names arrive
+      → expected Set{ 'Entry 00', 'Entry 01', …(28) } to deeply equal Set{ 'Entry 00', 'Entry 05', …(8) }
+C8 tag-loading flag passed to every row: KILLED — Tests  1 failed | 17 passed (18)
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the 'tagged' rows when the '/tags' names arrive
+      → expected Set{ 'Entry 00', 'Entry 01', …(28) } to deeply equal Set{ 'Entry 00', 'Entry 05', …(8) }
+S1 table body kept across lists (no key): KILLED — Tests  1 failed | 17 passed (18)
+    × VaultPage render cost (t_87e6d6ca) > swaps the whole table body for a new result set instead of removing rows one by one
+      → expected <tbody><tr …(1)>…(6)</tr>
+S2 list key follows the request, not the shown rows: KILLED — Tests  3 failed | 15 passed (18)
+    × VaultPage render cost (t_87e6d6ca) > renders no row while typing in the search box, nor while the search is in flight
+      → rows rendered while the search is in flight: expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal []
+    × VaultPage render cost (t_87e6d6ca) > swaps the whole table body for a new result set instead of removing rows one by one
+      → rows removed one by one from the table body: expected 20 to be +0 // Object.is equality
+    × VaultPage render cost (t_87e6d6ca) > renders no row between a tag click and its answer
+      → rows rendered before the tagged rows arrive: expected [ 'Entry 00', 'Entry 01', …(28) ] to deeply equal []
+L1 Meta click taken over by the app: KILLED — Tests  1 failed | 17 passed (18)
+    × VaultPage row links (plain anchors, t_87e6d6ca) > leaves a Meta click to the browser (new tab / window)
+      → expected true to be false // Object.is equality
+L2 middle button taken over by the app: KILLED — Tests  1 failed | 17 passed (18)
+    × VaultPage row links (plain anchors, t_87e6d6ca) > leaves a middle button click to the browser (new tab / window)
+      → expected true to be false // Object.is equality
+L3 plain click left to the browser (full page load): KILLED — Tests  1 failed | 17 passed (18)
+    × VaultPage row links (plain anchors, t_87e6d6ca) > handles a plain click itself (no full page load)
+      → expected false to be true // Object.is equality
+L4 plain click does not navigate in the app: KILLED — Tests  2 failed | 16 passed (18)
+    × VaultPage row links (plain anchors, t_87e6d6ca) > navigates in the app on a plain click and on Enter
+      → expected '/vault' to be '/resources/r03' // Object.is equality
+    × VaultPage row links (plain anchors, t_87e6d6ca) > handles a plain click itself (no full page load)
+      → expected '/vault' to be '/resources/r05' // Object.is equality
+V1 tag names never shown as loading: KILLED — Tests  1 failed | 56 passed (57)
+    × VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3) > says the names are loading while the lookups are in flight, never "—"
+      → [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+V2 pending edit not marked busy: KILLED — Tests  1 failed | 74 passed (75)
+    × VaultPage render cost (t_87e6d6ca) > re-renders only the edited row when an optimistic edit starts and settles
+      → [2mexpect([22m[31melement[39m[2m).toHaveAttribute([22m[32m[32m"aria-busy"[32m[39m[2m, [22m[32m[32m"true"[32m[39m[2m) // element.getAttribute("aria-busy") === "true"[22m
+V3 View opens nothing: KILLED — Tests  2 failed | 55 passed (57)
+    × VaultPage — resource detail modal > View opens the modal; Reveal decrypts; Close drops the plaintext and restores focus
+      → Unable to find role="dialog" and name "Mail"
+    × optimistic edit — apply and confirm > the detail window shows the pending name too
+      → Unable to find role="dialog" and name "Mailbox"
+V4 folder name ignored: KILLED — Tests  8 failed | 49 passed (57)
+    × VaultPage — authenticated > renders a row per resource with the six columns
+      → [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+    × VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3) > shows the folder name and the tag names of each resource
+      → [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+    × VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3) > reads every page of folders and tags (beyond the API default page size)
+      → [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+    × VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3) > says the names are loading while the lookups are in flight, never "—"
+      → [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+    × VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3) > keeps the list usable and says "Unknown" when the lookups fail, never "—"
+      → [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+    × VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3) > shows the folder and tags of a pending optimistic edit (FE-003i overlay)
+      → [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+    × VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3) > says "Loading…", not "Unknown", for a new id while a background refetch runs
+      → [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+    × VaultPage — Folder and Tags columns resolve ids to names (t_af3091c3) > shows a folder or tag renamed elsewhere on the next visit to /vault
+      → [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m

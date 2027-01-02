@@ -269,7 +269,7 @@ Each sample uses its own search term or tag, so the query cache never answers it
 | Budget (frozen, architect decision A1/A2/A3 on `t_a1ee8fa8`) | Measured from → to (page clock) | Asserted on |
 |---|---|---|
 | Vault load < 2000 ms, 1 000 resources | end of `POST /auth/unlock` → first painted frame listing all 1 000 rows, names resolved (11 sequential `GET /api/v1/resources` pages) | median of 7; each sample < 5000 ms; 11 list requests |
-| Search < 200 ms | debounced `fetch()` call → matching rows painted | median of 7; each sample < 1000 ms; 1 request per burst |
+| Search < 150 ms (200 ms until t_87e6d6ca) | debounced `fetch()` call → matching rows painted | median of 7; each sample < 1000 ms; 1 request per burst |
 | Tag filter < 1000 ms | click on the sidebar tag → 125 tagged rows and count painted (no debounce on this path, so the click is the start) | median of 7; each sample < 2000 ms; 2 list requests |
 
 CI ran 3 times × 7 samples per engine, and the local runs used Chromium and Firefox (WebKit cannot
@@ -286,6 +286,12 @@ Local run medians stay at or below 1462 ms (vault load), 116 ms (search) and 527
 The 9802 ms sample came while the host stalled: the `/auth/unlock` round trip of that same sample
 took 1276 ms, against 26–33 ms for its neighbours. That is why the vault load, like the search,
 carries its tight bound on the median and only a loose ceiling per sample.
+
+The search budget went from 200 to 150 ms with the render optimization `t_87e6d6ca` (architect
+decision on that card). It was not set back to 100 ms, because the worst CI run median on that
+branch is 94 ms (Firefox), a 6 % margin that would make the test flaky. 150 ms is about 1.6 × that
+figure. What remains is the browser tearing down the 1 000-row body, and list virtualization is out
+of scope for V1 (same decision).
 
 `QA-PERF` lines also record, with no budget: the list fetch time, the debounce window (at 1 000 rows
 it is 339–554 ms on CI, against about 305 ms at 100 rows), and the two halves of the tag filter:
