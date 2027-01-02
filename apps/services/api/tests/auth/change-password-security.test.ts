@@ -2,7 +2,7 @@
  * (BE-OPB-6, t_b3c518e5; ADR-008 Part B §3, §4, Part C §8, AR-2).
  *
  * Test type: security (real Fastify server + migrated SQLite file, trace-level
- * log capture, pass-through spies on node:crypto and @password-manager/crypto,
+ * log capture, pass-through spies on node:crypto,
  * and an SQLite trigger used as a fault injector).
  *
  * Covers (card AC3):
@@ -18,8 +18,8 @@
  *     on the 200, 401, 400 and 500 paths (whole capture since createServer);
  *   - their wire copies are removed from request.body before any later hook
  *     runs (onResponse probe, 200/401/400);
- *   - C §8: no server-side derivation, no unwrap: unlockVaultKey /
- *     deriveVaultKey / registerMasterPassword never called; computation is
+ *   - C §8: no server-side derivation, no unwrap: the server crypto barrel offers no
+ *     unlockVaultKey / deriveVaultKey / registerMasterPassword (t_5702439c); computation is
  *     one HMAC for the old proof + one for the new, randomBytes(32) for the
  *     new server salt.
  */
@@ -50,24 +50,14 @@ vi.mock('node:crypto', async (importOriginal) => {
   return { ...actual, ...spied, default: { ...actual, ...spied } };
 });
 
-vi.mock('@password-manager/crypto', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@password-manager/crypto')>();
-  return {
-    ...actual,
-    unlockVaultKey: vi.fn(actual.unlockVaultKey),
-    deriveVaultKey: vi.fn(actual.deriveVaultKey),
-    registerMasterPassword: vi.fn(actual.registerMasterPassword),
-  };
-});
+// ADR-008 C §8: the server crypto barrel offers no derivation/unwrap function
+// since t_5702439c (they used to be wrapped in pass-through spies here). Their
+// absence from the barrel, plus unlock-security's static src/ scan, is the guard.
+const SERVER_KDF_NAMES = ['unlockVaultKey', 'deriveVaultKey', 'registerMasterPassword'] as const;
 
 const createHmacSpy = vi.mocked(nodeCrypto.createHmac);
 const timingSafeEqualSpy = vi.mocked(nodeCrypto.timingSafeEqual);
 const randomBytesSpy = vi.mocked(nodeCrypto.randomBytes);
-const serverKdfSpies = [
-  vi.mocked(pmCrypto.unlockVaultKey),
-  vi.mocked(pmCrypto.deriveVaultKey),
-  vi.mocked(pmCrypto.registerMasterPassword),
-];
 
 const wrongProof = () => nodeCrypto.randomBytes(32).toString('base64');
 
@@ -220,13 +210,12 @@ describe('BE-OPB-6: change-password security (pm-v1)', () => {
 
   // ── C §8: no derivation, computation shape ─────────────────────────────────
 
-  it('C §8: change-password never calls unlockVaultKey / deriveVaultKey / registerMasterPassword (success, wrong, unknown)', async () => {
-    for (const spy of serverKdfSpies) spy.mockClear();
+  it('C §8: change-password runs with a server crypto barrel that offers no unlockVaultKey / deriveVaultKey / registerMasterPassword (success, wrong, unknown)', async () => {
+    for (const name of SERVER_KDF_NAMES) expect(Object.keys(pmCrypto)).not.toContain(name);
     const a = await freshAccount();
     expect((await change(syntheticChange(a).body)).statusCode).toBe(200);
     expect((await change(syntheticChange(a, { oldAuthProof: wrongProof() }).body)).statusCode).toBe(401);
     expect((await change(syntheticChange(a, { identifier: 'ghost.cpsec@example.test' }).body)).statusCode).toBe(401);
-    for (const spy of serverKdfSpies) expect(spy).not.toHaveBeenCalled();
   });
 
   it('computation shape: success = HMAC(old serverSalt, oldAuthProof) + timingSafeEqual + randomBytes(32) + HMAC(new serverSalt, newAuthProof)', async () => {

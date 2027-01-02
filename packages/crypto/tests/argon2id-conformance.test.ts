@@ -11,7 +11,7 @@
  *      carries its integrity hash.
  *   3. Every frozen vector the browser check compares against is the real output of
  *      the server binding (`argon2` npm package): the RFC 9106 §5.3 vector with
- *      secret + associated data, and the SEC-001 vectors through `deriveVaultKey`.
+ *      secret + associated data, and the SEC-001 vectors through `nativeArgon2idRaw` (tests/helpers).
  *      If a vector is edited by hand, or the server binding drifts, this goes red.
  *
  * AR-3: positive + negative tests. AR-4: synthetic inputs and the public RFC vector
@@ -24,7 +24,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import { KDF_PARAMS as KDF_PARAMS_FROM_INDEX, deriveVaultKey } from '../src/index';
+import { KDF_PARAMS as KDF_PARAMS_FROM_INDEX } from '../src/index';
+import { nativeArgon2idRaw } from './helpers/native-argon2id-reference';
 import { KDF_PARAMS, ARGON2_VERSION, ARGON2_BROWSER_VERSION } from '../src/kdf-params';
 import {
   RFC9106_ARGON2ID_VECTOR,
@@ -161,8 +162,8 @@ describe('frozen vectors match the server binding (argon2 npm package)', () => {
   });
 
   for (const v of SEC001_VECTORS) {
-    it(`SEC-001 vector "${v.name}" — deriveVaultKey (server binding) gives the frozen tag`, async () => {
-      const out = await deriveVaultKey(Buffer.from(v.password), Buffer.from(v.salt));
+    it(`SEC-001 vector "${v.name}" — native argon2 binding (nativeArgon2idRaw) gives the frozen tag`, async () => {
+      const out = await nativeArgon2idRaw(Buffer.from(v.password), Buffer.from(v.salt));
       expect(toHex(out)).toBe(toHex(v.tag));
     });
   }
@@ -171,7 +172,7 @@ describe('frozen vectors match the server binding (argon2 npm package)', () => {
     const v = SEC001_VECTORS[0];
     const salt = Buffer.from(v.salt);
     salt[0] ^= 0x01;
-    const out = await deriveVaultKey(Buffer.from(v.password), salt);
+    const out = await nativeArgon2idRaw(Buffer.from(v.password), salt);
     expect(toHex(out)).not.toBe(toHex(v.tag));
   });
 });
