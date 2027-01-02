@@ -6,6 +6,7 @@ import ConnectedAppShell from './components/layout/ConnectedAppShell'
 import ChangePasswordPage from './pages/ChangePasswordPage'
 import FoldersPage from './pages/FoldersPage'
 import GeneratorPage from './pages/GeneratorPage'
+import ImportPage from './pages/ImportPage'
 import LoginPage from './pages/LoginPage'
 import NewResourcePage from './pages/NewResourcePage'
 import RegisterPage from './pages/RegisterPage'
@@ -58,6 +59,7 @@ export function buildRoutes({ initialSession }: BuildRoutesOptions = {}): RouteO
                 { path: '/tags', element: <TagsPage /> },
                 { path: '/settings', element: <SettingsPage /> },
                 { path: '/settings/change-password', element: <ChangePasswordPage /> },
+                { path: '/import', element: <ImportPage /> },
                 { path: '/generator', element: <GeneratorPage /> },
               ],
             },
