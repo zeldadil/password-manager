@@ -75,7 +75,8 @@ not matter, and **extra columns are ignored**, so a browser that adds a column d
   `username`, `password` and `note` are kept **verbatim**. There is no formula neutralisation: the data is stored and
   displayed as text. The Phase 4 export ADR must neutralise formulas (`=`, `+`, `-`, `@`) when it writes a CSV.
 - `type` is `username-password-uri`, as for a login created by hand.
-- **Precisions (decided on `t_3867a774`, architect comment 1820 on the implementer's five questions (handoff comment 1818), 2027-01-02):**
+- **Precisions (decided on `t_3867a774`, architect comment 1820 on the implementer's five questions, handoff
+  comment 1818, 2027-01-02):**
   1. "Has a host" means a WHATWG special scheme (`http`, `https`, `ftp`, `ws`, `wss`). Any other scheme, such as
      `android://…`, has an opaque host, so the raw `url` is used as the name.
   2. A row whose field count differs from the header's is **invalid** (reason `column-count`): shifted values could
