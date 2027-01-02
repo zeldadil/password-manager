@@ -133,6 +133,24 @@
       "kind": "domain",
       "value": "example.com",
       "reason": "Describes the anti-pattern itself (section 8: a fixture used example.com and was flagged); the rule produced is to use example.test."
+    },
+    {
+      "file": "docs/user/import-passwords.md",
+      "kind": "domain",
+      "value": "support.mozilla.org",
+      "reason": "Citation [1] in the Sources block: Mozilla's official help page for exporting Firefox logins (menu path and the clear-text warning)."
+    },
+    {
+      "file": "docs/user/import-passwords.md",
+      "kind": "domain",
+      "value": "support.google.com",
+      "reason": "Citation [3] in the Sources block: Google's official Chrome help page for exporting passwords (menu path)."
+    },
+    {
+      "file": "docs/user/import-passwords.md",
+      "kind": "domain",
+      "value": "www.gnu.org",
+      "reason": "Citation [5] in the Sources block: GNU coreutils manual, shred invocation, backing the note that overwrite tools are unreliable on SSDs and journaled file systems."
     }
   ]
 }
