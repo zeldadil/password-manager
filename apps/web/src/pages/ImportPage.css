@@ -26,6 +26,7 @@
   color: var(--foreground);
 }
 
+.import-page__section > p,
 .import-page__intro,
 .import-page__status,
 .import-page__result {
