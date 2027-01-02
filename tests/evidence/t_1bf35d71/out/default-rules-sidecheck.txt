@@ -1,0 +1,6 @@
+all-refs 36 == pull-only-with-baseline set: True 36 36
+aws-access-token         a87abc22 scripts/qa/secret-guard.selftest.mjs:84  | `INSERT INTO task_comments (task_id,author,body,created_at) VALUES ('${AWS_TASK}','backend','deployed with <len=20>',${now});`,
+aws-access-token         a87abc22 scripts/qa/secret-guard.selftest.mjs:182  | args: { task_id: AWS_TASK, body: "deployed with <len=20>" },
+aws-access-token         a87abc22 scripts/qa/secret-guard.selftest.mjs:422  | const awsCheck = runGate(["check"], "deployed with <len=20>\n");
+jwt                      2147c917 apps/services/api/tests/auth/security.test.ts:523  | const input = 'Authorization: Bearer <len=80>';
+telegram-bot-api-token   a503e4d3 PROJECT_BRIEF.md:87  | - **Decision:** Telegram bot configured for all 6 agent profiles (`architect`, `backend`, `frontend`, `browser`, `qa`, `docs`) using `<len=65>`, `<len=32>`.
