@@ -506,6 +506,43 @@ d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-ap
 
 </details>
 
+### G9 — Branch-only hits seen by the weekly all-refs scan: no value (2 fingerprints)
+
+`t_7a4e5e55`. Both commits are reachable only from a non-master branch, so the
+per-PR `secret-scan` (range scan) never saw them and only the weekly
+`secret-scan-full-history` run (every ref) reports them. Neither line holds a
+value:
+
+* `docs/t_9153d518-docker-setup` (commit `3850f4a`, PR #254, closed): an
+  evidence transcript of a `docker run` that sets the JWT signing variable
+  **empty** on purpose, to show the API refusing to start in production. The
+  rule allows whitespace after `=`, so it reads the next argument — the image
+  name — as the value.
+* `qa/t_2d3834a5-review` (commit `35736cf`, QA evidence for PR #185): a mutant
+  definition in a QA mutation script whose replacement string adds a
+  master-password field set to a property of the request input object, not a
+  literal.
+
+Both branches are kept: they are cited on the board (t_9153d518 for the first;
+t_2d3834a5 and t_c1c9b52e for the second) and `CLAUDE.md` piège n°8 forbids
+deleting such branches without checking those cards. Checked with gitleaks
+8.24.3 (the pinned version) and 8.30.1 on every ref: exactly these two findings
+before the entries, `no leaks found` after.
+
+| rule | file | fingerprints |
+|---|---|---|
+| `generic-api-key` | `tests/evidence/t_9153d518/README.md` | 1 |
+| `generic-api-key` | `tests/evidence/t_2d3834a5/qa-review/mutate.py` | 1 |
+
+<details><summary>fingerprints</summary>
+
+```text
+3850f4ae67753081c4822305c705e2a3f2282885:tests/evidence/t_9153d518/README.md:generic-api-key:42
+35736cfa8c6c7a0c7c7fc780524b28d645b34389:tests/evidence/t_2d3834a5/qa-review/mutate.py:generic-api-key:35
+```
+
+</details>
+
 ## Maintenance
 
 * **A new finding on a PR or push** (`secret-scan` red): if it is a real

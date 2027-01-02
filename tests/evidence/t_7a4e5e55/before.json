@@ -1,0 +1,48 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Generic API key / secret / token / password assignment",
+  "StartLine": 42,
+  "EndLine": 42,
+  "StartColumn": 100,
+  "EndColumn": 127,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "File": "tests/evidence/t_9153d518/README.md",
+  "SymlinkFile": "",
+  "Commit": "3850f4ae67753081c4822305c705e2a3f2282885",
+  "Link": "https://github.com/zeldadil/password-manager/blob/3850f4ae67753081c4822305c705e2a3f2282885/tests/evidence/t_9153d518/README.md?plain=1#L42",
+  "Entropy": 4.164498,
+  "Author": "Docs (Hermes)",
+  "Email": "docs@password-manager.dev",
+  "Date": "2026-12-31T16:18:22Z",
+  "Message": "docs: run the app with Docker — setup.md §9 + README quick start (t_9153d518)\n\nsetup.md §9: prerequisites, .env with openssl rand secrets, docker compose up,\nLAN URL, Caddy internal CA (accept or install the root), no HSTS, down -v\nwarning, second stack on one host, Docker troubleshooting. README: 5-line\nDocker quick start. JWT_SECRET now 'refuses to start' (t_44832853).\ndeployment-diagram.md: open questions 1, 2, 4 (HSTS) and 6 closed for the\nsingle-host Docker deployment (ADR-012). Verified at fd9ccb9, evidence in\ntests/evidence/t_9153d518/.\n\nTask: t_9153d518",
+  "Tags": [
+   "key"
+  ],
+  "Fingerprint": "3850f4ae67753081c4822305c705e2a3f2282885:tests/evidence/t_9153d518/README.md:generic-api-key:42"
+ },
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Generic API key / secret / token / password assignment",
+  "StartLine": 35,
+  "EndLine": 35,
+  "StartColumn": 53,
+  "EndColumn": 82,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "File": "tests/evidence/t_2d3834a5/qa-review/mutate.py",
+  "SymlinkFile": "",
+  "Commit": "35736cfa8c6c7a0c7c7fc780524b28d645b34389",
+  "Link": "https://github.com/zeldadil/password-manager/blob/35736cfa8c6c7a0c7c7fc780524b28d645b34389/tests/evidence/t_2d3834a5/qa-review/mutate.py#L35",
+  "Entropy": 3.8695767,
+  "Author": "qa (Hermes)",
+  "Email": "qa@example.test",
+  "Date": "2026-12-29T21:15:48Z",
+  "Message": "test(qa): QA review evidence for FE-OPB-1 PR #185 (t_2d3834a5)",
+  "Tags": [
+   "key"
+  ],
+  "Fingerprint": "35736cfa8c6c7a0c7c7fc780524b28d645b34389:tests/evidence/t_2d3834a5/qa-review/mutate.py:generic-api-key:35"
+ }
+]

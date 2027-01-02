@@ -598,3 +598,14 @@ d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-ap
 d1ab8590b6b6360ddf59c51ab92c8a19f0612670:tests/e2e/web/support/api.ts:generic-api-key:338
 5cdf0c1e7af4514bab9c8f085fb211e199c47697:apps/web/src/a11y/fakeVault.ts:generic-api-key:78
 5cdf0c1e7af4514bab9c8f085fb211e199c47697:apps/web/src/a11y/fakeVault.ts:generic-api-key:89
+
+# G9 (t_7a4e5e55) — two generic-api-key hits that live only on non-master
+# branches, seen by the weekly all-refs scan. Neither carries a value; see
+# docs/security/gitleaks-baseline.md G9. Branches kept: cited by their cards.
+# - docs/t_9153d518-docker-setup: an evidence transcript of `docker run` where
+#   the signing env var is deliberately set EMPTY; the rule reads the next
+#   argument (the image name) as the value.
+# - qa/t_2d3834a5-review: a QA mutant source string whose value is a property
+#   access on the request input object, not a literal.
+3850f4ae67753081c4822305c705e2a3f2282885:tests/evidence/t_9153d518/README.md:generic-api-key:42
+35736cfa8c6c7a0c7c7fc780524b28d645b34389:tests/evidence/t_2d3834a5/qa-review/mutate.py:generic-api-key:35

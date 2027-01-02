@@ -1,0 +1,19 @@
+2027-01-02T11:24:27.6090873Z   ref: master
+2027-01-02T11:24:29.1531781Z [command]/usr/bin/git checkout --progress --force -B master refs/remotes/origin/master
+2027-01-02T11:24:29.5790567Z HEAD                        : 592a0071f5b3fcb7e821246ae77d8703086c21eb (2027-01-02T11:02:30Z)
+2027-01-02T11:24:29.5791321Z refs/remotes/origin/master  : 592a0071f5b3fcb7e821246ae77d8703086c21eb
+2027-01-02T11:24:29.5791932Z ls-remote refs/heads/master : 592a0071f5b3fcb7e821246ae77d8703086c21eb
+2027-01-02T11:24:29.5847339Z commits on master           : 268
+2027-01-02T11:24:29.5897682Z refs fetched (branches+tags): 233
+2027-01-02T11:24:29.6132586Z commits on all refs         : 905 (794 non-merge; gitleaks counts commits with a scannable patch)
+2027-01-02T11:24:29.7151079Z check-gitleaksignore: OK — 497 commit-scoped fingerprints, no file/rule-wide exclusion
+2027-01-02T11:24:32.2107007Z RuleID:      generic-api-key
+2027-01-02T11:24:32.2108277Z File:        tests/evidence/t_9153d518/README.md
+2027-01-02T11:24:32.2109107Z Commit:      3850f4ae67753081c4822305c705e2a3f2282885
+2027-01-02T11:24:32.2111347Z Fingerprint: 3850f4ae67753081c4822305c705e2a3f2282885:tests/evidence/t_9153d518/README.md:generic-api-key:42
+2027-01-02T11:24:32.6202636Z RuleID:      generic-api-key
+2027-01-02T11:24:32.6245642Z File:        tests/evidence/t_2d3834a5/qa-review/mutate.py
+2027-01-02T11:24:32.6252772Z Commit:      35736cfa8c6c7a0c7c7fc780524b28d645b34389
+2027-01-02T11:24:32.6255738Z Fingerprint: 35736cfa8c6c7a0c7c7fc780524b28d645b34389:tests/evidence/t_2d3834a5/qa-review/mutate.py:generic-api-key:35
+2027-01-02T11:24:33.3595918Z 11:24AM INF 777 commits scanned.
+2027-01-02T11:24:33.3600058Z 11:24AM WRN leaks found: 2
