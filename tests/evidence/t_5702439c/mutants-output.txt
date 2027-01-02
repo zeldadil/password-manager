@@ -1,0 +1,11 @@
+base commit: c4d49d9853d02edf29488ac149cd804b09ada5ab
+PASS control (green): Tests 16 passed (16)
+KILLED M1 jwt.ts restored + export * from './jwt': Tests 10 failed | 6 passed (16)
+KILLED M2 jwt.ts file restored, not exported: Tests 2 failed | 14 passed (16)
+KILLED M3 vault.ts restored + export * from './vault': Tests 5 failed | 11 passed (16)
+KILLED M4 master src/index.ts + jwt.ts + vault.ts: Tests 15 failed | 1 passed (16)
+KILLED M5 deriveVaultKey re-added to src/index.ts: Tests 3 failed | 13 passed (16)
+KILLED M6 native argon2 import in src/aead.ts: Tests 1 failed | 15 passed (16)
+KILLED M7 unexported unlockVaultKey defined in src/aead.ts: Tests 1 failed | 15 passed (16)
+KILLED M8 package.json exports ./jwt: Tests 1 failed | 15 passed (16)
+restore check: src/ and package.json identical to backup

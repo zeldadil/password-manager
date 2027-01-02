@@ -6,7 +6,7 @@
  *   - RFC5869_CASE_1 is the public HKDF-SHA256 test case 1 of RFC 5869 Appendix A.1.
  *   - PM_V1_REFERENCE uses synthetic, self-describing inputs. Its expected values
  *     were produced by an implementation INDEPENDENT of `src/client-derivation.ts`
- *     (native `argon2` binding via `deriveVaultKey` + `node:crypto` `hkdfSync` +
+ *     (native `argon2` binding via `nativeArgon2idRaw` in tests/helpers + `node:crypto` `hkdfSync` +
  *     `createHmac`), and `tests/client-derivation.test.ts` recomputes them that way on
  *     every run, so a hand-edited value goes red.
  */

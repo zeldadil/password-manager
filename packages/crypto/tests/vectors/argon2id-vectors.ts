@@ -10,7 +10,7 @@
  * AR-4: nothing here is a real password, key or credential.
  *   - RFC9106_ARGON2ID_VECTOR is the public test vector of RFC 9106 §5.3.
  *   - SEC001_VECTORS use synthetic, self-describing inputs; their tags were produced
- *     by the server binding (`argon2` npm package via `deriveVaultKey`) with
+ *     by the server binding (`argon2` npm package via `nativeArgon2idRaw` in tests/helpers) with
  *     SEC-001's KDF_PARAMS and are re-checked against it on every unit run.
  */
 
