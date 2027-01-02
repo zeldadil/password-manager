@@ -1,0 +1,201 @@
+QA review t_e8647881 / PR #301 head 9047d3e566cc26ee0e057d29132e57e06201163d (round 1, artifact lens + execution)
+Reviewer: qa run 2776, 2027-01-02. Fresh clone of GitHub; gitleaks 8.24.3 (release tarball, sha256 -c OK) and 8.30.1; Node v22.23.4.
+All keys generated at run time in a 0700 temp dir, deleted on exit; every scan --redact; no key value in this file.
+
+################ review.sh (Q1 self-test, Q2 vacuity control, Q3 qa mutants, Q4 CI git-mode path, Q5 age case, Q6 PR-range leak scan)
+HEAD 9047d3e566cc26ee0e057d29132e57e06201163d  master 7119291de465e9b1a65c049d014b9426d736198a
+branch .gitleaks.toml sha256 3a070d999b71ee2175d99b0f7dab5ea373e198ccec1f4eb6182524d7fb3a6057
+master .gitleaks.toml sha256 b58528c2fce060f56c2b62935ba500fda95491b13af1041ffa7edc64f5374a38
+v22.23.4
+
+== Q1 self-test, branch config, both gitleaks versions
+gitleaks 8.24.3  config /home/sap/.hermes/profiles/qa/cache/scratch/rv301/repo/.gitleaks.toml
+PASS P1-age-keygen-file  flagged as age-secret-key: 1 finding(s), exit 1
+PASS P2-markdown-paste  flagged as age-secret-key: 1 finding(s), exit 1
+PASS P3-json-value  flagged as age-secret-key: 1 finding(s), exit 1
+PASS N1-57-chars  not flagged: 0 finding(s), exit 0
+PASS N2-char-B-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N3-char-I-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N4-char-O-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N5-char-1-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N6-public-recipient  not flagged: 0 finding(s), exit 0
+gitleaks-config.selftest: all cases pass
+exit=0
+gitleaks 8.30.1  config /home/sap/.hermes/profiles/qa/cache/scratch/rv301/repo/.gitleaks.toml
+PASS P1-age-keygen-file  flagged as age-secret-key: 1 finding(s), exit 1
+PASS P2-markdown-paste  flagged as age-secret-key: 1 finding(s), exit 1
+PASS P3-json-value  flagged as age-secret-key: 1 finding(s), exit 1
+PASS N1-57-chars  not flagged: 0 finding(s), exit 0
+PASS N2-char-B-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N3-char-I-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N4-char-O-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N5-char-1-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N6-public-recipient  not flagged: 0 finding(s), exit 0
+gitleaks-config.selftest: all cases pass
+exit=0
+
+== Q2 vacuity control: self-test against MASTER config (P1-P3 must FAIL)
+gitleaks 8.24.3  config <master .gitleaks.toml>
+FAIL P1-age-keygen-file  flagged as age-secret-key: 0 finding(s), exit 0  expected 1  age-secret-key, got []; expected exit 1, got 0
+FAIL P2-markdown-paste  flagged as age-secret-key: 0 finding(s), exit 0  expected 1  age-secret-key, got []; expected exit 1, got 0
+FAIL P3-json-value  flagged as age-secret-key: 0 finding(s), exit 0  expected 1  age-secret-key, got []; expected exit 1, got 0
+PASS N1-57-chars  not flagged: 0 finding(s), exit 0
+PASS N2-char-B-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N3-char-I-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N4-char-O-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N5-char-1-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N6-public-recipient  not flagged: 0 finding(s), exit 0
+gitleaks-config.selftest: 3 case(s) FAILED
+exit=1
+
+== Q3 extra config mutants (qa)
+MQ1-rule-id-renamed: exit 1  KILLED  failing: P1-age-keygen-file P2-markdown-paste P3-json-value 
+MQ2-stopword-secret: exit 0  SURVIVED  failing: 
+MQ3-global-allowlist-docs: exit 1  KILLED  failing: P2-markdown-paste 
+MQ4-global-allowlist-txt: exit 1  KILLED  failing: P1-age-keygen-file 
+MQ5-entropy-5.5: exit 1  KILLED  failing: P1-age-keygen-file P2-markdown-paste P3-json-value 
+
+== Q4 CI path: git-mode scan of a commit carrying a REAL age-keygen key, config AUTO-LOADED from the repo root (no -c), as gitleaks-action does
+config=branch gitleaks=8.24.3 rc=2 findings=1 rules=["age-secret-key" ] redacted=1 keyline_in_log=0
+config=branch gitleaks=8.30.1 rc=2 findings=1 rules=["age-secret-key" ] redacted=1 keyline_in_log=0
+config=master gitleaks=8.24.3 rc=0 findings=0 rules=[] redacted=0 keyline_in_log=0
+config=master gitleaks=8.30.1 rc=0 findings=0 rules=[] redacted=0 keyline_in_log=0
+
+== Q5 age accepts only the upper-case identity form (case of the rule)
+upper: accepted
+lower: rejected (age-keygen: error: failed to parse input: error at line 1: malformed secret key: unknown type "age-secret-key-" age-keyg)
+upper-HRP+lower-payload: rejected (age-keygen: error: failed to parse input: error at line 1: malformed secret key: mixed case age-keygen: report unexpecte)
+(age-keygen version: 1.1.1)
+
+== Q6 leak scan of the PR range (repo config AND gitleaks default config, which carries the built-in age rule)
+repo config: exit 0  [90m12:34PM[0m [32mINF[0m [1mno leaks found[0m
+default config: exit 0  [90m12:34PM[0m [32mINF[0m [1mno leaks found[0m  rules: 
+NOTE: MQ2-stopword-secret above is INVALID (stopwords placed at rule top level, a key gitleaks ignores); re-done as MQ2b below.
+
+################ review2.sh (MQ2b, Q7 full history on a fresh --mirror incl. refs/pull/*, Q8 CI log)
+== Q3b MQ2 re-done: first attempt put 'stopwords' at rule top level, a key gitleaks ignores (no-op mutant, INVALID). Proper form under [rules.allowlist]:
+   | [[rules]]
+   | id = "age-secret-key"
+   | description = "age X25519 private key (AGE-SECRET-KEY-1), e.g. the ADR-015 backup key"
+   | regex = '''AGE-SECRET-KEY-1[02-9ACDEFGHJKLMNPQRSTUVWXYZ]{58}'''
+   | keywords = ["age-secret-key-1"]
+   | tags = ["key", "age"]
+   | [rules.allowlist]
+   | stopwords = ["secret"]
+MQ2b-allowlist-stopword-secret: exit 1  KILLED  failing: P1-age-keygen-file P2-markdown-paste P3-json-value 
+
+== Q7 full history, fresh mirror of GitHub (all refs incl. pull/301/head), pickaxe + gitleaks all refs
+mirror refs: 539  commits all refs: 1164  PR head reachable: commit
+master tip (mirror): ef214487717504dd1c4157031473731ccdc5f3b2
+pickaxe -G full-shape age identity over all refs: 0 commit(s)
+.gitleaksignore branch == master: yes
+branch config + baseline: exit 1  [90m12:35PM[0m [32mINF[0m [1m980 commits scanned.[0m [90m12:35PM[0m [33mWRN[0m [1mleaks found: 36[0m   findings 36
+branch config, NO baseline: exit 1  raw findings 538   11 "aws-access-key-id"; 4 "bearer-token"; 507 "generic-api-key"; 16 "telegram-token";
+master config + baseline: exit 1  [90m12:35PM[0m [32mINF[0m [1m980 commits scanned.[0m [90m12:35PM[0m [33mWRN[0m [1mleaks found: 36[0m   findings 36
+master config, NO baseline: exit 1  raw findings 538   11 "aws-access-key-id"; 4 "bearer-token"; 507 "generic-api-key"; 16 "telegram-token";
+
+== Q8 CI: PR checks + self-test step log
+      1 unit pass
+      1 Semgrep OSS
+      1 secret-scan pass
+      1 sast pass
+      1 lint-typecheck pass
+      1 integration pass
+      1 install-lockfile pass
+      1 e2e pending
+      1 docs-lint pass
+      1 docker-images pass
+      1 dependency-audit pass
+      1 build pass
+      1 allowlist-review pass
+run 53296056077 head_sha: 9047d3e566cc26ee0e057d29132e57e06201163d  secret-scan job 165051016863
+job log sha256 de7a3591d4b1d03b3ef8f7363a0eadc432e63e165118e74bfd23277de12c1496 bytes 54875
+GITLEAKS_BIN="$RUNNER_TEMP/gitleaks-selftest/gitleaks" node scripts/qa/gitleaks-config.selftest.mjs
+gitleaks 8.24.3  config /home/runner/work/password-manager/password-manager/.gitleaks.toml
+PASS P1-age-keygen-file  flagged as age-secret-key: 1 finding(s), exit 1
+PASS P2-markdown-paste  flagged as age-secret-key: 1 finding(s), exit 1
+PASS P3-json-value  flagged as age-secret-key: 1 finding(s), exit 1
+PASS N1-57-chars  not flagged: 0 finding(s), exit 0
+PASS N2-char-B-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N3-char-I-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N4-char-O-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N5-char-1-outside-bech32  not flagged: 0 finding(s), exit 0
+PASS N6-public-recipient  not flagged: 0 finding(s), exit 0
+gitleaks-config.selftest: all cases pass
+12:16PM INF no leaks found
+dir: <scratch>
+
+################ review3.sh (fingerprint-set equality; weekly-workflow scope = branches+tags)
+== Q3b MQ2 re-done: first attempt put 'stopwords' at rule top level, a key gitleaks ignores (no-op mutant, INVALID). Proper form under [rules.allowlist]:
+   | [[rules]]
+   | id = "age-secret-key"
+   | description = "age X25519 private key (AGE-SECRET-KEY-1), e.g. the ADR-015 backup key"
+   | regex = '''AGE-SECRET-KEY-1[02-9ACDEFGHJKLMNPQRSTUVWXYZ]{58}'''
+   | keywords = ["age-secret-key-1"]
+   | tags = ["key", "age"]
+   | [rules.allowlist]
+   | stopwords = ["secret"]
+MQ2b-allowlist-stopword-secret: exit 1  KILLED  failing: P1-age-keygen-file P2-markdown-paste P3-json-value 
+
+== Q7 full history, fresh mirror of GitHub (all refs incl. pull/301/head), pickaxe + gitleaks all refs
+== fingerprint sets, baseline applied: branch vs master
+identical: yes  count 36
+== raw (no baseline) fingerprint sets identical: yes
+== the 36 baselined-scan findings: which refs hold their commits?
+distinct commits: 10
+commits reachable from a branch/tag: 0  only from refs/pull/*: 10
+rules:  32 "generic-api-key"; 4 "telegram-token";
+== weekly-workflow scope (branches + tags only, as actions/checkout fetch-depth 0), branch config + baseline
+refs: 236  commits all refs: 916  PR head present: commit
+after adding PR head as branch: commits 916
+branch config + baseline: exit 0  [90m12:35PM[0m [32mINF[0m [1m788 commits scanned.[0m [90m12:35PM[0m [32mINF[0m [1mno leaks found[0m 
+master config + baseline: exit 0  [90m12:35PM[0m [32mINF[0m [1m788 commits scanned.[0m [90m12:35PM[0m [32mINF[0m [1mno leaks found[0m 
+53296056018 9047d3e pull_request completed success 2027-01-02T12:16:08Z
+53296056077 9047d3e pull_request completed success 2027-01-02T12:16:08Z
+
+################ review4.sh (PR merged onto live master ef21448)
+live master: ef214487717504dd1c4157031473731ccdc5f3b2  origin/master: ef214487717504dd1c4157031473731ccdc5f3b2
+commits on master since PR base 7119291:
+ef21448 ci(e2e): time budget for the e2e job  job 35 min, Playwright globalTimeout 25 min, step caps (t_cc151ab5)
+files touched since base that the PR also touches:
+.github/workflows/ci.yml
+Auto-merging .github/workflows/ci.yml
+merge rc=0  tree a147b73134ba47f456d68b77e2142903c14f3896
+gitleaks-config.selftest: all cases pass
+selftest on merge exit=0
+merge range scan (repo config): exit 0  [90m12:36PM[0m [32mINF[0m [1mno leaks found[0m
+baseline format guard exit=0
+
+################ review5.sh (the 36 pre-existing findings that exist only on refs/pull/* - identical under both configs)
+      3 0a9fa8700a 2026-09-18T11:04:30Z generic-api-key scripts/qa/signoff-gate.mjs
+      6 17332f189c 2026-10-10T19:35:29Z generic-api-key apps/services/api/tests/auth/refresh-jwt-secret.test.ts
+      2 26d94f5d3d 2026-09-18T21:59:49Z generic-api-key apps/web/src/api/client.ts
+      3 26d94f5d3d 2026-09-18T21:59:49Z generic-api-key apps/web/src/api/tokenStore.ts
+      1 3b8c0de17a 2026-10-10T19:47:49Z generic-api-key tests/evidence/t_1c17cfc8/mutate.py
+      1 3b8c0de17a 2026-10-10T19:47:49Z generic-api-key tests/evidence/t_1c17cfc8/README.md
+      3 8ece47882f 2026-09-18T21:20:31Z generic-api-key tests/evidence/t_7dd3b960/gate-master.mjs
+      3 8ece47882f 2026-09-18T21:20:31Z generic-api-key tests/evidence/t_7dd3b960/gate-pr25.mjs
+      1 94694d1f79 2026-09-17T12:43:42Z generic-api-key tests/fixtures/README.md
+      2 94694d1f79 2026-09-17T12:43:42Z generic-api-key tests/fixtures/user.ts
+      1 a503e4d360 2026-09-16T21:06:09Z telegram-token PROJECT_BRIEF.md
+      1 bad3feaf3f 2026-12-29T10:18:20Z generic-api-key architecture/adr/ADR-008-auth-protocol-pm-v1.md
+      3 c6403ba976 2026-09-17T18:54:23Z telegram-token tests/evidence/t_e348e0b7/trufflehog-origin-master-output.txt
+      6 fdbb4258cc 2027-01-01T23:01:07Z generic-api-key apps/web/src/import/browserCsv.test.ts
+== refs holding those commits
+0a9fa8700a5d91db5067274945892dbc9cd77f7a pull/24/head 
+17332f189c3424669b5597b2addab1d62d2525d9 pull/139/head 
+26d94f5d3dc56d45f5d9af94e6d56b85a04c2cfe pull/8/head 
+3b8c0de17a7dc98148ee692572f9cb633031b71c pull/141/head 
+8ece47882f8c2989474e7a13c4a8164617afcd5b pull/27/head 
+94694d1f792078f28a23788d6fe7394e88ede7f8 pull/13/head 
+a503e4d3601762619fa751138a4b360ea65621f6 pull/7/head 
+bad3feaf3fdb728997005cc9d54e11da61082f42 pull/159/head 
+c6403ba9760d29919147985de385ac458763b082 pull/23/head 
+fdbb4258ccce931e7ac27b23525eb5f0f6b89358 pull/290/head 
+
+################ script digests (sha256)
+87ca2ba2414e3947942f04d4625f57b19a1028c075d29e135bf08346f145e9c1  review.sh
+38cd4dc5c9f2b0973518342ae227397894860f4c3e66d522fdac52016937c16e  review2.sh
+283c3c8385fe3ff5cab2ff08cabca25959aa9955dabe3824c25bf45bbb03217e  review3.sh
+180465eb29436773eecdca104e9b988f565a566d9a11bf5ac5045e421c7a7c66  review4.sh
+e5707625d77074e2b1066cd3cc1d1ece3995623d002116aef86d0306edf07756  review5.sh
