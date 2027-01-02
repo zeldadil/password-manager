@@ -97,6 +97,27 @@ The scripts were run from the card's scratch workspace, with the repo clone in `
 
 ## 5. CI proof
 
-Run ids (3 green runs on the PR head, the negative control under the real 25 min budget,
-and the step/job-timeout probe `qa-timeout-probe.yml`) are recorded on the card
-`t_cc151ab5`, as they are produced after this commit.
+- `ci-green-runs.txt` (`green.sh`): 3 green `e2e` jobs on head 54d5203 (the caps of this
+  PR): PR run 53292517890 (e2e 960 s, E2E step 917 s), dispatch runs 53292544320 (1079 s /
+  1039 s) and 53292547476 (1013 s / 966 s). 210 passed each, every engine `PASS`. The two
+  dispatch runs are red only on `secret-scan`: on `workflow_dispatch` gitleaks scans the
+  whole history and reports 2 existing findings in other cards' evidence (commits 3850f4a,
+  35736cf), none in this PR (the PR run's `secret-scan` is green).
+- `ci-negative-control.txt` (`nc.sh`): draft PR #300 (head 4a12742 = this PR's first
+  commit + `qa-hang.probe.spec.ts.txt` as a spec), run 53292236057. The probe printed
+  `globalTimeout=1500000 CI=true`, blocked at 11:42:05, Playwright stopped at 12:06:55
+  (`Timed out waiting 1500s`, 10 passed, 206 did not run), the reporter wrote the `::error`
+  naming `qa-hang.probe.spec.ts:10` (running for 1491 s), "E2E tests" failed after 1502 s,
+  the job failed after 25 min 40 s (cap 35), and `playwright-report` was uploaded
+  (artifact 18464372456, zip sha256 f967e278fca08b2c51932cfc72d24f94752e9c73d212e3ad49f028901177da7b)
+  with `index.html`, `report.json`, `engine-matrix.json`, `stuck-tests.json` and the stuck
+  test's screenshot. `trace.zip` and `video.webm` of the stuck test are **not** in it: as
+  seen locally (§4), the orphaned worker writes them after Playwright has exited. (The job
+  summary block the reporter also writes was not read back: the REST API does not expose
+  job summaries.) Head 54d5203 differs from 1d3d26f only by this evidence folder and a
+  `ci.yml` comment, so the caps tested here are the ones of the final head.
+- `ci-timeout-probe.txt` (`probe.sh`, workflow `qa-timeout-probe.yml`, same draft PR, run
+  53292236104): after a step `timeout-minutes` the step is `failure` and the following
+  `if: always()` steps (echo + upload) run; after a job `timeout-minutes` the running step is
+  `cancelled` and the `if: always()` step still runs. The 2027-01-02 cancelled attempts
+  (§2), cancelled by hand, show no conclusion on their `if: always()` steps.

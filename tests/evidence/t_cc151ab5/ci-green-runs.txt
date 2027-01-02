@@ -1,0 +1,35 @@
+# green e2e runs on PR #299 head 54d5203 (caps: job 35 min, install 5, E2E step 27, globalTimeout 25)
+run 53292517890 event=pull_request branch=qa/t_cc151ab5-e2e-timeouts sha=54d5203 conclusion=success
+  e2e job 165040165129 success 960 s; Install Playwright browsers=success 25 s; E2E tests=success 917 s; Upload Playwright HTML report + traces/screenshots=success 1 s
+  other jobs not success: 
+  log sha256 eb9dd05e8eeb25ac90ab7e3a011716782205882e5cb0e1003f8d7121ff78bc44
+      210 passed (15.3m)
+    PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS web-chromium: 60 tests, 60 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS web-firefox: 60 tests, 60 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS web-webkit: 60 tests, 60 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+run 53292544320 event=workflow_dispatch branch=qa/t_cc151ab5-soak-3 sha=54d5203 conclusion=failure
+  e2e job 165040250178 success 1079 s; Install Playwright browsers=success 21 s; E2E tests=success 1039 s; Upload Playwright HTML report + traces/screenshots=success 1 s
+  other jobs not success: secret-scan=failure
+  log sha256 3a350f92f13bca93aa4dd727f8508f51161a8057c6d8a1d5a9ab5284f20458c7
+      210 passed (17.3m)
+    PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS web-chromium: 60 tests, 60 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS web-firefox: 60 tests, 60 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS web-webkit: 60 tests, 60 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+run 53292547476 event=workflow_dispatch branch=qa/t_cc151ab5-soak-4 sha=54d5203 conclusion=failure
+  e2e job 165040188091 success 1013 s; Install Playwright browsers=success 31 s; E2E tests=success 966 s; Upload Playwright HTML report + traces/screenshots=success 1 s
+  other jobs not success: secret-scan=failure
+  log sha256 38c836a0edcdcf21f1e20d03c1db68a92d9d20fae4961e22c6fb4c8f05d8c1d3
+      210 passed (16.1m)
+    PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS web-chromium: 60 tests, 60 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS web-firefox: 60 tests, 60 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+    PASS web-webkit: 60 tests, 60 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+# secret-scan on the two workflow_dispatch runs: gitleaks scans the full history on that event; findings are in tests/evidence/t_9153d518/README.md (commit 3850f4a) and tests/evidence/t_2d3834a5/qa-review/mutate.py (commit 35736cf), not in this PR's commits (PR run 53292517890 secret-scan = success).
