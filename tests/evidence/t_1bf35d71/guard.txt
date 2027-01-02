@@ -1,0 +1,7 @@
+files: 21
+repo config on payload: exit=0 no leaks found
+default rules on payload: exit=0 no leaks found
+exact matched values checked: 17; present in payload: 0
+telegram-shaped strings in payload: 0
+JWT-shaped strings in payload: 0
+exact-value check exit=0
