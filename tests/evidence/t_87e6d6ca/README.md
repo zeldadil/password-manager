@@ -80,14 +80,40 @@ ms) and a tag click sends its request at once, so the user-visible latencies dro
 dominated on this host by Firefox's cost of removing the 1 000-row body plus host noise:
 local Firefox medians stay around 100 ms on both sides. A full local E2E run
 (chromium + firefox, 134 tests) gave large-search medians 45.5 ms (Chromium) and 95 ms
-(Firefox). The CI runs (3 engines, less noisy runners) are the gate for the 100 ms budget:
-see the CI section below.
+(Firefox). The CI runs (3 engines) are the gate for the 100 ms budget: see the CI section
+below.
+
+## CI (budget 100 ms, branch head `f4e2197`, workflow_dispatch)
+
+Raw QA-PERF lines: `ci-run1-53331904769-qa-perf.jsonl`, `ci-run2-53335134872-qa-perf.jsonl`;
+medians: `node tests/evidence/t_87e6d6ca/cisum.cjs <file>`. Both runs green on the 3 engines
+(per-engine verdict PASS, 0 unexpected, 0 flaky). The two runs landed on runners of very
+different speed (vault load ~1 000 ms vs ~600 ms on the same code), so compare engines
+within a run, and the master figures of t_a1ee8fa8 (`dispersion-per-run.txt`) only roughly.
+
+| median of 7 (ms) | Chromium | Firefox | WebKit | master CI, t_a1ee8fa8 (3 runs) |
+|---|---|---|---|---|
+| search, run 1 | 72.4 | 94 | 81 | Chromium 35–66, Firefox 86–89, WebKit 51–71 |
+| search, run 2 | 39 | 39 | 46 | |
+| search debounce window, runs 1 / 2 | 321 / 302 | 326 / 320 | 320 / 302 | 359–448 |
+| tag filter, runs 1 / 2 | 281 / 199 | 317 / 230 | 276 / 174 | 338–496 |
+| tag click → fetch(), runs 1 / 2 | 88 / 9 | 69 / 44 | 8 / 6 | 187–274 |
+
+**What this shows, and what it does not.** The render cost that grew with the row count is
+gone from the keystroke and the tag click: the debounce fires on time and the tag request
+leaves at once, on every engine. The spec's `searchMs` (fetch() → painted frame) is **not**
+lowered by this change in a way the CI noise can show: after the answer, the browser still
+has to tear down the 1 000-row body, which is linear in the row count. The 100 ms budget
+holds in both runs, but on the slower runner Firefox sat at 94 ms (samples bimodal,
+57–58 ms or 94–99 ms), i.e. the same thin margin QA measured on master. Only removing most
+rows from the DOM (list virtualization, or deferring the old body's teardown past the first
+paint) would lower that figure; both are larger changes, left to an architect decision.
 
 ## Lanes run locally
 
 `apps/web`: typecheck, lint (3 pre-existing warnings; the `VaultPage` one is the same
-`vaultColumns` export as on master), `pnpm test` 83 files / 1 269 tests (before the 2 new
-render-cost tests), `test:integration` 50, `test:a11y` 90; root `test:integration:web`
+`vaultColumns` export as on master), `pnpm test` 83 files / 1 279 tests (tree merged with
+master `d2bf0a4`), `test:integration` 50, `test:a11y` 90; root `test:integration:web`
 47; Playwright web-chromium + web-firefox full suite 131 passed, 3 skipped (engine
 limitations already registered); `scan:test-data` 0 findings; gitleaks on the branch 0;
 `docker build --target build` OK. WebKit cannot launch on this host: CI covers it.
