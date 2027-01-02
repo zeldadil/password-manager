@@ -11,6 +11,9 @@ name: CI
 # run in parallel after a green install so that every gate reports its own
 # pass/fail verdict (a skipped job would hide a real result).
 #
+# t_4141f45e: `e2e` is now an aggregator over three `e2e-engine (<engine>)` jobs
+# (one per browser engine, see there); the required check keeps its name `e2e`.
+#
 # QA-001d added the `sast` job (Semgrep) and the truffleHog step in
 # `secret-scan`. Both security scans run INDEPENDENT of `install-lockfile`:
 # they inspect source + git history and do not need installed dependencies, so
@@ -250,9 +253,21 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, firefox, webkit]
-    # Time budget (t_cc151ab5, re-derived for one engine per job in t_4141f45e from
-    # the measured runs in tests/evidence/t_4141f45e/): see E2E_JOB_BUDGET below.
-    timeout-minutes: 35
+    # Time budget (t_cc151ab5, re-derived for one engine per job in t_4141f45e;
+    # measured runs in tests/evidence/t_4141f45e/README.md):
+    #   - "E2E tests": 239–448 s per engine over the full-suite runs (3 green runs:
+    #     chromium 266–321 s, firefox 305–393 s, webkit 362–444 s) → Playwright
+    #     `globalTimeout` 15 min (playwright.config.ts, CI only, ~2x the slowest); it
+    #     ends a stuck run itself, names the stuck test and still writes the reports. The
+    #     step cap 17 min is a backstop if Playwright cannot exit. A step timeout fails
+    #     that step without cancelling the job, so the `if: always()` uploads still run.
+    #   - "Pull the Playwright image": 15–23 s → step cap 3 min (a registry outage fails
+    #     fast instead of eating the E2E budget).
+    #   - job: 282–484 s → cap 25 min ≥ setup (~1) + pull 3 + image check (~1) + E2E 17
+    #     + uploads (~1), so the uploads always fit before the job cap. Do not cancel a
+    #     slow run by hand: a cancelled job uploads nothing (t_cc151ab5), the caps fire
+    #     on their own.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -265,12 +280,12 @@ jobs:
       - name: Install dependencies (frozen lockfile)
         run: pnpm install --frozen-lockfile
       - name: Pull the Playwright image (pinned by digest)
-        timeout-minutes: 5
+        timeout-minutes: 3 # see the job budget above
         run: docker pull "$PLAYWRIGHT_IMAGE"
       - name: Playwright image matches @playwright/test
         run: bash scripts/qa/e2e-in-image.sh node scripts/qa/check-playwright-image.mjs ${{ matrix.engine }}
       - name: E2E tests (${{ matrix.engine }} + web-${{ matrix.engine }})
-        timeout-minutes: 27 # backstop above Playwright's globalTimeout (playwright.config.ts)
+        timeout-minutes: 17 # backstop above Playwright's 15 min globalTimeout (playwright.config.ts)
         env:
           E2E_BLOB_NAME: ${{ matrix.engine }}
         run: bash scripts/qa/e2e-in-image.sh pnpm exec playwright test --project=${{ matrix.engine }} --project=web-${{ matrix.engine }}
@@ -300,7 +315,7 @@ jobs:
     # the merged report exist for a red run too. A cancelled workflow skips it.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 10 # measured 14–26 s; room for a cold pnpm install (t_4141f45e)
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

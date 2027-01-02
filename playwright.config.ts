@@ -34,20 +34,23 @@ import { E2E_API_PORT, E2E_API_URL, E2E_CLOCK_PORT, E2E_WEB_PORT, E2E_WEB_URL } 
  * test's clock jump expire another test's session. The engine-level specs are
  * short, so the whole run stays serial.
  *
- * Run budget (t_cc151ab5): in CI the whole run is capped by `globalTimeout` (25 min).
- * Over the 53 green `e2e` jobs of 2027-01-01/02 the "E2E tests" step took
- * 711–1140 s (median 877 s, p90 1054 s), so 1500 s leaves about 30% headroom over
- * the slowest green run. A run that blocks stops there on its own: the reporters
- * still write the HTML/JSON report, the job uploads it, and the stuck-test reporter
- * names the test that was still running (Playwright itself only reports it as "did
- * not run", with no error and no trace). The step and job `timeout-minutes` in ci.yml
- * sit above this budget, see there.
+ * Run budget (t_cc151ab5, re-derived in t_4141f45e): in CI each engine runs in its own
+ * job (`--project=<engine> --project=web-<engine>`), and each of those runs is capped by
+ * `globalTimeout` (15 min). Over the measured runs of the per-engine jobs
+ * (tests/evidence/t_4141f45e/) the "E2E tests" step took 239–448 s per engine (three
+ * green runs: chromium 266–321 s, firefox 305–393 s, webkit 362–444 s), so 900 s is about
+ * 2x the slowest (the per-engine time varies more between runners than the old 15 min
+ * sum did, hence more headroom than the former 1.3x). A run that blocks stops there on
+ * its own: the reporters still write the HTML/JSON/blob report, the job uploads it, and
+ * the stuck-test reporter names the test that was still running (Playwright itself only
+ * reports it as "did not run", with no error and no trace). The step and job
+ * `timeout-minutes` in ci.yml sit above this budget, see there.
  * This is a ceiling for a stuck run, not a per-test timeout: per-test timeouts are
  * unchanged, and a test that needs a longer wait gets a deterministic wait, never a
  * longer budget or a retry (flake policy §10). Local runs are not capped (0 = none):
  * they are single specs or debugging sessions (paused inspector, headed runs).
  */
-const E2E_GLOBAL_TIMEOUT_MS = 25 * 60_000;
+const E2E_GLOBAL_TIMEOUT_MS = 15 * 60_000;
 const webBaseURL = process.env.E2E_BASE_URL ?? E2E_WEB_URL;
 
 export default defineConfig({
@@ -56,7 +59,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0, // no silent retries — flake policy §10
   workers: 1,
-  globalTimeout: process.env.CI ? E2E_GLOBAL_TIMEOUT_MS : 0, // t_cc151ab5, see header
+  globalTimeout: process.env.CI ? E2E_GLOBAL_TIMEOUT_MS : 0, // t_cc151ab5 / t_4141f45e, see header
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
