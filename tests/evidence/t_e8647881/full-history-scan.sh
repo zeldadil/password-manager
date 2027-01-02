@@ -44,4 +44,4 @@ for c in master branch; do
 done
 rm -f "$out/.cfg-master.toml" "$out/.cfg-branch.toml" "$out/.raw-master.json" "$out/.raw-branch.json"
 git worktree remove --force "$tmpign"
-cat "$out/scope.txt"; tail -3 "$out/master-config-log.txt" "$out/branch-config-log.txt"
+cat "$out/scope.txt"; tail -n 3 "$out/master-config-log.txt" "$out/branch-config-log.txt"
