@@ -1,6 +1,11 @@
-2027-01-02T11:24:26.5148293Z Commit: 986ba954cf47196e0e30b8eb79190c7831863610
 2027-01-02T11:24:27.6090873Z   ref: master
 2027-01-02T11:24:29.1531781Z [command]/usr/bin/git checkout --progress --force -B master refs/remotes/origin/master
+2027-01-02T11:24:29.5790567Z HEAD                        : 592a0071f5b3fcb7e821246ae77d8703086c21eb (2027-01-02T11:02:30Z)
+2027-01-02T11:24:29.5791321Z refs/remotes/origin/master  : 592a0071f5b3fcb7e821246ae77d8703086c21eb
+2027-01-02T11:24:29.5791932Z ls-remote refs/heads/master : 592a0071f5b3fcb7e821246ae77d8703086c21eb
+2027-01-02T11:24:29.5847339Z commits on master           : 268
+2027-01-02T11:24:29.5897682Z refs fetched (branches+tags): 233
+2027-01-02T11:24:29.6132586Z commits on all refs         : 905 (794 non-merge; gitleaks counts commits with a scannable patch)
 2027-01-02T11:24:29.7151079Z check-gitleaksignore: OK — 497 commit-scoped fingerprints, no file/rule-wide exclusion
 2027-01-02T11:24:32.2107007Z RuleID:      generic-api-key
 2027-01-02T11:24:32.2108277Z File:        tests/evidence/t_9153d518/README.md
