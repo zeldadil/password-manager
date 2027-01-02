@@ -1,0 +1,14 @@
+HEAD: a185d677681fdef1a71dfb07765a626601e18140
+== Q6b API src: unused function with dynamic import('argon2') in change-password.ts (module still loads)
+ Tests 8 passed (8)
+== Q7b master jwt.ts restored as src/token.ts (not exported)
+git show rc=0
+/** @fileoverview JWT signing and verification utilities.
+
+ * HMAC-SHA256 (HS256) — symmetric signing using Node.js bu
+ × src/jwt.ts and src/vault.ts are gone; src/ holds only the reviewed modules 8ms
+ × no src/ file imports the native argon2 binding or references a removed function 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Tests 2 failed | 14 passed (16)
+== final status
+0

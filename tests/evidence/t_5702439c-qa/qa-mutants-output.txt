@@ -1,0 +1,41 @@
+HEAD: a185d677681fdef1a71dfb07765a626601e18140
+== control
+ Tests 82 passed (82)
+== Q1 alias re-export of the test helper from src/index.ts (export { nativeArgon2idRaw as deriveKey })
+ × runtime export list of src/index.ts is exactly KDF params + AEAD 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Tests 1 failed | 15 passed (16)
+== Q2 createRequire('argon2') + unexported serverKdf in src/aead.ts (bypass of the import regex?)
+ Tests 16 passed (16)
+== Q3 type-only KdfRegistrationRecord re-added to src/index.ts
+ Tests 16 passed (16)
+== Q4 default export carrying a derivation
+ × runtime export list of src/index.ts is exactly KDF params + AEAD 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Tests 1 failed | 15 passed (16)
+== Q5a helper weakened: argon2id -> argon2i (conformance must fail)
+ × SEC-001 vector "ascii" — native argon2 binding (nativeArgon2idRaw) gives the frozen tag 184ms
+ × SEC-001 vector "utf8-nfc" — native argon2 binding (nativeArgon2idRaw) gives the frozen tag 185ms
+ × the frozen values are reproduced by an independent implementation (argon2 + node:crypto) 128ms
+ × deriveClientKeys over a U+FB01 password matches the NFC bytes, not the NFKC bytes (independent path) 833ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Tests 4 failed | 82 passed (86)
+== Q5b helper ignores params.iterations (timeCost fixed to 2)
+ × SEC-001 vector "ascii" — native argon2 binding (nativeArgon2idRaw) gives the frozen tag 100ms
+ × SEC-001 vector "utf8-nfc" — native argon2 binding (nativeArgon2idRaw) gives the frozen tag 88ms
+ × the frozen values are reproduced by an independent implementation (argon2 + node:crypto) 85ms
+ × deriveClientKeys over a U+FB01 password matches the NFC bytes, not the NFKC bytes (independent path) 797ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Tests 4 failed | 62 passed (66)
+== Q6 API src imports the native argon2 binding (change-password.ts)
+Error: Cannot find package 'argon2' imported from /home/sap/.hermes/profiles/qa/cache/scratch/rv296/c2/apps/services/api/src/auth/change-password.ts
+ 50| import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequ…
+ Tests no tests
+== Q7 jwt.ts restored under a new name (src/token.ts, not exported)
+fatal: invalid object name 'origin/master'.
+git show rc=128
+ × src/jwt.ts and src/vault.ts are gone; src/ holds only the reviewed modules 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Tests 1 failed | 15 passed (16)
+== final status
+0
