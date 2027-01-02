@@ -83,6 +83,120 @@ def both_helpers(old: str, new: str):
 
 OLD_REGEX_STRIP = "  return source.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|[^:])\\/\\/.*$/gm, '$1');\n"
 
+# --- Round 2 (qa review of PR #315, REPORT.txt §4-5). Helper anchors are raw
+# strings that match the TypeScript text byte for byte.
+KW_BLOCK = (
+    "  'await', 'case', 'delete', 'do', 'else', 'extends', 'in', 'instanceof',\n"
+    "  'new', 'return', 'throw', 'typeof', 'void', 'yield',\n"
+    "  'default',\n"
+    "]);\n"
+)
+KEYWORDS = ["await", "case", "delete", "do", "else", "extends", "in", "instanceof",
+            "new", "return", "throw", "typeof", "void", "yield", "default"]
+CONTROL_LINE = "const CONTROL_KEYWORDS = new Set(['if', 'while', 'for']);"
+
+
+def kw_removed(kw: str) -> str:
+    return KW_BLOCK.replace(f" '{kw}',", "", 1)
+
+
+ROUND2 = [
+    # qa's Q mutants (qa-mutants.py on branch qa/evidence-scan-pr315), each edit
+    # re-anchored on the round-2 code where that code moved.
+    ("Q1-no-regex-flags (equivalent per qa)", "both",
+     both_helpers("            while (j < n && WORD_CHAR.test(source[j]!)) j += 1; // flags\n", "")),
+    ("Q2-string-does-not-end-at-line-break", "both",
+     both_helpers("while (j < n && source[j] !== ch && !endsString(source[j])) {",
+                  "while (j < n && source[j] !== ch) {")),
+    ("Q3-regex-does-not-end-at-line-break", "both",
+     both_helpers("        while (j < n && !isLineBreak(source[j])) {\n          const r",
+                  "        while (j < n) {\n          const r")),
+    ("Q4-block-comment-becomes-empty", "both",
+     both_helpers("      } else {\n        out += ' ';\n      }", "      } else {\n      }")),
+    ("Q5-no-brace-count-in-substitution", "both",
+     both_helpers("if (depth > 0) templateBraces[depth - 1]! += 1;", "void depth;")),
+    ("Q6-no-brace-uncount-in-substitution", "both",
+     both_helpers("if (depth > 0) templateBraces[depth - 1]! -= 1;", "void depth;")),
+    ("Q7-no-whitespace-branch", "both",
+     both_helpers("    if (/\\s/.test(ch)) {\n      if (isLineBreak", "    if (false) {\n      if (isLineBreak")),
+    ("Q8-no-u2028-line-break", "both",
+     both_helpers(r"ch === '\r' || ch === '\u2028' || ch === '\u2029'", r"ch === '\r'")),
+    ("Q9-template-escape-one-char", "both",
+     both_helpers("      if (ch === '\\\\') {\n        out += source.slice(i, i + 2);\n        i += 2;",
+                  "      if (ch === '\\\\') {\n        out += source.slice(i, i + 1);\n        i += 1;")),
+    ("Q10-no-regex-after-substitution-open", "both",
+     both_helpers("        templateBraces.push(0);\n        regexAllowed = true;",
+                  "        templateBraces.push(0);\n        regexAllowed = false;")),
+    ("Q11-line-comments-kept", "both",
+     both_helpers("    if (ch === '/' && next === '/') {\n      while", "    if (false) {\n      while")),
+    ("Q12-block-comments-kept", "both", both_helpers("    if (ch === '/' && next === '*') {", "    if (false) {")),
+    ("Q13-no-overlapping-tokens", "both", both_helpers("    re.lastIndex = m.index + 1;\n", "")),
+    ("Q14-first-keyword-line-removed", "both",
+     both_helpers("  'await', 'case', 'delete', 'do', 'else', 'extends', 'in', 'instanceof',\n", "")),
+    *[(f"Q14-{kw}-removed", "both", both_helpers(KW_BLOCK, kw_removed(kw))) for kw in KEYWORDS],
+    ("Q15-no-postfix-branch", "both",
+     both_helpers("    if ((ch === '+' || ch === '-') && next === ch) {", "    if (false) {")),
+    ("Q16-regex-after-template-end", "both",
+     both_helpers("        i += 1;\n        regexAllowed = false;\n        return;",
+                  "        i += 1;\n        regexAllowed = true;\n        return;")),
+    ("Q17-string-end-regex-allowed", "both",
+     both_helpers("      i = j;\n      regexAllowed = false;\n      continue;\n    }\n    if (ch === '`')",
+                  "      i = j;\n      regexAllowed = true;\n      continue;\n    }\n    if (ch === '`')")),
+    ("Q18-afterDot-never-set", "both",
+     both_helpers("    afterDot = ch === '.' && next !== '.' && source[i - 2] !== '.';", "    afterDot = false;")),
+    ("Q19-api-rule-constant-drops-argon2-browser", "api",
+     [(f"{API}/tests/helpers/server-derivation-rules.ts", "replace", "'argon2-browser', ", "")]),
+    # Round-2 fixes: each new lexer rule, disabled or loosened.
+    ("N1-no-non-null-postfix (qa P1/P1b/P3b)", "both",
+     both_helpers("    if (ch === '!' && !regexAllowed && !wasLineBreak) {", "    if (false) {")),
+    ("N2-non-null-ignores-line-break", "both",
+     both_helpers("    if (ch === '!' && !regexAllowed && !wasLineBreak) {", "    if (ch === '!' && !regexAllowed) {")),
+    ("N3-non-null-ignores-operand-context", "both",
+     both_helpers("    if (ch === '!' && !regexAllowed && !wasLineBreak) {", "    if (ch === '!' && !wasLineBreak) {")),
+    ("N4-whitespace-line-break-not-recorded", "both",
+     both_helpers("      if (isLineBreak(ch)) lineBreak = true;\n", "")),
+    ("N5-multiline-block-comment-not-a-line-break", "both",
+     both_helpers("        lineBreak = true;\n        out += '\\n';", "        out += '\\n';")),
+    ("N6-multiline-block-comment-becomes-a-space", "both",
+     both_helpers("        lineBreak = true;\n        out += '\\n';", "        lineBreak = true;\n        out += ' ';")),
+    ("N7-control-head-paren-is-a-plain-paren (qa D)", "both",
+     both_helpers("      regexAllowed = (parens.pop() ?? '') !== '';", "      parens.pop();\n      regexAllowed = false;")),
+    ("N8-regex-after-every-paren", "both",
+     both_helpers("      regexAllowed = (parens.pop() ?? '') !== '';", "      parens.pop();\n      regexAllowed = true;")),
+    ("N9-control-keyword-never-recorded", "both",
+     both_helpers("      if (!wasAfterDot && CONTROL_KEYWORDS.has(word)) controlNext = word;",
+                  "      if (false) controlNext = word;")),
+    ("N10-control-keyword-ignores-member-access", "both",
+     both_helpers("      if (!wasAfterDot && CONTROL_KEYWORDS.has(word)) controlNext = word;",
+                  "      if (CONTROL_KEYWORDS.has(word)) controlNext = word;")),
+    ("N11-no-for-await", "both",
+     both_helpers("      else if (!wasAfterDot && word === 'await' && wasControlNext === 'for') controlNext = 'for';\n", "")),
+    *[(f"N12-control-{kw}-removed", "both",
+       both_helpers(CONTROL_LINE, CONTROL_LINE.replace(f"'{kw}', ", "").replace(f", '{kw}'", "")))
+      for kw in ["if", "while", "for"]],
+    ("N13-for-of-never-a-keyword", "both",
+     both_helpers("      const forOf = word === 'of' && wasBindingEnd && parens[parens.length - 1] === 'for';",
+                  "      const forOf = false;")),
+    ("N14-for-of-ignores-binding-end", "both",
+     both_helpers("word === 'of' && wasBindingEnd && parens", "word === 'of' && parens")),
+    ("N15-of-a-keyword-outside-for-heads (qa P2)", "both",
+     both_helpers("word === 'of' && wasBindingEnd && parens[parens.length - 1] === 'for';",
+                  "word === 'of' && wasBindingEnd;")),
+    ("N16-of-back-in-the-keyword-set (qa P2)", "both",
+     both_helpers("  'new', 'return', 'throw',", "  'new', 'of', 'return', 'throw',")),
+    ("N17-brace-is-not-a-binding-end", "both",
+     both_helpers("      bindingEnd = true; // `for (const { a } of …`\n", "")),
+    ("N18-bracket-is-not-a-binding-end", "both",
+     both_helpers("    bindingEnd = ch === ']';", "    bindingEnd = false;")),
+    ("N19-name-is-not-a-binding-end", "both",
+     both_helpers("      bindingEnd = true;\n      out += word;", "      out += word;")),
+    ("N20-crlf-continuation-skips-two (qa P4)", "both",
+     both_helpers(r"source.startsWith('\r\n', j + 1) ? 3 : 2", r"source.startsWith('\r\n', j + 1) ? 2 : 2")),
+    ("N21-string-ends-at-u2028", "both",
+     both_helpers(r"  return ch === '\n' || ch === '\r';", "  return isLineBreak(ch);")),
+    ("N22-no-hashbang", "both", both_helpers("  if (source.startsWith('#!')) {", "  if (false) {")),
+]
+
 MUTANTS = [
     # --- qa source probes (t_03dc27f5): the scan must now kill them
     ("B1-string-with-double-slash-same-line", "api",
@@ -131,27 +245,28 @@ MUTANTS = [
     ("L3-no-template-literals", "both", both_helpers("    if (ch === '`') {\n", "    if (false) {\n")),
     ("L4-no-return-to-template-after-substitution", "both",
      both_helpers("if (depth > 0 && templateBraces[depth - 1] === 0) {", "if (false) {")),
-    ("L5-regex-allowed-after-paren-bracket", "both",
-     both_helpers("regexAllowed = ch !== ')' && ch !== ']';", "regexAllowed = true;")),
+    ("L5-regex-allowed-after-bracket", "both",
+     both_helpers("    regexAllowed = ch !== ']';", "    regexAllowed = true;")),
     ("L6-regex-after-postfix", "both",
      both_helpers("regexAllowed = false; // postfix", "regexAllowed = true; // postfix")),
     ("L7-keyword-check-ignores-member-access", "both",
-     both_helpers("regexAllowed = !wasAfterDot && REGEX_AFTER_KEYWORD.has(word);",
-                  "regexAllowed = REGEX_AFTER_KEYWORD.has(word);")),
+     both_helpers("regexAllowed = !wasAfterDot && (REGEX_AFTER_KEYWORD.has(word) || forOf);",
+                  "regexAllowed = REGEX_AFTER_KEYWORD.has(word) || forOf;")),
     ("L8-division-after-block-end", "both",
      both_helpers("regexAllowed = true; // end of a block", "regexAllowed = false; // end of a block")),
     ("L9-no-regex-character-class", "both", both_helpers("if (r === '[') inClass = true;", "if (r === '[') void r;")),
     ("L10-no-escape-in-regex", "both",
      both_helpers("          if (r === '\\\\') {\n            j += 2;", "          if (r === '\\\\') {\n            j += 1;")),
     ("L11-no-escape-in-string", "both",
-     both_helpers("j += source[j] === '\\\\' ? 2 : 1;", "j += 1;")),
+     both_helpers(r"if (source[j] === '\\') j += source.startsWith('\r\n', j + 1) ? 3 : 2;",
+                  r"if (source[j] === '\\') j += 1;")),
     ("L12-unterminated-block-comment-dropped", "both",
      both_helpers("        out += source.slice(i);\n        break;", "        break;")),
     ("L13-no-keyword-regex-context", "both",
-     both_helpers("  'new', 'of', 'return', 'throw', 'typeof', 'void', 'yield',\n", "")),
+     both_helpers("  'new', 'return', 'throw', 'typeof', 'void', 'yield',\n", "")),
     ("P1-helper-copies-drift (api copy only)", "api",
      [(H_API, "replace", "regexAllowed = true; // end of a block", "regexAllowed = false; // end of a block")]),
-]
+] + ROUND2
 
 _, head = sh(["git", "log", "-1", "--format=%H %s"], ROOT)
 log(f"HEAD {head.strip()}")

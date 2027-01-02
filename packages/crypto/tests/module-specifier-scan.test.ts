@@ -96,6 +96,90 @@ const CAUGHT: ReadonlyArray<readonly [string, string]> = [
   ['unterminated block comment keeps the rest', `/* not closed\nrequire('argon2');`],
 ];
 
+/** qa round 1 on PR #315 (t_7ae3fc03): shapes where a regex/division misread put
+ * the lexer out of step, so that a later `//` or `/*` inside a real string hid
+ * the import. Each vector is built so that a misread produces a real comment
+ * opener; a misread that only moves text into a literal hides nothing. */
+const OUT_OF_STEP: ReadonlyArray<readonly [string, string]> = [
+  // --- qa probes, verbatim (REPORT.txt §3)
+  ['P1 — non-null `!` then a division', `const h = total! / 2; const p = 'a/b'; const u = 'https://x.test'; import('argon2');`],
+  [
+    'P1b — non-null `!`, then a glob string, import on the next line',
+    `const h = total! / 2; const p = 'a/b'; const g = 'src/*';\nexport async function k() { return import('argon2'); }\nconst z = 1; /* end */\n`,
+  ],
+  [
+    'P3b — `]` then non-null `!` then a division',
+    `const n = { a: 1 }.a; const y = [n][0]! / 2; const p = 'a/b'; const u = 'http://x'; import('argon2');`,
+  ],
+  [
+    'P2 — a variable named `of`, then a division',
+    `const of = 4; const y = of / 2; const p = 'a/b'; const u = 'https://x.test'; import('argon2');`,
+  ],
+  ['P4 — CRLF line continuation inside a string', "const s = 'a\\\r\n// '; import('argon2');\r\n"],
+  ['P4 — LF line continuation inside a string (control)', "const s = 'a\\\n// '; import('argon2');\n"],
+  ['D — regex right after `if (…)` (was a known limit)', `if (x) /\\//.test(s); import('argon2');`],
+  ['P5 — `export default` regex, `//` in a class', `export default /[//]/; import('argon2');`],
+  // --- non-null `!` and prefix `!`
+  ['`)` then non-null `!` then a division', `const h = f(x)! / 2; const u = 'https://x.test'; import('argon2');`],
+  ['prefix `!` then a regex', `const k = !/[//]/.test(s); require('argon2');`],
+  ['prefix `!` after `if (…)` then a regex', `if (a) !/[//]/.test(s) && require('argon2');`],
+  ['`!` after a line break starts a statement', `const a = b\n!/[//]/.test(s) && require('argon2');`],
+  ['`!` after a block comment that spans lines', `const a = b /*\n*/ !/[//]/.test(s) && require('argon2');`],
+  // --- `)` of a control head
+  ['regex after `while (…)` with a nested call', `while (f(x)) /[//]/.test(s) && require('argon2');`],
+  ['regex after `for (;;)`', `for (;;) /[//]/.test(s) && require('argon2');`],
+  ['regex after `for await (…)`', `for await (const x of y) /[//]/.test(x) && require('argon2');`],
+  // --- `of` in a `for` head
+  ['regex after `for (const m of`', `for (const m of /[//]/.exec(s) ?? []) require('argon2');`],
+  ['regex after `for (const [a] of`', `for (const [a] of /[//]/.exec(s) ?? []) require('argon2');`],
+  ['regex after `for (const { a } of`', `for (const { a } of /[//]/.exec(s) ?? []) require('argon2');`],
+  // --- one vector per keyword after which a regex starts (qa Q14)
+  ['regex after await', `async function f() { await /[//]/.test(s); require('argon2'); }`],
+  ['regex after case', `switch (s) { case /[//]/.source: require('argon2'); }`],
+  ['regex after delete', `delete /[//]/.lastIndex; require('argon2');`],
+  ['regex after do', `do /[//]/.test(s); while (0); require('argon2');`],
+  ['regex after else', `if (a) f(); else /[//]/.test(s); require('argon2');`],
+  ['regex after extends', `class A extends /[//]/.constructor {} require('argon2');`],
+  ['regex after in', `const k = 'x' in /[//]/; require('argon2');`],
+  ['regex after instanceof', `const k = r instanceof /[//]/.constructor; require('argon2');`],
+  ['regex after new', `const k = new /[//]/.constructor(); require('argon2');`],
+  ['regex after throw', `throw /[//]/; require('argon2');`],
+  ['regex after void', `void /[//]/; require('argon2');`],
+  ['regex after yield', `function* g() { yield /[//]/; require('argon2'); }`],
+  ['regex after default', `export default /[//]/; require('argon2');`],
+  // --- line breaks end strings and regexes (qa Q2, Q3), U+2028/U+2029 (qa Q8)
+  ['an unclosed string ends at its line break', `const a = 'it\nconst b = '//'; require('argon2');`],
+  ['an unclosed double-quoted string ends at its line break', `const a = "it\nconst b = "//"; require('argon2');`],
+  ['an unclosed regex ends at its line break', `const r = /a\nconst s = '/'; const u = '//'; require('argon2');`],
+  ['U+2028 ends a line comment', `// note\u2028require('argon2');`],
+  ['U+2029 ends a line comment', `// note\u2029require('argon2');`],
+  ['U+2028 ends an unclosed regex', `const r = /a\u2028const s = '/'; const u = '//'; require('argon2');`],
+  ['U+2028 inside a string does not end it (ES2019)', `const s = 'a\u2028//'; require('argon2');`],
+  ['U+2029 inside a string does not end it (ES2019)', `const s = "a\u2029//"; require('argon2');`],
+  // --- templates (qa Q5, Q6, Q9, Q10, Q16)
+  ['`{ … }` counted inside `${…}` (a backtick in a string after it)', "const t = `${ {a: 1}['`'] }`; const u = '//'; require('argon2');"],
+  ['`}` uncounted inside `${…}` (a template holding `//` after it)', "const t = `${ {a: 1} }`; const v = `//`; require('argon2');"],
+  ['escaped backtick inside a template', "const t = `a\\`//`; require('argon2');"],
+  ['regex right after `${`', "const t = `${/[//]/.source}`; require('argon2');"],
+  ['division after a closing backtick', "const h = `4` / 2; const p = 'a/b'; const u = 'https://x.test'; require('argon2');"],
+  // --- strings (qa Q17)
+  ['division after a string literal', `const h = '4' / 2; const p = 'a/b'; const u = 'https://x.test'; require('argon2');`],
+  // --- hashbang
+  ['hashbang line is a comment (a backtick in it opens nothing)', "#!/usr/bin/env node `\nconst t = `//`; require('argon2');"],
+];
+
+/** The other side of OUT_OF_STEP: where the lexer must read a division, so the
+ * real comment after it is still dropped (no false alarm). */
+const OUT_OF_STEP_ALLOWED: ReadonlyArray<readonly [string, string]> = [
+  ['non-null `!` then a division, then a comment', `const h = total! / 2; // 'argon2'`],
+  ['division after a method named `if`', `const h = o.if(x) / 2; // 'argon2'`],
+  ['division after a call in an `if` head', `if (f(x) / 2) g(); // 'argon2'`],
+  ['division by a variable named `of` in a `for` head', `for (let i = of / 2; i < 1; i++) {} // 'argon2'`],
+  ['division by a property named `of`', `const h = x.of / 2; // 'argon2'`],
+  ['division after a property named `default`', `const h = m.default / 2; // 'argon2'`],
+  ['`!=` then a name and a division', `const k = a != b / 2; // 'argon2'`],
+];
+
 /** Legitimate code the scan must NOT flag. */
 const ALLOWED: ReadonlyArray<readonly [string, string]> = [
   ['argon2-browser (client entry)', `import argon2 from 'argon2-browser';`],
@@ -124,6 +208,14 @@ describe('t_03dc27f5: module-reference scan (crypto rule: native argon2)', () =>
   });
 
   it.each(ALLOWED)('does not flag %s', (_label, code) => {
+    expect(forbiddenModuleRefs(code, NATIVE)).toEqual([]);
+  });
+
+  it.each(OUT_OF_STEP)('stays in step: catches %s (t_7ae3fc03 round 2)', (_label, code) => {
+    expect(forbiddenModuleRefs(code, NATIVE)).toEqual(['argon2']);
+  });
+
+  it.each(OUT_OF_STEP_ALLOWED)('stays in step: does not flag %s (t_7ae3fc03 round 2)', (_label, code) => {
     expect(forbiddenModuleRefs(code, NATIVE)).toEqual([]);
   });
 
@@ -167,6 +259,8 @@ describe('t_03dc27f5: module-reference scan (crypto rule: native argon2)', () =>
   });
 
   it('codeOnly is idempotent (server-barrel-surface strips, then forbiddenModuleRefs strips again)', () => {
-    for (const [, code] of [...CAUGHT, ...ALLOWED]) expect(codeOnly(codeOnly(code))).toBe(codeOnly(code));
+    for (const [, code] of [...CAUGHT, ...ALLOWED, ...OUT_OF_STEP, ...OUT_OF_STEP_ALLOWED]) {
+      expect(codeOnly(codeOnly(code))).toBe(codeOnly(code));
+    }
   });
 });
