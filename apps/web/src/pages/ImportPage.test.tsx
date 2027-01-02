@@ -285,7 +285,14 @@ describe('ImportPage — file, preview, confirm, progress, report (ADR-014)', ()
     expect(screen.getByText('Already in your vault (imported anyway)')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Import 2 entries' }))
     await screen.findByRole('heading', { name: 'Import finished' })
-    expect(h.posts.map((p) => p.body.name)).toEqual(['Fresh', 'Fresh', 'Dup'])
+    // Creates run concurrently: compare the second run's set, not the arrival order.
+    expect(
+      h.posts
+        .slice(1)
+        .map((p) => p.body.name)
+        .sort(),
+    ).toEqual(['Dup', 'Fresh'])
+    expect(h.posts).toHaveLength(3)
     expect(screen.queryByText(/duplicates? skipped/)).toBeNull()
   })
 
