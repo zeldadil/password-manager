@@ -31,7 +31,8 @@ held the rows); spike S2 (flat copies in `previewRows`) fixed the report but not
 
 ## Tests
 
-- `tests/e2e/web/import-memory.spec.ts` (web-chromium; skipped on Firefox/WebKit: CDP
+- `tests/e2e/web/import-memory.spec.ts` (web-chromium; skipped on web-firefox / web-webkit
+  with an `engine-limitation` annotation, register D5 in `tests/e2e/README.md`: CDP
   `HeapProfiler` is Chromium-only). Per-run marker in every password and note; two forced
   GCs; full heap snapshot searched for the marker. Non-vacuity in every snapshot: > 1 MB
   and contains an app string.

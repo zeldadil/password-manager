@@ -37,7 +37,15 @@ import { syntheticName, uniqueSuffix } from './support/synthetic';
 
 const FILE_LABEL = 'CSV file exported from Firefox or Chrome';
 
-test.skip(({ browserName }) => browserName !== 'chromium', 'heap snapshots need CDP (HeapProfiler): Chromium only');
+test.beforeEach(({ browserName }, testInfo) => {
+  if (browserName === 'chromium') return;
+  testInfo.annotations.push({
+    type: 'engine-limitation',
+    description:
+      'heap snapshots need the Chrome DevTools Protocol (HeapProfiler), which Firefox and WebKit do not expose to Playwright; the fix itself (browserCsv detachString) is engine-independent and its value equality is unit-tested (t_2914ae3d, register D5)',
+  });
+  test.skip(true, 'see engine-limitation');
+});
 
 /** A random run marker: every password and note of the run contains it, nothing else does. */
 function runMarker(): string {
