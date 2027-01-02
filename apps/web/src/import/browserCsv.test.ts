@@ -16,6 +16,7 @@ import {
 import {
   IMPORT_LIMITS,
   ImportFileError,
+  detachString,
   duplicateKey,
   parseBrowserCsvBytes,
   parseBrowserCsvFile,
@@ -802,6 +803,66 @@ describe('parseBrowserCsvFile', () => {
     await expect(parseBrowserCsvFile(blob(`${CHROME_HEADER}\n"x`))).rejects.toBeInstanceOf(
       ImportFileError,
     )
+  })
+})
+
+// ─── detached fields (ADR-014 §5.4) ─────────────────────────────────────────
+
+describe('detachString — ADR-014 §5.4 (t_2914ae3d)', () => {
+  // Whether the copy shares memory with its source cannot be observed from JS: the
+  // Chromium heap-snapshot E2E (tests/e2e/web/import-memory.spec.ts) pins that. Here: the
+  // copy is always EQUAL to its source, so detaching never changes an imported value.
+  it.each([
+    ['empty', ''],
+    ['ascii', 'p@ss,w"o\\rd'],
+    ['controls and line breaks', 'a\u0000b\tc\r\nd\u2028e\u2029f'],
+    ['non-BMP (pairs)', 'clé 🔑 日本'],
+    ['lone high surrogate', 'x\ud83dy'],
+    ['lone low surrogate', '\udc00end'],
+    ['JSON-looking text', '{"a":[1,"\\u0041"]}'],
+  ])('%s: equal to its source', (_label, value) => {
+    expect(detachString(value)).toBe(value)
+    expect(detachString(value).length).toBe(value.length)
+  })
+
+  it('a slice of a larger text comes back as the slice only', () => {
+    const text = `head,${syntheticImportSecret()},tail`
+    const cell = text.slice(5, text.length - 5)
+    expect(detachString(cell)).toBe(cell)
+  })
+
+  it('every field of a parsed row keeps its exact value (Chrome and Firefox)', () => {
+    const sample = syntheticImportSecret()
+    const chrome = parseBrowserCsvText(
+      chromeExportCsv([
+        {
+          name: ' N\ud800 ',
+          url: ' https://a.example.test/x ',
+          username: 'u"1',
+          password: sample,
+          note: 'n\r\no',
+        },
+      ]),
+    ).rows[0]
+    expect(chrome).toMatchObject({
+      name: 'N\ud800',
+      uri: 'https://a.example.test/x',
+      username: 'u"1',
+      password: sample,
+      notes: 'n\r\no',
+    })
+    const firefox = parseBrowserCsvText(
+      firefoxExportCsv([
+        { url: 'https://www.b.example.test', username: 'v', password: `q"${sample}` },
+      ]),
+    ).rows[0]
+    expect(firefox).toMatchObject({
+      name: 'b.example.test',
+      uri: 'https://www.b.example.test',
+      username: 'v',
+      password: `q"${sample}`,
+      notes: '',
+    })
   })
 })
 

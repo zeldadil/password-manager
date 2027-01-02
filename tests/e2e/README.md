@@ -145,7 +145,8 @@ The checker lists every annotated limitation in the job summary. A per-engine sk
 Measured on GitHub Actions run `52765172658` (workflow `ci.yml`, job `e2e`,
 master `a749184`, Playwright 1.63.0, `ubuntu-latest`): 10 engine-level tests and
 33 web tests per engine. Every test has the **same status on the three engines**: no
-per-engine skip, no per-engine `test.fail()`. The only per-engine items are:
+per-engine skip, no per-engine `test.fail()`. The only per-engine items are (since
+`t_2914ae3d`, D5 is one annotated per-engine skip, Chromium-only by tooling):
 
 | # | Difference | Engines | Status | Handling |
 |---|---|---|---|---|
@@ -153,6 +154,7 @@ per-engine skip, no per-engine `test.fail()`. The only per-engine items are:
 | D2 | WebKit **cannot launch on the team's local host** (missing system libraries such as `libgstapp-1.0`, `libmanette-0.2`, `libenchant-2`, `libsecret-1`; `playwright install-deps` needs root, finding #387 of spike `t_b37ce45a`, re-checked on 2026-12-30). | WebKit (local only) | host limitation, not an engine difference | CI runs WebKit for real in the Playwright image, which carries them (`t_4141f45e`); the same pinned image can run WebKit on the host too (`docker run` with the repo mounted). The CI verdict is the reference for WebKit. Locally the launch **fails** (`M3`), it is never skipped, so a local run cannot pass WebKit by accident. |
 | D3 | **WebKit desktop is not Safari on iOS** (no mobile viewport, touch, iOS WebKit build, memory limits, autofill or keychain). | — | **not verified**: residual risk | The Argon2id conformance and every web flow pass on WebKit desktop in CI. That does not cover iOS. The human card `t_144763e4` (physical device) was **archived without being run** on 2026-12-29 because no device was available, so mobile Safari conformance is **not verified**. The residual risk is carried on `t_bf583105` (release). If a device becomes available, the card is recreated. |
 | D4 | The Firefox MV3 extension project is still a stub (`firefox-extension`, commented out in `playwright.config.ts`). | Firefox | not yet built | Activated by the BR-* cards once `apps/browser-firefox/dist` exists. It is not one of the 6 required projects until then. |
+| D5 | **Heap snapshots are Chromium-only**: `web/import-memory.spec.ts` (`t_2914ae3d`, ADR-014 §5.4) reads the renderer heap through CDP `HeapProfiler`, which Firefox and WebKit do not expose to Playwright. | Firefox, WebKit | tooling limitation, not an app difference | The 3 tests are skipped on web-firefox / web-webkit with an `engine-limitation` annotation. The fix they pin (the CSV parser copies every field, `detachString`) is plain JS, identical on every engine; its value equality is unit-tested (`browserCsv.test.ts`). Whether SpiderMonkey / JavaScriptCore would have kept the file text through a substring is **not measured**. |
 
 ## Playwright MCP server
 
