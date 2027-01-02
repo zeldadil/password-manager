@@ -1,0 +1,12 @@
+HEAD 4d7d5240449b48f0d49878c41b497c69054f82c3
+specs: tests/ops-archive.unit.test.ts tests/ops-backup-restore.test.ts tests/ops-pre-migration.test.ts
+CONTROL rc=0 Tests  51 passed (51) timed_out=0
+Q1 SURVIVED timed_out=0 | backup verify: drop conjunct reread !== sha256 [Tests  51 passed (51)]
+Q2 SURVIVED timed_out=0 | backup verify: drop conjunct recorded !== sha256 [Tests  51 passed (51)]
+Q4 SURVIVED timed_out=0 | restore: O_NONBLOCK removed from archive open [Tests  51 passed (51)]
+Q5 SURVIVED timed_out=0 | restore: copy, then hash by re-reading the backup-dir path (card wording) [Tests  51 passed (51)]
+Q5d SURVIVED timed_out=0 | restore: same split inside copyArchivePrivately (hash = readFileSync(source) after the copy) [Tests  51 passed (51)]
+Q5e SURVIVED timed_out=0 | restore: hash via a FIRST safe copy (discarded), then decrypt a SECOND copy re-opened from the path (split read, hash-first, FIFO/symlink checks intact) [Tests  51 passed (51)]
+Q6a SURVIVED timed_out=0 | restore: private copy mode 0644 only (O_EXCL kept) [Tests  51 passed (51)]
+Q6b SURVIVED timed_out=0 | restore: O_EXCL dropped only (mode 0600 kept) [Tests  51 passed (51)]
+src clean

@@ -1,0 +1,25 @@
+HEAD 4d7d5240449b48f0d49878c41b497c69054f82c3
+specs: tests/ops-archive.unit.test.ts tests/ops-backup-restore-pins.test.ts tests/ops-backup-restore.test.ts tests/ops-pre-migration.test.ts
+CONTROL rc=0 Tests  59 passed (59) timed_out=0
+Q1 KILLED named-spec=YES timed_out=0 | backup verify: drop conjunct reread !== sha256 [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > backup: post-write verification of what is on disk (Q1, Q2) > Q1: an archive altered on disk right after the rename (age header and .sha256 intact) fails 
+Q2 KILLED named-spec=YES timed_out=0 | backup verify: drop conjunct recorded !== sha256 [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > backup: post-write verification of what is on disk (Q1, Q2) > Q2: a .sha256 replaced right after it was written (archive intact) fails verification — reje
+Q3 KILLED timed_out=0 | backup verify: drop conjunct header (pre-existing R1 spec expected) [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore.test.ts > backup command (fake age) > R1: an archive that fails the post-write verification: exit 1, archive kept, NOTHING pruned (§4)
+Q4 KILLED named-spec=YES timed_out=0 | restore: O_NONBLOCK removed from archive open [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: a FIFO in the backup dir (Q4) > Q4: a FIFO named like an archive is refused as "not a regular file" at once, the restore never blocks
+Q5 KILLED named-spec=YES timed_out=0 | restore: copy, then hash by re-reading the backup-dir path (card wording) [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q5: a genuine archive renamed over the forged one right AFTER the open is not used to pass the ch
+Q5d KILLED named-spec=YES timed_out=0 | restore: same split inside copyArchivePrivately (hash = readFileSync(source) after the copy) [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q5: a genuine archive renamed over the forged one right AFTER the open is not used to pass the ch
+Q5b KILLED named-spec=NO timed_out=0 | restore: hash the backup-dir PATH first, then copy (split read, other order) [Tests  3 failed | 56 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: a FIFO in the backup dir (Q4) > Q4: a FIFO named like an archive is refused as "not a regular file" at once, the restore never blocks
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > R12: refuses an archive that is a symbolic link or not a regular file, even with the right SHA-256
+      FAIL  tests/ops-backup-restore.test.ts > restore command (fake age) > refusals leave the data directory untouched
+Q6a KILLED named-spec=YES timed_out=0 | restore: private copy mode 0644 only (O_EXCL kept) [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q6: the private copy is created mode 0600 whatever the process umask, and a new file (O_EXCL)
+Q6b KILLED named-spec=YES timed_out=0 | restore: O_EXCL dropped only (mode 0600 kept) [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q6: the private copy is created mode 0600 whatever the process umask, and a new file (O_EXCL)
+Q7 SURVIVED timed_out=0 | backup: .partial opened w/0644 instead of wx/0600 (optional, near-equivalent) [Tests  59 passed (59)]
+src clean

@@ -1,0 +1,6 @@
+HEAD 4d7d5240449b48f0d49878c41b497c69054f82c3
+specs: tests/ops-archive.unit.test.ts tests/ops-backup-restore-pins.test.ts tests/ops-backup-restore.test.ts tests/ops-pre-migration.test.ts
+CONTROL rc=0 Tests  59 passed (59) timed_out=0
+Q5e KILLED named-spec=YES timed_out=0 | restore: hash via a FIRST safe copy (discarded), then decrypt a SECOND copy re-opened from the path (split read, hash-first, FIFO/symlink checks intact) [Tests  1 failed | 58 passed (59)]
+      FAIL  tests/ops-backup-restore-pins.test.ts > restore: the hashed bytes are the decrypted bytes (Q5) > Q5 (reverse swap): a forged archive renamed over the genuine one right after the open is never in
+src clean

@@ -1,0 +1,21 @@
+QA independent checks, PR #294 head 43973968c54f922b681914c0875d162314ef1160 merged onto origin/master 201a45f81f8559f9cf8516a11fd0e57f3817922c (merge 4d7d5240449b48f0d49878c41b497c69054f82c3, clean, no conflict). Node v22.23.4.
+Produced by checks.sh in this directory (qa run, 2027-01-02).
+
+pins repeat 1 rc=0       Tests  8 passed (8)
+pins repeat 2 rc=0       Tests  8 passed (8)
+pins repeat 3 rc=0       Tests  8 passed (8)
+pins repeat 4 rc=0       Tests  8 passed (8)
+pins repeat 5 rc=0       Tests  8 passed (8)
+api full rc=0  Test Files 58 passed (58)  Tests 1410 passed (1410)
+typecheck rc=0   (pnpm -r run typecheck)
+scan-test-data rc=0 scanned 196 file(s), skipped 51 binary file(s), 1 waived, 0 finding(s) RESULT: PASS
+gitleaks range rc=0 (origin/master..pr294, -c .gitleaks.toml) no leaks found
+
+eslint: apps/services/api has no eslint.config -> harness error, not a finding (the package's lint script is `prettier --check . || true`).
+prettier --check: the new spec file is not prettier-formatted; neither are master's tests/ops-backup-restore.test.ts and src/ops/restore.ts. Pre-existing repo state, non-blocking (lint script ignores it, CI lint-typecheck green).
+
+CI on PR #294 (run 53271419961, all 11 jobs success on head 4397396):
+  unit job 164972808069 log sha256 6adff69deb7b14d4033022c99208c0b0d568821a6fb9c8626abd287b87218f9e
+    apps/services/api test:unit:  ✓ tests/ops-backup-restore-pins.test.ts (8 tests) 575ms ; Tests 1410 passed (1410)
+  integration job 164972808119 log sha256 979f562f0a77b28a24a8acfbf96fc0c38dee6410337c8b57ead790c4dc86a071
+    apps/services/api test:integration:  ✓ tests/ops-backup-restore-pins.test.ts (8 tests) 323ms ; Tests 1410 passed (1410)
