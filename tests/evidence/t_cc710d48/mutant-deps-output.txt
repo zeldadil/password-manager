@@ -1,0 +1,13 @@
+== mutant M1: argon2 moved back to dependencies ==
+21:  "dependencies": {
+22-    "argon2": "^0.45.1",
+23-    "argon2-browser": "1.18.0"
+24-  },
+25-  "devDependencies": {
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/server-barrel-surface.test.ts > t_5702439c: server barrel exports only the reviewed surface > native argon2 is a devDependency only (never installed in production)
+AssertionError: dependencies: expected { argon2: '^0.45.1', …(1) } to not have property "argon2"
+      Tests  1 failed | 16 skipped (17)
+restored: package.json identical to the index
+== control (restored) ==
+      Tests  17 passed (17)

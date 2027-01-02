@@ -1,0 +1,224 @@
+== run 53320103470 job 165126784071 e2e-engine (firefox)  log sha256 8d0236ff66e57cdc570c5777f6e105b137a371b84c3e25d803bfd5eb10479f17
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for firefox, and fonts are as expected
+  74 passed (5.1m)
+== run 53320103470 job 165126784077 e2e-engine (chromium)  log sha256 11ee8e3db00fafc2c01dd749dfbd9de4db224213eec1667688067c59e3c8513e
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for chromium, and fonts are as expected
+  74 passed (4.4m)
+== run 53320103470 job 165126784078 e2e-engine (webkit)  log sha256 d87dc355b6a53b02925f1e5e8e2c0a7ec034631e580e0e952431fbb2a9468262
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for webkit, and fonts are as expected
+  74 passed (6.0m)
+== run 53320103470 job 165129341553 e2e  log sha256 d65ea41dc3cb28144c71de626d7ec5a7023d1b2c9b92b4a20cf6a822757e5fa5
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-chromium: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-firefox: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-webkit: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+engine matrix: PASS (6 projects)
+##[group]Run echo "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"
+[36;1mecho "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"[0m
+e2e-engine (chromium, firefox, webkit): success
+== run 53321161240 job 165130156586 e2e-engine (firefox)  log sha256 49c0a02881185358deb49dce025fb72093600ea4b2a6ac365c6c73cd33db2b16
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for firefox, and fonts are as expected
+  74 passed (6.5m)
+== run 53321161240 job 165130156600 e2e-engine (chromium)  log sha256 410111818745922b5f261d52c798ccef137e82fdaf3c12d6d9787d9bda7cd4dd
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for chromium, and fonts are as expected
+  74 passed (5.3m)
+== run 53321161240 job 165130156651 e2e-engine (webkit)  log sha256 beb35501921e4c3db4b453fc00fa41f3cb0604081baa09f9239a61000d76cb8e
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for webkit, and fonts are as expected
+  74 passed (7.4m)
+== run 53321161240 job 165133270447 e2e  log sha256 7603bb4bfc02c97db5a0bc8cc1d1c3f3813b6169102e5ac15d55ba5f176ef0a4
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-chromium: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-firefox: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-webkit: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+engine matrix: PASS (6 projects)
+##[group]Run echo "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"
+[36;1mecho "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"[0m
+e2e-engine (chromium, firefox, webkit): success
+== run 53322302823 job 165133849872 e2e-engine (chromium)  log sha256 0d93d4b3e32522efb041a9ec1055d047925bf3cf3c47427b706870849512b9d9
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for chromium, and fonts are as expected
+  74 passed (4.6m)
+== run 53322302823 job 165133849889 e2e-engine (firefox)  log sha256 15a79f4c933d863a554e92d2a808d9cde78b4cf0fb1f8f5fae041f398f28b128
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for firefox, and fonts are as expected
+  74 passed (6.0m)
+== run 53322302823 job 165133849990 e2e-engine (webkit)  log sha256 edabb80c171795a5ebca9e7818908f0f3607ff005fe9c65835947f8bb0e31cf9
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for webkit, and fonts are as expected
+  74 passed (6.7m)
+== run 53322302823 job 165136857200 e2e  log sha256 ead4aacc75df55a4934fb80a651743692a332573957348382d4637afc6f8532e
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-chromium: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-firefox: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-webkit: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+engine matrix: PASS (6 projects)
+##[group]Run echo "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"
+[36;1mecho "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"[0m
+e2e-engine (chromium, firefox, webkit): success
+== run 53318379009 job 165121231373 e2e-engine (firefox)  log sha256 9798b33d8c1f1c5934d7f6aaf32daff2e688f2b2b8dc432efe803aa4b7a761e2
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font system-ui:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for firefox, and fonts are as expected
+  74 passed (5.8m)
+== run 53318379009 job 165121231396 e2e-engine (chromium)  log sha256 71b863b94824f97c19f6f8b109f7cf8e9efa5f7163b393629481c32afb9a7a49
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font system-ui:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for chromium, and fonts are as expected
+  74 passed (4.1m)
+== run 53318379009 job 165121231413 e2e-engine (webkit)  log sha256 6b9810012dd3f5d99e95a9f7142227ba41a59430231fb6fadb0010e1064274d8
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font system-ui:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for webkit, and fonts are as expected
+  ✘  73 [web-webkit] › tests/e2e/web/visual.spec.ts:142:7 › visual regression — committed baselines › vault, detail modal and the authenticated forms (7.4s)
+      84 pixels (ratio 0.01 of all image pixels) are different.
+      Snapshot: form-tags.png
+      - 84 pixels (ratio 0.01 of all image pixels) are different.
+      - 84 pixels (ratio 0.01 of all image pixels) are different.
+  1 failed
+  73 passed (4.7m)
+== run 53318379009 job 165123686516 e2e  log sha256 cd2e8e28bcfe3d3cfc46c3f437dd856af70971c15dcb37046b3ba912e76a7916
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS firefox: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-chromium: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-firefox: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+FAIL web-webkit: 64 tests, 63 passed, 0 expected-fail, 0 skipped, 1 unexpected, 0 flaky — M3_UNEXPECTED
+  M3_UNEXPECTED web-webkit: web/visual.spec.ts › visual regression — committed baselines › vault, detail modal and the authenticated forms — status unexpected (last result failed)
+engine matrix: FAIL (1 project(s))
+##[group]Run echo "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"
+[36;1mecho "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"[0m
+e2e-engine (chromium, firefox, webkit): failure
+== run 53318932050 job 165123039930 e2e-engine (webkit)  log sha256 49aad600bd0a40086fad2b4b45576599a24a09c379038336ed1e6c9e7c17722b
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font system-ui:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for webkit, and fonts are as expected
+  ✘  73 [web-webkit] › tests/e2e/web/visual.spec.ts:142:7 › visual regression — committed baselines › vault, detail modal and the authenticated forms (8.7s)
+      28 pixels (ratio 0.01 of all image pixels) are different.
+      Snapshot: form-tags.png
+      - 28 pixels (ratio 0.01 of all image pixels) are different.
+      - 28 pixels (ratio 0.01 of all image pixels) are different.
+  1 failed
+  73 passed (5.4m)
+== run 53318932050 job 165123039950 e2e-engine (chromium)  log sha256 3871b2c3efafbffbad58454ea4053530d7ea83d16bc999d94d70b5ff51f8da11
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font system-ui:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for chromium, and fonts are as expected
+  74 passed (4.5m)
+== run 53318932050 job 165123039951 e2e-engine (firefox)  log sha256 c9aae0abf21dbe474140395ae5700caf1b0493720701f8919279a8aa66bae098
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font system-ui:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for firefox, and fonts are as expected
+  ✘  10 [firefox] › tests/e2e/smoke.spec.ts:19:5 › matrix engine launches and renders a DOM (2.4s)
+  1 failed
+  73 passed (5.5m)
+== run 53318932050 job 165125415995 e2e  log sha256 3dbe44a3bdc32df2f02fb8dac913da4d7a252fb7f46951a0aafde39bd2f28d94
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+FAIL firefox: 10 tests, 9 passed, 0 expected-fail, 0 skipped, 1 unexpected, 0 flaky — M3_UNEXPECTED
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-chromium: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-firefox: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+FAIL web-webkit: 64 tests, 63 passed, 0 expected-fail, 0 skipped, 1 unexpected, 0 flaky — M3_UNEXPECTED
+  M3_UNEXPECTED firefox: smoke.spec.ts › matrix engine launches and renders a DOM — status unexpected (last result failed)
+  M3_UNEXPECTED web-webkit: web/visual.spec.ts › visual regression — committed baselines › vault, detail modal and the authenticated forms — status unexpected (last result failed)
+engine matrix: FAIL (2 project(s))
+##[group]Run echo "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"
+[36;1mecho "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"[0m
+e2e-engine (chromium, firefox, webkit): failure
+== run 53320118611 job 165126833298 e2e-engine (chromium)  log sha256 e230bcf5891133a4c816bbadaef11bab5ff5ddbadf3e56cb0cfa2090fd394d05
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for chromium, and fonts are as expected
+  74 passed (4.0m)
+== run 53320118611 job 165126833336 e2e-engine (webkit)  log sha256 4407cf46fb270dc6c863b226c9f07c040ee48ec2a6b1bb7eebd39c56340075ea
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for webkit, and fonts are as expected
+  74 passed (7.4m)
+== run 53320118611 job 165126833352 e2e-engine (firefox)  log sha256 d357aa4714c93640000ff6bde9d5a7185616ad8f63617ddc8ca29020f60fc331
+Status: Downloaded newer image for mcr.microsoft.com/playwright@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace → Liberation Mono|Regular (want Liberation Mono|Regular, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+OK      font monospace:weight=200 → Liberation Mono|Bold (want Liberation Mono|Bold, FONTCONFIG_FILE=/home/runner/work/password-manager/password-manager/tests/e2e/support/fontconfig/fonts.conf)
+PASS pinned image, browser builds of @playwright/test 1.63.0 for firefox, and fonts are as expected
+  ✘  10 [firefox] › tests/e2e/smoke.spec.ts:19:5 › matrix engine launches and renders a DOM (2.3s)
+  1 failed
+  73 passed (4.8m)
+== run 53320118611 job 165129980206 e2e  log sha256 1fe6f7e21c8e33f196eff22b62ebd030facb73c12eb5652f6443e7d45fc7b22b
+PASS chromium: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+FAIL firefox: 10 tests, 9 passed, 0 expected-fail, 0 skipped, 1 unexpected, 0 flaky — M3_UNEXPECTED
+PASS webkit: 10 tests, 10 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-chromium: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-firefox: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+PASS web-webkit: 64 tests, 64 passed, 0 expected-fail, 0 skipped, 0 unexpected, 0 flaky
+  M3_UNEXPECTED firefox: smoke.spec.ts › matrix engine launches and renders a DOM — status unexpected (last result failed)
+engine matrix: FAIL (1 project(s))
+##[group]Run echo "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"
+[36;1mecho "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"[0m
+e2e-engine (chromium, firefox, webkit): failure

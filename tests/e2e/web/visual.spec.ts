@@ -10,8 +10,8 @@
  * `visual.spec.ts-snapshots/` (one PNG per screen and engine), never generated on
  * the fly: a missing baseline fails the run.
  *
- * Baselines must come from the CI engine (ubuntu-latest + `playwright install
- * --with-deps`); a baseline rendered on another OS or font stack is a false
+ * Baselines must come from the CI environment (the Playwright container image pinned in
+ * ci.yml and visual-baselines.yml, t_4141f45e); a baseline rendered on another OS or font stack is a false
  * positive waiting to happen. They are regenerated from the CI run's artifact,
  * procedure in tests/e2e/web/README.md ("Visual baselines").
  *

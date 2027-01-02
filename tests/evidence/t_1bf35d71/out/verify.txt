@@ -1,0 +1,6 @@
+literal bad3feaf architecture/adr/ADR-008-auth-protocol-pm-v1.md:239 sha256=3279006844e9 in master tree: ['apps/services/api/src/auth/prelogin-key.ts', 'architecture/adr/ADR-008-auth-protocol-pm-v1.md'] ; commits adding/removing it (all refs): 5
+literal 3b8c0de1 tests/evidence/t_1c17cfc8/mutate.py:52 sha256=613391855b70 in master tree: no ; commits adding/removing it (all refs): 1
+literal 17332f18 apps/services/api/tests/auth/refresh-jwt-secret.test.ts:33 sha256=d1b322f304fe in master tree: no ; commits adding/removing it (all refs): 2
+ADR-008:239 matched run == "environment/secret": True
+telegram distinct values: 1 ['62fe6fe5053a']
+getMe HTTP 401 (401 = revoked)

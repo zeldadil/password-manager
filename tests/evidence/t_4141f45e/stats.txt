@@ -1,0 +1,8 @@
+old single e2e job, 10 green master runs: job 771–1200 s median 1051.5 s; E2E tests step 732–1160 s median 1004.0; browser install 19–59 s
+new e2e check wall (first engine start -> e2e end), 3 green runs: [452, 501, 479] median 479 s
+new run start -> e2e end: [471, 518, 500] median 500 s
+  e2e                    job [26, 15, 19]  tests [None, None, None]  pull [None, None, None]
+  e2e-engine (chromium)  job [305, 362, 325]  tests [266, 321, 279]  pull [18, 18, 21]
+  e2e-engine (firefox)   job [361, 435, 412]  tests [305, 393, 363]  pull [17, 15, 20]
+  e2e-engine (webkit)    job [407, 482, 457]  tests [362, 444, 407]  pull [17, 16, 23]
+speed-up (median job/check): 2.20x

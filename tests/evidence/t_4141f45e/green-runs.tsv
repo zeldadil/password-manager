@@ -1,0 +1,21 @@
+run	53320103470	pull_request	0755fa6	1	success	2027-01-02T15:49:47Z
+e2e-engine (firefox)	success	2027-01-02T15:50:10Z	2027-01-02T15:56:11Z	361	install=1/success pull=17/success imagecheck=13/success tests=305/success
+e2e-engine (chromium)	success	2027-01-02T15:50:10Z	2027-01-02T15:55:15Z	305	install=2/success pull=18/success imagecheck=9/success tests=266/success
+e2e-engine (webkit)	success	2027-01-02T15:50:10Z	2027-01-02T15:56:57Z	407	install=2/success pull=17/success imagecheck=11/success tests=362/success
+e2e	success	2027-01-02T15:57:16Z	2027-01-02T15:57:42Z	26	install=2/success download=2/success merge=1/success verdict=0/success Upload the merged Playwright report + per-engine verdict=2/success allgreen=0/success
+wall	e2e check (first engine start → e2e end) 452 s	run start (install-lockfile) → e2e end 471 s
+
+run	53321161240	workflow_dispatch	0755fa6	1	success	2027-01-02T15:58:55Z
+e2e-engine (firefox)	success	2027-01-02T15:59:16Z	2027-01-02T16:06:31Z	435	install=3/success pull=15/success imagecheck=5/success tests=393/success
+e2e-engine (chromium)	success	2027-01-02T15:59:16Z	2027-01-02T16:05:18Z	362	install=2/success pull=18/success imagecheck=4/success tests=321/success
+e2e-engine (webkit)	success	2027-01-02T15:59:17Z	2027-01-02T16:07:19Z	482	install=2/success pull=16/success imagecheck=5/success tests=444/success
+e2e	success	2027-01-02T16:07:22Z	2027-01-02T16:07:37Z	15	install=2/success download=1/success merge=1/success verdict=0/success Upload the merged Playwright report + per-engine verdict=1/success allgreen=0/success
+wall	e2e check (first engine start → e2e end) 501 s	run start (install-lockfile) → e2e end 518 s
+
+run	53322302823	workflow_dispatch	0755fa6	1	success	2027-01-02T16:08:18Z
+e2e-engine (chromium)	success	2027-01-02T16:08:53Z	2027-01-02T16:14:18Z	325	install=2/success pull=21/success imagecheck=9/success tests=279/success
+e2e-engine (firefox)	success	2027-01-02T16:08:53Z	2027-01-02T16:15:45Z	412	install=3/success pull=20/success imagecheck=10/success tests=363/success
+e2e-engine (webkit)	success	2027-01-02T16:08:53Z	2027-01-02T16:16:30Z	457	install=2/success pull=23/success imagecheck=9/success tests=407/success
+e2e	success	2027-01-02T16:16:33Z	2027-01-02T16:16:52Z	19	install=2/success download=2/success merge=1/success verdict=0/success Upload the merged Playwright report + per-engine verdict=2/success allgreen=0/success
+wall	e2e check (first engine start → e2e end) 479 s	run start (install-lockfile) → e2e end 500 s
+

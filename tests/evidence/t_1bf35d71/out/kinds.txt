@@ -1,0 +1,32 @@
+94694d1f tests/fixtures/README.md:48 key=secret kind=call value=syntheticSecretRecord(…)
+94694d1f tests/fixtures/user.ts:70 key=Token kind=call value=syntheticAccessToken(…)
+94694d1f tests/fixtures/user.ts:71 key=Token kind=call value=syntheticRefreshToken(…)
+0a9fa870 scripts/qa/signoff-gate.mjs:199 key=token kind=call value=normalizeVerdictToken(…)
+0a9fa870 scripts/qa/signoff-gate.mjs:212 key=token kind=call value=normalizeVerdictToken(…)
+0a9fa870 scripts/qa/signoff-gate.mjs:228 key=token kind=call value=normalizeVerdictToken(…)
+8ece4788 tests/evidence/t_7dd3b960/gate-master.mjs:199 key=token kind=call value=normalizeVerdictToken(…)
+8ece4788 tests/evidence/t_7dd3b960/gate-master.mjs:212 key=token kind=call value=normalizeVerdictToken(…)
+8ece4788 tests/evidence/t_7dd3b960/gate-master.mjs:228 key=token kind=call value=normalizeVerdictToken(…)
+8ece4788 tests/evidence/t_7dd3b960/gate-pr25.mjs:208 key=token kind=call value=normalizeVerdictToken(…)
+8ece4788 tests/evidence/t_7dd3b960/gate-pr25.mjs:221 key=token kind=call value=normalizeVerdictToken(…)
+8ece4788 tests/evidence/t_7dd3b960/gate-pr25.mjs:237 key=token kind=call value=normalizeVerdictToken(…)
+26d94f5d apps/web/src/api/client.ts:126 key=Token kind=call value=this.tokenStore.getRefreshToken(…)
+26d94f5d apps/web/src/api/client.ts:182 key=token kind=call value=this.tokenStore.getAccessToken(…)
+26d94f5d apps/web/src/api/tokenStore.ts:23 key=Token kind=identifier/member-expr value=res.refreshToken
+26d94f5d apps/web/src/api/tokenStore.ts:48 key=Token kind=identifier/member-expr value=tokens.accessToken
+26d94f5d apps/web/src/api/tokenStore.ts:49 key=Token kind=identifier/member-expr value=tokens.refreshToken
+17332f18 apps/services/api/tests/auth/refresh-jwt-secret.test.ts:33 key=PASSWORD kind=quoted-literal value=<literal len=38 words=['synthetic'] sha256=d1b322f304fe>
+17332f18 apps/services/api/tests/auth/refresh-jwt-secret.test.ts:35 key=SECRET kind=identifier/member-expr value=process.env.JWT_SECRET
+17332f18 apps/services/api/tests/auth/refresh-jwt-secret.test.ts:71 key=SECRET kind=identifier/member-expr value=SYNTHETIC_SECRET
+17332f18 apps/services/api/tests/auth/refresh-jwt-secret.test.ts:92 key=SECRET kind=identifier/member-expr value=SYNTHETIC_SECRET
+17332f18 apps/services/api/tests/auth/refresh-jwt-secret.test.ts:118 key=SECRET kind=identifier/member-expr value=SYNTHETIC_SECRET
+17332f18 apps/services/api/tests/auth/refresh-jwt-secret.test.ts:124 key=SECRET kind=identifier/member-expr value=SYNTHETIC_SECRET
+3b8c0de1 tests/evidence/t_1c17cfc8/README.md:16 key=secret kind=identifier/member-expr value=process.env.JWT_SECRET
+3b8c0de1 tests/evidence/t_1c17cfc8/mutate.py:52 key=Secret kind=quoted-literal value=<literal len=18 words=['fallback', 'mutant', 'qa'] sha256=613391855b70>
+bad3feaf architecture/adr/ADR-008-auth-protocol-pm-v1.md:239 key=secret kind=prose/unquoted value=<literal len=18 words=[] sha256=3279006844e9>
+fdbb4258 apps/web/src/import/browserCsv.test.ts:293 key=secret kind=call value=syntheticImportSecret(…)
+fdbb4258 apps/web/src/import/browserCsv.test.ts:367 key=secret kind=call value=syntheticImportSecret(…)
+fdbb4258 apps/web/src/import/browserCsv.test.ts:609 key=secret kind=call value=syntheticImportSecret(…)
+fdbb4258 apps/web/src/import/browserCsv.test.ts:655 key=secret kind=call value=syntheticImportSecret(…)
+fdbb4258 apps/web/src/import/browserCsv.test.ts:680 key=secret kind=call value=syntheticImportSecret(…)
+fdbb4258 apps/web/src/import/browserCsv.test.ts:775 key=secret kind=call value=syntheticImportSecret(…)

@@ -19,7 +19,8 @@
  *      positive control runs the same scan on a copy of src/ with real hits
  *      added, so the rule and the walk are pinned, not only the helper
  *      (t_7ae3fc03);
- *   5. package.json exposes no new entry point that could re-open them.
+ *   5. package.json exposes no new entry point that could re-open them;
+ *   6. the native `argon2` binding is a devDependency only (t_cc710d48).
  *
  * AR-4: no secret, key or password appears here.
  */
@@ -152,5 +153,19 @@ describe('t_5702439c: server barrel exports only the reviewed surface', () => {
       './package.json': './package.json',
     });
     expect(pkg.main).toBe('src/index.ts');
+  });
+
+  // t_cc710d48: since t_5702439c nothing in src/ loads the native binding; its
+  // only user is tests/helpers/native-argon2id-reference.ts (the conformance
+  // reference). A production install (`pnpm install --prod`, the API image)
+  // must therefore neither fetch nor compile it.
+  it('native argon2 is a devDependency only (never installed in production)', () => {
+    const pkg = JSON.parse(readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'));
+    for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+      expect(pkg[field] ?? {}, field).not.toHaveProperty('argon2');
+    }
+    expect(pkg.devDependencies).toHaveProperty('argon2');
+    // The browser KDF stays a production dependency (client-derivation.ts).
+    expect(pkg.dependencies).toHaveProperty('argon2-browser');
   });
 });

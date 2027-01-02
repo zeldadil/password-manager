@@ -6,7 +6,9 @@
 #   stage `deps`    Node 22 + pnpm 9.12.0 + the native build toolchain
 #                   (python3, make, g++). Installs the API's production
 #                   dependencies from the frozen lockfile, native modules
-#                   (better-sqlite3, argon2) included.
+#                   (better-sqlite3) included. The native `argon2` binding is
+#                   a devDependency of packages/crypto (t_cc710d48), so it is
+#                   neither fetched nor compiled here.
 #   stage `runtime` Node 22 slim with NO toolchain, NO package manager
 #                   (npm/npx/corepack/yarn removed), non-root user 10001.
 #   stage `backup`  runtime + the pinned `age` package: the ADR-015 backup /

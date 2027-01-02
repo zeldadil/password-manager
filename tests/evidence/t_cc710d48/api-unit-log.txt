@@ -1,0 +1,15 @@
+
+ RUN  v5.0.1 <repo>/apps/services/api
+
+(node:834147) [FSTWRN004] FastifyWarning: It seems that you are overriding an errorHandler in the same scope, which can lead to subtle bugs. To disable this behavior, set 'allowErrorHandlerOverride' to false. For more information, visit: https://fastify.dev/docs/latest/Reference/Server/#allowerrorhandleroverride
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  59 passed (59)
+      Tests  1450 passed (1450)
+   Start at  15:53:20
+   Duration  97.29s (tests 58%, import 38%, transform 3%, setup 1%)
+
+     Import  121 modules were evaluated 209 times · 33.41s total, 38% of tracked time
+             ~14.07s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
