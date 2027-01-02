@@ -1,7 +1,8 @@
 # ADR-015: Operator backup and restore of the Docker deployment
 
-- **Status:** Accepted (revision 4, qa pass 1785 on `t_1ef5e5c8`, 2027-01-01). Revision 5 (§12, card `t_d25c3026`):
-  Proposed.
+- **Status:** Accepted (revision 4, qa pass 1785 on `t_1ef5e5c8`, 2027-01-01). §12 (card `t_d25c3026`): **Proposed,
+  revision 6.** Revision 5 was merged by mistake over qa fail 1827. Revision 6 answers that fail. **No implementation
+  of §12 may start before qa passes revision 6.**
 - **Date:** 2027-01-01
 - **Card:** `t_1ef5e5c8`. Implementation: `t_41f1c1ec` (backend). Verification: `t_148caf70` (qa). Documentation:
   `t_d09c94a9` (docs, user guide, backup section).
@@ -228,7 +229,7 @@ The docs ask operators to run a restore drill on a spare machine after setup, an
   reconsidered with the PostgreSQL move.
 - Off-site upload is left to the operator's tooling, pointed at `PM_BACKUP_DIR`.
 
-### §12 Optional backup of Caddy's internal certificate authority (revision 5)
+### §12 Optional backup of Caddy's internal certificate authority (revision 6)
 
 This section defines the option announced in §1. It applies only to the default TLS mode of ADR-012 §2 (`tls
 internal`). In the operator-certificate mode, the operator owns the certificate and key and backs them up with their
@@ -256,6 +257,12 @@ new root on every device is a real burden, and point to the operator-certificate
 - A `.env` variable: `PM_BACKUP_INCLUDE_CADDY_CA`. Empty or `false`: no CA archive (the default). `true`: every backup
   run also writes the CA archive. Any other value stops the command before any work, with an error that names the
   variable.
+- **Refused in the operator-certificate mode.** Measured on the project web image: Caddy creates its local root in
+  that mode as well, so "the root files exist" does not tell the two modes apart (qa fail 1827). The `backup` service
+  therefore receives `PM_TLS_CERT` from `.env`, the same variable `web` uses to choose the mode (ADR-012 §2). If
+  `PM_TLS_CERT` is set and `PM_BACKUP_INCLUDE_CADDY_CA=true`, the command stops **before any work**, with an error
+  that names both variables and says that in this mode the operator backs up their own certificate and key. No
+  archive is written in that run, not even the `.db.age`, so a misconfiguration is seen on the first scheduled run.
 - Not a flag of `pm-backup.sh backup`. The daily run is started by the host scheduler (§4), and the other backup
   settings already live in `.env`. A flag would have to be repeated in each cron or timer line, and a manual run could
   silently differ from the scheduled one.
@@ -282,8 +289,9 @@ new root on every device is a real burden, and point to the operator-certificate
 - The run prints **both** SHA-256 values, each with a label saying which archive it belongs to. The operator records
   both off the host (§3).
 - **Order and failure.** The `.db.age` archive is written and verified first (§1 to §3). The CA archive comes next.
-  If the option is `true` and the two root files are missing (the operator-certificate mode, or a `web` service that
-  never started), or if any step of the CA archive fails, the command **exits non-zero** and removes the partial CA
+  If the option is `true` and the two root files are missing (a `web` service that never started; the
+  operator-certificate mode is already refused by §12.2), or if any step of the CA archive fails, the command
+  **exits non-zero** and removes the partial CA
   files. The verified `.db.age` archive is kept, and **nothing is pruned** in that run (§4). A silent skip would give
   the operator false confidence in a backup they asked for.
 - **Retention.** A CA archive, and its `.sha256`, is kept exactly as long as the `.db.age` archive with the same
@@ -312,18 +320,22 @@ operator skips under pressure. Each step is required, and the command stops at t
 1. The archive's SHA-256 matches `--expect-sha256` (§3). The adjacent `.sha256` is never read for this.
 2. `age` decrypts the archive to the tmpfs (mode 0600), never to `PM_BACKUP_DIR` or to `caddy_data`.
 3. The tar is checked **before anything is extracted**. It must hold exactly two entries, `root.crt` and `root.key`,
-   both regular files. Any other entry is refused: a link, a directory, an absolute path, a `..` component, or a
-   third file.
-4. `root.crt` parses as one PEM X.509 certificate, `root.key` as one PEM private key, and the key matches the
-   certificate's public key (Node's `X509Certificate.checkPrivateKey`, a standard library check; no project
-   cryptography).
+   both regular files of at most **64 KiB** each. Any other entry is refused: a link, a directory, an absolute path,
+   a `..` component, a third file, or an entry over the size cap.
+4. `root.crt` parses as one PEM X.509 certificate that is **self-signed** (issuer equals subject, and it verifies with
+   its own public key) and has `basicConstraints CA:TRUE`. `root.key` parses as one PEM private key, and the key
+   matches the certificate's public key (Node's `X509Certificate` and `checkPrivateKey`, standard library checks; no
+   project cryptography).
 5. The `web` container is stopped. As in §5 step 5, any state other than stopped refuses, and so does a failing
    `docker compose ps`.
 6. The current `caddy/pki/authorities/local` directory **and** the site certificates issued by it
-   (`caddy/certificates/local`) are renamed `*.before-restore-<timestamp>`, never deleted. Without the second rename,
+   (`caddy/certificates/local`) are renamed `*.before-restore-<timestamp>` **if present**, never deleted. On a fresh
+   `caddy_data` (after `down -v`, or on a new host) they do not exist, and the step is skipped. Without the second rename,
    Caddy would keep serving a site certificate from the replaced authority until it renews it.
-7. The two files are written under `caddy/pki/authorities/local/`, mode 0600, in directories of mode 0700, owned by
-   uid 10001 (the `web` user).
+7. The two files are written under `caddy/pki/authorities/local/`, mode 0600. Any missing directory on that path
+   (`caddy/`, `pki/`, `authorities/`, `local/`) is created with mode 0700. Everything is owned by uid 10001 (the
+   `web` user). The `caddy-ca-restore` image declares the `/caddy` mount point itself, so a fresh volume mounts with
+   the right owner.
 
 The command output then says: start `web`; Caddy creates a new intermediate and site certificate under the restored
 root; delete the `*.before-restore-*` directories once the site works, because they hold another root private key.
@@ -345,6 +357,11 @@ It also checks these refusals and properties:
 - a key that does not match the certificate (step 4);
 - the option set to `true` with no root files: the command exits non-zero, the `.db.age` archive is kept, nothing is
   pruned (§12.3);
+- the option set to `true` with `PM_TLS_CERT` set: the command stops before any work, names both variables, and
+  writes no file (§12.2);
+- `restore-caddy` onto a fresh `caddy_data`: the missing directories are created 0700 and owned by uid 10001, and the
+  served chain verifies against the restored root (§12.5 steps 6 and 7);
+- a tar entry over 64 KiB, and a certificate that is not self-signed or lacks `CA:TRUE`, are refused (steps 3 and 4);
 - an invalid value of `PM_BACKUP_INCLUDE_CADDY_CA` stops the command before any work;
 - with the option off, no `.caddy-ca.tar.age` file is written;
 - every file the option writes is mode 0600.
