@@ -1,0 +1,19 @@
+# qa-timeout-probe run 53292236104 (draft PR #300)
+job job-timeout id=165039083957 conclusion=cancelled
+   1 Set up job: success 2027-01-02T11:40:29Z -> 2027-01-02T11:40:29Z
+   2 sleep past the job cap: cancelled 2027-01-02T11:40:29Z -> 2027-01-02T11:41:41Z
+   3 always step after a job timeout: success 2027-01-02T11:41:41Z -> 2027-01-02T11:41:41Z
+   4 Complete job: success 2027-01-02T11:41:41Z -> 2027-01-02T11:41:41Z
+job step-timeout id=165039084197 conclusion=failure
+   1 Set up job: success 2027-01-02T11:40:30Z -> 2027-01-02T11:40:30Z
+   2 sleep past the step cap: failure 2027-01-02T11:40:30Z -> 2027-01-02T11:41:43Z
+   3 always step after a step timeout: success 2027-01-02T11:41:43Z -> 2027-01-02T11:41:43Z
+   4 upload after a step timeout: success 2027-01-02T11:41:43Z -> 2027-01-02T11:41:43Z
+   5 Complete job: success 2027-01-02T11:41:43Z -> 2027-01-02T11:41:43Z
+-- job 165039083957 log sha256 38aa3621e313eb3303af532ea315683629b7c5d33c7da87505846c09d23efd4d, relevant lines:
+2027-01-02T11:41:41.7079057Z ##[error]The operation was canceled.
+2027-01-02T11:41:41.7277051Z QA-PROBE always-step ran after job timeout
+-- job 165039084197 log sha256 7c66932a42df1a83aaa43083b3a883e9c60d37490a63e556814b7707d7ea973b, relevant lines:
+2027-01-02T11:41:43.4863270Z ##[error]The action 'sleep past the step cap' has timed out after 1 minutes.
+2027-01-02T11:41:43.5059744Z QA-PROBE always-step ran after step timeout
+2027-01-02T11:41:43.6856869Z ##[warning]No files were found with the provided path: .github/workflows/qa-timeout-probe.yml. No artifacts will be uploaded.

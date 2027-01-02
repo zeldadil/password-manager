@@ -52,6 +52,7 @@ const SHELL = [
   '/settings',
   '/settings/change-password',
   '/generator',
+  '/import',
 ] as const;
 
 function declaredPaths(): string[] {

@@ -1,0 +1,13 @@
+{
+  "status": "timedout",
+  "stuck": [
+    {
+      "title": "qa-hang.probe.spec.ts › QA-HANG-PROBE blocks forever (setTimeout(0))",
+      "file": "tests/e2e/qa-hang.probe.spec.ts",
+      "line": 10,
+      "project": "chromium",
+      "startedAt": 1798889831599,
+      "runningForSeconds": 144
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+# e2e duration breakdown — 5 green jobs: 165021861309 165007913084 165001629653 164995507673 164991934397
+# log sha256:
+d7ead2e6c41455b3c261f3462d8bfe900341712c8276b0278d3a491cf5f0316f  logs/165021861309.txt
+a6af15fa289bf4dfeb7c2039ec3f46eb8891005064a197710eccfa425e1616f4  logs/165007913084.txt
+63ed590c6a7f3a5f40b96be19c5ac120b21188b760d9061cbd9cda9957241fe4  logs/165001629653.txt
+26f1bada2c7f61ced73a2d0cf6ea8c1bf0c78b904e8c7d631fa9ab5c911c84d3  logs/164995507673.txt
+b6b2c7af46087675a055d0d6a99e45c7dbb76eb15dd4a99747dcd0e698c61436  logs/164991934397.txt
+
+## Phases per job (seconds)
+job | job total | install browsers | E2E step | webServer start (step start -> 'Running N tests') | tests (first -> last result)
+165021861309 | 831 | 24 | 789 | 5 | 784
+165007913084 | 1138 | 21 | 1098 | 7 | 1090
+165001629653 | 1121 | 21 | 1081 | 6 | 1074
+164995507673 | 1014 | 34 | 955 | 6 | 949
+164991934397 | 843 | 28 | 783 | 5 | 777
+
+## Per project (sum of test durations, seconds; mean over the 5 jobs)
+chromium      tests/run= 10     4.1 s  ( 0.5%)
+firefox       tests/run= 10     6.5 s  ( 0.7%)
+TOTAL 908.0 s/run
+web-chromium  tests/run= 60   255.7 s  (28.2%)
+web-firefox   tests/run= 60   310.0 s  (34.1%)
+webkit        tests/run= 10     8.4 s  ( 0.9%)
+web-webkit    tests/run= 60   323.3 s  (35.6%)
+
+## Per spec file, all engines (mean s/run, top 15)
+  257.9 s  28.4%  tests/e2e/web/a11y-axe.spec.ts
+  149.9 s  16.5%  tests/e2e/web/performance-large.spec.ts
+   95.8 s  10.5%  tests/e2e/web/security-tamper.spec.ts
+   83.2 s   9.2%  tests/e2e/web/performance.spec.ts
+   43.1 s   4.7%  tests/e2e/web/folders.spec.ts
+   38.1 s   4.2%  tests/e2e/web/tags.spec.ts
+   35.0 s   3.9%  tests/e2e/web/resource-form.spec.ts
+   31.1 s   3.4%  tests/e2e/web/resource-delete.spec.ts
+   25.0 s   2.8%  tests/e2e/web/visual.spec.ts
+   24.8 s   2.7%  tests/e2e/web/security-xss.spec.ts
+   20.6 s   2.3%  tests/e2e/web/security-csp.spec.ts
+   17.9 s   2.0%  tests/e2e/argon2id-conformance.spec.ts
+   17.1 s   1.9%  tests/e2e/web/session-expiry.spec.ts
+   16.2 s   1.8%  tests/e2e/web/vault.spec.ts
+   15.1 s   1.7%  tests/e2e/web/shell-responsive.spec.ts
+
+## Slowest single tests (mean s over the 5 jobs, top 12)
+  42.6  [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:97:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open modal
+  40.5  [web-firefox] › tests/e2e/web/a11y-axe.spec.ts:159:7 › axe-core in the browser — full default rule set + target-size › light theme: authenticated rout
+  39.9  [web-webkit] › tests/e2e/web/a11y-axe.spec.ts:97:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open modal 
+  37.8  [web-webkit] › tests/e2e/web/a11y-axe.spec.ts:159:7 › axe-core in the browser — full default rule set + target-size › light theme: authenticated route
+  30.8  [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:97:7 › axe-core in the browser — full default rule set + target-size › authenticated routes, open moda
+  29.6  [web-chromium] › tests/e2e/web/a11y-axe.spec.ts:159:7 › axe-core in the browser — full default rule set + target-size › light theme: authenticated rou
+  22.7  [web-firefox] › tests/e2e/web/performance-large.spec.ts:385:7 › performance on a large vault (1000 resources, t_a1ee8fa8) › search: matching rows show
+  18.7  [web-webkit] › tests/e2e/web/performance-large.spec.ts:385:7 › performance on a large vault (1000 resources, t_a1ee8fa8) › search: matching rows shown
+  18.0  [web-chromium] › tests/e2e/web/performance-large.spec.ts:385:7 › performance on a large vault (1000 resources, t_a1ee8fa8) › search: matching rows sho
+  14.3  [web-firefox] › tests/e2e/web/performance-large.spec.ts:413:7 › performance on a large vault (1000 resources, t_a1ee8fa8) › tag filter: tagged rows sh
+  14.0  [web-webkit] › tests/e2e/web/performance-large.spec.ts:355:7 › performance on a large vault (1000 resources, t_a1ee8fa8) › vault load: 1000 resources 
+  13.6  [web-webkit] › tests/e2e/web/a11y-axe.spec.ts:81:7 › axe-core in the browser — full default rule set + target-size › pre-auth routes and guards (dark 

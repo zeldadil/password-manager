@@ -215,6 +215,14 @@ export interface CreateOptions {
   newId?: () => string
   /** Real id collisions tolerated before giving up (default 3 POSTs). */
   maxAttempts?: number
+  /**
+   * Extra keys sealed INSIDE the encrypted secret, next to the password
+   * (ADR-014 §3: the browser import puts a Chrome note in `notes`). The sealed
+   * plaintext is `{...secretExtra, v: 1, password}`, so `v` and `password`
+   * always win. A manual create passes nothing and seals exactly
+   * `{v: 1, password}`. Never sent as metadata.
+   */
+  secretExtra?: Readonly<Record<string, unknown>>
 }
 
 /**
@@ -228,12 +236,12 @@ export async function createResource(
   values: ResourceFormValues,
   password: string,
   idRef: { current: string },
-  { newId = () => crypto.randomUUID(), maxAttempts = 3 }: CreateOptions = {},
+  { newId = () => crypto.randomUUID(), maxAttempts = 3, secretExtra }: CreateOptions = {},
 ): Promise<CreateResult> {
   const metadata = toCreateBody(values)
   for (let attempt = 1; ; attempt++) {
     const id = idRef.current
-    const secret = await seal(vaultKey, id, { v: 1, password })
+    const secret = await seal(vaultKey, id, { ...secretExtra, v: 1, password })
     try {
       const resource = await client.post<ResourceDto>('/resources', { id, ...metadata, ...secret })
       return { resource, recovered: false }

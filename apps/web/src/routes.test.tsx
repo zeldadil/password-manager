@@ -76,6 +76,7 @@ describe('route rendering', () => {
     ['Tags', '/tags'],
     ['Settings', '/settings'],
     ['Change master password', '/settings/change-password'],
+    ['Import passwords', '/import'],
     ['Generator', '/generator'],
   ])('renders the %s screen at %s', (heading, path) => {
     renderAt(path)

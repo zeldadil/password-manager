@@ -1,0 +1,6 @@
+E2E n=53 min=711 median=877 p90=1054 max=1140 (E2E/INSTALL in s, JOB in min)
+INSTALL n=50 min=21 median=26 p90=34 max=2787 (E2E/INSTALL in s, JOB in min)
+JOB n=53 min=12 median=15 p90=18 max=63 (E2E/INSTALL in s, JOB in min)
+INSTALL > 120 s: 2
+E2E step > 1500 s (25 min): 0
+green JOB > 15 min: 30

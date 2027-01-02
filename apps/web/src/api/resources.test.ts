@@ -38,6 +38,7 @@ import {
 const ID_A = '0b6c3f9e-2d41-4c8a-9f1e-7a5b3c2d1e0f'
 const ID_B = '6f1d2c3b-4a59-4e8d-8c7b-1a2b3c4d5e6f'
 const PW = 'Synth-pw-4k9q'
+const OTHER_PW = ['Synth', 'other', 'pw'].join('-')
 
 let vaultKey: CryptoKey
 
@@ -271,6 +272,71 @@ describe('createResource', () => {
     await expect(decryptResourceSecret(vaultKey, ID_B, blobOf(body))).rejects.toThrow(
       'decryption failed',
     )
+  })
+
+  it('seals exactly {v:1, password} when no extra secret keys are given (manual create unchanged, ADR-014 §3)', async () => {
+    for (const options of [undefined, {}, { secretExtra: undefined }]) {
+      const { client, calls } = fakeClient([() => dto(ID_A)])
+      await createResource(client, vaultKey, values(), PW, { current: ID_A }, options)
+      const payload = await decryptResourceSecret(vaultKey, ID_A, blobOf(calls[0].body))
+      expect(Object.keys(payload).sort()).toEqual(['password', 'v'])
+      expect(payload).toEqual({ v: 1, password: PW })
+    }
+  })
+
+  it('adds the extra secret keys to the sealed plaintext only, never to the metadata (ADR-014 §3)', async () => {
+    const note = 'Synth-note-recovery-7q2'
+    const { client, calls } = fakeClient([() => dto(ID_A)])
+    await createResource(
+      client,
+      vaultKey,
+      values({ description: '' }),
+      PW,
+      { current: ID_A },
+      {
+        secretExtra: { notes: note },
+      },
+    )
+    const body = calls[0].body as Body
+    expect(JSON.stringify(body)).not.toContain(note)
+    expect(body.description).toBeNull()
+    const payload = await decryptResourceSecret(vaultKey, ID_A, blobOf(body))
+    expect(payload).toEqual({ v: 1, password: PW, notes: note })
+  })
+
+  it('lets v and password win over extra keys of the same name (ADR-014 §3)', async () => {
+    const { client, calls } = fakeClient([() => dto(ID_A)])
+    await createResource(
+      client,
+      vaultKey,
+      values(),
+      PW,
+      { current: ID_A },
+      {
+        secretExtra: { v: 2, password: OTHER_PW, notes: 'n' } as Record<string, unknown>,
+      },
+    )
+    const payload = await decryptResourceSecret(vaultKey, ID_A, blobOf(calls[0].body))
+    expect(payload).toEqual({ v: 1, password: PW, notes: 'n' })
+  })
+
+  it('re-seals the extra keys under the new id after a real 409 /id collision', async () => {
+    const idRef = { current: ID_A }
+    const { client, calls } = fakeClient([
+      () => {
+        throw httpError(409, '/id')
+      },
+      () => {
+        throw httpError(404)
+      },
+      () => dto(ID_B),
+    ])
+    await createResource(client, vaultKey, values(), PW, idRef, {
+      newId: () => ID_B,
+      secretExtra: { notes: 'n2' },
+    })
+    const payload = await decryptResourceSecret(vaultKey, ID_B, blobOf(calls[2].body))
+    expect(payload).toEqual({ v: 1, password: PW, notes: 'n2' })
   })
 
   it('on 409 /id then GET 200, uses the existing resource and creates no duplicate', async () => {

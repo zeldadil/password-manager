@@ -1,0 +1,11 @@
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]     Local:   http://127.0.0.1:4391/
+
+Running 1 test using 1 worker
+
+    1 [chromium]  tests/e2e/smoke.spec.ts:19:5  matrix engine launches and renders a DOM (560ms)
+
+  1 passed (8.7s)
+exit=0
+ls: cannot access 'test-results/stuck-tests.json': No such file or directory

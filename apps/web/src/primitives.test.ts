@@ -160,6 +160,8 @@ const ADOPTERS = [
   'components/layout/Header.tsx',
   'components/layout/TagsList.tsx',
   'components/SaveNotices.tsx',
+  'pages/ImportPage.tsx',
+  'components/ImportStoppedNotice.tsx',
 ] as const
 
 /**

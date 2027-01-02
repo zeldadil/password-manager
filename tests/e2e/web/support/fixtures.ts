@@ -64,7 +64,8 @@ export type ShellRoute =
   | (typeof SHELL_NAV)[ShellNavLink]
   | '/resources/new'
   | '/resources/:id'
-  | '/settings/change-password';
+  | '/settings/change-password'
+  | '/import';
 
 /**
  * The h1 each shell screen renders. A navigation is done when THIS heading is the
@@ -83,6 +84,7 @@ export const SHELL_HEADINGS: Record<ShellRoute, string> = {
   '/resources/new': 'New resource',
   '/resources/:id': 'Edit resource',
   '/settings/change-password': 'Change master password',
+  '/import': 'Import passwords',
 };
 
 /** Waits until the screen of `route` is committed: its own h1, and no other h1 left. */
@@ -188,6 +190,11 @@ const ui: Ui = {
         await ui.openFromNav(page, 'Settings');
         await page.getByRole('link', { name: 'Change master password', exact: true }).click();
         await expect(page).toHaveURL(/\/settings\/change-password$/);
+        break;
+      case '/import':
+        await ui.openFromNav(page, 'Settings');
+        await page.getByRole('link', { name: 'Import passwords from Firefox or Chrome', exact: true }).click();
+        await expect(page).toHaveURL(/\/import$/);
         break;
       default: {
         const entry = (Object.entries(SHELL_NAV) as [ShellNavLink, string][]).find(([, p]) => p === route);
