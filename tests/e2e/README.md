@@ -52,6 +52,16 @@ trace/screenshot/video are retained under `test-results/` and the HTML report un
 After the run, the step **E2E per-engine verdict** gives each engine its own verdict
 (next section) and fails the job when an engine did not really pass.
 
+**Time budget (`t_cc151ab5`).** In CI the whole Playwright run is capped by
+`globalTimeout` (25 min, `playwright.config.ts`; green runs take 12–19 min). A stuck
+run ends there: Playwright reports the stuck test only as "did not run" (no error, no
+trace), so `tests/e2e/support/stuck-test-reporter.ts` names it (job log, `::error`
+annotation, job summary and `test-results/stuck-tests.json`). The HTML/JSON report
+is still written and the job fails and uploads it. `ci.yml` backs this with step caps
+(browser install 5 min, E2E tests 27 min) and a job cap of 35 min; the measured
+durations behind each value are in `tests/evidence/t_cc151ab5/`. Let a stuck run hit
+these caps rather than cancelling it by hand: a cancelled job uploads nothing.
+
 ## Cross-browser matrix — one verdict per engine (QA-002c, `t_c3b98d8e`)
 
 The critical paths run on the three engines as distinct Playwright projects:
