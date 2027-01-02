@@ -1,0 +1,6 @@
+Version: 20261216.650
+Image: ubuntu-26.04
+Version: 20261220.41.1
+.../node_modules/better-sqlite3 install: prebuild-install warn install No prebuilt binaries found (target=22.24.0 runtime=node arch=x64 libc= platform=linux)
+.../node_modules/better-sqlite3 install: gyp ERR! stack Error: not found: make
+ ELIFECYCLE  Command failed with exit code 1.
