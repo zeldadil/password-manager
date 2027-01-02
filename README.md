@@ -11,6 +11,11 @@ Self-hosted, encrypted password manager — built by a Hermes AI team.
 A Passbolt-inspired, local / self-hosted, single-user vault manager focused on a
 small, safe surface. V1 scope is defined in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
+**Using the app?** Read the [user guide](docs/user/README.md): getting started, lock and
+unlock, entries, folders, tags, the password generator, importing from Firefox or
+Chrome, backups, and [what you need to know about security](docs/user/security.md).
+It is written for users, not developers.
+
 ### Feature status
 
 | Area | Status | What exists on `master` today |
@@ -22,6 +27,8 @@ small, safe surface. V1 scope is defined in [PROJECT_BRIEF.md](PROJECT_BRIEF.md)
 | **Client-side key derivation in the Web UI** | **Implemented** | `apps/web/src/auth/pmV1.ts` calls `@password-manager/crypto/client`. `/register` derives the keys and sends the pm-v1 registration body (FE-OPB-1, `t_2d3834a5`). `/login` and `/unlock` run prelogin, derivation and `POST /auth/unlock`, then unwrap the vault key locally (FE-OPB-1). `/settings/change-password` re-wraps the vault key on the client (FE-OPB-2, `t_a2cc6e9c`; API route BE-OPB-6, `t_b3c518e5`). The unwrapped vault key is a non-extractable `CryptoKey` held in memory only, never in `localStorage`, `sessionStorage` or IndexedDB. |
 | **Firefox WebExtension** (`apps/browser-firefox`) | **Planned** | Only a Manifest V3 `manifest.json` + `package.json` scaffold exists. Capture/autofill and the Web ↔ extension bridge are designed in [ADR-002](architecture/adr/ADR-002-overall-architecture.md) §6 and [ADR-005](architecture/adr/ADR-005-extension-bridge-protocol.md) but not implemented. |
 | **PostgreSQL** production database | **Planned** | V1 development uses SQLite only. |
+| **Operator backup and restore** (Docker) | **Implemented** | [ADR-015](architecture/adr/ADR-015-operator-backup-restore.md) §1 to §10 (`t_41f1c1ec`, PR #288): `deploy/backup/pm-backup.sh backup` writes an `age`-encrypted, integrity-checked archive of `pm.db`; `restore` checks the SHA-256 recorded off the host, then invalidates every session. Tested by the CI restore drill. Guide: [setup guide §9.11](docs/development/setup.md#911-back-up-and-restore). The optional backup of Caddy's certificate authority (ADR-015 §12) is **Planned**. |
+| **User guide** (`docs/user/`) | **Implemented** | [One page per task](docs/user/README.md), with screenshots of the web app taken on a synthetic test account. |
 | **Multi-device sync, groups/sharing, Chrome support, TOTP** | **Planned (Phase 4)** | Deferred — see [PROJECT_BRIEF.md](PROJECT_BRIEF.md) §6. |
 
 ### Design principles
@@ -157,6 +164,14 @@ can create an account until you do. Set `REGISTRATION_ENABLED=false` in `.env`,
 then run `docker compose up -d`: every `POST /auth/register` then gets HTTP 403.
 While it is open, registration is limited to 20 requests per minute per client
 IP. See [setup guide §9.10](docs/development/setup.md#910-close-registration-and-the-register-limit).
+
+**Back up.** `deploy/backup/pm-backup.sh backup` writes an encrypted archive of the
+database. It needs, in `.env`, the age public key(s) in `PM_BACKUP_RECIPIENT` and an
+existing directory `PM_BACKUP_DIR` (owner uid 10001, mode 0700, on another disk). The
+private key stays offline; record the SHA-256 the command prints off the host, since the
+restore asks for it. Schedule it daily. Setup, restore, drill:
+[setup guide §9.11](docs/development/setup.md#911-back-up-and-restore). Tell your users
+what a restore means: [user guide, Backups](docs/user/backups.md).
 
 **Logs:** `docker compose logs api`. In this stack the API writes JSON lines of
 level `warn` and above on stdout: one per error response, and security events
@@ -303,7 +318,7 @@ variables and falls back to the defaults shown:
 | `HOST` | `127.0.0.1` | API bind interface |
 | `NODE_ENV` | `development` | `development` \| `test` \| `production` |
 | `DATABASE_URL` | `./dev.db` | SQLite **file path**, relative to `apps/services/api` |
-| `AUTO_LOCK_TIMEOUT_MS` | `900000` (15 min) | Auto-lock idle timeout |
+| `AUTO_LOCK_TIMEOUT_MS` | `900000` (15 min) | Auto-lock delay, counted from the last unlock or refresh |
 | `JWT_SECRET` | built-in development fallback | Token signing secret. **Required when `NODE_ENV=production`**: without it the API refuses to start (exit 1, `[api] startup refused: JWT_SECRET must be set in production`). Generate it with `openssl rand -hex 32`. |
 | `PRELOGIN_FAKE_KEY` | random key per process (outside production only) | Server secret for the fake parameters that `POST /auth/prelogin` returns for unknown accounts ([ADR-008](architecture/adr/ADR-008-auth-protocol-pm-v1.md) A §3.1.1). Standard padded base64 of exactly 32 bytes: generate it with `openssl rand -base64 32`. **Required when `NODE_ENV=production`**: without it the API refuses to start (exit 1). A malformed value is refused in every environment. Same handling as `JWT_SECRET`: env or secret store, never in the repo, never in logs. Details: [setup guide §3](docs/development/setup.md#3-environment-variables). |
 | `TRUST_PROXY` | unset (no proxy trusted, `X-Forwarded-For` ignored) | Reverse proxies in front of the API ([ADR-008](architecture/adr/ADR-008-auth-protocol-pm-v1.md) C §11): a comma-separated list of their IP addresses or CIDR ranges, e.g. `127.0.0.1,10.0.0.0/8,fd00::/8`. When set, the client IP is the rightmost `X-Forwarded-For` entry that is not a listed proxy, and the per-IP limits on prelogin (20 requests per minute, A §6.3) and on register (20 requests per minute, `t_527182b2`) key on it. Leave it unset for direct exposure and in development. `true`, hop counts (`1`, `2`…), keywords such as `loopback`, dotted netmasks, empty entries, catch-all `/0` ranges (`0.0.0.0/0`, `::/0`) and anything else that is not an IP address or CIDR range are refused at startup in every environment (exit 1). In production, leaving it unset logs one warning at startup; the API still starts. Not a secret. Details: [setup guide §3](docs/development/setup.md#3-environment-variables). |
