@@ -22,7 +22,11 @@
  *   (numbers only) so the vault can say how many were imported.
  * - At the end, on cancel, lock or navigation, the parsed rows are dropped
  *   (§5.4); only the failed entries are kept, for "Retry", until the user
- *   leaves the report.
+ *   leaves the report. The decoded file text itself is never kept: the parser
+ *   returns independent copies of every field (`detachString`), so what the
+ *   preview/report state and the render closures capture (names, usernames,
+ *   uris, the failed entries) cannot pin the whole file in memory
+ *   (t_2914ae3d; pinned by tests/e2e/web/import-memory.spec.ts).
  */
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'

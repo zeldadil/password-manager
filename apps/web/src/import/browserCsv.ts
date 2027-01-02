@@ -10,6 +10,9 @@
  *   reason only: never a password, a note, or any other cell value, and never a full row.
  * - It never logs and never keeps state between calls; the caller owns (and drops) the
  *   returned rows.
+ * - Every string of a returned row is an independent copy ({@link detachString}), never a
+ *   slice of the decoded text: the file text is garbage once parsing ends, and a row field
+ *   kept later (report, "Retry") holds its own value only (ADR-014 §5.4, t_2914ae3d).
  * - Values are data, not formulas: `=`, `+`, `-`, `@` at the start of a cell are kept as
  *   typed (ADR-014 §2 "no formula neutralisation"; the export ADR must neutralise).
  *
@@ -385,17 +388,33 @@ function mapRow(
 
   const given = columns.format === 'chrome' ? get('name').trim() : ''
   const full = given !== '' ? given : fallbackName(uri, username, rowNumber)
-  const name = cut(full, IMPORT_LIMITS.name)
+  const name = detachString(cut(full, IMPORT_LIMITS.name))
   return {
     rowNumber,
     name,
     nameTruncated: name.length !== full.length,
-    uri,
-    username,
-    password,
-    notes,
+    uri: detachString(uri),
+    username: detachString(username),
+    password: detachString(password),
+    notes: detachString(notes),
     duplicateKey: duplicateKey({ name, uri, username }),
   }
+}
+
+/**
+ * An independent copy of `s`, equal to it (lone surrogates included), that keeps no
+ * reference to the string it was cut from (ADR-014 §5.4, t_2914ae3d).
+ *
+ * Every cell the reader returns is a `slice` of the decoded file text, and V8 (like other
+ * engines) may represent a slice as a view that points at the whole parent string. One
+ * kept cell — a name shown on the report, a failed entry kept for "Retry" — would then
+ * keep the WHOLE file alive, every password and note in clear, long after the import.
+ * Copying each returned field makes the decoded text garbage as soon as parsing ends;
+ * afterwards a kept field only ever holds its own value. JSON is lossless for any string
+ * (well-formed `JSON.stringify` escapes lone surrogates), unlike a UTF-8 round trip.
+ */
+export function detachString(s: string): string {
+  return s === '' ? '' : (JSON.parse(JSON.stringify(s)) as string)
 }
 
 /** Decodes UTF-8 bytes strictly (ADR-014 §1) and parses them. Throws {@link ImportFileError}. */

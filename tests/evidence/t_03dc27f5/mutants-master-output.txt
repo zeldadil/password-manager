@@ -1,0 +1,25 @@
+HEAD: d4e42036427d5ad5c6a81806e3e214672955489f (ci(secret-scan): flag age private keys in .gitleaks.toml (t_e8647881))
+api tests: tests/auth/unlock-security.test.ts 
+crypto tests: tests/server-barrel-surface.test.ts 
+== control (no mutant)
+-- api
+ Tests 8 passed (8)
+-- crypto
+ Tests 16 passed (16)
+== Q2 (qa, verbatim): createRequire('argon2') + unexported serverKdf in crypto src/aead.ts
+ Tests 16 passed (16)
+== Q2b crypto src/aead.ts: specifier held in a const, then dynamic import
+ Tests 16 passed (16)
+== Q2c crypto src/aead.ts: plain require('argon2')
+ Tests 16 passed (16)
+== Q6b (qa, verbatim): dynamic import('argon2') in api src/auth/change-password.ts
+ Tests 8 passed (8)
+== Q6 (qa, original): static import argon2 in api change-password.ts (must stay killed)
+Error: Cannot find package 'argon2' imported from /home/sap/.hermes/profiles/backend/cache/scratch/t03-master-593057/apps/services/api/src/auth/change-password.ts
+ Tests no tests
+== Q6c api: createRequire(import.meta.url)('argon2-browser') in change-password.ts
+ Tests 8 passed (8)
+== Q6d api: dynamic import of @password-manager/crypto/client in unlock.ts
+ Tests 8 passed (8)
+== final status
+0

@@ -1,0 +1,40 @@
+BASE (no mutant): passed, passed, passed — exit 0
+    ✓ Chrome export, no failure: the secrets are in memory on the preview, gone on the report
+    ✓ Chrome export, failures kept for Retry: only the failed entries’ secrets stay in memory
+    ✓ Firefox export, failures kept for Retry: only the failed entries’ secrets stay in memory
+M0 (the revert) parser keeps slices of the file text: detachString is the identity: KILLED — 0 passed, 3 failed
+    × Chrome export, no failure: the secrets are in memory on the preview, gone on the report — Error: no password or note of the file is reachable once the report is shown (ADR-014 §5.4)
+    × Chrome export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+    × Firefox export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+M1 name not copied (QA's retainer chain: preview.rows[i].name → file): KILLED — 1 passed, 2 failed
+    × Chrome export, no failure: the secrets are in memory on the preview, gone on the report — Error: no password or note of the file is reachable once the report is shown (ADR-014 §5.4)
+    × Chrome export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+    ✓ Firefox export, failures kept for Retry: only the failed entries’ secrets stay in memory
+M2 username not copied: KILLED — 0 passed, 3 failed
+    × Chrome export, no failure: the secrets are in memory on the preview, gone on the report — Error: no password or note of the file is reachable once the report is shown (ADR-014 §5.4)
+    × Chrome export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+    × Firefox export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+M3 uri not copied: KILLED — 0 passed, 3 failed
+    × Chrome export, no failure: the secrets are in memory on the preview, gone on the report — Error: no password or note of the file is reachable once the report is shown (ADR-014 §5.4)
+    × Chrome export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+    × Firefox export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+M4 password not copied (a failed entry kept for Retry pins the file): KILLED — 1 passed, 2 failed
+    ✓ Chrome export, no failure: the secrets are in memory on the preview, gone on the report
+    × Chrome export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+    × Firefox export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+M5 note not copied (a failed entry kept for Retry pins the file): KILLED — 2 passed, 1 failed
+    ✓ Chrome export, no failure: the secrets are in memory on the preview, gone on the report
+    × Chrome export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+    ✓ Firefox export, failures kept for Retry: only the failed entries’ secrets stay in memory
+M6 every entry kept for Retry, not only the failed ones: KILLED — 0 passed, 3 failed
+    × Chrome export, no failure: the secrets are in memory on the preview, gone on the report — Error: no password or note of the file is reachable once the report is shown (ADR-014 §5.4)
+    × Chrome export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+    × Firefox export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+M7 the plan is not dropped when the report is shown: KILLED — 0 passed, 3 failed
+    × Chrome export, no failure: the secrets are in memory on the preview, gone on the report — Error: no password or note of the file is reachable once the report is shown (ADR-014 §5.4)
+    × Chrome export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+    × Firefox export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+M8 a preview row keeps a reference to its plan row: KILLED — 0 passed, 3 failed
+    × Chrome export, no failure: the secrets are in memory on the preview, gone on the report — Error: no password or note of the file is reachable once the report is shown (ADR-014 §5.4)
+    × Chrome export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)
+    × Firefox export, failures kept for Retry: only the failed entries’ secrets stay in memory — Error: no secret of an imported row is reachable on the report (ADR-014 §5.4)

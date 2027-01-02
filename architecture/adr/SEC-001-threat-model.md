@@ -215,6 +215,8 @@ cookies/storage, the extension's in-memory vault key, any data displayed on scre
 **Current controls:**
 
 - Auto-lock: configurable timeout (default 15m inactivity), enforced via JWT expiry + refresh rotation (BE-002d)
+  - Amendment (decision t_d4f78c48, ADR-008 C §14): the delay runs from the unlock or the last refresh (Extend
+    session); ordinary requests do not reset it. Range 1 to 60 min, refused at startup outside it.
 - Lock button in UI: user can manually lock at any time (FE-002c)
 - Vault key cleared from extension memory on lock, browser sleep, extension reload (BR-002e)
 - Session cookie: `SameSite=Strict`, `Secure`, `HttpOnly`

@@ -1,0 +1,84 @@
+HEAD: fd525072dd84750061b58e319ffe6d47a4d29b6f (test(security): static no-server-derivation scans catch import(), require(), cre)
+api tests: tests/auth/unlock-security.test.ts tests/module-specifier-scan.test.ts 
+crypto tests: tests/server-barrel-surface.test.ts tests/module-specifier-scan.test.ts 
+== control (no mutant)
+-- api
+ Tests 52 passed (52)
+-- crypto
+ Tests 48 passed (48)
+== Q2 (qa, verbatim): createRequire('argon2') + unexported serverKdf in crypto src/aead.ts
+ × no src/ file imports the native argon2 binding or references a removed function 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Tests 1 failed | 47 passed (48)
+== Q2b crypto src/aead.ts: specifier held in a const, then dynamic import
+ × no src/ file imports the native argon2 binding or references a removed function 11ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Tests 1 failed | 47 passed (48)
+== Q2c crypto src/aead.ts: plain require('argon2')
+ × no src/ file imports the native argon2 binding or references a removed function 13ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Tests 1 failed | 47 passed (48)
+== Q6b (qa, verbatim): dynamic import('argon2') in api src/auth/change-password.ts
+ × static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding 23ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Tests 1 failed | 51 passed (52)
+== Q6 (qa, original): static import argon2 in api change-password.ts (must stay killed)
+Error: Cannot find package 'argon2' imported from /home/sap/.hermes/kanban/workspaces/t_03dc27f5/repo/apps/services/api/src/auth/change-password.ts
+ Tests 44 passed (44)
+== Q6c api: createRequire(import.meta.url)('argon2-browser') in change-password.ts
+ × static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding 20ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Tests 1 failed | 51 passed (52)
+== Q6d api: dynamic import of @password-manager/crypto/client in unlock.ts
+ × static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding 24ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Tests 1 failed | 51 passed (52)
+== H1 helper: no overlapping scan (drop the lastIndex rewind)
+ × quotedTokens finds overlapping tokens and unescapes 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'a' ] to deeply equal [ 'a', 'b' ]
+ Tests 1 failed | 47 passed (48)
+== H2 helper: codeOnly is a no-op (comments scanned)
+ × does not flag line comment naming the binding 8ms
+ × does not flag block comment naming the binding 2ms
+ × codeOnly drops comments but keeps code on the same line 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'argon2' ] to deeply equal []
+AssertionError: expected 'a(); // \'argon2\'' to be 'a(); ' // Object.is equality
+ Tests 3 failed | 45 passed (48)
+== H3 helper: namesPackage without the node_modules prefix
+ × catches path through node_modules 8ms
+ × namesPackage: bare name, subpath, node_modules path; not a prefix or suffix 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 0 to be greater than 0
+AssertionError: expected false to be true // Object.is equality
+ Tests 2 failed | 46 passed (48)
+== H4 helper: only single quotes are literals
+ × catches static named import 4ms
+ × catches dynamic import, template literal 2ms
+ × catches createRequire bound to a const 1ms
+ × quotedTokens finds overlapping tokens and unescapes 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 0 to be greater than 0
+AssertionError: expected [] to deeply equal [ 'y', 'z' ]
+ Tests 4 failed | 44 passed (48)
+== H5 helper: exact match only (no subpath)
+ × catches subpath 7ms
+ × namesPackage: bare name, subpath, node_modules path; not a prefix or suffix 16ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 0 to be greater than 0
+AssertionError: expected false to be true // Object.is equality
+ Tests 2 failed | 46 passed (48)
+== H6 api copy drifts from the crypto copy (parity test)
+ × helper is byte-identical to packages/crypto/tests/helpers/module-specifier-scan.ts 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '/** @fileoverview Static module-refer…' to be '/** @fileoverview Static module-refer…' // Object.is equality
+ Tests 1 failed | 51 passed (52)
+== final status
+0

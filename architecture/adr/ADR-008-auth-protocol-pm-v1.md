@@ -107,6 +107,25 @@ false positive on the word "secret" followed by a separator.
       - the event is logged without secrets, and other sessions keep working;
       - records are purged at session end;
       - a mutant that skips the revocation turns a test red.
+14. **Session lifetime and the auto-lock delay (clarifies A §3 `expiresIn` and SEC-001 "Auto-lock", decision
+    t_d4f78c48).** Found by qa on t_d09c94a9: the access-token lifetime is fixed at 900 s while the operator setting
+    `AUTO_LOCK_TIMEOUT_MS` only drives the server's session check, so the client's warning banner follows the wrong
+    clock when the operator changes the delay.
+    - **One delay.** The access-token lifetime, the `expiresIn` returned by unlock and refresh, and the server's
+      session check all use `AUTO_LOCK_TIMEOUT_MS`. The `expiresIn: 900` of A §3 is the default value, not a
+      constant.
+    - **Bounds.** `AUTO_LOCK_TIMEOUT_MS` must be an integer from 60 000 (1 min) to 3 600 000 (60 min). The API
+      refuses to start on a value outside this range or not a number, and names the variable. Today an invalid
+      value silently falls back to 15 min; a security setting must not change without a visible error.
+    - **What resets the delay.** The session ends `AUTO_LOCK_TIMEOUT_MS` after the unlock or the last refresh.
+      Ordinary requests (reading, saving, searching) do **not** reset it. This is the current behaviour and it is
+      kept for V1: it is the stricter choice, and it needs no write on every request. The web client shows its
+      banner in the last 60 seconds, and **Extend session** (a refresh) is the way to continue without unlocking
+      again. SEC-001's "default 15m inactivity" and the operator docs that say "idle timeout" are read with this
+      meaning, and the docs are reworded to say it plainly.
+    - Implementation: t_05d122b2 (backend). Tests: with a delay shorter and one longer than 15 min, `expiresIn`
+      equals the delay and the banner appears in the last 60 s before the server refuses the session; an
+      out-of-range value stops the API at startup; a mutant that hard-codes 900 s turns a test red.
 
 ## Part A — Unified protocol: registration, two-step unlock, storage, leak statement, rate limiting
 
