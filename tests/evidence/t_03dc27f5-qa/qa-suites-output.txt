@@ -1,0 +1,14 @@
+HEAD 952b3af2b28fb061541c18fb994243cb36b60582
+== crypto full
+ Test Files 6 passed (6)
+ Tests 165 passed (165)
+== crypto typecheck
+rc=0
+== api typecheck
+rc=0
+== api full
+ Test Files 59 passed (59)
+ Tests 1450 passed (1450)
+== gitleaks range (repo config)
+rc=0
+[90m2:17PM[0m [32mINF[0m [1mno leaks found[0m

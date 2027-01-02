@@ -1,0 +1,125 @@
+HEAD 952b3af2b28fb061541c18fb994243cb36b60582 parents 66fe12eb3362749dc4f29d232d0a3c935f8d6a16 ea8f60d306ac61d2f5db1276ebc32f1a7f095cad
+== control
+-- api
+ Test Files 2 passed (2)
+ Tests 52 passed (52)
+-- crypto
+ Test Files 2 passed (2)
+ Tests 48 passed (48)
+== Q2-verbatim (pkg: packages/crypto/src/aead.ts, append)
+ 1 file changed, 5 insertions(+)
+ × no src/ file imports the native argon2 binding or references a removed function 11ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL tests/server-barrel-surface.test.ts > t_5702439c: server barrel exports only the reviewed surface > no src/ file imports the native argon2 binding or references a removed function
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Test Files 1 failed | 1 passed (2)
+ Tests 1 failed | 47 passed (48)
+== Q6b-verbatim (api: apps/services/api/src/auth/change-password.ts, append)
+ 1 file changed, 2 insertions(+)
+ × static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding 37ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Test Files 1 failed | 1 passed (2)
+ Tests 1 failed | 51 passed (52)
+== R1-api-module.require-argon2-browser (api: apps/services/api/src/auth/unlock.ts, append)
+ 1 file changed, 3 insertions(+)
+ × static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding 21ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Test Files 1 failed | 1 passed (2)
+ Tests 1 failed | 51 passed (52)
+== R2-crypto-template-import (pkg: packages/crypto/src/kdf-params.ts, append)
+ 1 file changed, 2 insertions(+)
+ × no src/ file imports the native argon2 binding or references a removed function 32ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL tests/server-barrel-surface.test.ts > t_5702439c: server barrel exports only the reviewed surface > no src/ file imports the native argon2 binding or references a removed function
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Test Files 1 failed | 1 passed (2)
+ Tests 1 failed | 47 passed (48)
+== R3-crypto-require.resolve-subpath (pkg: packages/crypto/src/resource-secret.ts, append)
+ 1 file changed, 3 insertions(+)
+ × no src/ file imports the native argon2 binding or references a removed function 19ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL tests/server-barrel-surface.test.ts > t_5702439c: server barrel exports only the reviewed surface > no src/ file imports the native argon2 binding or references a removed function
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Test Files 1 failed | 1 passed (2)
+ Tests 1 failed | 47 passed (48)
+== R4-crypto-createRequire-in-client-derivation (pkg: packages/crypto/src/client-derivation.ts, append)
+ 1 file changed, 3 insertions(+)
+ × no src/ file imports the native argon2 binding or references a removed function 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL tests/server-barrel-surface.test.ts > t_5702439c: server barrel exports only the reviewed surface > no src/ file imports the native argon2 binding or references a removed function
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Test Files 1 failed | 1 passed (2)
+ Tests 1 failed | 47 passed (48)
+== B1-string-with-double-slash-same-line (api: apps/services/api/src/auth/change-password.ts, append)
+ 1 file changed, 2 insertions(+)
+ Test Files 2 passed (2)
+ Tests 52 passed (52)
+== B2-glob-string-opens-block-comment (api: apps/services/api/src/auth/change-password.ts, append)
+ 1 file changed, 4 insertions(+)
+ Test Files 2 passed (2)
+ Tests 52 passed (52)
+== B3-regex-literal-slash-same-line (pkg: packages/crypto/src/aead.ts, append)
+ 1 file changed, 3 insertions(+)
+ Test Files 2 passed (2)
+ Tests 48 passed (48)
+== B4-runtime-built-specifier (pkg: packages/crypto/src/aead.ts, append)
+ 1 file changed, 2 insertions(+)
+ Test Files 2 passed (2)
+ Tests 48 passed (48)
+== H7-no-unescape (pkg: packages/crypto/tests/helpers/module-specifier-scan.ts, replace)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ × quotedTokens finds overlapping tokens and unescapes 19ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > quotedTokens finds overlapping tokens and unescapes
+AssertionError: expected [ 'it\\'s', 's' ] to include 'it\'s'
+ Test Files 1 failed | 1 passed (2)
+ Tests 1 failed | 47 passed (48)
+== H8-no-leading-anchor (pkg: packages/crypto/tests/helpers/module-specifier-scan.ts, replace)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ × namesPackage: bare name, subpath, node_modules path; not a prefix or suffix 16ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > namesPackage: bare name, subpath, node_modules path; not a prefix or suffix
+AssertionError: expected true to be false // Object.is equality
+ Test Files 1 failed | 1 passed (2)
+ Tests 1 failed | 47 passed (48)
+== H9-no-trailing-anchor (pkg: packages/crypto/tests/helpers/module-specifier-scan.ts, replace)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ × does not flag argon2-browser (client entry) 12ms
+ × does not flag ambient module declaration for argon2-browser 5ms
+ × does not flag algorithm name 2ms
+ × namesPackage: bare name, subpath, node_modules path; not a prefix or suffix 4ms
+ × no src/ file imports the native argon2 binding or references a removed function 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag argon2-browser (client entry)
+ FAIL tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag ambient module declaration for argon2-browser
+AssertionError: expected [ 'argon2-browser' ] to deeply equal []
+ FAIL tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag algorithm name
+AssertionError: expected [ 'argon2id' ] to deeply equal []
+ FAIL tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > namesPackage: bare name, subpath, node_modules path; not a prefix or suffix
+AssertionError: expected true to be false // Object.is equality
+ FAIL tests/server-barrel-surface.test.ts > t_5702439c: server barrel exports only the reviewed surface > no src/ file imports the native argon2 binding or references a removed function
+== H10-api-rule-drops-argon2-browser (api: apps/services/api/tests/helpers/server-derivation-rules.ts, replace)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ × rule list is the reviewed one 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > rule list is the reviewed one
+AssertionError: expected [ 'argon2', …(1) ] to deeply equal [ 'argon2', 'argon2-browser', …(1) ]
+ Test Files 1 failed | 1 passed (2)
+ Tests 1 failed | 39 passed (40)
+== H11-api-callsite-narrowed (api: apps/services/api/tests/auth/unlock-security.test.ts, replace)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ Test Files 2 passed (2)
+ Tests 52 passed (52)
+== H12-crypto-callsite-typo (pkg: packages/crypto/tests/server-barrel-surface.test.ts, replace)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ Test Files 2 passed (2)
+ Tests 48 passed (48)
+== H13-api-scan-reads-codeOnly-twice-control (api: apps/services/api/tests/auth/unlock-security.test.ts, replace)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ Test Files 2 passed (2)
+ Tests 52 passed (52)
+== final status: 0 dirty paths

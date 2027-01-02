@@ -1,0 +1,14 @@
+pre-fix test files from 66fe12eb3362749dc4f29d232d0a3c935f8d6a16; diff vs origin/master (tests): 
+== control
+ Test Files 1 passed (1)
+ Tests 8 passed (8)
+ Test Files 1 passed (1)
+ Tests 16 passed (16)
+== Q2 verbatim on pre-fix scan
+ Test Files 1 passed (1)
+ Tests 16 passed (16)
+== Q6b verbatim on pre-fix scan
+ Test Files 1 passed (1)
+ Tests 8 passed (8)
+== restore
+dirty after restore: 0
