@@ -60,3 +60,19 @@ id = "aws-secret-access-key"
 description = "AWS Secret Access Key"
 regex = '''(?i)aws(.{0,20})?['"][0-9a-zA-Z/+]{40}['"]'''
 tags = ["key"]
+
+# age X25519 private key (identity) — t_e8647881. ADR-015 encrypts every backup
+# to an operator-held age key; this is the one secret that must never reach the
+# repository (in a `*.key` file under another name, a doc, an evidence file).
+# Same pattern as gitleaks' built-in `age-secret-key` rule: the literal HRP
+# `AGE-SECRET-KEY-1` + 58 chars of the upper-case bech32 alphabet (no 1/B/I/O).
+# This config does NOT use `[extend] useDefault = true` (architect decision on
+# t_e8647881: the default rule set would need its own review of the full-history
+# baseline), so the rule is declared here. Self-test with a key generated at
+# run time: scripts/qa/gitleaks-config.selftest.mjs (CI `secret-scan`).
+[[rules]]
+id = "age-secret-key"
+description = "age X25519 private key (AGE-SECRET-KEY-1…), e.g. the ADR-015 backup key"
+regex = '''AGE-SECRET-KEY-1[02-9ACDEFGHJKLMNPQRSTUVWXYZ]{58}'''
+keywords = ["age-secret-key-1"]
+tags = ["key", "age"]

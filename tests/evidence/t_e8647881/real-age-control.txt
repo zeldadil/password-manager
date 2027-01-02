@@ -1,0 +1,12 @@
+image: pm-qar2-backup:local (sha256:a6f13718d393ad1134ded372d1045c4a4ed282affa5ee3b5fcafad7fa0f359b5)
+age-keygen: 1.1.1
+gitleaks: 8.24.3
+
+A  generated identities accepted by age-keygen -y: 20/20 (rejected: 0)
+A- one-char-flipped identity: rejected by age-keygen -y (checksum is real)
+
+B  real age-keygen output: 1 identity line
+   config repo/.gitleaks.toml → exit 1, 1 finding(s)  1 "RuleID": "age-secret-key";
+   config scratch/t_e86-master.toml → exit 0, 0 finding(s) 
+
+C  lower-case identity: age-keygen -y rejected · repo config exit 0, 0 finding(s)

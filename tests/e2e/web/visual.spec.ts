@@ -5,7 +5,8 @@
  * and open), the forms (login, register, unlock — dark and
  * light —, new and
  * edit resource, change master password, generator, tags), the resource detail
- * modal and its delete confirmation (t_21e1cd4b). Each is compared with `toHaveScreenshot` against a baseline COMMITTED in
+ * modal and its delete confirmation (t_21e1cd4b), the import screen's file step, preview and
+ * report (t_810a63ad). Each is compared with `toHaveScreenshot` against a baseline COMMITTED in
  * `visual.spec.ts-snapshots/` (one PNG per screen and engine), never generated on
  * the fly: a missing baseline fails the run.
  *
@@ -32,6 +33,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { test, expect } from './support/fixtures';
 import type { SeedSession } from './support/api';
+import { chromeExportCsv } from '../../../apps/web/src/import/browserCsvFixtures';
 
 test.use({
   viewport: { width: 1280, height: 1000 },
@@ -224,5 +226,40 @@ test.describe('visual regression — committed baselines', () => {
       expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
       await snap(page, `form-${path.slice(1)}-light`);
     }
+  });
+
+  test('import: file step, preview and report (t_810a63ad)', async ({ page, ui, seed }) => {
+    test.setTimeout(120_000);
+    const session = await seed.seedAccount();
+    await seed.createFolder(session, { name: VISUAL_FIXTURE.folder });
+    await seed.createResource(session, {
+      name: 'Visual fixture — Existing mail',
+      username: 'alpha.user@example.test',
+      uri: 'https://mail.example.test/login',
+    });
+    // Fixed display values; the passwords are random and never on screen.
+    const csv = chromeExportCsv([
+      { name: 'Visual import — Delta shop', url: 'https://shop.example.test/account', username: 'delta.user@example.test', note: 'synthetic note' },
+      { name: 'Visual import — Echo forum', url: 'https://forum.example.test/', username: 'echo.user@example.test' },
+      { name: 'Visual import — Alpha mail', url: 'https://mail.example.test/inbox', username: 'alpha.user@example.test' },
+      { name: 'Visual import — Foxtrot', url: 'https://foxtrot.example.test', username: 'foxtrot.user@example.test', password: '' },
+    ]);
+    await page.goto('/login');
+    await ui.signIn(page, session.account);
+    await ui.openShellRoute(page, '/import');
+    await expect(page.getByLabel('CSV file exported from Firefox or Chrome')).toBeVisible();
+    await snap(page, 'import-file');
+
+    await page
+      .getByLabel('CSV file exported from Firefox or Chrome')
+      .setInputFiles({ name: 'passwords.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf8') });
+    await expect(page.getByRole('heading', { name: '2. Check and confirm' })).toBeVisible();
+    await expect(page.getByLabel('Destination folder').locator('option')).toHaveCount(2);
+    await snap(page, 'import-preview');
+
+    await page.getByRole('button', { name: 'Import 2 entries' }).click();
+    await expect(page.getByRole('heading', { name: 'Import finished' })).toBeVisible();
+    await page.getByRole('heading', { name: 'Import finished' }).blur();
+    await snap(page, 'import-report');
   });
 });

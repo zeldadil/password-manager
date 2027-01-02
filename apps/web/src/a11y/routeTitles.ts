@@ -20,6 +20,7 @@ const ROUTE_TITLES: readonly RouteTitle[] = [
   { pattern: '/tags', title: 'Tags' },
   { pattern: '/settings', title: 'Settings' },
   { pattern: '/settings/change-password', title: 'Change master password' },
+  { pattern: '/import', title: 'Import passwords' },
   { pattern: '/generator', title: 'Password generator' },
 ]
 

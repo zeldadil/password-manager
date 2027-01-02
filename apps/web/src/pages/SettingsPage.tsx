@@ -8,6 +8,9 @@ export default function SettingsPage() {
         <li>
           <Link to="/settings/change-password">Change master password</Link>
         </li>
+        <li>
+          <Link to="/import">Import passwords from Firefox or Chrome</Link>
+        </li>
       </ul>
     </>
   )

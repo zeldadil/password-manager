@@ -1,0 +1,16 @@
+gitleaks 8.24.3
+branch HEAD  : 7f8d3cf04db4f3b907b6dec2cba991651b4a6ff5
+origin/master: 7119291de465e9b1a65c049d014b9426d736198a
+refs (remotes+tags): 236
+commits all refs: 914   on master: 269
+baseline .gitleaksignore identical to master: yes
+master config, baseline NOT applied: 360 raw finding(s)
+      8 "RuleID": "aws-access-key-id"
+      2 "RuleID": "bearer-token"
+    339 "RuleID": "generic-api-key"
+     11 "RuleID": "telegram-token"
+branch config, baseline NOT applied: 360 raw finding(s)
+      8 "RuleID": "aws-access-key-id"
+      2 "RuleID": "bearer-token"
+    339 "RuleID": "generic-api-key"
+     11 "RuleID": "telegram-token"
