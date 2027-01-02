@@ -200,6 +200,23 @@ jobs:
     name: e2e
     needs: [install-lockfile]
     runs-on: ubuntu-latest
+    # t_cc151ab5 — time budget, so a stuck run fails and frees the merge queue instead
+    # of holding it until GitHub's 6 h default. Measured on the 53 green e2e jobs of
+    # 2027-01-01/02 (tests/evidence/t_cc151ab5/):
+    #   - job: 12–19 min (slowest 1138 s) → job cap 35 min (~1.8x the slowest).
+    #   - "E2E tests": 711–1140 s, median 877 s → Playwright `globalTimeout` 25 min
+    #     (playwright.config.ts, CI only). It ends a stuck run itself, names the stuck
+    #     test and still writes the report; the step cap 27 min is a backstop if
+    #     Playwright cannot exit. A step timeout fails that step without cancelling the
+    #     job, so the `if: always()` verdict and upload steps below still run.
+    #   - "Install Playwright browsers": median 26 s, p90 34 s → step cap 5 min. On
+    #     4 of the 63 attempts measured, apt (`--with-deps`) hit a slow Ubuntu mirror (~40 kB/s) and
+    #     took 11–46 min; such a run now fails fast at 5 min (re-run) rather than eating
+    #     the E2E budget.
+    #   - 35 ≥ setup (~1) + install 5 + E2E 27 + verdict/upload (~2), so the upload
+    #     always fits before the job cap. Do not cancel a slow run by hand: a cancelled
+    #     job uploads nothing (2027-01-02), the caps fire on their own.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -220,12 +237,14 @@ jobs:
           restore-keys: |
             playwright-${{ runner.os }}-
       - name: Install Playwright browsers (Chromium, Firefox, WebKit)
+        timeout-minutes: 5 # t_cc151ab5 — see the job header
         run: pnpm exec playwright install --with-deps chromium firefox webkit
       # QA-002c (t_c3b98d8e): the per-engine verdict check is self-tested first, so a
       # broken checker cannot report a vacuous PASS.
       - name: E2E engine-matrix check — self-test
         run: node scripts/qa/e2e-engine-matrix.selftest.mjs
       - name: E2E tests
+        timeout-minutes: 27 # t_cc151ab5 — backstop above Playwright's 25 min globalTimeout
         run: pnpm test:e2e
       # QA-002c (t_c3b98d8e): one verdict per engine (chromium / firefox / webkit, for
       # the engine-level and the web projects). `playwright test` alone exits 0 when an
