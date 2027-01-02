@@ -1,0 +1,98 @@
+H1 extra keys win over v/password: KILLED — Tests  1 failed | 34 passed (35)
+    × createResource > lets v and password win over extra keys of the same name (ADR-014 §3)
+H2 extra keys dropped from the seal: KILLED — Tests  3 failed | 32 passed (35)
+    × createResource > adds the extra secret keys to the sealed plaintext only, never to the metadata (ADR-014 §3)
+    × createResource > lets v and password win over extra keys of the same name (ADR-014 §3)
+    × createResource > re-seals the extra keys under the new id after a real 409 /id collision
+H3 extra keys sent as plaintext metadata: KILLED — Tests  1 failed | 34 passed (35)
+    × createResource > adds the extra secret keys to the sealed plaintext only, never to the metadata (ADR-014 §3)
+H4 manual create seals an extra key: KILLED — Tests  3 failed | 32 passed (35)
+    × createResource > POSTs the client id with a secret encrypted under that id (ADR-010 §4/§5)
+    × createResource > seals exactly {v:1, password} when no extra secret keys are given (manual create unchanged, ADR-014 §3)
+    × createResource > on 409 /id then GET 404, draws a new id, re-encrypts under it and retries
+R1 5 requests in flight: KILLED — Tests  6 failed | 17 passed (23)
+    × runBounded > keeps at most 4 creates in flight (ADR-014 §6) and starts the next one as one settles
+    × runBounded > starts nothing more once shouldContinue() is false, and awaits the items in flight
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > keeps at most 4 creates in flight and announces progress in a polite live region (§6)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > "Stop the import" starts no further entry and reports what was imported
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > leaving the screen mid-import (as a lock does) stops it; the vault then shows the counts only (§5.5)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > a lock while the import runs stops it: no create starts after the vault key is gone
+R2 stop ignored: KILLED — Tests  5 failed | 18 passed (23)
+    × runBounded > starts nothing more once shouldContinue() is false, and awaits the items in flight
+    × runBounded > sees a stop requested during a create before starting the next item; a full run is not stopped
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > "Stop the import" starts no further entry and reports what was imported
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > leaving the screen mid-import (as a lock does) stops it; the vault then shows the counts only (§5.5)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > a lock while the import runs stops it: no create starts after the vault key is gone
+R3 a failure aborts the run: KILLED — Tests  2 failed | 21 passed (23)
+    × runBounded > records a failure with its HTTP status only and goes on with the other items
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > reports a failed entry with its HTTP status only, keeps going, and retries it with the same id (§6)
+R4 no-answer reported as status 0: KILLED — Tests  1 failed | 5 passed (6)
+    × failureStatus > is the HTTP status of an API error, null without an HTTP answer
+R5 failure carries the error message: KILLED — Tests  1 failed | 5 passed (6)
+    × runBounded > records a failure with its HTTP status only and goes on with the other items
+R6 one request at a time: KILLED — Tests  6 failed | 17 passed (23)
+    × runBounded > keeps at most 4 creates in flight (ADR-014 §6) and starts the next one as one settles
+    × runBounded > starts nothing more once shouldContinue() is false, and awaits the items in flight
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > keeps at most 4 creates in flight and announces progress in a polite live region (§6)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > "Stop the import" starts no further entry and reports what was imported
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > leaving the screen mid-import (as a lock does) stops it; the vault then shows the counts only (§5.5)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > a lock while the import runs stops it: no create starts after the vault key is gone
+P1 vault duplicates not detected: KILLED — Tests  4 failed | 5 passed (9)
+    × buildImportPlan > marks a row whose §4 key is already in the vault as duplicate-vault
+    × buildImportPlan > keeps vault-duplicate status for a repeat of a row that is already in the vault
+    × countPlan / entriesToImport > counts new, vault and file duplicates, invalid rows and cut names
+    × countPlan / entriesToImport > skips duplicates by default and imports them too when asked (ADR-014 §4)
+P2 file duplicates not detected: KILLED — Tests  4 failed | 5 passed (9)
+    × buildImportPlan > marks a later row with the same key as an earlier row of the file as duplicate-file
+    × buildImportPlan > with no vault list (incomplete read) checks only inside the file (ADR-014 §4)
+    × countPlan / entriesToImport > counts new, vault and file duplicates, invalid rows and cut names
+    × countPlan / entriesToImport > skips duplicates by default and imports them too when asked (ADR-014 §4)
+P3 file duplicates imported by default: KILLED — Tests  1 failed | 8 passed (9)
+    × countPlan / entriesToImport > skips duplicates by default and imports them too when asked (ADR-014 §4)
+P4 preview row carries the password: KILLED — Tests  1 failed | 8 passed (9)
+    × previewRows (ADR-014 §5.3) > carries name, username, uri and status only — never a password or a note
+P5 preview row carries the note: KILLED — Tests  1 failed | 8 passed (9)
+    × previewRows (ADR-014 §5.3) > carries name, username, uri and status only — never a password or a note
+P6 incomplete vault read as checked: KILLED — Tests  1 failed | 8 passed (9)
+    × buildImportPlan > with no vault list (incomplete read) checks only inside the file (ADR-014 §4)
+P7 ids not UUID v4 (row number): KILLED — Tests  2 failed | 7 passed (9)
+    × buildImportPlan > gives every valid row its own UUID when the preview is built (ADR-014 §6)
+    × previewRows (ADR-014 §5.3) > carries name, username, uri and status only — never a password or a note
+S1 note imported into the plaintext description: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > encrypts each entry with the vault key through the create helper — notes sealed as `notes`, never in the metadata (§3, §5.2)
+S2 note not sealed: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > encrypts each entry with the vault key through the create helper — notes sealed as `notes`, never in the metadata (§3, §5.2)
+S3 run ignores leaving the screen / the lock (both guards removed): KILLED — Tests  2 failed | 15 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > leaving the screen mid-import (as a lock does) stops it; the vault then shows the counts only (§5.5)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > a lock while the import runs stops it: no create starts after the vault key is gone
+S4 Stop button does nothing: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > "Stop the import" starts no further entry and reports what was imported
+S5 incomplete vault does not block the import: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > when the vault cannot be read in full, says so and keeps the import disabled until the user accepts (§4)
+S6 duplicates always imported: KILLED — Tests  2 failed | 15 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > skips duplicates by default, lists them in the report, and imports them when asked (§4)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > when the vault cannot be read in full, says so and keeps the import disabled until the user accepts (§4)
+S7 file input not reset after reading: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > previews a Chrome export: format, counts, rows and invalid rows — never a password or a note (§5.3)
+S8 no notice when the screen went away: KILLED — Tests  2 failed | 15 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > leaving the screen mid-import (as a lock does) stops it; the vault then shows the counts only (§5.5)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > a lock while the import runs stops it: no create starts after the vault key is gone
+S9 retry draws new ids: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > reports a failed entry with its HTTP status only, keeps going, and retries it with the same id (§6)
+S10 failed line shows the password: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > reports a failed entry with its HTTP status only, keeps going, and retries it with the same id (§6)
+S11 report forgets the first run after a retry: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > reports a failed entry with its HTTP status only, keeps going, and retries it with the same id (§6)
+S12 notice counts only the last run: KILLED — Tests  2 failed | 15 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > leaving the screen mid-import (as a lock does) stops it; the vault then shows the counts only (§5.5)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > a lock while the import runs stops it: no create starts after the vault key is gone
+S13 folder ignored: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > encrypts each entry with the vault key through the create helper — notes sealed as `notes`, never in the metadata (§3, §5.2)
+S14 failed entries dropped from Retry: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > reports a failed entry with its HTTP status only, keeps going, and retries it with the same id (§6)
+S15 report shows the stop as finished: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > "Stop the import" starts no further entry and reports what was imported
+N1 notice shown to any account: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > the "import stopped" notice is shown to the account that ran the import only, then dropped for another
+N2 re-run caveat always the checked one: KILLED — Tests  1 failed | 16 passed (17)
+    × ImportPage — file, preview, confirm, progress, report (ADR-014) > the "import stopped" notice is shown to the account that ran the import only, then dropped for another

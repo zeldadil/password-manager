@@ -7,6 +7,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useSessionRequest } from '../auth/useSessionRequest'
 import ResourceDetailModal from '../components/ResourceDetailModal'
 import SaveNotices from '../components/SaveNotices'
+import ImportStoppedNotice from '../components/ImportStoppedNotice'
 import TopbarPortal from '../components/layout/TopbarPortal'
 import { PlusIcon, SearchIcon } from '../components/layout/icons'
 import { monogram } from './vaultMonogram'
@@ -336,6 +337,7 @@ export default function VaultPage() {
         {searchBar}
         {tagFilter}
         <SaveNotices />
+        <ImportStoppedNotice />
         {statusRegion}
         <div className="vault-error" role="alert" aria-live="assertive">
           <p>Failed to load resources.</p>
@@ -358,6 +360,7 @@ export default function VaultPage() {
       {tagFilter}
 
       <SaveNotices />
+      <ImportStoppedNotice />
 
       {statusRegion}
 

@@ -82,6 +82,10 @@ const SHELL: Record<string, { path: string; ready: () => Promise<unknown> }> = {
     ready: () => screen.findByRole('heading', { level: 1 }),
   },
   '/generator': { path: '/generator', ready: () => screen.findByRole('heading', { level: 1 }) },
+  '/import': {
+    path: '/import',
+    ready: () => screen.findByLabelText('CSV file exported from Firefox or Chrome'),
+  },
 }
 
 async function settle() {

@@ -122,6 +122,7 @@ const ROUTES: readonly RouteCase[] = [
     screen: 'Change master password',
     resolved: '/settings/change-password',
   },
+  { path: '/import', screen: 'Import passwords', resolved: '/import' },
   { path: '/generator', screen: 'Password generator', resolved: '/generator' },
   { path: '/', screen: 'root guard', resolved: '/login' },
   {
