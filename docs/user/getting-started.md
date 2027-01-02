@@ -62,7 +62,8 @@ The **Vault** page opens. A new vault says "No resources yet."
 You stay signed in only in this browser tab, and only in its memory:
 
 - **Reloading the page or closing the tab signs you out.** You then sign in again.
-- The app locks itself after a time without activity. See [Lock, unlock and automatic lock](lock-and-unlock.md).
+- The app locks itself 15 minutes after you unlock, by default, even while you use it. See
+  [Lock, unlock and automatic lock](lock-and-unlock.md).
 
 ## 4. Find your way around
 

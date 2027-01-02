@@ -31,15 +31,20 @@ Please try again later." and counts down 15 minutes ("Try again in m:ss").
 
 ## The automatic lock
 
-The app locks your session by itself when you have not used it for a while:
+The app locks your session by itself:
 
-- **After 15 minutes without activity**, by default. Activity means an action that talks to the server: opening the
-  vault, saving, searching, revealing a password. Leaving the page open without using it is not activity. Your
-  operator can set another delay.
+- **15 minutes after you unlock, or after your last click on Extend session**, by default. This happens whatever
+  you do in the meantime: opening the vault, saving, searching or revealing a password does **not** restart the
+  15 minutes. Only unlocking again or **Extend session** does. Your operator can set another delay.
 - **When you reload the page or close the tab.** Your keys live only in the memory of the tab.
 
-Shortly before the session ends, a banner appears above the page: "Your session will lock in m:ss". Click
-**Extend session** to keep working. The button shows **Extending…**, then **Session extended**.
+With the default delay, a banner appears above the page one minute before the session ends: "Your session will
+lock in m:ss". Click **Extend session** to keep working for another 15 minutes. The button shows **Extending…**,
+then **Session extended**.
+
+If your operator has set a delay other than 15 minutes, do not count on the banner: it still counts down from
+15 minutes, so it can appear after the session has already ended. Your next action then takes you to the **Login**
+page. Ask your operator which delay applies.
 
 ![The banner Your session will lock in 0:58, with the Extend session button, above the vault](images/auto-lock-banner.png)
 

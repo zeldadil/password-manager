@@ -49,9 +49,12 @@ description or the name of an entry. That text is readable by whoever runs or ta
 
 When the vault locks, the app forgets your keys, and only your master password brings them back.
 
-- The server locks your session after **15 minutes without activity** by default. Your operator can change this
-  delay for everyone.
-- A banner warns you before the session ends: "Your session will lock in m:ss". Click **Extend session** to go on.
+- The server locks your session **15 minutes after you unlock, or after your last click on Extend session**, by
+  default. Using the vault in the meantime does not restart the 15 minutes. Your operator can change this delay
+  for everyone.
+- With the default delay, a banner warns you one minute before the session ends: "Your session will lock in
+  m:ss". Click **Extend session** to go on. With a delay other than the default, the banner does not follow the
+  delay and may not warn you in time.
 - Reloading the page or closing the tab locks too: your keys live only in the tab's memory, never on the disk.
 - After five wrong master passwords in a row, the app waits 15 minutes before it accepts another try.
 
