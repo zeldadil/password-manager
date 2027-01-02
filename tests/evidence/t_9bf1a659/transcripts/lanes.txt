@@ -1,0 +1,31 @@
+# lanes 2027-01-02T12:03:23Z node v22.23.4 HEAD a2583b15832396c90477dcc3083bb48d71b70103
+## typecheck
+exit=0
+> @password-manager/web@0.1.0 typecheck <ws>/repo/apps/web
+> tsc -b
+
+## lint
+exit=0
+
+Checking formatting...
+All matched files use Prettier code style!
+## unit (full web suite)
+exit=0
+ Test Files  82 passed (82)
+      Tests  1252 passed (1252)
+## import-related unit files
+ ✓ src/import/browserCsv.test.ts (84 tests) 1301ms
+ ✓ src/pages/ImportPage.test.tsx (17 tests) 2639ms
+   ✓ ImportPage — file, preview, confirm, progress, report (ADR-014) > is linked from the settings screen  350ms
+   ✓ ImportPage — file, preview, confirm, progress, report (ADR-014) > skips duplicates by default, lists them in the report, and imports them when asked (§4)  322ms
+ ✓ src/api/resources.test.ts (35 tests) 59ms
+ ✓ src/import/importPlan.test.ts (9 tests) 23ms
+ ✓ src/pages/ImportPage.a11y.test.tsx (6 tests) 2080ms
+   ✓ ImportPage — axe on every state > file step  535ms
+   ✓ ImportPage — axe on every state > preview with duplicates, invalid rows and the incomplete-vault warning  436ms
+   ✓ ImportPage — axe on every state > report with a failure, skipped duplicates and invalid rows  329ms
+ ✓ src/import/importRunner.test.ts (6 tests) 24ms
+## a11y
+exit=0
+ Test Files  5 passed (5)
+      Tests  90 passed (90)

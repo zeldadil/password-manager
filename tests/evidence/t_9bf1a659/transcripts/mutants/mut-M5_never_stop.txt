@@ -1,0 +1,51 @@
+# 2027-01-02T12:13:10Z node v22.23.5 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 264e894efe96fa3b160096313e19e05862f67a1bf854aeb46bd0b0ce91d4d29a
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 1 test using 1 worker
+
+QA-PROBE Q4 chromium POST route-start offsets vs lock click (ms): -1988,-1979,-1974,-1974,-1478,-1416,-1378,-1355,-1036,-971,-925,-886,-595,-527,-478,-426,-156,-66,14,39,295,359,435,465,731,801,887,904,1165,1234,1321,1343,1611,1660,1753,1775,2047,2091 ; app navigated at +40 (Playwright saw the URL at +46) ; starts counted when click() was called=18 ; started between click and navigation=2
+QA-PROBE Q4 chromium started before lock=18 started after the app left the screen=18 total POSTs=38 server count=16 landed=/unlock persistence-has-marker=false
+QA-PROBE Q4 chromium server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401,401,401,401,401,401,401,401,401,401,401,401,401,401,401
+  ✘  1 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:467:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (9.6s)
+
+
+  1) [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:467:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 18
+
+      532 |   log(`Q4 ${browserName} started before lock=${startedAtLock} started after the app left the screen=${startedAfter} total POSTs=${starts.length} server count=${serverCount} landed=${landed} persistence-has-marker=${persisted.includes(M)}`);
+      533 |   log(`Q4 ${browserName} server answers to the POSTs, in order: ${statuses.join(',')}`);
+    > 534 |   expect(startedAfter).toBe(0);
+          |                        ^
+      535 |   expect(persisted.includes(M)).toBe(false);
+      536 |   await ui.signIn(page, session.account);
+      537 |   const notice = page.locator('.import-notice');
+        at <ws>/repo/tests/e2e/web/qa-import-security.spec.ts:534:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:467:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count 
+# exit=1

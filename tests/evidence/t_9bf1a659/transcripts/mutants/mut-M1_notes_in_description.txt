@@ -1,0 +1,54 @@
+# 2027-01-02T12:11:49Z node v22.23.5 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 264e894efe96fa3b160096313e19e05862f67a1bf854aeb46bd0b0ce91d4d29a
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 1 test using 1 worker
+
+QA-PROBE Q1 chromium csv bytes=2287 rows=20 notes=2
+QA-PROBE Q1 chromium heap-snapshot marker hits on the preview (positive control)=10
+QA-PROBE Q1 chromium parse+vault-check+preview ms=70 import ms=893 per-entry ms=44.6
+QA-PROBE Q1 chromium requests total=31 during-import=20 POST/resources=20 other-during-import=
+QA-PROBE Q1 chromium origins=http://127.0.0.1:4391
+QA-PROBE Q1 chromium requests carrying the marker (URL/headers/body)=2
+  ✘  1 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:159:5 › Q1 1,000 entries: network, storage, console, CSP, duration, memory (6.0s)
+
+
+  1) [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:159:5 › Q1 1,000 entries: network, storage, console, CSP, duration, memory 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+      224 |   for (const w of wire) if (w.url.includes(M) || w.body.includes(M) || w.headers.includes(M)) leaks += 1;
+      225 |   log(`Q1 ${browserName} requests carrying the marker (URL/headers/body)=${leaks}`);
+    > 226 |   expect(leaks).toBe(0);
+          |                 ^
+      227 |   const keySets = new Set(posts.map((p) => Object.keys(JSON.parse(p.body)).sort().join(',')));
+      228 |   log(`Q1 ${browserName} POST key sets=${[...keySets].join(' / ')}`);
+      229 |   expect([...keySets]).toEqual([ALLOWED_CREATE_KEYS.join(',')]);
+        at <ws>/repo/tests/e2e/web/qa-import-security.spec.ts:226:17
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q1-1-00-4900b-console-CSP-duration-memory-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q1-1-00-4900b-console-CSP-duration-memory-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/qa-import-security-Q1-1-00-4900b-console-CSP-duration-memory-web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q1-1-00-4900b-console-CSP-duration-memory-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-import-security-Q1-1-00-4900b-console-CSP-duration-memory-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:159:5 › Q1 1,000 entries: network, storage, console, CSP, duration, memory 
+# exit=1

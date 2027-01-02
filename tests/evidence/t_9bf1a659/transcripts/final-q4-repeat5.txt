@@ -1,0 +1,97 @@
+# 2027-01-02T12:20:52Z node v22.23.5 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 de72cb991ab258657ee0671a83f6184997645b96ac458f659141467bad39195d
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 10 tests using 1 worker
+
+QA-PROBE Q4 chromium POST route-start offsets vs lock click (ms): -1922,-1922,-1922,-1922,-1479,-1463,-1440,-1417,-825,-801,-777,-767,-397,-125,-89,-72 ; app navigated at +25 (Playwright saw the URL at +32) ; starts counted when click() was called=16 ; started between click and navigation=0
+QA-PROBE Q4 chromium started before lock=16 started after the app left the screen=0 total POSTs=16 server count=12 landed=/login persistence-has-marker=false
+QA-PROBE Q4 chromium server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401
+QA-PROBE Q4 chromium notice after unlock: Your last import stopped before the end, because the vault locked or you left the import screen. 12 of 60 entries imported. Run the import again with the same file: entries already in your vault are skipped.Delete the CSV file now. It still holds every password in clear text. Delete it, then empty t
+  ✓   1 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (8.0s)
+QA-PROBE Q4 chromium POST route-start offsets vs lock click (ms): -1905,-1905,-1905,-1905,-1463,-1442,-1201,-1181,-1037,-1015,-778,-755,-393,-369,-345,-323 ; app navigated at +19 (Playwright saw the URL at +24) ; starts counted when click() was called=16 ; started between click and navigation=0
+QA-PROBE Q4 chromium started before lock=16 started after the app left the screen=0 total POSTs=16 server count=12 landed=/login persistence-has-marker=false
+QA-PROBE Q4 chromium server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401
+QA-PROBE Q4 chromium notice after unlock: Your last import stopped before the end, because the vault locked or you left the import screen. 12 of 60 entries imported. Run the import again with the same file: entries already in your vault are skipped.Delete the CSV file now. It still holds every password in clear text. Delete it, then empty t
+  ✓   2 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (8.6s)
+QA-PROBE Q4 chromium POST route-start offsets vs lock click (ms): -1897,-1896,-1896,-1896,-1450,-1438,-1200,-1183,-1024,-1001,-773,-538,-517,-498,-350,-113,-85,-64 ; app navigated at +256 (Playwright saw the URL at +261) ; starts counted when click() was called=18 ; started between click and navigation=0
+QA-PROBE Q4 chromium started before lock=18 started after the app left the screen=0 total POSTs=18 server count=14 landed=/login persistence-has-marker=false
+QA-PROBE Q4 chromium server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401
+QA-PROBE Q4 chromium notice after unlock: Your last import stopped before the end, because the vault locked or you left the import screen. 14 of 60 entries imported. Run the import again with the same file: entries already in your vault are skipped.Delete the CSV file now. It still holds every password in clear text. Delete it, then empty t
+  ✓   3 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (8.2s)
+QA-PROBE Q4 chromium POST route-start offsets vs lock click (ms): -1892,-1891,-1891,-1891,-1231,-1218,-1195,-1180,-793,-561,-544,-526,-369,-136,108,120,142 ; app navigated at +134 (Playwright saw the URL at +136) ; starts counted when click() was called=14 ; started between click and navigation=2
+QA-PROBE Q4 chromium started before lock=14 started after the app left the screen=1 total POSTs=17 server count=12 landed=/login persistence-has-marker=false
+QA-PROBE Q4 chromium server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401,401
+  ✘   4 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (7.4s)
+QA-PROBE Q4 chromium POST route-start offsets vs lock click (ms): -1896,-1896,-1896,-1895,-1455,-1444,-1418,-1196,-1026,-1010,-985,-773,-599,-366,-350,-335,-174 ; app navigated at +231 (Playwright saw the URL at +243) ; starts counted when click() was called=17 ; started between click and navigation=0
+QA-PROBE Q4 chromium started before lock=17 started after the app left the screen=0 total POSTs=17 server count=13 landed=/login persistence-has-marker=false
+QA-PROBE Q4 chromium server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401
+QA-PROBE Q4 chromium notice after unlock: Your last import stopped before the end, because the vault locked or you left the import screen. 13 of 60 entries imported. Run the import again with the same file: entries already in your vault are skipped.Delete the CSV file now. It still holds every password in clear text. Delete it, then empty t
+  ✓   5 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (9.0s)
+QA-PROBE Q4 firefox POST route-start offsets vs lock click (ms): -1919,-1914,-1914,-1913,-1453,-1363,-1348,-1330,-1023,-936,-474,-457,-435,-428,-39,178,197,212 ; app navigated at +221 (Playwright saw the URL at +225) ; starts counted when click() was called=14 ; started between click and navigation=3
+QA-PROBE Q4 firefox started before lock=15 started after the app left the screen=0 total POSTs=18 server count=14 landed=/unlock persistence-has-marker=false
+QA-PROBE Q4 firefox server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401
+QA-PROBE Q4 firefox notice after unlock: Your last import stopped before the end, because the vault locked or you left the import screen. 14 of 60 entries imported. Run the import again with the same file: entries already in your vault are skipped.Delete the CSV file now. It still holds every password in clear text. Delete it, then empty t
+  ✓   6 [web-firefox] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (9.7s)
+QA-PROBE Q4 firefox POST route-start offsets vs lock click (ms): -1925,-1923,-1921,-1921,-1254,-1243,-1222,-1204,-609,-591,-573,-557,-143,-124,-110,-96 ; app navigated at +229 (Playwright saw the URL at +232) ; starts counted when click() was called=16 ; started between click and navigation=0
+QA-PROBE Q4 firefox started before lock=16 started after the app left the screen=0 total POSTs=16 server count=12 landed=/unlock persistence-has-marker=false
+QA-PROBE Q4 firefox server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401
+QA-PROBE Q4 firefox notice after unlock: Your last import stopped before the end, because the vault locked or you left the import screen. 12 of 60 entries imported. Run the import again with the same file: entries already in your vault are skipped.Delete the CSV file now. It still holds every password in clear text. Delete it, then empty t
+  ✓   7 [web-firefox] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (10.1s)
+QA-PROBE Q4 firefox POST route-start offsets vs lock click (ms): -1919,-1917,-1913,-1913,-1474,-1460,-1442,-1213,-1040,-1025,-1000,-788,-610,-370,-352,-343,-183 ; app navigated at +237 (Playwright saw the URL at +250) ; starts counted when click() was called=17 ; started between click and navigation=0
+QA-PROBE Q4 firefox started before lock=17 started after the app left the screen=0 total POSTs=17 server count=13 landed=/login persistence-has-marker=false
+QA-PROBE Q4 firefox server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401
+QA-PROBE Q4 firefox notice after unlock: Your last import stopped before the end, because the vault locked or you left the import screen. 13 of 60 entries imported. Run the import again with the same file: entries already in your vault are skipped.Delete the CSV file now. It still holds every password in clear text. Delete it, then empty t
+  ✓   8 [web-firefox] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (10.9s)
+QA-PROBE Q4 firefox POST route-start offsets vs lock click (ms): -1919,-1915,-1914,-1913,-1469,-1462,-1443,-1426,-1017,-997,-974,-950,-587,-563,-538,-519,-160,-138,-109,-84 ; app navigated at +24 (Playwright saw the URL at +26) ; starts counted when click() was called=20 ; started between click and navigation=0
+QA-PROBE Q4 firefox started before lock=20 started after the app left the screen=0 total POSTs=20 server count=16 landed=/unlock persistence-has-marker=false
+QA-PROBE Q4 firefox server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401
+QA-PROBE Q4 firefox notice after unlock: Your last import stopped before the end, because the vault locked or you left the import screen. 16 of 60 entries imported. Run the import again with the same file: entries already in your vault are skipped.Delete the CSV file now. It still holds every password in clear text. Delete it, then empty t
+  ✓   9 [web-firefox] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (8.6s)
+QA-PROBE Q4 firefox POST route-start offsets vs lock click (ms): -1904,-1904,-1904,-1904,-1460,-1448,-1431,-1417,-1029,-1006,-989,-976,-597,-575,-554,-540,-168,-148,-123,-109 ; app navigated at +24 (Playwright saw the URL at +27) ; starts counted when click() was called=20 ; started between click and navigation=0
+QA-PROBE Q4 firefox started before lock=20 started after the app left the screen=0 total POSTs=20 server count=16 landed=/unlock persistence-has-marker=false
+QA-PROBE Q4 firefox server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401
+QA-PROBE Q4 firefox notice after unlock: Your last import stopped before the end, because the vault locked or you left the import screen. 16 of 60 entries imported. Run the import again with the same file: entries already in your vault are skipped.Delete the CSV file now. It still holds every password in clear text. Delete it, then empty t
+  ✓  10 [web-firefox] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (8.6s)
+
+
+  1) [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      543 |   log(`Q4 ${browserName} started before lock=${startedAtLock} started after the app left the screen=${startedAfter} total POSTs=${starts.length} server count=${serverCount} landed=${landed} persistence-has-marker=${persisted.includes(M)}`);
+      544 |   log(`Q4 ${browserName} server answers to the POSTs, in order: ${statuses.join(',')}`);
+    > 545 |   expect(startedAfter).toBe(0);
+          |                        ^
+      546 |   expect(persisted.includes(M)).toBe(false);
+      547 |   await ui.signIn(page, session.account);
+      548 |   const notice = page.locator('.import-notice');
+        at <ws>/repo/tests/e2e/web/qa-import-security.spec.ts:545:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium-repeat3/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium-repeat3/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium-repeat3/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count 
+  9 passed (1.8m)
+# exit=1
