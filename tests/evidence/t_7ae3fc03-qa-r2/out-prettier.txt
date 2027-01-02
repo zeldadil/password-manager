@@ -1,0 +1,17 @@
+export class QaR1 {
+  #in = 4;
+  m() {
+    const h = this.#in / 2;
+    const p = 'a/b';
+    const u = 'https://x.test';
+    return [h, p, u, import('argon2')];
+  }
+}
+---
+export function qaR2(xs: string[]) {
+  for (const s of xs) {
+    if (s === '') continue;
+    /[//]/.test(s);
+    void import('argon2');
+  }
+}

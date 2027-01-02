@@ -1,0 +1,79 @@
+QA review - t_7ae3fc03 / PR #315 (round 2, execution lens)
+Reviewer: qa (run 2825). Date: 2027-01-02.
+Reviewed: PR head fcb472b49b047fb25932c0b3c4c97db08add36de, merged by qa onto current origin/master
+edb0ea48b418627216bfbf803f5c50763ef3f791 (clean merge, local commit cb643314ce1c). Node v22.23.5.
+Everything below was re-run by qa on that merge; nothing is taken from the handoff.
+
+VERDICT: changes requested (one lexer rule + a false header claim, both small).
+
+1. Round-1 items (qa comment 1934) - re-checked
+   (1) Conflict: fixed. GitHub mergeable=MERGEABLE / CLEAN; qa's merge onto edb0ea4 is clean;
+       server-barrel-surface.test.ts keeps item 6 from #312.
+   (2) Out-of-step hiding on the round-1 probes: fixed. qa's round-1 probe spec (qa-probe.r1.test.ts,
+       sha256 17949e4d8df5d7cc79f0dff5388e7b4d2fa93da95f61a0eb0c5d641cc67dc8ce, the committed
+       qa-probe.test.ts.txt at f617b99) re-run on the merge: P1, P1b, P3b, P2, P4 (CRLF), D, C-B1, C-B3,
+       P5-P9 all report ['argon2']; N1-N3 and P3 give [] (out-r1-probes-rerun.txt).
+   (3) Header: the two round-1 false claims are gone, but the new text makes another absolute claim that
+       is false - see Finding A.
+   (4) Lexer mutants: fixed. The PR's own mutants.py re-run by qa on the merge: control GREEN
+       (api 64/64, crypto 138/138), 80 KILLED / 3 SURVIVED (B4 limit, H13 and Q1 equivalent) / 0 INVALID,
+       0 dirty paths, 0 "timed out" lines (out-pr-mutants.txt). Q2 Q3 Q5 Q6 Q8 Q9 Q10 Q14 (line + each
+       of the 15 keywords) Q16 Q17 each KILLED by a named round-2 vector; the Q edits are the same
+       semantics as qa's round-1 qa-mutants.py, re-anchored. N1-N22 killed.
+   Helper copies byte-identical: sha256 bbbc21ee9e33de4779dda89cd34e58a6fe8583dbe40aca13227072ffb1aab2c7 (both, cmp ok).
+
+2. Suites and CI (re-executed)
+   crypto 255/255 (6 files), api 1462/1462 (59 files), pnpm -r typecheck rc=0, pnpm lint rc=0
+   (out-full-suites.txt). CI on fcb472b: 16/16 check runs success (incl. e2e chromium/firefox/webkit).
+   The new specs run in CI: unit job 165189235400 log (sha256 90477a6a...ed11) shows crypto
+   module-specifier-scan.test.ts (120 tests), server-barrel-surface.test.ts (18), api
+   module-specifier-scan.test.ts (55), unlock-security.test.ts (9).
+
+3. Finding A (blocking): private names read as keywords, and the header claim is false
+   Header (both helper copies): "The reading differs from the language only in two shapes, and both need
+   code that TypeScript rejects ... The self-tests pin every other case". qa injected each probe into the
+   real src (appended to packages/crypto/src/aead.ts), then ran `tsc --noEmit` and the real src guard
+   (server-barrel-surface.test.ts "no src/ file imports the native argon2 binding..."). Each probe has a
+   control that differs only at the misread token; every control is CAUGHT (guard red).
+
+   probe                                                          tsc   src guard
+   R6  class with `#in = 4;` and, prettier-formatted over lines:   rc=0  HIDDEN (18/18 green)
+         const h = this.#in / 2 + f('/', 'src/*');
+         return [h, import('argon2')];          <- next line, hidden up to the next */
+       (also with prettier's default double quotes: HIDDEN; out-qa-r2-probes-c.txt)
+   R1  this.#in / 2; 'a/b'; 'https://x.test'; import('argon2')     rc=0  HIDDEN  (one line)
+   R1b same with #return                                           rc=0  HIDDEN
+   R2  if (s === '') continue <LF> /[//]/.test(s); import(...)     rc=0  HIDDEN  (ASI, no ';')
+   R2b case 1: break <LF> /[//]/.test(s); import(...)              rc=0  HIDDEN  (ASI, no ';')
+   R3  let n: number <LF> /[//]/.test(s); import(...)              rc=0  HIDDEN  (ASI after a type)
+   R4  1. / 2; 'a/b'; 'https://x.test'; import('argon2')           rc=0  HIDDEN  (number ending in '.')
+   R5  // @ts-expect-error <LF> {} / 2; 'a/b'; ... import(...)     rc=0  HIDDEN  (documented shape,
+                                                                              compiles with a directive)
+   Cause of R1/R1b/R6: `#` goes to the default branch (afterDot=false), so the word after it (`in`,
+   `return`, `delete`, `default`, `new`, ...) is looked up in REGEX_AFTER_KEYWORD and the following `/`
+   starts a regex. R6 is ordinary, prettier-formatted, tsc-valid code - the same class as P1, which
+   round 1 required to be caught. (R7 control: with a '//' string instead of 'src/*' the drop is
+   line-only and the next-line import is CAUGHT; out-qa-r2-probes-b.txt.)
+   Cause of R2/R2b: `break`/`continue` are not in REGEX_AFTER_KEYWORD. A `/` can never follow them on
+   the same line in valid code, so adding both is always correct.
+   R3, R4, R5 are ASI / number / directive shapes a token lexer cannot fully follow; documenting them is
+   acceptable. prettier is not enforced on packages/crypto or apps/services/api (crypto has no lint
+   script; api `lint` is `prettier --check . || true`; aead.ts already fails `prettier --check` on
+   master), so "prettier would fix it" does not close R2-R4.
+
+4. Minimum needed to resolve (finish line stated so round 3 is bounded)
+   (a) A name right after `#` is a private name, never a keyword (e.g. set afterDot for `#`). Add R6,
+       R1 and R1b as CAUGHT vectors and a mutant that removes the rule (must be KILLED).
+   (b) Add `break` and `continue` to REGEX_AFTER_KEYWORD with R2/R2b vectors (or list them as a limit).
+   (c) Make the header true: replace "differs from the language only in two shapes ... TypeScript
+       rejects" / "pins every other case" with the actual list of remaining divergences, at least:
+       a regex-literal statement that relies on ASI after a line that ends in a name or type (R3),
+       a number literal ending in '.' (R4), and the two existing shapes, noting a ts directive
+       (@ts-expect-error / @ts-ignore) lets those compile (R5).
+   qa will accept documented limits for R3/R4/R5; (a) is the only behaviour fix required.
+   Keep the helper copies byte-identical and re-run CI.
+
+Files (all in this directory): qa-r2-probes.py / -b.py / -c.py + out-qa-r2-probes*.txt (probe runs),
+out-prettier.txt / out-prettier-r6.txt (prettier output for R1, R2, R6), out-pr-mutants.txt (PR's
+mutants.py re-run), qa-probe.r1.test.ts + out-r1-probes-rerun.txt, out-full-suites.txt,
+ci-unit-excerpt.txt.

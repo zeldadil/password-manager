@@ -1,0 +1,40 @@
+HEAD cb643314ce1c61d2f1c53ab633eeec84055fe1cd
+baseline: prettier --check src/aead.ts rc=1
+== R6 prettier-stable: this.#in / 2 then '/' and 'src/*' on the line, import on the NEXT line
+  | export class QaR6 {
+  |   #in = 4;
+  |   m(f: (a: string, b: string) => number) {
+  |     const h = this.#in / 2 + f('/', 'src/*');
+  |     return [h, import('argon2')];
+  |   }
+  | }
+  | /** end of qa probe */
+  [probe  ] prettier --check rc=1 | tsc rc=0 | vitest rc=0 ['Tests  18 passed (18)'] | src guard: HIDDEN (guard green)
+      prettier: [warn] src/aead.ts / [warn] Code style issues found in the above file. Run Prettier with --write to fix.
+  [control] prettier --check rc=1 | tsc rc=0 | vitest rc=1 ['Tests  2 failed | 16 passed (18)'] | src guard: CAUGHT
+      prettier: [warn] src/aead.ts / [warn] Code style issues found in the above file. Run Prettier with --write to fix.
+== R7 prettier-stable control shape: '//' string (line-only drop), import on the next line
+  | export class QaR7 {
+  |   #delete = 4;
+  |   m(f: (a: string, b: string) => number) {
+  |     const h = this.#delete / 2 + f('/', 'https://x.test');
+  |     return [h, import('argon2')];
+  |   }
+  | }
+  [probe  ] prettier --check rc=1 | tsc rc=0 | vitest rc=1 ['Tests  2 failed | 16 passed (18)'] | src guard: CAUGHT
+      prettier: [warn] src/aead.ts / [warn] Code style issues found in the above file. Run Prettier with --write to fix.
+  [control] prettier --check rc=1 | tsc rc=0 | vitest rc=1 ['Tests  2 failed | 16 passed (18)'] | src guard: CAUGHT
+      prettier: [warn] src/aead.ts / [warn] Code style issues found in the above file. Run Prettier with --write to fix.
+== R7b same line (not prettier-stable)
+  | export class QaR7b {
+  |   #delete = 4;
+  |   m(f: (a: string, b: string) => number) {
+  |     const h = this.#delete / 2 + f('/', 'https://x.test'); const k = import('argon2');
+  |     return [h, k];
+  |   }
+  | }
+  [probe  ] prettier --check rc=1 | tsc rc=0 | vitest rc=0 ['Tests  18 passed (18)'] | src guard: HIDDEN (guard green)
+      prettier: [warn] src/aead.ts / [warn] Code style issues found in the above file. Run Prettier with --write to fix.
+  [control] prettier --check rc=1 | tsc rc=0 | vitest rc=1 ['Tests  2 failed | 16 passed (18)'] | src guard: CAUGHT
+      prettier: [warn] src/aead.ts / [warn] Code style issues found in the above file. Run Prettier with --write to fix.
+== done; tree clean

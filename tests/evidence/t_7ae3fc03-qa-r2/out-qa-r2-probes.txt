@@ -1,0 +1,35 @@
+HEAD cb643314ce1c61d2f1c53ab633eeec84055fe1cd
+bbbc21ee9e33de4779dda89cd34e58a6fe8583dbe40aca13227072ffb1aab2c7  packages/crypto/tests/helpers/module-specifier-scan.ts
+bbbc21ee9e33de4779dda89cd34e58a6fe8583dbe40aca13227072ffb1aab2c7  apps/services/api/tests/helpers/module-specifier-scan.ts
+== baseline (no probe)
+  tsc rc=0; vitest rc=0 ['Tests  18 passed (18)']
+== R1 private name #in + division
+  probe: export class QaR1 { #in = 4; m() { const h = this.#in / 2; const p = 'a/b'; const u = 'https://x.test'; return [h, p, u, import('argon2')]; } }
+  [probe  ] tsc rc=0 errors=0 | vitest rc=0 ['Tests  18 passed (18)'] | src guard: HIDDEN (guard green)
+  [control] tsc rc=0 errors=0 | vitest rc=1 ['Tests  2 failed | 16 passed (18)'] | src guard: CAUGHT
+== R1b private name #return + division
+  probe: export class QaR1b { #return = 4; m() { const h = this.#return / 2; const p = 'a/b'; const u = 'https://x.test'; return [h, p, u, import('argon2')]; } }
+  [probe  ] tsc rc=0 errors=0 | vitest rc=0 ['Tests  18 passed (18)'] | src guard: HIDDEN (guard green)
+  [control] tsc rc=0 errors=0 | vitest rc=1 ['Tests  2 failed | 16 passed (18)'] | src guard: CAUGHT
+== R2 continue + ASI + regex statement
+  probe: export function qaR2(xs: string[]) { ⏎   for (const s of xs) { ⏎     if (s === '') continue ⏎     /[//]/.test(s); void import('argon2') ⏎   } ⏎ }
+  [probe  ] tsc rc=0 errors=0 | vitest rc=0 ['Tests  18 passed (18)'] | src guard: HIDDEN (guard green)
+  [control] tsc rc=0 errors=0 | vitest rc=1 ['Tests  2 failed | 16 passed (18)'] | src guard: CAUGHT
+== R2b break + ASI + regex statement
+  probe: export function qaR2b(k: number, s: string) { ⏎   switch (k) { ⏎     case 1: break ⏎     /[//]/.test(s); void import('argon2') ⏎   } ⏎ }
+  [probe  ] tsc rc=0 errors=0 | vitest rc=0 ['Tests  18 passed (18)'] | src guard: HIDDEN (guard green)
+  [control] tsc rc=0 errors=0 | vitest rc=1 ['Tests  2 failed | 16 passed (18)'] | src guard: CAUGHT
+== R3 type annotation + ASI + regex statement
+  probe: export function qaR3(s: string) { ⏎   let n: number ⏎   /[//]/.test(s); n = 1; void import('argon2'); return n ⏎ }
+  [probe  ] tsc rc=0 errors=0 | vitest rc=0 ['Tests  18 passed (18)'] | src guard: HIDDEN (guard green)
+  [control] tsc rc=0 errors=0 | vitest rc=1 ['Tests  2 failed | 16 passed (18)'] | src guard: CAUGHT
+== R4 number with trailing dot + division
+  probe: export const qaR4 = 1. / 2; const qaP4 = 'a/b'; const qaU4 = 'https://x.test'; void qaP4; void qaU4; void import('argon2');
+  [probe  ] tsc rc=0 errors=0 | vitest rc=0 ['Tests  18 passed (18)'] | src guard: HIDDEN (guard green)
+  [control] tsc rc=0 errors=0 | vitest rc=1 ['Tests  2 failed | 16 passed (18)'] | src guard: CAUGHT
+== R5 ts-expect-error + object literal division (documented shape)
+  probe: // @ts-expect-error arithmetic on an object type ⏎ export const qaR5 = {} / 2; const qaP5 = 'a/b'; const qaU5 = 'https://x.test'; void qaP5; void qaU5; void import('argon2');
+  [probe  ] tsc rc=0 errors=0 | vitest rc=0 ['Tests  18 passed (18)'] | src guard: HIDDEN (guard green)
+  [control] tsc rc=1 errors=1 | vitest rc=1 ['Tests  2 failed | 16 passed (18)'] | src guard: CAUGHT
+      tsc: src/aead.ts(57,1): error TS2578: Unused '@ts-expect-error' directive.
+== done; tree clean

@@ -1,0 +1,8 @@
+(stdin)
+prettier(repo config) rc=1
+4,5c4,5
+<     const h = this.#in / 2 + f('/', 'src/*');
+<     return [h, import('argon2')];
+---
+>     const h = this.#in / 2 + f("/", "src/*");
+>     return [h, import("argon2")];

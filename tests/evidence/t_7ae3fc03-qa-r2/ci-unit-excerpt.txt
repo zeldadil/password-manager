@@ -1,0 +1,7 @@
+2027-01-02T18:32:03.2365721Z packages/crypto test:unit:  ✓ tests/module-specifier-scan.test.ts (120 tests) 101ms
+2027-01-02T18:32:04.4562680Z packages/crypto test:unit:  ✓ tests/server-barrel-surface.test.ts (18 tests) 59ms
+2027-01-02T18:32:10.2273635Z packages/crypto test:unit:       Tests  255 passed (255)
+2027-01-02T18:32:52.7025686Z apps/services/api test:unit:  ✓ tests/auth/unlock-security.test.ts (9 tests) 538ms
+2027-01-02T18:33:19.2341959Z apps/services/api test:unit:  ✓ tests/module-specifier-scan.test.ts (55 tests) 12ms
+2027-01-02T18:33:22.9394627Z apps/services/api test:unit:       Tests  1462 passed (1462)
+2027-01-02T18:33:26.8047339Z apps/web test:unit:       Tests  1211 passed (1211)
