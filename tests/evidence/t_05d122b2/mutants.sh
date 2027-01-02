@@ -39,6 +39,9 @@ run M9  src/config.ts     's|/\^\[0-9\]+\$/.test(value) ? Number(value) : Number
 run M10 src/config.ts     "s|if (value === '') return DEFAULT_AUTO_LOCK_TIMEOUT_MS;|if (raw === undefined) return DEFAULT_AUTO_LOCK_TIMEOUT_MS;|" 'empty value refused instead of default'
 run M11 src/middleware/auth-guard.ts 's|inactivityMs > config.autoLockTimeoutMs|inactivityMs >= config.autoLockTimeoutMs|' 'idle check >= (session ends 1 ms early)'
 run M12 src/auth/refresh.ts 's|now.getTime() - lastUsed.getTime() > config.autoLockTimeoutMs|now.getTime() - lastUsed.getTime() > config.autoLockTimeoutMs + 1000|' 'refresh idle check 1 s late'
+# Review round 1 (qa comment on the card): Q1 ceil → round, Q11 the lock-status idle check.
+run M13 src/config.ts     's|return Math.ceil(autoLockTimeoutMs / 1000);|return Math.round(autoLockTimeoutMs / 1000);|' 'TTL rounded to nearest (qa Q1)'
+run M14 src/auth/lock.ts  's|inactivityMs > config.autoLockTimeoutMs|inactivityMs >= config.autoLockTimeoutMs|'    'GET /auth/status idle check >= (qa Q11)'
 
 if diff -r src "$BK" >/dev/null; then echo "# src restored: identical to backup" >> "$OUT"; else echo "# src NOT restored" >> "$OUT"; fi
 cat "$OUT"

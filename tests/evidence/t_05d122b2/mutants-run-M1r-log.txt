@@ -1,11 +1,11 @@
 
  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
 
- ❯ tests/auth/session-lifetime.test.ts (15 tests | 2 failed) 12789ms
+ ❯ tests/auth/session-lifetime.test.ts (17 tests | 2 failed) 10214ms
    ❯ t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min (4)
-     × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 17ms
+     × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 16ms
    ❯ t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min (4)
-     × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 7ms
+     × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 8ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -18,13 +18,13 @@ AssertionError: expected 900 to be 300 // Object.is equality
 - 300
 + 900
 
- ❯ tests/auth/session-lifetime.test.ts:190:30
-    188|     expect(res.statusCode).toBe(200);
-    189|     const second = res.json() as TokenBody;
-    190|     expect(second.expiresIn).toBe(D / 1000);
+ ❯ tests/auth/session-lifetime.test.ts:203:30
+    201|     expect(res.statusCode).toBe(200);
+    202|     const second = res.json() as TokenBody;
+    203|     expect(second.expiresIn).toBe(D / 1000);
        |                              ^
-    191|     const c = claims(second.accessToken);
-    192|     expect(c.exp - c.iat).toBe(second.expiresIn);
+    204|     const c = claims(second.accessToken);
+    205|     expect(c.exp - c.iat).toBe(second.expiresIn);
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
 
@@ -37,19 +37,19 @@ AssertionError: expected 900 to be 1800 // Object.is equality
 - 1800
 + 900
 
- ❯ tests/auth/session-lifetime.test.ts:190:30
-    188|     expect(res.statusCode).toBe(200);
-    189|     const second = res.json() as TokenBody;
-    190|     expect(second.expiresIn).toBe(D / 1000);
+ ❯ tests/auth/session-lifetime.test.ts:203:30
+    201|     expect(res.statusCode).toBe(200);
+    202|     const second = res.json() as TokenBody;
+    203|     expect(second.expiresIn).toBe(D / 1000);
        |                              ^
-    191|     const c = claims(second.accessToken);
-    192|     expect(c.exp - c.iat).toBe(second.expiresIn);
+    204|     const c = claims(second.accessToken);
+    205|     expect(c.exp - c.iat).toBe(second.expiresIn);
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
 
  Test Files  1 failed | 2 passed (3)
-      Tests  2 failed | 86 passed (88)
-   Start at  17:36:15
-   Duration  24.98s (tests 87%, import 9%, transform 4%)
+      Tests  2 failed | 88 passed (90)
+   Start at  18:44:55
+   Duration  18.24s (tests 89%, import 7%, transform 3%)
 

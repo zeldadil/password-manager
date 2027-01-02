@@ -103,6 +103,16 @@ async function getAt(t: TestServer, accessToken: string, at: number): Promise<nu
   return res.statusCode;
 }
 
+async function statusAt(t: TestServer, accessToken: string, at: number): Promise<number> {
+  vi.setSystemTime(at);
+  const res = await t.server.inject({
+    method: 'GET',
+    url: '/auth/status',
+    headers: { authorization: `Bearer ${accessToken}` },
+  });
+  return res.statusCode;
+}
+
 async function refreshAt(t: TestServer, refreshToken: string, at: number) {
   vi.setSystemTime(at);
   return t.server.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken } });
@@ -167,6 +177,9 @@ describe.each([
       // While the banner shows, the session still works.
       expect(await getAt(t, body.accessToken, banner)).toBe(200);
       expect(await getAt(t, body.accessToken, lastAccepted)).toBe(200);
+      // GET /auth/status (auth/lock.ts, its own idle check) agrees at both edges.
+      expect(await statusAt(t, body.accessToken, lastAccepted)).toBe(200);
+      expect(await statusAt(t, body.accessToken, lastAccepted + 1)).toBe(401);
       // Just after the deadline the server refuses the session…
       expect(await getAt(t, body.accessToken, lastAccepted + 1)).toBe(401);
       // …and the client's automatic refresh cannot revive it.
@@ -227,11 +240,16 @@ describe('t_05d122b2: AUTO_LOCK_TIMEOUT_MS unset → 15 min, expiresIn 900', () 
 
 // ─── Criterion 4: exp >= lastUsedAt + D, boundary sweep (qa spike) ────────────
 
+// The third column is the expected TTL in seconds, written out (not computed
+// with the implementation's formula). 90.4 s pins ceil against its nearest
+// alternative: round(90.4) = 90 would give exp = lastUsedAt + 90 s < lastUsedAt
+// + D (qa mutant Q1, review round 1); 90.5 s alone cannot tell ceil from round.
 describe.each([
-  ['30 min', 30 * MIN],
-  ['5 min', 5 * MIN],
-  ['90.5 s (not a whole second: expiresIn is rounded up)', 90_500],
-])('t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = %s', (_label, D) => {
+  ['30 min', 30 * MIN, 1800],
+  ['5 min', 5 * MIN, 300],
+  ['90.5 s (not a whole second: expiresIn is rounded up)', 90_500, 91],
+  ['90.4 s (fraction < .5: rounded up, not to nearest)', 90_400, 91],
+])('t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = %s', (_label, D, ttlSec) => {
   const prefix = `pm-t05d-inv-${D}-`;
   let t: TestServer;
   let account: PmV1TestAccount;
@@ -259,8 +277,8 @@ describe.each([
     const viaOrm = await t.db.query.sessions.findFirst({ where: eq(sessions.id, c.sessionId) });
     expect(viaOrm?.lastUsedAt?.getTime()).toBe(Math.floor(T0 / 1000) * 1000);
 
-    expect(body.expiresIn).toBe(Math.ceil(D / 1000));
-    expect(c.exp).toBe(c.iat + Math.ceil(D / 1000));
+    expect(body.expiresIn).toBe(ttlSec);
+    expect(c.exp).toBe(c.iat + ttlSec);
     // Hence exp (s) >= lastUsedAt + D (ms → s), the invariant itself.
     expect(c.exp * 1000).toBeGreaterThanOrEqual(row.lastUsedAt * 1000 + D);
 

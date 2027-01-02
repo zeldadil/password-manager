@@ -1,32 +1,34 @@
 
  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
 
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > config.autoLockTimeoutMs = 5 min 2ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 23ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 13ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 16ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > config.autoLockTimeoutMs = 5 min 5ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 49ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 19ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 31ms
  ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > config.autoLockTimeoutMs = 30 min 0ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 10ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 9ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 13ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2: AUTO_LOCK_TIMEOUT_MS unset → 15 min, expiresIn 900 > expiresIn = 900 and the session ends 15 min after the unlock 56ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 5ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2166ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 15ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 14ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 16ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2: AUTO_LOCK_TIMEOUT_MS unset → 15 min, expiresIn 900 > expiresIn = 900 and the session ends 15 min after the unlock 69ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 7ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2947ms
  ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 5 min > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 3ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 5 min > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2168ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 3ms
- ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 1969ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > unset → the 15-minute default 2ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > empty → the 15-minute default 0ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 5 min > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 4110ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 21ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 4167ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.4 s (fraction < .5: rounded up, not to nearest) > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 10ms
+ ✓ tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.4 s (fraction < .5: rounded up, not to nearest) > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 3312ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > unset → the 15-minute default 3ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > empty → the 15-minute default 1ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > blank → the 15-minute default 0ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > the minimum (1 min) → accepted 1ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > 5 min → accepted 0ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > the minimum (1 min) → accepted 0ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > 5 min → accepted 3ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > not a whole second → accepted 0ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > 30 min → accepted 0ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > the maximum (60 min) → accepted 0ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > surrounding whitespace → accepted 1ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > non-numeric (abc) → throws, naming the variable and the range, never the value 1ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > below the minimum (59999) → throws, naming the variable and the range, never the value 0ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > non-numeric (abc) → throws, naming the variable and the range, never the value 2ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > below the minimum (59999) → throws, naming the variable and the range, never the value 1ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > zero (0) → throws, naming the variable and the range, never the value 0ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > above the maximum (3600001) → throws, naming the variable and the range, never the value 0ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > far above (a week) (604800000) → throws, naming the variable and the range, never the value 0ms
@@ -34,7 +36,7 @@
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > decimal with .0 (300000.0) → throws, naming the variable and the range, never the value 0ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > exponent (3e5) → throws, naming the variable and the range, never the value 0ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > negative (-300000) → throws, naming the variable and the range, never the value 0ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > explicit plus sign (+300000) → throws, naming the variable and the range, never the value 0ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > explicit plus sign (+300000) → throws, naming the variable and the range, never the value 3ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > hex (0x493E0) → throws, naming the variable and the range, never the value 0ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > trailing garbage (parseInt used to read 300000) (300000abc) → throws, naming the variable and the range, never the value 0ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > unit suffix (5m) → throws, naming the variable and the range, never the value 0ms
@@ -55,22 +57,22 @@
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > unit suffix (5m) → createServer() throws before any server exists 0ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > two numbers (300000 600000) → createServer() throws before any server exists 0ms
  ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > unsafe integer (99999999999999999999) → createServer() throws before any server exists 0ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > unset → starts with the 15-minute default 177ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > empty → starts with the 15-minute default 57ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > a valid value → starts with it 43ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > a refused value does not change the delay of the running process 46ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS non-numeric → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 824ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS out of range → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 815ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS unset → listening 1023ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS empty → listening 1039ms
- ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS valid → listening 1050ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > unset → starts with the 15-minute default 417ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > empty → starts with the 15-minute default 113ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > a valid value → starts with it 88ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > a refused value does not change the delay of the running process 157ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS non-numeric → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 1434ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS out of range → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 1475ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS unset → listening 1720ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS empty → listening 1841ms
+ ✓ tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS valid → listening 1520ms
  ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — config validation > config.autoLockTimeoutMs defaults to 15 minutes 2ms
- ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — config validation > config.autoLockTimeoutMs is a positive integer 0ms
+ ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — config validation > config.autoLockTimeoutMs is a positive integer 1ms
  ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — config validation > config.autoLockTimeoutMs is at least 1 minute (security minimum) 0ms
  ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — config validation > AUTO_LOCK_TIMEOUT_MS env var is parsed correctly 1ms
  ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — config validation > empty string → the 15-minute default 0ms
  ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — config validation > non-numeric string → refused (no silent fallback since t_05d122b2) 0ms
- ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — state machine logic > isLockedOut returns false when lockedUntil is 0 (never locked) 0ms
+ ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — state machine logic > isLockedOut returns false when lockedUntil is 0 (never locked) 1ms
  ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — state machine logic > isLockedOut returns false when lockedUntil is in the past 0ms
  ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — state machine logic > isLockedOut returns true when lockedUntil is in the future 1ms
  ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — state machine logic > isLockoutExpired returns false when lockedUntil is 0 0ms
@@ -91,7 +93,7 @@
  ✓ tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — lockout duration > lockout expiry time is computed correctly 0ms
 
  Test Files  3 passed (3)
-      Tests  88 passed (88)
-   Start at  17:43:08
-   Duration  14.02s (tests 88%, import 8%, transform 4%)
+      Tests  90 passed (90)
+   Start at  18:51:20
+   Duration  28.36s (tests 88%, import 8%, transform 4%)
 

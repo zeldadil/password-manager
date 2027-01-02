@@ -2,18 +2,20 @@
 > @password-manager/api@0.1.0 typecheck /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
 > tsc --noEmit
 
+typecheck exit=0
 
  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
 
-(node:1035437) [FSTWRN004] FastifyWarning: It seems that you are overriding an errorHandler in the same scope, which can lead to subtle bugs. To disable this behavior, set 'allowErrorHandlerOverride' to false. For more information, visit: https://fastify.dev/docs/latest/Reference/Server/#allowerrorhandleroverride
+(node:1145840) [FSTWRN004] FastifyWarning: It seems that you are overriding an errorHandler in the same scope, which can lead to subtle bugs. To disable this behavior, set 'allowErrorHandlerOverride' to false. For more information, visit: https://fastify.dev/docs/latest/Reference/Server/#allowerrorhandleroverride
 (Use `node --trace-warnings ...` to show where the warning was created)
 
  Test Files  61 passed (61)
-      Tests  1513 passed (1513)
-   Start at  17:41:28
-   Duration  93.39s (tests 64%, import 33%, transform 2%)
+      Tests  1515 passed (1515)
+   Start at  18:49:36
+   Duration  97.84s (tests 64%, import 33%, transform 2%, setup 1%)
 
-     Import  123 modules were evaluated 183 times · 28.22s total, 33% of tracked time
-             ~9.25s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+     Import  123 modules were evaluated 183 times · 29.75s total, 33% of tracked time
+             ~9.75s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
              learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
+vitest exit=0

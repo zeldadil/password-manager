@@ -1,9 +1,9 @@
 
  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
 
- ❯ tests/auto-lock-config-startup.test.ts (48 tests | 33 failed) 6279ms
+ ❯ tests/auto-lock-config-startup.test.ts (48 tests | 33 failed) 6253ms
    ❯ t_05d122b2: parseAutoLockTimeoutMs (24)
-     × non-numeric (abc) → throws, naming the variable and the range, never the value 10ms
+     × non-numeric (abc) → throws, naming the variable and the range, never the value 8ms
      × below the minimum (59999) → throws, naming the variable and the range, never the value 1ms
      × zero (0) → throws, naming the variable and the range, never the value 1ms
      × above the maximum (3600001) → throws, naming the variable and the range, never the value 1ms
@@ -19,7 +19,7 @@
      × two numbers (300000 600000) → throws, naming the variable and the range, never the value 0ms
      × unsafe integer (99999999999999999999) → throws, naming the variable and the range, never the value 0ms
    ❯ t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup (19)
-     × non-numeric (abc) → createServer() throws before any server exists 59ms
+     × non-numeric (abc) → createServer() throws before any server exists 58ms
      × below the minimum (59999) → createServer() throws before any server exists 1ms
      × zero (0) → createServer() throws before any server exists 1ms
      × above the maximum (3600001) → createServer() throws before any server exists 1ms
@@ -34,13 +34,13 @@
      × unit suffix (5m) → createServer() throws before any server exists 1ms
      × two numbers (300000 600000) → createServer() throws before any server exists 1ms
      × unsafe integer (99999999999999999999) → createServer() throws before any server exists 1ms
-     × a refused value does not change the delay of the running process 106ms
+     × a refused value does not change the delay of the running process 58ms
    ❯ t_05d122b2: the real entry point (5)
-     × AUTO_LOCK_TIMEOUT_MS non-numeric → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 1339ms
-     × AUTO_LOCK_TIMEOUT_MS out of range → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 1175ms
- ❯ tests/auth/rate-limit.unit.test.ts (25 tests | 2 failed) 21ms
+     × AUTO_LOCK_TIMEOUT_MS non-numeric → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 1146ms
+     × AUTO_LOCK_TIMEOUT_MS out of range → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 1193ms
+ ❯ tests/auth/rate-limit.unit.test.ts (25 tests | 2 failed) 23ms
    ❯ BE-002f: rate limit — config validation (6)
-     × AUTO_LOCK_TIMEOUT_MS env var is parsed correctly 8ms
+     × AUTO_LOCK_TIMEOUT_MS env var is parsed correctly 9ms
      × non-numeric string → refused (no silent fallback since t_05d122b2) 1ms
 
 ⎯⎯⎯⎯⎯⎯ Failed Tests 35 ⎯⎯⎯⎯⎯⎯⎯
@@ -131,7 +131,6 @@ undefined
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/35]⎯
 
  FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS non-numeric → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening
- FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS out of range → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening
 AssertionError: expected null to be 1 // Object.is equality
 
 - Expected:
@@ -150,6 +149,25 @@ null
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/35]⎯
 
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS out of range → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening
+AssertionError: expected null to be 1 // Object.is equality
+
+- Expected:
+1
+
++ Received:
+null
+
+ ❯ tests/auto-lock-config-startup.test.ts:190:22
+    188|   ])('AUTO_LOCK_TIMEOUT_MS %s → exit 1, "[api] startup refused: AUTO_L…
+    189|     const run = await bootEntryPoint(raw);
+    190|     expect(run.code).toBe(1);
+       |                      ^
+    191|     expect(run.output).toContain(
+    192|       '[api] startup refused: AUTO_LOCK_TIMEOUT_MS must be an integer …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/35]⎯
+
  FAIL  tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — config validation > AUTO_LOCK_TIMEOUT_MS env var is parsed correctly
 AssertionError: expected [Function] to throw an error
 
@@ -167,7 +185,7 @@ undefined
      67|   });
      68|
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/35]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/35]⎯
 
  FAIL  tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — config validation > non-numeric string → refused (no silent fallback since t_05d122b2)
 AssertionError: expected [Function] to throw an error
@@ -186,11 +204,11 @@ undefined
      75|   });
      76| });
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/35]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/35]⎯
 
 
  Test Files  2 failed | 1 passed (3)
-      Tests  35 failed | 53 passed (88)
-   Start at  17:38:02
-   Duration  16.82s (tests 88%, import 8%, transform 4%)
+      Tests  35 failed | 55 passed (90)
+   Start at  18:46:14
+   Duration  18.45s (tests 89%, import 7%, transform 3%)
 

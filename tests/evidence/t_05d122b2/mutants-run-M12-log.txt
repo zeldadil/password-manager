@@ -1,23 +1,25 @@
 
  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
 
- ❯ tests/auth/session-lifetime.test.ts (15 tests | 9 failed) 7140ms
+ ❯ tests/auth/session-lifetime.test.ts (17 tests | 10 failed) 10267ms
    ❯ t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min (4)
-     × unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 30ms
-     × unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 15ms
-     × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 17ms
+     × unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 35ms
+     × unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 18ms
+     × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 18ms
    ❯ t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min (4)
-     × unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 12ms
-     × unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 11ms
+     × unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 16ms
+     × unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 13ms
      × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 17ms
    ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min (2)
-     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2294ms
+     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2577ms
    ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 5 min (2)
-     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2165ms
+     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2421ms
    ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) (2)
-     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2109ms
+     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2352ms
+   ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.4 s (fraction < .5: rounded up, not to nearest) (2)
+     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2223ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s
  FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s
@@ -31,15 +33,15 @@ AssertionError: expected 200 to be 401 // Object.is equality
 - 401
 + 200
 
- ❯ tests/auth/session-lifetime.test.ts:174:28
-    172|       // …and the client's automatic refresh cannot revive it.
-    173|       const r = await refreshAt(t, body.refreshToken, lastAccepted + 1…
-    174|       expect(r.statusCode).toBe(401);
+ ❯ tests/auth/session-lifetime.test.ts:187:28
+    185|       // …and the client's automatic refresh cannot revive it.
+    186|       const r = await refreshAt(t, body.refreshToken, lastAccepted + 1…
+    187|       expect(r.statusCode).toBe(401);
        |                            ^
-    175|       expect(r.json()).toMatchObject({ message: 'Session expired due t…
-    176|     },
+    188|       expect(r.json()).toMatchObject({ message: 'Session expired due t…
+    189|     },
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
 
  FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D
  FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D
@@ -51,19 +53,20 @@ AssertionError: expected 200 to be 401 // Object.is equality
 - 401
 + 200
 
- ❯ tests/auth/session-lifetime.test.ts:206:84
-    204|     expect(await getAt(t, second.accessToken, lastAccepted)).toBe(200);
-    205|     expect(await getAt(t, second.accessToken, lastAccepted + 1)).toBe(…
-    206|     expect((await refreshAt(t, second.refreshToken, lastAccepted + 1))…
+ ❯ tests/auth/session-lifetime.test.ts:219:84
+    217|     expect(await getAt(t, second.accessToken, lastAccepted)).toBe(200);
+    218|     expect(await getAt(t, second.accessToken, lastAccepted + 1)).toBe(…
+    219|     expect((await refreshAt(t, second.refreshToken, lastAccepted + 1))…
        |                                                                                    ^
-    207|   });
-    208| });
+    220|   });
+    221| });
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
 
  FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D
  FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 5 min > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D
  FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.4 s (fraction < .5: rounded up, not to nearest) > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D
 AssertionError: expected [ 'frac=0ms dt=50ms', …(167) ] to deeply equal []
 
 - Expected
@@ -241,19 +244,19 @@ AssertionError: expected [ 'frac=0ms dt=50ms', …(167) ] to deeply equal []
 +   "frac=999ms dt=1ms",
 + ]
 
- ❯ tests/auth/session-lifetime.test.ts:301:22
-    299|     }
-    300|     expect(probes).toBe(8 * offsets.length);
-    301|     expect(bypasses).toEqual([]);
+ ❯ tests/auth/session-lifetime.test.ts:319:22
+    317|     }
+    318|     expect(probes).toBe(8 * offsets.length);
+    319|     expect(bypasses).toEqual([]);
        |                      ^
-    302|     expect(wrongVerdicts).toEqual([]);
-    303|   }, 60_000);
+    320|     expect(wrongVerdicts).toEqual([]);
+    321|   }, 60_000);
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
 
 
  Test Files  1 failed | 2 passed (3)
-      Tests  9 failed | 79 passed (88)
-   Start at  17:39:52
-   Duration  14.47s (tests 89%, import 8%, transform 3%)
+      Tests  10 failed | 80 passed (90)
+   Start at  18:48:26
+   Duration  18.31s (tests 90%, import 7%, transform 3%)
 

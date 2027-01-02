@@ -1,15 +1,15 @@
 
  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
 
- ❯ tests/auto-lock-config-startup.test.ts (48 tests | 4 failed) 5047ms
+ ❯ tests/auto-lock-config-startup.test.ts (48 tests | 4 failed) 5325ms
    ❯ t_05d122b2: parseAutoLockTimeoutMs (24)
      × empty → the 15-minute default 5ms
      × blank → the 15-minute default 1ms
    ❯ t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup (19)
-     × empty → starts with the 15-minute default 12ms
+     × empty → starts with the 15-minute default 8ms
    ❯ t_05d122b2: the real entry point (5)
-     × AUTO_LOCK_TIMEOUT_MS empty → listening 823ms
- ❯ tests/auth/rate-limit.unit.test.ts (25 tests | 1 failed) 18ms
+     × AUTO_LOCK_TIMEOUT_MS empty → listening 900ms
+ ❯ tests/auth/rate-limit.unit.test.ts (25 tests | 1 failed) 16ms
    ❯ BE-002f: rate limit — config validation (6)
      × empty string → the 15-minute default 5ms
 
@@ -80,7 +80,7 @@ Error: AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 60000
 
 
  Test Files  2 failed | 1 passed (3)
-      Tests  5 failed | 83 passed (88)
-   Start at  17:39:22
-   Duration  14.00s (tests 88%, import 9%, transform 3%)
+      Tests  5 failed | 85 passed (90)
+   Start at  18:47:49
+   Duration  17.95s (tests 89%, import 7%, transform 4%)
 

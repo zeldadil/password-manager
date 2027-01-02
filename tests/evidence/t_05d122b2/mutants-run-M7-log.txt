@@ -1,9 +1,9 @@
 
  RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
 
- ❯ tests/auto-lock-config-startup.test.ts (48 tests | 33 failed) 5662ms
+ ❯ tests/auto-lock-config-startup.test.ts (48 tests | 33 failed) 5916ms
    ❯ t_05d122b2: parseAutoLockTimeoutMs (24)
-     × non-numeric (abc) → throws, naming the variable and the range, never the value 8ms
+     × non-numeric (abc) → throws, naming the variable and the range, never the value 9ms
      × below the minimum (59999) → throws, naming the variable and the range, never the value 1ms
      × zero (0) → throws, naming the variable and the range, never the value 1ms
      × above the maximum (3600001) → throws, naming the variable and the range, never the value 1ms
@@ -17,27 +17,27 @@
      × trailing garbage (parseInt used to read 300000) (300000abc) → throws, naming the variable and the range, never the value 0ms
      × unit suffix (5m) → throws, naming the variable and the range, never the value 1ms
      × two numbers (300000 600000) → throws, naming the variable and the range, never the value 0ms
-     × unsafe integer (99999999999999999999) → throws, naming the variable and the range, never the value 0ms
+     × unsafe integer (99999999999999999999) → throws, naming the variable and the range, never the value 1ms
    ❯ t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup (19)
      × non-numeric (abc) → createServer() throws before any server exists 1ms
      × below the minimum (59999) → createServer() throws before any server exists 1ms
-     × zero (0) → createServer() throws before any server exists 0ms
-     × above the maximum (3600001) → createServer() throws before any server exists 56ms
+     × zero (0) → createServer() throws before any server exists 1ms
+     × above the maximum (3600001) → createServer() throws before any server exists 58ms
      × far above (a week) (604800000) → createServer() throws before any server exists 1ms
      × decimal (300000.5) → createServer() throws before any server exists 1ms
-     × decimal with .0 (300000.0) → createServer() throws before any server exists 0ms
-     × exponent (3e5) → createServer() throws before any server exists 0ms
+     × decimal with .0 (300000.0) → createServer() throws before any server exists 1ms
+     × exponent (3e5) → createServer() throws before any server exists 1ms
      × negative (-300000) → createServer() throws before any server exists 1ms
      × explicit plus sign (+300000) → createServer() throws before any server exists 1ms
-     × hex (0x493E0) → createServer() throws before any server exists 0ms
-     × trailing garbage (parseInt used to read 300000) (300000abc) → createServer() throws before any server exists 0ms
+     × hex (0x493E0) → createServer() throws before any server exists 1ms
+     × trailing garbage (parseInt used to read 300000) (300000abc) → createServer() throws before any server exists 1ms
      × unit suffix (5m) → createServer() throws before any server exists 1ms
      × two numbers (300000 600000) → createServer() throws before any server exists 1ms
      × unsafe integer (99999999999999999999) → createServer() throws before any server exists 1ms
-     × a refused value does not change the delay of the running process 45ms
+     × a refused value does not change the delay of the running process 64ms
    ❯ t_05d122b2: the real entry point (5)
-     × AUTO_LOCK_TIMEOUT_MS non-numeric → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 923ms
-     × AUTO_LOCK_TIMEOUT_MS out of range → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 1135ms
+     × AUTO_LOCK_TIMEOUT_MS non-numeric → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 953ms
+     × AUTO_LOCK_TIMEOUT_MS out of range → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 1141ms
 
 ⎯⎯⎯⎯⎯⎯ Failed Tests 33 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -203,7 +203,7 @@ null
 
 
  Test Files  1 failed | 2 passed (3)
-      Tests  33 failed | 55 passed (88)
-   Start at  17:38:36
-   Duration  15.31s (tests 88%, import 8%, transform 4%)
+      Tests  33 failed | 57 passed (90)
+   Start at  18:46:52
+   Duration  18.50s (tests 89%, import 8%, transform 3%)
 
