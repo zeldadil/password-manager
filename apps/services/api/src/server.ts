@@ -20,7 +20,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import Fastify from 'fastify';
-import { config } from './config';
+import { config, loadAutoLockTimeoutMs } from './config';
 import { resolveLogger, type LoggerOverride } from './logger';
 import { envelopePreSerialization } from './middleware/envelope';
 import { createErrorHandler, notFoundHandler } from './middleware/error-handler';
@@ -70,6 +70,12 @@ export function createServer(opts?: CreateServerOptions): FastifyInstance {
   // Any value other than unset/empty/true/false refuses to start, so a typo
   // cannot silently leave registration open.
   const registrationEnabled = loadRegistrationEnabled();
+
+  // ADR-008 C §14 (t_05d122b2): AUTO_LOCK_TIMEOUT_MS is the session delay AND
+  // the access-token lifetime. Unset/empty → 15 min; any other value that is
+  // not an integer from 60000 to 3600000 refuses to start (it used to fall
+  // back to 15 min silently). Read once, here: changing it needs a restart.
+  loadAutoLockTimeoutMs();
 
   // t_3dde3705: production (src/index.ts passes no options) now logs pino
   // JSON on stdout at level warn, redacted, so the SEC-001 D4 IV-reuse event

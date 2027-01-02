@@ -1,0 +1,18 @@
+# t_05d122b2 mutants — 97e35b7 — 2027-01-02T18:44:15Z
+M1 KILLED  (accessTokenTtlSec() hard-codes 900 s (unlock + refresh)) — Tests  11 failed | 79 passed (90)
+M1u KILLED  (unlock only: TTL/expiresIn = 900) — Tests  10 failed | 80 passed (90)
+M1r KILLED  (refresh only: TTL/expiresIn = 900) — Tests  2 failed | 88 passed (90)
+M2 KILLED  (strict exp comparison) — Tests  13 failed | 77 passed (90)
+M3 KILLED  (last_used_at stored in milliseconds) — Tests  12 failed | 78 passed (90)
+M4 KILLED  (TTL rounded down) — Tests  2 failed | 88 passed (90)
+M5 KILLED  (invalid value silently falls back to 15 min) — Tests  35 failed | 55 passed (90)
+M6 KILLED  (createServer() does not load AUTO_LOCK_TIMEOUT_MS) — Tests  35 failed | 55 passed (90)
+M7 KILLED  (upper bound 24 h) — Tests  33 failed | 57 passed (90)
+M8 KILLED  (lower bound 1 s) — Tests  34 failed | 56 passed (90)
+M9 KILLED  (parseInt parsing (accepts 300000abc, 3e5 → 3)) — Tests  10 failed | 80 passed (90)
+M10 KILLED  (empty value refused instead of default) — Tests  5 failed | 85 passed (90)
+M11 KILLED  (idle check >= (session ends 1 ms early)) — Tests  11 failed | 79 passed (90)
+M12 KILLED  (refresh idle check 1 s late) — Tests  10 failed | 80 passed (90)
+M13 KILLED  (TTL rounded to nearest (qa Q1)) — Tests  1 failed | 89 passed (90)
+M14 KILLED  (GET /auth/status idle check >= (qa Q11)) — Tests  4 failed | 86 passed (90)
+# src restored: identical to backup

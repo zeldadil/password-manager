@@ -1,0 +1,71 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
+
+ ❯ tests/auto-lock-config-startup.test.ts (48 tests | 10 failed) 5576ms
+   ❯ t_05d122b2: parseAutoLockTimeoutMs (24)
+     × decimal (300000.5) → throws, naming the variable and the range, never the value 7ms
+     × decimal with .0 (300000.0) → throws, naming the variable and the range, never the value 1ms
+     × explicit plus sign (+300000) → throws, naming the variable and the range, never the value 1ms
+     × trailing garbage (parseInt used to read 300000) (300000abc) → throws, naming the variable and the range, never the value 1ms
+     × two numbers (300000 600000) → throws, naming the variable and the range, never the value 1ms
+   ❯ t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup (19)
+     × decimal (300000.5) → createServer() throws before any server exists 55ms
+     × decimal with .0 (300000.0) → createServer() throws before any server exists 1ms
+     × explicit plus sign (+300000) → createServer() throws before any server exists 1ms
+     × trailing garbage (parseInt used to read 300000) (300000abc) → createServer() throws before any server exists 1ms
+     × two numbers (300000 600000) → createServer() throws before any server exists 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > decimal (300000.5) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > decimal with .0 (300000.0) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > explicit plus sign (+300000) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > trailing garbage (parseInt used to read 300000) (300000abc) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > two numbers (300000 600000) → throws, naming the variable and the range, never the value
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/auto-lock-config-startup.test.ts:95:8
+     93|         throw e;
+     94|       }
+     95|     }).toThrow(REFUSED);
+       |        ^
+     96|     expect(message).toContain(AUTO_LOCK_TIMEOUT_ENV);
+     97|     // One fixed message for every input: the value is never echoed.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > decimal (300000.5) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > decimal with .0 (300000.0) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > explicit plus sign (+300000) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > trailing garbage (parseInt used to read 300000) (300000abc) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > two numbers (300000 600000) → createServer() throws before any server exists
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/auto-lock-config-startup.test.ts:107:51
+    105|   it.each(INVALID)('%s (%s) → createServer() throws before any server …
+    106|     setDelay(raw);
+    107|     expect(() => createServer({ logger: false })).toThrow(REFUSED);
+       |                                                   ^
+    108|   });
+    109|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  10 failed | 80 passed (90)
+   Start at  18:47:30
+   Duration  17.74s (tests 90%, import 7%, transform 3%)
+

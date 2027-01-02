@@ -1,0 +1,191 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
+
+ ❯ tests/auth/session-lifetime.test.ts (17 tests | 12 failed) 9470ms
+   ❯ t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min (4)
+     × unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 20ms
+     × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 17ms
+   ❯ t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min (4)
+     × unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 10ms
+     × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 15ms
+   ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min (2)
+     × pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 5ms
+     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2341ms
+   ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 5 min (2)
+     × pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 6ms
+     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2209ms
+   ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) (2)
+     × pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 3ms
+     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2099ms
+   ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.4 s (fraction < .5: rounded up, not to nearest) (2)
+     × pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 3ms
+     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 2115ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/auth/session-lifetime.test.ts:182:69
+    180|       // GET /auth/status (auth/lock.ts, its own idle check) agrees at…
+    181|       expect(await statusAt(t, body.accessToken, lastAccepted)).toBe(2…
+    182|       expect(await statusAt(t, body.accessToken, lastAccepted + 1)).to…
+       |                                                                     ^
+    183|       // Just after the deadline the server refuses the session…
+    184|       expect(await getAt(t, body.accessToken, lastAccepted + 1)).toBe(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/auth/session-lifetime.test.ts:218:66
+    216|     expect(await getAt(t, second.accessToken, banner)).toBe(200);
+    217|     expect(await getAt(t, second.accessToken, lastAccepted)).toBe(200);
+    218|     expect(await getAt(t, second.accessToken, lastAccepted + 1)).toBe(…
+       |                                                                  ^
+    219|     expect((await refreshAt(t, second.refreshToken, lastAccepted + 1))…
+    220|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 5 min > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.4 s (fraction < .5: rounded up, not to nearest) > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive
+AssertionError: expected 1798909200999 to be 1798909200 // Object.is equality
+
+- Expected
++ Received
+
+- 1798909200
++ 1798909200999
+
+ ❯ tests/auth/session-lifetime.test.ts:275:28
+    273|       .get(c.sessionId) as { lastUsedAt: number };
+    274|     // Raw column value: seconds, floored (a switch to milliseconds br…
+    275|     expect(row.lastUsedAt).toBe(Math.floor(T0 / 1000));
+       |                            ^
+    276|     expect(c.iat).toBe(row.lastUsedAt);
+    277|     const viaOrm = await t.db.query.sessions.findFirst({ where: eq(ses…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 5 min > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.4 s (fraction < .5: rounded up, not to nearest) > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D
+AssertionError: expected [ …(75) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "frac=1ms dt=1ms got 200, expected 401",
++   "frac=250ms dt=50ms got 200, expected 401",
++   "frac=250ms dt=100ms got 200, expected 401",
++   "frac=250ms dt=150ms got 200, expected 401",
++   "frac=250ms dt=200ms got 200, expected 401",
++   "frac=250ms dt=250ms got 200, expected 401",
++   "frac=250ms dt=1ms got 200, expected 401",
++   "frac=499ms dt=50ms got 200, expected 401",
++   "frac=499ms dt=100ms got 200, expected 401",
++   "frac=499ms dt=150ms got 200, expected 401",
++   "frac=499ms dt=200ms got 200, expected 401",
++   "frac=499ms dt=250ms got 200, expected 401",
++   "frac=499ms dt=300ms got 200, expected 401",
++   "frac=499ms dt=350ms got 200, expected 401",
++   "frac=499ms dt=400ms got 200, expected 401",
++   "frac=499ms dt=450ms got 200, expected 401",
++   "frac=499ms dt=1ms got 200, expected 401",
++   "frac=500ms dt=50ms got 200, expected 401",
++   "frac=500ms dt=100ms got 200, expected 401",
++   "frac=500ms dt=150ms got 200, expected 401",
++   "frac=500ms dt=200ms got 200, expected 401",
++   "frac=500ms dt=250ms got 200, expected 401",
++   "frac=500ms dt=300ms got 200, expected 401",
++   "frac=500ms dt=350ms got 200, expected 401",
++   "frac=500ms dt=400ms got 200, expected 401",
++   "frac=500ms dt=450ms got 200, expected 401",
++   "frac=500ms dt=500ms got 200, expected 401",
++   "frac=500ms dt=1ms got 200, expected 401",
++   "frac=501ms dt=50ms got 200, expected 401",
++   "frac=501ms dt=100ms got 200, expected 401",
++   "frac=501ms dt=150ms got 200, expected 401",
++   "frac=501ms dt=200ms got 200, expected 401",
++   "frac=501ms dt=250ms got 200, expected 401",
++   "frac=501ms dt=300ms got 200, expected 401",
++   "frac=501ms dt=350ms got 200, expected 401",
++   "frac=501ms dt=400ms got 200, expected 401",
++   "frac=501ms dt=450ms got 200, expected 401",
++   "frac=501ms dt=500ms got 200, expected 401",
++   "frac=501ms dt=1ms got 200, expected 401",
++   "frac=750ms dt=50ms got 200, expected 401",
++   "frac=750ms dt=100ms got 200, expected 401",
++   "frac=750ms dt=150ms got 200, expected 401",
++   "frac=750ms dt=200ms got 200, expected 401",
++   "frac=750ms dt=250ms got 200, expected 401",
++   "frac=750ms dt=300ms got 200, expected 401",
++   "frac=750ms dt=350ms got 200, expected 401",
++   "frac=750ms dt=400ms got 200, expected 401",
++   "frac=750ms dt=450ms got 200, expected 401",
++   "frac=750ms dt=500ms got 200, expected 401",
++   "frac=750ms dt=550ms got 200, expected 401",
++   "frac=750ms dt=600ms got 200, expected 401",
++   "frac=750ms dt=650ms got 200, expected 401",
++   "frac=750ms dt=700ms got 200, expected 401",
++   "frac=750ms dt=750ms got 200, expected 401",
++   "frac=750ms dt=1ms got 200, expected 401",
++   "frac=999ms dt=50ms got 200, expected 401",
++   "frac=999ms dt=100ms got 200, expected 401",
++   "frac=999ms dt=150ms got 200, expected 401",
++   "frac=999ms dt=200ms got 200, expected 401",
++   "frac=999ms dt=250ms got 200, expected 401",
++   "frac=999ms dt=300ms got 200, expected 401",
++   "frac=999ms dt=350ms got 200, expected 401",
++   "frac=999ms dt=400ms got 200, expected 401",
++   "frac=999ms dt=450ms got 200, expected 401",
++   "frac=999ms dt=500ms got 200, expected 401",
++   "frac=999ms dt=550ms got 200, expected 401",
++   "frac=999ms dt=600ms got 200, expected 401",
++   "frac=999ms dt=650ms got 200, expected 401",
++   "frac=999ms dt=700ms got 200, expected 401",
++   "frac=999ms dt=750ms got 200, expected 401",
++   "frac=999ms dt=800ms got 200, expected 401",
++   "frac=999ms dt=850ms got 200, expected 401",
++   "frac=999ms dt=900ms got 200, expected 401",
++   "frac=999ms dt=950ms got 200, expected 401",
++   "frac=999ms dt=1ms got 200, expected 401",
++ ]
+
+ ❯ tests/auth/session-lifetime.test.ts:320:27
+    318|     expect(probes).toBe(8 * offsets.length);
+    319|     expect(bypasses).toEqual([]);
+    320|     expect(wrongVerdicts).toEqual([]);
+       |                           ^
+    321|   }, 60_000);
+    322| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  12 failed | 78 passed (90)
+   Start at  18:45:33
+   Duration  18.57s (tests 89%, import 7%, transform 3%)
+

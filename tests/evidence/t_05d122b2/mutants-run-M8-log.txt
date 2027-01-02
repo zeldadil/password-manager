@@ -1,0 +1,232 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
+
+ ❯ tests/auto-lock-config-startup.test.ts (48 tests | 33 failed) 5704ms
+   ❯ t_05d122b2: parseAutoLockTimeoutMs (24)
+     × non-numeric (abc) → throws, naming the variable and the range, never the value 8ms
+     × below the minimum (59999) → throws, naming the variable and the range, never the value 1ms
+     × zero (0) → throws, naming the variable and the range, never the value 1ms
+     × above the maximum (3600001) → throws, naming the variable and the range, never the value 1ms
+     × far above (a week) (604800000) → throws, naming the variable and the range, never the value 1ms
+     × decimal (300000.5) → throws, naming the variable and the range, never the value 1ms
+     × decimal with .0 (300000.0) → throws, naming the variable and the range, never the value 1ms
+     × exponent (3e5) → throws, naming the variable and the range, never the value 1ms
+     × negative (-300000) → throws, naming the variable and the range, never the value 1ms
+     × explicit plus sign (+300000) → throws, naming the variable and the range, never the value 1ms
+     × hex (0x493E0) → throws, naming the variable and the range, never the value 1ms
+     × trailing garbage (parseInt used to read 300000) (300000abc) → throws, naming the variable and the range, never the value 1ms
+     × unit suffix (5m) → throws, naming the variable and the range, never the value 1ms
+     × two numbers (300000 600000) → throws, naming the variable and the range, never the value 0ms
+     × unsafe integer (99999999999999999999) → throws, naming the variable and the range, never the value 1ms
+   ❯ t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup (19)
+     × non-numeric (abc) → createServer() throws before any server exists 1ms
+     × below the minimum (59999) → createServer() throws before any server exists 58ms
+     × zero (0) → createServer() throws before any server exists 1ms
+     × above the maximum (3600001) → createServer() throws before any server exists 1ms
+     × far above (a week) (604800000) → createServer() throws before any server exists 1ms
+     × decimal (300000.5) → createServer() throws before any server exists 3ms
+     × decimal with .0 (300000.0) → createServer() throws before any server exists 1ms
+     × exponent (3e5) → createServer() throws before any server exists 0ms
+     × negative (-300000) → createServer() throws before any server exists 1ms
+     × explicit plus sign (+300000) → createServer() throws before any server exists 1ms
+     × hex (0x493E0) → createServer() throws before any server exists 0ms
+     × trailing garbage (parseInt used to read 300000) (300000abc) → createServer() throws before any server exists 0ms
+     × unit suffix (5m) → createServer() throws before any server exists 1ms
+     × two numbers (300000 600000) → createServer() throws before any server exists 1ms
+     × unsafe integer (99999999999999999999) → createServer() throws before any server exists 0ms
+     × a refused value does not change the delay of the running process 56ms
+   ❯ t_05d122b2: the real entry point (5)
+     × AUTO_LOCK_TIMEOUT_MS non-numeric → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 948ms
+     × AUTO_LOCK_TIMEOUT_MS out of range → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening 904ms
+ ❯ tests/auth/rate-limit.unit.test.ts (25 tests | 1 failed) 24ms
+   ❯ BE-002f: rate limit — config validation (6)
+     × AUTO_LOCK_TIMEOUT_MS env var is parsed correctly 9ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 34 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > non-numeric (abc) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > zero (0) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > above the maximum (3600001) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > far above (a week) (604800000) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > decimal (300000.5) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > decimal with .0 (300000.0) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > exponent (3e5) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > negative (-300000) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > explicit plus sign (+300000) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > hex (0x493E0) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > trailing garbage (parseInt used to read 300000) (300000abc) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > unit suffix (5m) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > two numbers (300000 600000) → throws, naming the variable and the range, never the value
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > unsafe integer (99999999999999999999) → throws, naming the variable and the range, never the value
+AssertionError: expected [Function] to throw error matching /^AUTO_LOCK_TIMEOUT_MS must be an inte…/ but got 'AUTO_LOCK_TIMEOUT_MS must be an integ…'
+
+- Expected:
+/^AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 60000 to 3600000/
+
++ Received:
+"AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 1000 to 3600000 (or unset, which means 900000)"
+
+ ❯ tests/auto-lock-config-startup.test.ts:95:8
+     93|         throw e;
+     94|       }
+     95|     }).toThrow(REFUSED);
+       |        ^
+     96|     expect(message).toContain(AUTO_LOCK_TIMEOUT_ENV);
+     97|     // One fixed message for every input: the value is never echoed.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/34]⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > below the minimum (59999) → throws, naming the variable and the range, never the value
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/auto-lock-config-startup.test.ts:95:8
+     93|         throw e;
+     94|       }
+     95|     }).toThrow(REFUSED);
+       |        ^
+     96|     expect(message).toContain(AUTO_LOCK_TIMEOUT_ENV);
+     97|     // One fixed message for every input: the value is never echoed.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/34]⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > non-numeric (abc) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > zero (0) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > above the maximum (3600001) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > far above (a week) (604800000) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > decimal (300000.5) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > decimal with .0 (300000.0) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > exponent (3e5) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > negative (-300000) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > explicit plus sign (+300000) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > hex (0x493E0) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > trailing garbage (parseInt used to read 300000) (300000abc) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > unit suffix (5m) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > two numbers (300000 600000) → createServer() throws before any server exists
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > unsafe integer (99999999999999999999) → createServer() throws before any server exists
+AssertionError: expected [Function] to throw error matching /^AUTO_LOCK_TIMEOUT_MS must be an inte…/ but got 'AUTO_LOCK_TIMEOUT_MS must be an integ…'
+
+- Expected:
+/^AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 60000 to 3600000/
+
++ Received:
+"AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 1000 to 3600000 (or unset, which means 900000)"
+
+ ❯ tests/auto-lock-config-startup.test.ts:107:51
+    105|   it.each(INVALID)('%s (%s) → createServer() throws before any server …
+    106|     setDelay(raw);
+    107|     expect(() => createServer({ logger: false })).toThrow(REFUSED);
+       |                                                   ^
+    108|   });
+    109|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/34]⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > below the minimum (59999) → createServer() throws before any server exists
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/auto-lock-config-startup.test.ts:107:51
+    105|   it.each(INVALID)('%s (%s) → createServer() throws before any server …
+    106|     setDelay(raw);
+    107|     expect(() => createServer({ logger: false })).toThrow(REFUSED);
+       |                                                   ^
+    108|   });
+    109|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/34]⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > a refused value does not change the delay of the running process
+AssertionError: expected [Function] to throw error matching /^AUTO_LOCK_TIMEOUT_MS must be an inte…/ but got 'AUTO_LOCK_TIMEOUT_MS must be an integ…'
+
+- Expected:
+/^AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 60000 to 3600000/
+
++ Received:
+"AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 1000 to 3600000 (or unset, which means 900000)"
+
+ ❯ tests/auto-lock-config-startup.test.ts:130:51
+    128|     current = await createTestServer('pm-t05d-cfg-', { logger: false }…
+    129|     setDelay('abc');
+    130|     expect(() => createServer({ logger: false })).toThrow(REFUSED);
+       |                                                   ^
+    131|     expect(config.autoLockTimeoutMs).toBe(300_000);
+    132|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/34]⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS non-numeric → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening
+AssertionError: expected '[api] startup refused: AUTO_LOCK_TIME…' to contain '[api] startup refused: AUTO_LOCK_TIME…'
+
+- Expected
++ Received
+
+- [api] startup refused: AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 60000 to 3600000
++ [api] startup refused: AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 1000 to 3600000 (or unset, which means 900000)
++
+
+ ❯ tests/auto-lock-config-startup.test.ts:191:24
+    189|     const run = await bootEntryPoint(raw);
+    190|     expect(run.code).toBe(1);
+    191|     expect(run.output).toContain(
+       |                        ^
+    192|       '[api] startup refused: AUTO_LOCK_TIMEOUT_MS must be an integer …
+    193|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/34]⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS out of range → exit 1, "[api] startup refused: AUTO_LOCK_TIMEOUT_MS …", never listening
+AssertionError: expected '[api] startup refused: AUTO_LOCK_TIME…' to contain '[api] startup refused: AUTO_LOCK_TIME…'
+
+- Expected
++ Received
+
+- [api] startup refused: AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 60000 to 3600000
++ [api] startup refused: AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 1000 to 3600000 (or unset, which means 900000)
++
+
+ ❯ tests/auto-lock-config-startup.test.ts:191:24
+    189|     const run = await bootEntryPoint(raw);
+    190|     expect(run.code).toBe(1);
+    191|     expect(run.output).toContain(
+       |                        ^
+    192|       '[api] startup refused: AUTO_LOCK_TIMEOUT_MS must be an integer …
+    193|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/34]⎯
+
+ FAIL  tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — config validation > AUTO_LOCK_TIMEOUT_MS env var is parsed correctly
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/auth/rate-limit.unit.test.ts:66:51
+     64|     // t_05d122b2 (ADR-008 C §14): parsed by parseAutoLockTimeoutMs, b…
+     65|     expect(parseAutoLockTimeoutMs('900000')).toBe(900000);
+     66|     expect(() => parseAutoLockTimeoutMs('15000')).toThrow(/AUTO_LOCK_T…
+       |                                                   ^
+     67|   });
+     68|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/34]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  34 failed | 56 passed (90)
+   Start at  18:47:11
+   Duration  18.10s (tests 90%, import 7%, transform 3%)
+
