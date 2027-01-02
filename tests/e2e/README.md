@@ -57,7 +57,7 @@ Since `t_4141f45e` the suite runs as **one job per engine**, then an aggregator 
   `playwright-report-<engine>`, plus its blob report `blob-report-<engine>`.
 - The workspace is installed on the runner (as in every job), then Playwright runs inside
   the official Playwright container image (`PLAYWRIGHT_IMAGE` in `ci.yml`,
-  `mcr.microsoft.com/playwright:v<version>-resolute`, **pinned by digest**) through
+  `playwright:v<version>-resolute` from Microsoft's registry, **pinned by digest**) through
   `scripts/qa/e2e-in-image.sh`. The image carries the three browsers and their system
   libraries, so nothing is installed with `apt` during the run. Its version must equal
   `@playwright/test` in `package.json` and its Ubuntu release the runner's; the step
