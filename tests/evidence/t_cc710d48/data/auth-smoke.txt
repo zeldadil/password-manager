@@ -1,0 +1,15 @@
+=== auth smoke, branch images, 2027-01-02T15:58:01Z
+api pm-tcc710-branch-api:local Up 11 seconds (healthy)
+web pm-tcc710-branch-web:local Up 5 seconds (healthy)
+api health: healthy
+PASS  POST /auth/register → 201
+PASS  POST /auth/prelogin → 200, returns the registered salt, verifierSecret and kdfParams
+PASS  POST /auth/unlock → 200 with access and refresh tokens
+PASS  wrapped vault key from /auth/unlock unwraps (AES-GCM tag verified) with the login-derived key
+PASS  GET /auth/status with the access token → 200
+PASS  negative: POST /auth/unlock with a wrong-password proof → 401
+== auth smoke: 0 failure(s)
+=== client exit 0
+--- api log (first lines)
+api-1  | [migrate] All migrations applied successfully.
+api-1  | [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3000 (production)

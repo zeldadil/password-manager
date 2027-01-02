@@ -1,0 +1,65 @@
+=== base: 2a31783 (origin/master) 2027-01-02T15:57:32Z
+--- packages/crypto/package.json dependencies / devDependencies
+  "dependencies": {
+    "argon2": "^0.45.1",
+    "argon2-browser": "1.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1"
+  }
+--- docker compose build api
+
+#27 resolving provenance for metadata file
+#27 DONE 0.0s
+ Image pm-tcc710-base-api:local Built 
+--- build exit: 0 (pipefail: the build's status)
+--- image pm-tcc710-base-api:local: sha256:1fc1e32c85d78504adcb0c08fcd0a5e8dd56e41ba326af1a97861a4cd059828b size=423450762
+-- find /app/node_modules \( -name argon2 -o -name argon2.node -o -name "argon2@*" \)
+/app/node_modules/.pnpm/node_modules/argon2
+/app/node_modules/.pnpm/argon2@0.45.1
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2
+-- find /app \( -name argon2 -o -name argon2.node \) (whole app tree, workspace links included)
+/app/node_modules/.pnpm/node_modules/argon2
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2
+/app/packages/crypto/node_modules/argon2
+-- find /app -iname "*argon2*.node" (the binding ships as prebuilds/<platform>/argon2.<libc>.node)
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm/argon2.armv7.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm/argon2.armv7.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm64/argon2.armv8.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm64/argon2.armv8.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/win32-x64/argon2.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-x64/argon2.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-x64/argon2.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/freebsd-arm64/argon2.armv8.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/freebsd-x64/argon2.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/darwin-arm64/argon2.armv8.glibc.node
+-- find /app -iname "*argon2*", argon2-browser paths excluded (the browser KDF stays, by design)
+/app/node_modules/.pnpm/node_modules/argon2
+/app/node_modules/.pnpm/argon2@0.45.1
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm/argon2.armv7.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm/argon2.armv7.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm64/argon2.armv8.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm64/argon2.armv8.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/win32-x64/argon2.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-x64/argon2.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-x64/argon2.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/freebsd-arm64/argon2.armv8.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/freebsd-x64/argon2.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/darwin-arm64/argon2.armv8.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2/src/argon2.c
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2/include/argon2.h
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2.cpp
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2.cjs
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2.d.cts.map
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2.d.cts
+/app/packages/crypto/node_modules/argon2
+-- every *argon2* entry under /app/node_modules/.pnpm (info)
+argon2-browser@1.18.0
+argon2@0.45.1
+-- hits: 21

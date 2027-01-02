@@ -169,7 +169,8 @@ React single-page app. The user types the master password here, and here only.
   It holds no cryptographic construction of its own: every primitive is a call into the crypto module.
 - **SessionProvider** (`src/auth/SessionProvider.tsx`). Holds the access token, the refresh token and the unwrapped
   vault key. The vault key is a non-extractable `CryptoKey`. Nothing is written to `localStorage`, `sessionStorage`
-  or IndexedDB. The session locks after 15 minutes of inactivity (`AUTO_LOCK_TIMEOUT_MS`).
+  or IndexedDB. The session locks 15 minutes after the last unlock or refresh (`AUTO_LOCK_TIMEOUT_MS`); other API
+  calls do not reset this timer.
 - **ApiClient** (`src/api/client.ts`). Calls `/api/v1/*` with relative URLs and a Bearer token, and unwraps the
   ADR-004 response envelope.
 - **Password generator** (`src/generator/`). Runs locally and makes no network call.

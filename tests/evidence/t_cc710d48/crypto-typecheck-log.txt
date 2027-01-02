@@ -1,0 +1,4 @@
+
+> @password-manager/crypto@0.1.0 typecheck <repo>/packages/crypto
+> tsc --noEmit
+

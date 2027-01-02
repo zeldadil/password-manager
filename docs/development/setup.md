@@ -210,7 +210,7 @@ default. Skip this section unless you want to override a default.
 | `HOST` | `127.0.0.1` | no | API bind interface | `127.0.0.1` |
 | `NODE_ENV` | `development` | no | `development` \| `test` \| `production` | `development` |
 | `DATABASE_URL` | `./dev.db` | no | SQLite **file path**, relative to `apps/services/api` | `./dev.db` |
-| `AUTO_LOCK_TIMEOUT_MS` | `900000` (15 min) | no | Vault auto-lock idle timeout, in milliseconds | `900000` |
+| `AUTO_LOCK_TIMEOUT_MS` | `900000` (15 min) | no | Vault auto-lock delay in milliseconds, counted from the last unlock or refresh (other API calls do not reset it) | `900000` |
 | `JWT_SECRET` | built-in development fallback | **yes when `NODE_ENV=production`** | Signing secret for access tokens | generate one: `openssl rand -hex 32` |
 | `PRELOGIN_FAKE_KEY` | random key per process (outside production only) | **yes when `NODE_ENV=production`** | Server secret for the fake parameters that `POST /auth/prelogin` returns for unknown accounts (ADR-008 A §3.1.1). Standard padded base64 of exactly 32 bytes. See the pitfalls below. | generate one: `openssl rand -base64 32` |
 | `TRUST_PROXY` | unset: no proxy is trusted and `X-Forwarded-For` is ignored | no (leave it unset in development and when the API is exposed directly) | Reverse proxies in front of the API (ADR-008 C §11): a comma-separated list of their IP addresses or CIDR ranges. When set, `request.ip` is the rightmost `X-Forwarded-For` entry that is not a listed proxy. The per-IP limits on prelogin (20 requests per minute, A §6.3) and on register (20 requests per minute, card `t_527182b2`, §9.10) key on it: an IPv4-mapped address counts as IPv4, a native IPv6 address counts by its /64. Not a secret. See the pitfalls below. | `127.0.0.1,10.0.0.0/8,fd00::/8` |
@@ -867,6 +867,7 @@ What `docker compose` starts:
 |---|---|---|
 | `web` | Caddy 2. It ends TLS, serves the built web app, and forwards `/auth/*`, `/api/v1/*` and `/health` to `api`. Every other path returns the web app (client-side routing). | the host port in `PM_HTTPS_PORT` (default `8443`), from the LAN. **The only published port.** |
 | `api` | The API (`tsx src/index.ts`). It runs the migrations, then starts. Data: SQLite file `/data/pm.db` on the named volume `pm_data`. | `web` only, on the private compose network. No host port. |
+| `backup` | Encrypted backup and restore of `pm.db` (§9.11). In the compose profile `backup`: `docker compose up` never starts it; `deploy/backup/pm-backup.sh` runs it for one command, then removes it. | Nothing: no network at all. |
 
 HTTPS is required, not optional. The browser exposes WebCrypto (`crypto.subtle`)
 only in a secure context: HTTPS, or `localhost`. Over plain HTTP on a LAN address,
@@ -918,6 +919,7 @@ with an empty secret, the API refuses to start.
 | `JWT_SECRET` | **yes** | `openssl rand -hex 32`. No format rule. |
 | `PM_TLS_CERT`, `PM_TLS_KEY` | no | Empty: Caddy's internal certificate authority (§9.5). Set both or neither. |
 | `REGISTRATION_ENABLED` | no (empty: registration open) | Leave it empty for the first start, so that you can create your accounts. Then set it to `false` (§9.10). Only `true`, `false` or empty: any other value stops the API at startup. |
+| `PM_BACKUP_RECIPIENT`, `PM_BACKUP_DIR`, `PM_BACKUP_KEEP_DAILY`, `PM_BACKUP_KEEP_WEEKLY` | only for backups | The age public key(s), the archive directory and the retention of the encrypted backups. See §9.11.2. |
 
 The other API variables (`NODE_ENV`, `HOST`, `PORT`, `DATABASE_URL`, `TRUST_PROXY`)
 are set by `compose.yaml` itself. `AUTO_LOCK_TIMEOUT_MS` keeps its default unless you
@@ -1106,8 +1108,7 @@ docker compose up -d           # starts again on the same data and the same cert
 
 **`docker compose down -v` DELETES THE DATA.** It removes the volumes `pm_data` (the
 SQLite file: every account and every vault entry) and `caddy_data` (the certificate
-authority, see §9.5). There is no undo, and there is no documented backup procedure
-yet (Phase 3 hardening, ADR-012 §5).
+authority, see §9.5). There is no undo. Back up first (§9.11).
 
 To update to a newer `master`, pull and rebuild. The data volume is kept, and the
 API runs the new migrations when it starts:
@@ -1116,6 +1117,9 @@ API runs the new migrations when it starts:
 git pull
 docker compose up -d --build
 ```
+
+`--build` does not rebuild the `backup` image (it is in a profile). If you use the backups (§9.11), rebuild it as well:
+`docker compose --profile backup build backup`.
 
 **Verified:** after `down`, `docker volume ls` still listed both volumes
 (`<project>_pm_data`, `<project>_caddy_data`); `up -d` (no build) brought both
@@ -1431,6 +1435,270 @@ right after still gets 200. The accounts were test-only accounts with random
 bytes (the README's `curl` example). Not run: the web app's pages, the limit
 behind a second proxy, and IPv6 clients.
 
+### 9.11 Back up and restore
+
+**Implemented** ([ADR-015](../../architecture/adr/ADR-015-operator-backup-restore.md) §1 to §10, card
+`t_41f1c1ec`, PR #288). One command makes an encrypted, verified backup of the whole database; one command restores
+it. What this means for the users, in plain words: [user guide, Backups](../user/backups.md).
+
+- [9.11.1 What is backed up](#9111-what-is-backed-up)
+- [9.11.2 One-time setup](#9112-one-time-setup)
+- [9.11.3 Back up](#9113-back-up)
+- [9.11.4 Schedule the daily backup](#9114-schedule-the-daily-backup)
+- [9.11.5 Restore](#9115-restore)
+- [9.11.6 After a restore: tell the users](#9116-after-a-restore-tell-the-users)
+- [9.11.7 Test your backups: the restore drill](#9117-test-your-backups-the-restore-drill)
+- [9.11.8 The automatic snapshot before a migration](#9118-the-automatic-snapshot-before-a-migration)
+
+**Verified:** not run by hand for this guide. On this host the drill would have to stop the running operator
+stack (it uses the same network). The `pm-backup.sh backup` and `pm-backup.sh restore` commands of §9.11.3 and
+§9.11.5 are the ones the CI restore drill runs
+([`deploy/smoke/backup-restore-drill.sh`](../../deploy/smoke/backup-restore-drill.sh), job `docker-images`, step
+"Backup / restore drill (ADR-015 §10)"), which passed on `master` at `152641f` (CI run 53312337889). Command names,
+flags and messages are quoted from `deploy/backup/pm-backup.sh` and `apps/services/api/src/ops/` on that commit.
+`docker compose up --build --dry-run` planned a build of the `api` and `web` images only, and
+`docker compose --profile backup build backup --dry-run` planned `password-manager-backup:local` (Compose v5.5.1). The
+cron and systemd examples and the offline check of §9.11.7 were not run.
+
+#### 9.11.1 What is backed up
+
+| Item | In the backup? | Notes |
+|---|---|---|
+| `pm.db` (every account and vault) | **Yes** | Taken hot while the API runs, as a consistent SQLite snapshot, checked with `PRAGMA integrity_check` and `PRAGMA foreign_key_check`, gzip-compressed, then encrypted with `age`. |
+| `.env` (`JWT_SECRET`, `PRELOGIN_FAKE_KEY`, …) | **No, never** | Back it up yourself, encrypted and separately: see below. |
+| `caddy_data` (Caddy's local certificate authority) | **No** (default) | After a loss, Caddy creates a new authority at the next start, and each user accepts the new certificate once, or installs the new root (§9.5). |
+
+The users' passwords are already encrypted in `pm.db` with keys the server never has. The rest of `pm.db` is not:
+e-mail addresses, entry names, usernames, URIs, descriptions, folder and tag names, verifiers and salts. So each
+archive is encrypted with `age` to a **public** key. The matching private key stays **offline**: someone who takes the
+server, old archives included, cannot decrypt them.
+
+**Keep a separate, encrypted copy of `.env`.** Losing `JWT_SECRET` ends the current sessions. Losing
+`PRELOGIN_FAKE_KEY` changes the fake prelogin answers for unknown accounts, so someone who watched prelogin before and
+after could tell unknown accounts from real ones (ADR-015 §1). For example, on a machine with `age`, encrypted to the
+same recipients, into another file:
+
+```bash
+age -r <age-public-key-1> -r <age-public-key-2> -o pm-env-backup.age .env
+```
+
+Store `pm-env-backup.age` with the archives or elsewhere, never in clear.
+
+**Planned, not implemented:** an option that also backs up Caddy's root certificate and key (ADR-015 §12, still
+**Proposed**). Card `t_f589cce8` documents it here once it ships.
+
+#### 9.11.2 One-time setup
+
+**1. Create two age key pairs, on an offline machine.** Install `age` there (the `age` package of most Linux
+distributions), then create each pair:
+
+```bash
+age-keygen -o pm-backup.key
+```
+
+The command writes the private key to `pm-backup.key` and prints its public key as `Public key: age1…`. Make a second
+pair the same way, and keep the two private keys in **two different places** (for example two encrypted USB keys in
+two buildings). **If every private key is lost, every backup is useless**: nobody can decrypt them. The private keys
+never go on the server.
+
+**2. Put the public keys in `.env`.** Comma-separated, on one line:
+
+```dotenv
+PM_BACKUP_RECIPIENT=<age-public-key-1>,<age-public-key-2>
+```
+
+A public key is not a secret. With `PM_BACKUP_RECIPIENT` empty, the backup refuses to run.
+
+**3. Create the backup directory, on another disk.** It must exist, be owned by uid 10001 (the user of the
+containers) and have mode 0700:
+
+```bash
+sudo install -d -m 0700 -o 10001 -g 10001 /srv/pm-backups
+```
+
+Then set `PM_BACKUP_DIR=/srv/pm-backups` in `.env`. **A backup on the same disk as the Docker volumes does not
+protect against losing that disk:** use another disk, a NAS share or a synchronised folder. Without
+`PM_BACKUP_DIR`, the archives go to `./backups` next to `compose.yaml`; create that directory the same way.
+
+**4. Build the backup image.** The `backup` service is in the compose profile `backup`, so `docker compose up` never
+builds or starts it. Build it now, and again after each update (§9.6):
+
+```bash
+docker compose --profile backup build backup
+```
+
+The backup variables, all in `.env`:
+
+| Variable | Default | Value |
+|---|---|---|
+| `PM_BACKUP_RECIPIENT` | empty (backup refused) | One or more age **public** keys (`age1…`), comma-separated. Two keys kept in two places are recommended. |
+| `PM_BACKUP_DIR` | `./backups` | Host directory for the archives. Must exist, owner uid 10001, mode 0700. Ideally on another disk. |
+| `PM_BACKUP_KEEP_DAILY` | `7` | Keep the newest archive of each of the last N days that have one. |
+| `PM_BACKUP_KEEP_WEEKLY` | `4` | Keep the newest archive of each of the last N ISO weeks that have one. |
+
+#### 9.11.3 Back up
+
+From the repository root (where `compose.yaml` and `.env` are). The API keeps running:
+
+```bash
+deploy/backup/pm-backup.sh backup
+```
+
+The command writes `pm-backup-<UTC timestamp>-<schema tag>.db.age` and its `.sha256` file, both mode 0600, into
+`PM_BACKUP_DIR`. It then applies the retention. It ends with:
+
+```text
+[backup] archive: pm-backup-<UTC timestamp>-<schema tag>.db.age (schema <schema tag>, mode 0600)
+[backup] SHA-256: <64 hex characters>
+[backup] Record this SHA-256 OFF this host (next to the private key, or in your password manager):
+[backup] a restore requires it (--expect-sha256) and refuses any other archive.
+```
+
+**Record the SHA-256 off the host.** The `.sha256` file next to the archive detects corruption only: whoever can write
+`PM_BACKUP_DIR` can replace both files, and anyone with the public key can make a valid archive. The restore
+therefore asks for the value you recorded, never for the `.sha256` file.
+
+- Pruning runs only after the new archive has been written and verified, so failed runs never remove the last good
+  archive. It deletes only files that match the naming scheme.
+- The archives belong to uid 10001. A tool that copies them off the host must run as root or as that uid.
+- Exit code: 0 done, 1 refused or failed, 2 usage error.
+
+#### 9.11.4 Schedule the daily backup
+
+Run the backup once a day, as a user that may run `docker compose`. The daily job also deletes the pre-migration
+snapshot after 7 days (§9.11.8). Replace `/opt/password-manager` with the path of your clone.
+
+With cron (`crontab -e`):
+
+```text
+15 3 * * * /opt/password-manager/deploy/backup/pm-backup.sh backup >>"$HOME/pm-backup.log" 2>&1
+```
+
+With a systemd timer, two files in `/etc/systemd/system/`, then `sudo systemctl daemon-reload` and
+`sudo systemctl enable --now pm-backup.timer`:
+
+```ini
+# pm-backup.service
+[Unit]
+Description=Password Manager encrypted backup (ADR-015)
+
+[Service]
+Type=oneshot
+User=<a user in the docker group>
+ExecStart=/opt/password-manager/deploy/backup/pm-backup.sh backup
+```
+
+```ini
+# pm-backup.timer
+[Unit]
+Description=Daily Password Manager backup
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Copy the printed SHA-256 off the host after each run: from the log file, from `journalctl -u pm-backup.service`, or
+by having the job mail its output to you.
+
+#### 9.11.5 Restore
+
+You need: the archive, one of the age private key files, and the SHA-256 you recorded for that archive. The archive
+must be in `PM_BACKUP_DIR` (copy it back there if needed, owned by uid 10001); `--archive` takes its file name. On a
+new host, first do §9.1 to §9.3 with the same `.env` (restored from your encrypted copy), then stop the API.
+
+```bash
+docker compose stop api
+deploy/backup/pm-backup.sh restore --archive pm-backup-<UTC timestamp>-<schema tag>.db.age \
+  --identity /path/to/pm-backup.key --expect-sha256 <recorded SHA-256>
+docker compose up -d
+```
+
+- The restore refuses to run while `api` is in any state other than stopped (running, restarting, paused), and when
+  `docker compose ps` fails: `[pm-backup] refused: the api container is running; stop it first: docker compose stop
+  api`.
+- The private key is streamed on the container's standard input, read by `age` only, and never copied. It is on the
+  host for the time of the command. ADR-015 §5 allows an alternative for operators who do not accept that (decrypt
+  and check on the offline machine, then bring back only the checked database), but it has no scripted command yet:
+  see §9.11.7.
+- The command stops at the first failed check: SHA-256 different from `--expect-sha256`; `age` cannot decrypt (wrong
+  key, modified archive); integrity checks; a backup schema newer than this build. None of these touches the live
+  database.
+- The current `pm.db` and its `-journal`, `-wal` and `-shm` files are moved aside on the `pm_data` volume as
+  `*.before-restore-<timestamp>`, never deleted. They are a full copy of the database as it was before the restore,
+  as sensitive as `pm.db` itself.
+- Every session is deleted in the restored database (`[restore] 6/7 every session invalidated (…)`). Every user must
+  unlock again, and a session revoked after the backup cannot come back.
+
+The command ends with this notice:
+
+```text
+IMPORTANT — the database is back to the moment of the backup:
+  - everything since then is LOST: new entries, edits, deletions, new accounts, and MASTER PASSWORD CHANGES;
+  - a user who changed their master password since the backup has the OLD one again and must change it again;
+  - every user must unlock again (all sessions were invalidated).
+Tell every user. After a restore that follows a compromise, also rotate JWT_SECRET.
+Then start the API: docker compose up -d
+```
+
+The API also refuses to start on a database whose schema is newer than its code: its log then shows `database schema
+is newer than this build` (ADR-015 §7). Use an image of the same version or newer than the one that made the backup.
+
+#### 9.11.6 After a restore: tell the users
+
+Send every user these points (the [user guide](../user/backups.md#what-a-restore-means-for-you) says the same):
+
+- Everything done since the backup is lost: new entries, changes, deletions, new accounts.
+- A master password changed since the backup is back to the old one. Those users unlock with the old one and change
+  it again, above all if they changed it because it leaked.
+- Everyone must unlock again, on every device.
+
+After a restore that follows a compromise, also rotate `JWT_SECRET` in `.env` (`openssl rand -hex 32`, §9.2), then
+`docker compose up -d`.
+
+**When a user changes a leaked master password**, the archives taken before the change still hold the old wrap of
+that user's vault key: whoever has the old master password, such an archive and an age private key can read that
+vault as it was (ADR-015 §6). Once a new backup has been made and checked, delete the archives older than the change.
+
+#### 9.11.7 Test your backups: the restore drill
+
+A backup that was never restored is not a backup. Restore one on a spare machine after the setup, then at regular
+intervals (SEC-001 Vector 7): §9.1 to §9.3 with a copy of `.env`, then §9.11.5, then sign in with a test account.
+
+**Offline check of an archive**, on the offline machine that holds the private key, without the server:
+
+```bash
+sha256sum pm-backup-<UTC timestamp>-<schema tag>.db.age     # must equal the SHA-256 you recorded
+age -d -i pm-backup.key pm-backup-<UTC timestamp>-<schema tag>.db.age | gunzip > check.db
+sqlite3 check.db 'PRAGMA integrity_check;'                   # expected: ok
+shred -u check.db
+```
+
+`check.db` holds every account's data in the same form as the live database: keep it on the offline machine and
+delete it right after the check. Bringing a database checked this way back onto the server, instead of running
+§9.11.5 there, has **no scripted command yet**.
+
+#### 9.11.8 The automatic snapshot before a migration
+
+When a new version has migrations to apply, the API start command first copies the database to
+`/data/pm.db.pre-migration-<schema tag>` on the `pm_data` volume (mode 0600). It is there to undo a bad migration. It
+does not protect against losing the disk: that is the job of the backups above.
+
+- It is **not encrypted**, and it keeps the old wrap of every vault key. So at most one exists, and it is deleted 7
+  days after the new version first started.
+- The daily backup job (§9.11.4) is what deletes it in practice. **Without a scheduled backup, the snapshot is deleted
+  only at the next API start.**
+- Before copying, the start checks that `/data` has room for the database plus 10 %. If not, or if the copy fails its
+  integrity check, the API does not start and does not migrate.
+- There is no snapshot at the very first start, when `pm.db` does not exist yet.
+
+Rolling back to this snapshot (ADR-015 §8: stop `api`, move `pm.db` and its journal files aside, rename the snapshot,
+purge the sessions, start the previous image) has **no scripted command yet**. To undo an update, restore the
+last backup taken before it (§9.11.5) with an image of the previous version.
+
 ---
 
 ## Troubleshooting
@@ -1465,8 +1733,9 @@ the owning tasks land:
 - **PostgreSQL via Docker Compose** (a `db` service in `compose.yaml`, with its
   healthcheck). The production database target, Phase 3. The app itself already
   runs with Docker, on SQLite (§9).
-- **Backup and restore of the Docker data volume** (`pm_data`). Phase 3 hardening
-  (ADR-012 §5).
+- **Backup of Caddy's certificate authority** as an option of the encrypted backup
+  (ADR-015 §12, Proposed). The backup of `pm_data` itself is implemented (§9.11).
+- **User vault export** from the web app (SEC-001 Crypto Decision 8). Phase 4.
 - **Dev seed command** (`pnpm db:seed` or similar) to load synthetic demo data into
   `dev.db`.
 - **Swagger UI** page for the API. Only `/openapi.json` is served today.

@@ -201,9 +201,6 @@ importers:
 
   packages/crypto:
     dependencies:
-      argon2:
-        specifier: ^0.45.1
-        version: 0.45.1
       argon2-browser:
         specifier: 1.18.0
         version: 1.18.0
@@ -211,6 +208,9 @@ importers:
       '@types/node':
         specifier: ^22.20.3
         version: 22.20.3
+      argon2:
+        specifier: ^0.45.1
+        version: 0.45.1
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
