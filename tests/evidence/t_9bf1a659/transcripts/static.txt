@@ -1,0 +1,67 @@
+# static checks 2027-01-02T11:55:42Z master 7119291de465e9b1a65c049d014b9426d736198a pr 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd
+## S1 CSP unchanged: diff of csp.ts / vite.config.ts / index.html / deploy proxy files between master and PR head
+lines changed: 0
+csp.ts sha256 master 3ffda7c12921e8dd97720d153a5a9e9b7e661970d1dfbb9ab770f9c54130d64d pr 3ffda7c12921e8dd97720d153a5a9e9b7e661970d1dfbb9ab770f9c54130d64d
+## S2 new/changed non-test source files: browser storage, console, telemetry, workers, new network destinations
+apps/web/src/a11y/routeTitles.ts
+apps/web/src/api/resources.ts
+apps/web/src/components/ImportStoppedNotice.tsx
+apps/web/src/import/importMessages.ts
+apps/web/src/import/importPlan.ts
+apps/web/src/import/importRunner.ts
+apps/web/src/pages/ImportPage.tsx
+apps/web/src/pages/SettingsPage.tsx
+apps/web/src/pages/VaultPage.tsx
+apps/web/src/routes.tsx
+apps/web/src/stores/importNoticeStore.ts
+-- hits:
+apps/web/src/pages/VaultPage.tsx:207:    refetch().catch(() => {})
+## S3 package.json / lockfile changed?
+(end)
+## S4 createResource callers and secretExtra use
+apps/web/src/api/resources.ts:233:export async function createResource(
+apps/web/src/components/ResourceForm.tsx:296:            createResource(c, key as CryptoKey, values, password, createIdRef),
+apps/web/src/pages/ImportPage.tsx:335:            createResource(
+apps/web/src/api/resources.ts:221:   * plaintext is `{...secretExtra, v: 1, password}`, so `v` and `password`
+apps/web/src/api/resources.ts:225:  secretExtra?: Readonly<Record<string, unknown>>
+apps/web/src/api/resources.ts:239:  { newId = () => crypto.randomUUID(), maxAttempts = 3, secretExtra }: CreateOptions = {},
+apps/web/src/api/resources.ts:244:    const secret = await seal(vaultKey, id, { ...secretExtra, v: 1, password })
+apps/web/src/pages/ImportPage.tsx:341:              entry.row.notes !== '' ? { secretExtra: { notes: entry.row.notes } } : {},
+## S5 where plaintext row fields are read in the import screen (password / notes)
+7: *   plaintext passwords/notes never leave this component: they live in refs
+14: *   password — and a Chrome note as the `notes` key — is sealed with the
+97:  /** Entries and notes created by the earlier runs of this report ("Retry"). */
+108:  notesStored: number
+300:      let notesStored = 0
+311:          if (entry.row.notes !== '') notesStored += 1
+339:              entry.row.password,
+341:              entry.row.notes !== '' ? { secretExtra: { notes: entry.row.notes } } : {},
+375:        notesStored: context.priorNotes + notesStored,
+407:      priorNotes: report.notesStored,
+717:          {report.notesStored > 0 ? <p>{IMPORT_MESSAGES.notesStored(report.notesStored)}</p> : null}
+## S6 import notice store: fields recorded
+9: * screens can say how many entries were imported.
+16: * the notice the user needs after unlocking), so it is tied to the account
+17: * that ran the import: {@link visibleImportNotice} shows it to that account
+18: * only, and another account's unlock drops it.
+22:  /** Identifier of the account that ran the import (null when the session had none). */
+23:  account: string | null
+25:  imported: number
+27:  planned: number
+28:  /** Entries whose create failed (HTTP status known or not). */
+29:  failed: number
+31:  vaultChecked: boolean
+45:        account: notice.account,
+46:        imported: notice.imported,
+47:        planned: notice.planned,
+48:        failed: notice.failed,
+49:        vaultChecked: notice.vaultChecked,
+55:/** The notice when it belongs to `account`, else null. */
+58:  account: string | null,
+60:  return notice !== null && notice.account === account ? notice : null
+## S7 dist bundle: test fixtures not bundled, no marker prefix
+fixtures not in dist (or dist missing)
+## S8 gitleaks git-mode on the PR range
+11:55AM INF 4 commits scanned.
+11:55AM INF scanned ~140919 bytes (140.92 KB) in 55.1ms
+11:55AM INF no leaks found

@@ -1,0 +1,18 @@
+nodes=124650 targets-with-marker=1
+
+TARGET string:name,url,username,password,note\ne2e-q1f999d5-e0-ae8fe1,https (scheme) q1f999d5-s0.examp… #30125 (self_size field omitted)
+  native:Window / http (scheme) 127.0.0.1:4391 #96921 --element[5]-->
+  native:HTMLDocument #184917 --element[10]-->
+  native:<h2 id=":r0:-report" class="import-page__title" tabindex="-1"> #465795 --element[15]-->
+  native:<div class="import-page__actions"> #465819 --element[10]-->
+  native:<a class="btn btn--primary" href="/vault" data-discover="true"> #466173 --element[15]-->
+  native:<button type="button" class="btn btn--ghost"> #464847 --property[__reactProps$4ybvu4de0pe]-->
+  object:Object #464849 --property[onClick]-->
+  closure:ue #468081 --internal[context]-->
+  object:system / Context / scope @119963 #465265 --context[m]-->
+  object:Object #165917 --property[rows]-->
+  object:Array #345537 --element[439]-->
+  object:Object #250395 --property[name]-->
+  sliced string:(sliced string) #255561 --internal[parent]-->
+  string:name,url,username,password,note\ne2e-q1f999d5-e0-ae8fe1,https (scheme) q1f999d5-s0.examp… #30125
+  direct retainers (2002): synthetic:(External strings) #21 via weak[476] | synthetic:(Global handles) #23 via weak[1163] | sliced string:(sliced string) #255561 via internal[parent] | sliced string:(sliced string) #255565 via internal[parent] | sliced string:(sliced string) #255551 via internal[parent] | sliced string:(sliced string) #255555 via internal[parent] | sliced string:(sliced string) #255541 via internal[parent] | sliced string:(sliced string) #255545 via internal[parent]

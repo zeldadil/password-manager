@@ -1,0 +1,58 @@
+# 2027-01-02T12:19:11Z node v22.23.5 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 de72cb991ab258657ee0671a83f6184997645b96ac458f659141467bad39195d
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 5 tests using 1 worker
+
+QA-PROBE Q1 firefox csv bytes=118481 rows=1000 notes=100
+QA-PROBE Q1 firefox parse+vault-check+preview ms=1490 import ms=35712 per-entry ms=35.7
+QA-PROBE Q1 firefox requests total=1011 during-import=1000 POST/resources=1000 other-during-import=
+QA-PROBE Q1 firefox origins=http://127.0.0.1:4391
+QA-PROBE Q1 firefox requests carrying the marker (URL/headers/body)=0
+QA-PROBE Q1 firefox POST key sets=description,folderId,id,name,secretCiphertext,secretIv,secretTag,tagIds,type,uri,username
+QA-PROBE Q1 firefox server holds 1000 resources
+QA-PROBE Q1 firefox decrypted from the wire bodies ok=1000/1000; id-swap refused x3
+QA-PROBE Q1 firefox persistence={"local":[],"session":[],"idb":[],"caches":[],"cookie":"","contextCookies":[]}
+QA-PROBE Q1 firefox console lines=0 with marker=0 pageerrors=0
+QA-PROBE Q1 firefox document CSP headers=["default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"] violations=0
+  ✓  1 [web-firefox] › tests/e2e/web/qa-import-security.spec.ts:159:5 › Q1 1,000 entries: network, storage, console, CSP, duration, memory (46.3s)
+QA-PROBE Q2 firefox rows-10000 bytes=945592 ms=144 -> error "The file has more than 5,000 entries. The limit is 5,000 entries per import."
+QA-PROBE Q2 firefox rows-5001 bytes=470687 ms=130 -> error "The file has more than 5,000 entries. The limit is 5,000 entries per import."
+QA-PROBE Q2 firefox rows-5000 bytes=470592 ms=8579 -> preview "FormatChrome exportEntries in the file5,000New5,000Duplicates0Invalid rows0" invalid-details="<no invalid-row list>"
+QA-PROBE Q2 firefox size-5MiB+1 bytes=5242881 ms=455 -> error "The file is too large. The limit is 5 MiB."
+QA-PROBE Q2 firefox utf8-broken bytes=115 ms=75 -> error "The file is not valid UTF-8 text. Export it again from the browser."
+QA-PROBE Q2 firefox utf16le-bom bytes=224 ms=53 -> error "The file is not valid UTF-8 text. Export it again from the browser."
+QA-PROBE Q2 firefox unterminated-quote bytes=151 ms=43 -> error "Line 2: a quoted field is never closed. The file was not imported."
+QA-PROBE Q2 firefox misplaced-quote bytes=115 ms=40 -> error "Line 2: a double quote is misplaced. The file was not imported."
+QA-PROBE Q2 firefox unknown-header bytes=92 ms=38 -> error "This file is not a Firefox or Chrome password export. Supported headers: Firefox (url, username, password, httpRealm, formActionOrigin) and Chrome (name, url, username, password)."
+QA-PROBE Q2 firefox empty bytes=0 ms=43 -> error "This file is not a Firefox or Chrome password export. Supported headers: Firefox (url, username, password, httpRealm, formActionOrigin) and Chrome (name, url, username, password)."
+QA-PROBE Q2 firefox binary-64KiB bytes=65536 ms=44 -> error "The file is not valid UTF-8 text. Export it again from the browser."
+QA-PROBE Q2 firefox commas-4MiB-one-line bytes=4194337 ms=626 -> preview "FormatChrome exportEntries in the file1New0Duplicates0Invalid rows1" invalid-details="1 invalid row skippedrow 1: expected 5 columns, found 4194305"
+QA-PROBE Q2 firefox quoted-newlines-storm bytes=3000115 ms=371 -> preview "FormatChrome exportEntries in the file1New0Duplicates0Invalid rows1" invalid-details="1 invalid row skippedrow 1: note longer than 10,000 characters"
+QA-PROBE Q2 firefox 1818-3-duplicate-read-column bytes=147 ms=44 -> error "The header has the column "password" more than once. The file was not imported."
+QA-PROBE Q2 firefox 1818-4-blank-lines-not-counted bytes=475593 ms=10159 -> preview "FormatChrome exportEntries in the file5,000New5,000Duplicates0Invalid rows0" invalid-details="<no invalid-row list>" [found "Entries in the file5,000"]
+QA-PROBE Q2 firefox 1818-1-android-url-name bytes=109 ms=354 -> preview "FormatChrome exportEntries in the file1New1Duplicates0Invalid rows0" invalid-details="<no invalid-row list>" [found "android://qaq291cff3@com.example.app/"]
+QA-PROBE Q2 firefox 1818-2-column-count bytes=108 ms=299 -> preview "FormatChrome exportEntries in the file1New0Duplicates0Invalid rows1" invalid-details="1 invalid row skippedrow 1: expected 5 columns, found 4" [found "row 1: expected 5 columns, found 4"]
+QA-PROBE Q2 firefox formula/markup: stored verbatim 4/4; vault js/data links=0 injected nodes=0 detail js/data links=0 __qaXss=0/0
+QA-PROBE Q2 firefox console with marker=0 pageerrors=0
+  ✓  2 [web-firefox] › tests/e2e/web/qa-import-security.spec.ts:290:5 › Q2 hostile files are refused or handled, no crash; formulas / markup stored and shown verbatim (26.2s)
+QA-PROBE Q3 firefox first run report: 2 entries could not be imported. Retrying is safe: an entry that already reached the server is not created twice.Row 6, q3a37bb3-s5.example.test: server answered 503Row 12, q3a37bb3-s11.example.test: no answer from the serverRetry the 2 failed entries
+QA-PROBE Q3 firefox server count after first run=24 (the 2 "failed" rows were committed) after retry=24; peak in flight=4
+QA-PROBE Q3 firefox   POST q3a37bb3-s5.example.test 178baf54-55d8-4397-8bc5-546169bd9b24 -> server 201
+QA-PROBE Q3 firefox   POST q3a37bb3-s11.example.test 7dcd0954-7d85-431b-8292-9dd93188665f -> server 201
+QA-PROBE Q3 firefox   POST q3a37bb3-s5.example.test 178baf54-55d8-4397-8bc5-546169bd9b24 -> server 409
+QA-PROBE Q3 firefox   POST q3a37bb3-s11.example.test 7dcd0954-7d85-431b-8292-9dd93188665f -> server 409
+QA-PROBE Q3 firefox GET by id after 409: GET 178baf54-55d8-4397-8bc5-546169bd9b24, GET 7dcd0954-7d85-431b-8292-9dd93188665f
+  ✓  3 [web-firefox] › tests/e2e/web/qa-import-security.spec.ts:401:5 › Q3 committed-but-failed creates: retry reuses the id, 409 → GET recovers, no duplicate; ≤ 4 in flight (7.1s)
+QA-PROBE Q4 firefox POST route-start offsets vs lock click (ms): -1911,-1910,-1910,-1910,-1478,-1465,-1450,-1217,-1045,-1029,-1016,-788,-620,-371,-355,-341,-196 ; app navigated at +22 (Playwright saw the URL at +25) ; starts counted when click() was called=17 ; started between click and navigation=0
+QA-PROBE Q4 firefox started before lock=17 started after the app left the screen=0 total POSTs=17 server count=13 landed=/login persistence-has-marker=false
+QA-PROBE Q4 firefox server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401
+QA-PROBE Q4 firefox notice after unlock: Your last import stopped before the end, because the vault locked or you left the import screen. 13 of 60 entries imported. Run the import again with the same file: entries already in your vault are skipped.Delete the CSV file now. It still holds every password in clear text. Delete it, then empty t
+  ✓  4 [web-firefox] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (8.5s)
+QA-PROBE Q5 firefox payload keys before=notes,v,password after=notes,v,password notes kept=true password changed=true
+  ✓  5 [web-firefox] › tests/e2e/web/qa-import-security.spec.ts:558:5 › Q5 an imported note survives a password change in the edit form (ADR-014 §3) (3.5s)
+
+  5 passed (1.7m)
+# exit=0
