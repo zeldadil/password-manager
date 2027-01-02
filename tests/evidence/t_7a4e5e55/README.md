@@ -42,8 +42,8 @@ gitleaks-action v2 on schedule/dispatch: no `--log-opts`, so `git log -p -U0
 | file | content |
 |---|---|
 | `scope.txt` | master `592a007`, 233 refs, 904 commits on all refs, 268 on master |
-| `before.log` / `before.json` | master's baseline: `776 commits scanned`, `leaks found: 2`, exit 1. The JSON (values `REDACTED`) holds exactly the two G9 fingerprints |
-| `after.log` | this branch's baseline: `776 commits scanned`, `no leaks found`, exit 0 |
+| `before-log.txt` / `before.json` | master's baseline: `776 commits scanned`, `leaks found: 2`, exit 1. The JSON (values `REDACTED`) holds exactly the two G9 fingerprints |
+| `after-log.txt` | this branch's baseline: `776 commits scanned`, `no leaks found`, exit 0 |
 
 gitleaks 8.30.1 gives the same result (2 findings before, `no leaks found`
 after). The branch range scan (`gitleaks detect --log-opts=origin/master..HEAD`)
@@ -53,7 +53,7 @@ is clean too.
 
 `workflow_dispatch` from this branch, run
 [53290555683](https://github.com/zeldadil/password-manager/actions/runs/53290555683)
-(job 165033785275). Excerpt: `ci-run-53290555683-excerpt.log`.
+(job 165033785275). Excerpt: `ci-run-53290555683-excerpt.txt`.
 
 * Checkout: `ref: master`, `git checkout --progress --force -B master refs/remotes/origin/master`.
 * Verification step: HEAD = `refs/remotes/origin/master` = `ls-remote` =

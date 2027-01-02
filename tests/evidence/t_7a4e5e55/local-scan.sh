@@ -19,8 +19,8 @@ mkdir -p "$out"
 wt="${TMPDIR:-/tmp}/t7a-master-wt-$$"
 git worktree add -q --detach "$wt" origin/master
 ( cd "$wt" && "$gl" git . --log-opts="--full-history --all" --redact \
-    -r "$out/before.json" -f json > "$out/before.log" 2>&1; echo "exit=$?" >> "$out/before.log" )
+    -r "$out/before.json" -f json > "$out/before-log.txt" 2>&1; echo "exit=$?" >> "$out/before-log.txt" )
 git worktree remove --force "$wt"
 
-"$gl" git . --log-opts="--full-history --all" --redact > "$out/after.log" 2>&1
-echo "exit=$?" >> "$out/after.log"
+"$gl" git . --log-opts="--full-history --all" --redact > "$out/after-log.txt" 2>&1
+echo "exit=$?" >> "$out/after-log.txt"
