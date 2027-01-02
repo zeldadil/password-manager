@@ -41,6 +41,9 @@ case "$pnpm_bin" in
   "$HOME"/* | "$tool_cache"/*) ;;
   *) echo "pnpm ($pnpm_bin) is neither under \$HOME nor in the toolcache, so it would not be mounted" >&2; exit 2 ;;
 esac
+# Generic font families → Liberation (has a Bold face); see the comment in the file.
+fonts_conf="$PWD/tests/e2e/support/fontconfig/fonts.conf"
+[ -f "$fonts_conf" ] || { echo "missing $fonts_conf (run from the repository root)" >&2; exit 2; }
 
 exec docker run --rm --init --ipc=host \
   --user "$(id -u):$(id -g)" \
@@ -49,6 +52,7 @@ exec docker run --rm --init --ipc=host \
   -w "$PWD" \
   -e HOME \
   -e PATH="$(dirname "$node_bin"):$(dirname "$pnpm_bin"):/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+  -e FONTCONFIG_FILE="$fonts_conf" \
   -e CI -e GITHUB_ACTIONS -e GITHUB_STEP_SUMMARY -e GITHUB_WORKSPACE \
   -e E2E_BLOB_NAME -e E2E_API_PORT -e E2E_CLOCK_PORT -e E2E_WEB_PORT \
   -e PLAYWRIGHT_IMAGE \

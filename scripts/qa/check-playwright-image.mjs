@@ -8,7 +8,10 @@
  * builds the installed `@playwright/test` expects. This check asks Playwright itself
  * where those builds must be (`playwright install --dry-run`, which applies the
  * per-platform revision rules) and fails when one of them is not completely installed
- * there — typically after a `@playwright/test` bump without the image update.
+ * there — typically after a `@playwright/test` bump without the image update. It also
+ * checks that PLAYWRIGHT_IMAGE is identical in ci.yml and visual-baselines.yml with a tag
+ * equal to `@playwright/test`, and that the generic sans family has a Bold face
+ * (tests/e2e/support/fontconfig/fonts.conf).
  *
  * Usage: node scripts/qa/check-playwright-image.mjs <engine> [<engine> …]
  *        (engines: chromium, firefox, webkit). Exit 0 = every build present,
@@ -61,10 +64,27 @@ for (const dir of locations) {
   console.log(`${ok ? 'OK     ' : 'MISSING'} ${dir}`);
   if (!ok) missing += 1;
 }
+// 2b. Fonts (tests/e2e/support/fontconfig/fonts.conf): the generic sans family must have a
+// real Bold face, or every font-weight renders alike and the visual baselines go blind
+// to weight changes (the image's own default is a CJK font with a single face).
+const fontErrors = [];
+for (const [pattern, wantStyle] of [['sans-serif', 'Regular'], ['sans-serif:weight=200', 'Bold'], ['system-ui:weight=200', 'Bold']]) {
+  let got = '';
+  try {
+    got = execFileSync('fc-match', ['--format=%{family[0]}|%{style[0]}', pattern], { encoding: 'utf8' }).trim();
+  } catch (e) {
+    got = `fc-match failed: ${e.message}`;
+  }
+  const ok = got === `Liberation Sans|${wantStyle}`;
+  console.log(`${ok ? 'OK     ' : 'MISSING'} font ${pattern} → ${got} (want Liberation Sans|${wantStyle}, FONTCONFIG_FILE=${process.env.FONTCONFIG_FILE ?? 'unset'})`);
+  if (!ok) fontErrors.push(`${pattern} resolves to ${got}, not Liberation Sans ${wantStyle}`);
+}
+imageErrors.push(...fontErrors);
+
 console.log(`@playwright/test ${version}, PLAYWRIGHT_BROWSERS_PATH=${process.env.PLAYWRIGHT_BROWSERS_PATH ?? '(unset)'}`);
 if (missing || imageErrors.length) {
   const msg = `${missing} browser build(s) expected by @playwright/test ${version} missing from the image, ` +
-    `${imageErrors.length} image pin error(s). Pin mcr.microsoft.com/playwright:v${version}-<ubuntu>@sha256:<digest> ` +
+    `${imageErrors.length} image pin or font error(s). Pin mcr.microsoft.com/playwright:v${version}-<ubuntu>@sha256:<digest> ` +
     `as PLAYWRIGHT_IMAGE in .github/workflows/ci.yml and visual-baselines.yml (procedure in the ci.yml comment).`;
   console.error(`FAIL ${msg}`);
   if (process.env.GITHUB_ACTIONS) console.log(`::error title=Playwright image out of date::${msg}`);
