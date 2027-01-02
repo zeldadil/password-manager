@@ -203,7 +203,8 @@ jobs:
     # t_cc151ab5 — time budget, so a stuck run fails and frees the merge queue instead
     # of holding it until GitHub's 6 h default. Measured on the 53 green e2e jobs of
     # 2027-01-01/02 (tests/evidence/t_cc151ab5/):
-    #   - job: 12–19 min (slowest 1138 s) → job cap 35 min (~1.8x the slowest).
+    #   - job: 12–19 min, slowest 1138 s (2 more green jobs took 25 and 63 min because
+    #     of the slow-mirror install below) → job cap 35 min (~1.8x the slowest).
     #   - "E2E tests": 711–1140 s, median 877 s → Playwright `globalTimeout` 25 min
     #     (playwright.config.ts, CI only). It ends a stuck run itself, names the stuck
     #     test and still writes the report; the step cap 27 min is a backstop if

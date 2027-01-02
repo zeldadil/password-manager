@@ -1,0 +1,21 @@
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]     Local:   http://127.0.0.1:4391/
+
+Running 2 tests using 1 worker
+
+QA-HANG-PROBE globalTimeout=150000 CI=1
+    1 [chromium]  tests/e2e/qa-hang.probe.spec.ts:6:5  QA-HANG-PROBE control: effective globalTimeout (5ms)
+QA-HANG-PROBE entering the hang
+Timed out waiting 150s for the test suite to run
+Timed out waiting 150s for the teardown for test suite to run
+
+  1 did not run
+  1 passed (2.5m)
+  2 errors were not a part of any test, see above for details
+
+Run ended: timedout. Test(s) still running at that point:
+  [chromium] tests/e2e/qa-hang.probe.spec.ts:10  qa-hang.probe.spec.ts  QA-HANG-PROBE blocks forever (setTimeout(0))  running for 144s
+exit=1 elapsed=152s
+-rw-r--r-- 1 sap sap 518971 Jan  2 11:39 playwright-report/index.html
+-rw-r--r-- 1 sap sap   7379 Jan  2 11:39 test-results/report.json

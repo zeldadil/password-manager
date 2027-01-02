@@ -1,0 +1,14 @@
+{
+  "stats": {
+    "startTime": "2027-01-02T11:37:05.098Z",
+    "duration": 150103.037,
+    "expected": 1,
+    "skipped": 1,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [
+    "Timed out waiting 150s for the test suite to run",
+    "Timed out waiting 150s for the teardown for test suite to run"
+  ]
+}
