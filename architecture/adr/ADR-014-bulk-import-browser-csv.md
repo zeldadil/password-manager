@@ -1,6 +1,7 @@
 # ADR-014: Bulk import from Firefox and Chrome password exports
 
-- **Status:** Accepted (revision 2, qa pass 1751 on `t_bc38e303`, 2027-01-01).
+- **Status:** Accepted (revision 2, qa pass 1751 on `t_bc38e303`, 2027-01-01). Revision 3 (2027-01-02, card
+  `t_0c0301f6`): the five parsing precisions of §2, already implemented by `t_3867a774` (PR #293).
 - **Date:** 2027-01-01
 - **Card:** `t_bc38e303`. Implementation: `t_3867a774` (CSV parsing module), then `t_810a63ad` (import screen).
   Verification: `t_9bf1a659` (qa). Documentation: `t_59d3c55b` (docs). Notes display: `t_5fde00fc` (ADR-016).
@@ -74,6 +75,17 @@ not matter, and **extra columns are ignored**, so a browser that adds a column d
   `username`, `password` and `note` are kept **verbatim**. There is no formula neutralisation: the data is stored and
   displayed as text. The Phase 4 export ADR must neutralise formulas (`=`, `+`, `-`, `@`) when it writes a CSV.
 - `type` is `username-password-uri`, as for a login created by hand.
+- **Precisions (decided on `t_3867a774`, architect comment 1820 on the implementer's five questions (handoff comment 1818), 2027-01-02):**
+  1. "Has a host" means a WHATWG special scheme (`http`, `https`, `ftp`, `ws`, `wss`). Any other scheme, such as
+     `android://…`, has an opaque host, so the raw `url` is used as the name.
+  2. A row whose field count differs from the header's is **invalid** (reason `column-count`): shifted values could
+     put a password in the displayed username.
+  3. A column the import reads that appears twice in the header refuses the file (`duplicate-column`). A repeated
+     column the import does not read is ignored.
+  4. Row numbers count data rows from 1. Blank lines are skipped, are not numbered, and do not count toward the
+     5,000-row limit.
+  5. A misplaced quote (inside an unquoted field, or text after a closing quote) refuses the file, like an
+     unterminated quoted field.
 
 ### §3 Notes
 
