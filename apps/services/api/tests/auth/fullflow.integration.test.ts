@@ -578,16 +578,6 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
         expect(tokens[i]).not.toBe(tokens[i - 1]);
       }
 
-      // Every prior token in the chain is rejected.
-      for (let i = 0; i < tokens.length - 1; i++) {
-        const rejected = await server.inject({
-          method: 'POST',
-          url: '/auth/refresh',
-          payload: { refreshToken: tokens[i] },
-        });
-        expect(rejected.statusCode).toBe(401);
-      }
-
       // The latest token still works.
       const latestRes = await server.inject({
         method: 'POST',
@@ -597,6 +587,19 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       expect(latestRes.statusCode).toBe(200);
       const latestToken = (latestRes.json() as { refreshToken: string }).refreshToken;
       expect(latestToken).not.toBe(tokens[tokens.length - 1]);
+      tokens.push(latestToken);
+
+      // Every prior token in the chain is rejected. ADR-008 C §13 (t_b2f8021e):
+      // the first replay revokes the whole family, so the later ones and the
+      // newest token are refused too.
+      for (let i = 0; i < tokens.length; i++) {
+        const rejected = await server.inject({
+          method: 'POST',
+          url: '/auth/refresh',
+          payload: { refreshToken: tokens[i] },
+        });
+        expect(rejected.statusCode).toBe(401);
+      }
     });
 
     it('rotation chain works under concurrent sessions — refreshing session A does not break session B', async () => {
@@ -635,7 +638,7 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       const rtB1 = (rB.json() as { refreshToken: string }).refreshToken;
       expect(rtB1).not.toBe(rtB0);
 
-      // A's old token rejected.
+      // A's old token rejected — a replay: ADR-008 C §13 revokes session A.
       const rejectA = await server.inject({
         method: 'POST',
         url: '/auth/refresh',
@@ -643,15 +646,15 @@ describe('BE-002g: full flow + concurrent sessions + refresh rotation', () => {
       });
       expect(rejectA.statusCode).toBe(401);
 
-      // A's new token works.
+      // A's new token is dead with its session (family revoked).
       const rA2 = await server.inject({
         method: 'POST',
         url: '/auth/refresh',
         payload: { refreshToken: rtA1 },
       });
-      expect(rA2.statusCode).toBe(200);
+      expect(rA2.statusCode).toBe(401);
 
-      // B's new token works.
+      // B's new token works: a replay in A does not touch session B.
       const rB2 = await server.inject({
         method: 'POST',
         url: '/auth/refresh',

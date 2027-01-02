@@ -54,6 +54,8 @@ import { signAccessToken, generateRefreshToken, hashRefreshToken, getJwtSecret }
 import { validateUnlockBody, disallowedUnlockFieldError, type UnlockValidationError } from './unlock-body';
 import { INVALID_CREDENTIALS, verifyAuthProofTx } from './verify-proof';
 import { stripOnError } from './strip-proofs';
+import { purgeEndedSessionRecords } from './session-revoke';
+import { config } from '../config';
 
 // The verification itself (A §3.2 steps 1–6) lives in verify-proof.ts since
 // BE-OPB-6 (t_b3c518e5), shared with POST /auth/change-password (B §1).
@@ -205,6 +207,8 @@ export function unlockPlugin(server: FastifyInstance): void {
       const expiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_DAYS * 86400000);
 
       db.transaction((tx) => {
+        // ADR-008 C §13: drop the replaced-token records of ended sessions.
+        purgeEndedSessionRecords(tx, now, config.autoLockTimeoutMs);
         tx.insert(sessions)
           .values({
             id: sessionId,
@@ -220,6 +224,7 @@ export function unlockPlugin(server: FastifyInstance): void {
           .values({
             id: randomUUID(),
             userId,
+            sessionId,
             tokenHash: refreshTokenHash,
             issuedAt: now,
             expiresAt,

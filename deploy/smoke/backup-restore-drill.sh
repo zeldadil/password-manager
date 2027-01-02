@@ -312,9 +312,10 @@ sql "db.prepare('DELETE FROM __drizzle_migrations WHERE hash = ?').run('drill-ne
 # --- 6. §8 pre-migration snapshot, migration then restore --------------------------
 echo "== 6. pending migration: snapshot, then restore of the backup taken before it (§8)"
 # Bring the database back to the previous schema: undo the last migration
-# (0005 only adds a unique index) and drop its journal row.
+# (0006 only adds refresh_tokens.session_id and its index, t_b2f8021e) and drop
+# its journal row. The data stays.
 simulate_previous_version() {
-	sql "db.exec('DROP INDEX IF EXISTS uq_resources_vault_secret_iv'); db.prepare('DELETE FROM __drizzle_migrations WHERE created_at = ?').run(${BUILD_TAG})"
+	sql "db.exec('DROP INDEX IF EXISTS idx_refresh_tokens_session_id'); db.exec('ALTER TABLE refresh_tokens DROP COLUMN session_id'); db.prepare('DELETE FROM __drizzle_migrations WHERE created_at = ?').run(${BUILD_TAG})"
 }
 simulate_previous_version
 out=$(pmb backup 2>&1) && rc=0 || rc=$?

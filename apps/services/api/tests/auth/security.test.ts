@@ -153,7 +153,7 @@ describe('BE-002h: Security — token replay protection', () => {
     expect(replayRes.statusCode).toBe(401);
   });
 
-  it('newly rotated refresh token works, old one stays dead', async () => {
+  it('replaying the rotated-out token revokes the family: the newly rotated token dies too (ADR-008 C §13, AUTH-10)', async () => {
     const { refreshToken: rt1 } = await getTokenPair(server);
     const r1 = await server.inject({
       method: 'POST', url: '/auth/refresh',
@@ -161,7 +161,7 @@ describe('BE-002h: Security — token replay protection', () => {
     });
     const rt2 = (r1.json() as { refreshToken: string }).refreshToken;
     expect((await server.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken: rt1 } })).statusCode).toBe(401);
-    expect((await server.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken: rt2 } })).statusCode).toBe(200);
+    expect((await server.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken: rt2 } })).statusCode).toBe(401);
   });
 
   it('access token rejected by /auth/status after /auth/lock', async () => {

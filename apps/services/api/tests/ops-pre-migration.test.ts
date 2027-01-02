@@ -63,11 +63,13 @@ function migrated(path: string): void {
   }
 }
 
-/** Undo the newest migration (0005 only adds a unique index): a database of the previous version. */
+/** Undo the newest migration (0006 only adds refresh_tokens.session_id and its
+ * index, t_b2f8021e): a database of the previous version, data kept. */
 function previousVersion(path: string): void {
   const sql = openTestSqlite(path);
   try {
-    sql.exec('DROP INDEX IF EXISTS uq_resources_vault_secret_iv');
+    sql.exec('DROP INDEX IF EXISTS idx_refresh_tokens_session_id');
+    sql.exec('ALTER TABLE refresh_tokens DROP COLUMN session_id');
     sql.prepare('DELETE FROM __drizzle_migrations WHERE created_at = ?').run(BUILD_TAG);
   } finally {
     sql.close();
