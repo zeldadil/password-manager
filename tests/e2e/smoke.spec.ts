@@ -33,7 +33,9 @@ test('matrix engine launches and renders a DOM', async ({ page, browserName }) =
     const el = document.getElementById('engine');
     if (el) el.textContent = name;
   }, browserName);
-  await expect(page.locator('#engine')).toHaveText(browserName);
+  // NEGATIVE CONTROL (t_4141f45e, DO NOT MERGE): fails on Firefox only, so the
+  // e2e-engine (firefox) job fails and the required `e2e` check must fail with it.
+  await expect(page.locator('#engine')).toHaveText(browserName === 'firefox' ? 'negative-control' : browserName, { timeout: 2000 });
 
   expect(EXPECTED_ENGINES).toContain(browserName as (typeof EXPECTED_ENGINES)[number]);
 });
