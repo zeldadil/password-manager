@@ -1,0 +1,36 @@
+name: QA timeout probe (t_cc151ab5, DO NOT MERGE)
+
+# Negative-control probe: does an `if: always()` step run after (a) a step-level
+# timeout-minutes and (b) a job-level timeout-minutes? Lives only on a closed draft PR.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  step-timeout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: sleep past the step cap
+        timeout-minutes: 1
+        run: sleep 150
+      - name: always step after a step timeout
+        if: always()
+        run: echo "QA-PROBE always-step ran after step timeout"
+      - name: upload after a step timeout
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-step-timeout
+          path: .github/workflows/qa-timeout-probe.yml
+  job-timeout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: sleep past the job cap
+        run: sleep 150
+      - name: always step after a job timeout
+        if: always()
+        run: echo "QA-PROBE always-step ran after job timeout"
