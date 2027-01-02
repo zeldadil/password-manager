@@ -25,8 +25,8 @@
  * Budgets — see the constants. AC2 of t_a1ee8fa8: proposed from the dispersion
  * measured on CI (3 runs × 7 samples per engine) and locally, then frozen by
  * the architect decision A1/A2/A3 on the card (2027-01-01
- * 14:32; tests/evidence/t_a1ee8fa8/README.md). The search budget returns to
- * 100 ms once the render optimization t_87e6d6ca is merged.
+ * 14:32; tests/evidence/t_a1ee8fa8/README.md). The render optimization t_87e6d6ca
+ * lowered the search budget from 200 to 150 ms (architect decision on that card).
  * Over budget = the `e2e` job fails, like QA-002e.
  *
  * Data (AR-2/AR-4): one synthetic account, 1 000 synthetic resources seeded
@@ -57,12 +57,16 @@ const VAULT_LOAD_BUDGET_MS = 2_000;
  */
 const VAULT_LOAD_SAMPLE_CEILING_MS = 5_000;
 /**
- * Median of the search samples. Back to 100 ms (the QA-002e budget, set on 100 resources)
- * since t_87e6d6ca: a new result set no longer re-renders every row, so the debounce fires
- * on time and the 1000 → 3 row swap is one table-body replacement.
+ * Median of the search samples. 150 ms since t_87e6d6ca (was 200 ms), architect decision on
+ * the card: a new result set no longer re-renders every row, so the debounce fires on time
+ * and the 1000 → 3 row swap is one table-body replacement. 100 ms (the QA-002e budget, set
+ * on 100 resources) was not taken: the worst CI run median on the branch is 94 ms (Firefox),
+ * a 6 % margin, i.e. a flaky test. 150 ms is ≈ 1.6 × that figure and still tighter than
+ * before. What remains is the browser tearing down the 1 000-row body, linear in the row
+ * count; no list virtualization in V1 (architect decision).
  * Before t_87e6d6ca: CI worst run median 89 ms (Firefox), local 116 ms (Firefox), budget 200 ms.
  */
-const SEARCH_BUDGET_MS = 100;
+const SEARCH_BUDGET_MS = 150;
 /** No single search sample above this (same ceiling as QA-002e). CI max 101 ms. */
 const SEARCH_SAMPLE_CEILING_MS = 1_000;
 /** Median of the tag-filter samples. CI worst run median 496 ms (Firefox), local 527 ms (Firefox). */

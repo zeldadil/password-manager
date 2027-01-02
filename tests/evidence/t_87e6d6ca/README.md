@@ -8,6 +8,11 @@ the last key. Architect's acceptance criterion: the search budget of
 `tests/e2e/web/performance-large.spec.ts` goes back to **100 ms median** (QA-002e) and holds
 on the 3 engines. No new dependency (ADR-013).
 
+**Architect decision after the CI runs (on the card):** the budget is set to **150 ms**, not
+100 ms. The worst CI run median on this branch is 94 ms (Firefox, run 1 below): a 100 ms budget
+would leave a 6 % margin, i.e. a flaky test. 150 ms is ≈ 1.6 × that figure and still tighter
+than the 200 ms before. **No list virtualization in V1**, and no follow-up card for it.
+
 ## What changed (`apps/web/src/pages/`)
 
 | Cause (profile) | Fix |
@@ -38,8 +43,9 @@ targeted, ideally with an API total or a larger `per_page`).
   the rows that have tags / a folder; a new list swaps the whole body (no per-row
   `removeChild`); plain anchors: `href`, in-app navigation on click and Enter, modified /
   middle clicks left to the browser, `preventDefault` on a plain click.
-- `tests/e2e/web/performance-large.spec.ts`: `SEARCH_BUDGET_MS` 200 → **100** (the only
-  change to the spec).
+- `tests/e2e/web/performance-large.spec.ts`: `SEARCH_BUDGET_MS` 200 → **150** (architect
+  decision; the CI runs below were made at 100 ms, so they also hold at 150). The only code
+  change to the spec; its comments and `tests/e2e/web/README.md` give the reason.
 
 ### Mutation check — `mutate.cjs` → `mutation-results.txt`
 
@@ -80,10 +86,10 @@ ms) and a tag click sends its request at once, so the user-visible latencies dro
 dominated on this host by Firefox's cost of removing the 1 000-row body plus host noise:
 local Firefox medians stay around 100 ms on both sides. A full local E2E run
 (chromium + firefox, 134 tests) gave large-search medians 45.5 ms (Chromium) and 95 ms
-(Firefox). The CI runs (3 engines) are the gate for the 100 ms budget: see the CI section
+(Firefox). The CI runs (3 engines) are the gate for the search budget: see the CI section
 below.
 
-## CI (budget 100 ms, branch head `f4e2197`, workflow_dispatch)
+## CI (made at a 100 ms budget, branch head `f4e2197`, workflow_dispatch)
 
 Raw QA-PERF lines: `ci-run1-53331904769-qa-perf.jsonl`, `ci-run2-53335134872-qa-perf.jsonl`;
 medians: `node tests/evidence/t_87e6d6ca/cisum.cjs <file>`. Both runs green on the 3 engines
@@ -104,10 +110,11 @@ gone from the keystroke and the tag click: the debounce fires on time and the ta
 leaves at once, on every engine. The spec's `searchMs` (fetch() → painted frame) is **not**
 lowered by this change in a way the CI noise can show: after the answer, the browser still
 has to tear down the 1 000-row body, which is linear in the row count. The 100 ms budget
-holds in both runs, but on the slower runner Firefox sat at 94 ms (samples bimodal,
+held in both runs, but on the slower runner Firefox sat at 94 ms (samples bimodal,
 57–58 ms or 94–99 ms), i.e. the same thin margin QA measured on master. Only removing most
 rows from the DOM (list virtualization, or deferring the old body's teardown past the first
-paint) would lower that figure; both are larger changes, left to an architect decision.
+paint) would lower that figure. The architect decided against both in V1 and set the budget
+to 150 ms instead (see the top of this file).
 
 ## Lanes run locally
 
