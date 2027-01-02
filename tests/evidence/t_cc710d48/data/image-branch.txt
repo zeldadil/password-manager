@@ -1,0 +1,25 @@
+=== branch: 2beabf0 (2beabf0) 2027-01-02T15:57:26Z
+--- packages/crypto/package.json dependencies / devDependencies
+  "dependencies": {
+    "argon2-browser": "1.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.3",
+    "argon2": "^0.45.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1"
+  }
+--- docker compose build api
+
+#27 resolving provenance for metadata file
+#27 DONE 0.0s
+ Image pm-tcc710-branch-api:local Built 
+--- build exit: 0 (pipefail: the build's status)
+--- image pm-tcc710-branch-api:local: sha256:4422b289b8eaf9d2b79a0473d182093db9a904e75a57fe408c31fde26e48569e size=420837055
+-- find /app/node_modules \( -name argon2 -o -name argon2.node -o -name "argon2@*" \)
+-- find /app \( -name argon2 -o -name argon2.node \) (whole app tree, workspace links included)
+-- find /app -iname "*argon2*.node" (the binding ships as prebuilds/<platform>/argon2.<libc>.node)
+-- find /app -iname "*argon2*", argon2-browser paths excluded (the browser KDF stays, by design)
+-- every *argon2* entry under /app/node_modules/.pnpm (info)
+argon2-browser@1.18.0
+-- hits: 0
