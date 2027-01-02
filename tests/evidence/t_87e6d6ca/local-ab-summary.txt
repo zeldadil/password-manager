@@ -1,0 +1,50 @@
+
+## large-vault-load (medians of 7 samples, ms)
+A5 chromium median=1437.2  listFetch=681.2
+A5 firefox  median=1302  listFetch=499
+A6 chromium median=2276.2  listFetch=1060.9
+A6 firefox  median=2527  listFetch=1191
+B5 chromium median=1308.5  listFetch=565.2
+B5 firefox  median=1478  listFetch=717
+B6 chromium median=1873.3  listFetch=828.2
+B6 firefox  median=1123  listFetch=564
+
+## large-search (medians of 7 samples, ms)
+A5 chromium median=78.5  max=92.4  debounceWindow=440.6
+A5 firefox  median=109  max=141  debounceWindow=458
+A6 chromium median=106  max=253.6  debounceWindow=484.2
+A6 firefox  median=147  max=163  debounceWindow=494
+B5 chromium median=45.7  max=108.2  debounceWindow=312.2
+B5 firefox  median=139  max=240  debounceWindow=305
+B6 chromium median=98.9  max=160.4  debounceWindow=313.1
+B6 firefox  median=96  max=134  debounceWindow=315
+
+## large-tag-filter (medians of 7 samples, ms)
+A5 chromium median=448.2  clickToFetch=280.1  fetchToShown=173.6
+A5 firefox  median=478  clickToFetch=289  fetchToShown=179
+A6 chromium median=593  clickToFetch=399.4  fetchToShown=241.3
+A6 firefox  median=688  clickToFetch=399  fetchToShown=229
+B5 chromium median=298.5  clickToFetch=24  fetchToShown=273.4
+B5 firefox  median=375  clickToFetch=73  fetchToShown=304
+B6 chromium median=390  clickToFetch=61.6  fetchToShown=328.7
+B6 firefox  median=274  clickToFetch=68  fetchToShown=205
+
+## A5-scaling-scaling.txt
+N=1000: tag click → filter[tag] fetch() (ms): 328.2 / 231.6 / 214.3
+N=1000: keystroke → next frame (ms), 8 keys typed 40 ms apart: 46.7 / 41.3 / 40.6 / 39.3 / 40.5 / 47.2 / 42 / 42.7
+N=1000: main thread during each tag click (trace, ms): [{"busyMs":620.2,"renderingMs":120.8,"gcMs":20.3,"otherMs":479.1},{"busyMs":435.3,"renderingMs":115.1,"gcMs":7.3,"otherMs":313},{"busyMs":457.3,"renderingMs":98.4,"gcMs":10.4,"otherMs":348.5}]
+
+## A6-scaling-scaling.txt
+N=1000: tag click → filter[tag] fetch() (ms): 321.2 / 276.5 / 222.1
+N=1000: keystroke → next frame (ms), 8 keys typed 40 ms apart: 66.8 / 44.8 / 48.4 / 56.9 / 82.6 / 58.5 / 46.6 / 44.7
+N=1000: main thread during each tag click (trace, ms): [{"busyMs":648.8,"renderingMs":122.4,"gcMs":10.8,"otherMs":515.5},{"busyMs":571.1,"renderingMs":116.3,"gcMs":16.2,"otherMs":438.6},{"busyMs":491,"renderingMs":117.3,"gcMs":13.4,"otherMs":360.3}]
+
+## B5-scaling-scaling.txt
+N=1000: tag click → filter[tag] fetch() (ms): 16.5 / 18.6 / 25.3
+N=1000: keystroke → next frame (ms), 8 keys typed 40 ms apart: 12.2 / 9.8 / 6.5 / 6.3 / 12.1 / 10.9 / 19.5 / 10.3
+N=1000: main thread during each tag click (trace, ms): [{"busyMs":440.6,"renderingMs":106.1,"gcMs":6.8,"otherMs":327.7},{"busyMs":1942.7,"renderingMs":97.9,"gcMs":19.7,"otherMs":1825.1},{"busyMs":490.1,"renderingMs":102.4,"gcMs":7.2,"otherMs":380.6}]
+
+## B6-scaling-scaling.txt
+N=1000: tag click → filter[tag] fetch() (ms): 15.2 / 101.1 / 102.6
+N=1000: keystroke → next frame (ms), 8 keys typed 40 ms apart: 8.5 / 13.6 / 16.1 / 5.7 / 6.1 / 18.3 / 8.8 / 15
+N=1000: main thread during each tag click (trace, ms): [{"busyMs":414.9,"renderingMs":106,"gcMs":6.7,"otherMs":302.2},{"busyMs":421.9,"renderingMs":105.4,"gcMs":6.5,"otherMs":310},{"busyMs":410.1,"renderingMs":118.4,"gcMs":11.1,"otherMs":280.6}]

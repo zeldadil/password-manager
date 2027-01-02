@@ -57,10 +57,12 @@ const VAULT_LOAD_BUDGET_MS = 2_000;
  */
 const VAULT_LOAD_SAMPLE_CEILING_MS = 5_000;
 /**
- * Median of the search samples. CI worst run median 89 ms (Firefox), local 116 ms (Firefox).
- * Back to 100 ms (the 100-resource budget) once t_87e6d6ca is merged.
+ * Median of the search samples. Back to 100 ms (the QA-002e budget, set on 100 resources)
+ * since t_87e6d6ca: a new result set no longer re-renders every row, so the debounce fires
+ * on time and the 1000 → 3 row swap is one table-body replacement.
+ * Before t_87e6d6ca: CI worst run median 89 ms (Firefox), local 116 ms (Firefox), budget 200 ms.
  */
-const SEARCH_BUDGET_MS = 200;
+const SEARCH_BUDGET_MS = 100;
 /** No single search sample above this (same ceiling as QA-002e). CI max 101 ms. */
 const SEARCH_SAMPLE_CEILING_MS = 1_000;
 /** Median of the tag-filter samples. CI worst run median 496 ms (Firefox), local 527 ms (Firefox). */
