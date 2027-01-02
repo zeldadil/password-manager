@@ -1,0 +1,83 @@
+# 2027-01-02T12:13:39Z node v22.23.5 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 264e894efe96fa3b160096313e19e05862f67a1bf854aeb46bd0b0ce91d4d29a
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 1 test using 1 worker
+
+QA-PROBE Q1 chromium csv bytes=2287 rows=20 notes=2
+QA-PROBE Q1 chromium heap-snapshot marker hits on the preview (positive control)=10
+QA-PROBE Q1 chromium parse+vault-check+preview ms=120 import ms=891 per-entry ms=44.5
+QA-PROBE Q1 chromium requests total=31 during-import=20 POST/resources=20 other-during-import=
+QA-PROBE Q1 chromium origins=http://127.0.0.1:4391
+QA-PROBE Q1 chromium requests carrying the marker (URL/headers/body)=0
+QA-PROBE Q1 chromium POST key sets=description,folderId,id,name,secretCiphertext,secretIv,secretTag,tagIds,type,uri,username
+QA-PROBE Q1 chromium server holds 20 resources
+QA-PROBE Q1 chromium decrypted from the wire bodies ok=20/20; id-swap refused x3
+QA-PROBE Q1 chromium persistence={"local":[],"session":[],"idb":[],"caches":[],"cookie":"","contextCookies":[]}
+QA-PROBE Q1 chromium console lines=20 with marker=20 pageerrors=0
+  ✘  1 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:159:5 › Q1 1,000 entries: network, storage, console, CSP, duration, memory (7.7s)
+
+
+  1) [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:159:5 › Q1 1,000 entries: network, storage, console, CSP, duration, memory 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 22
+
+    - Array []
+    + Array [
+    +   "debug: imported e2e-q14f718f-e0-972ba9 QzK231048456aa3-pw0-094602bd0c1425b4",
+    +   "debug: imported e2e-q14f718f-e1-4a4392 QzK231048456aa3-pw1-e0d23347c3b34409",
+    +   "debug: imported e2e-q14f718f-e2-fd185e QzK231048456aa3-pw2-557cf609a18383d2",
+    +   "debug: imported e2e-q14f718f-e3-25a7ba QzK231048456aa3-pw3-4fa8a1610fc49d1f",
+    +   "debug: imported e2e-q14f718f-e4-202ab3 QzK231048456aa3-pw4-25f8b8fddd74b90c",
+    +   "debug: imported e2e-q14f718f-e5-7cd27b QzK231048456aa3-pw5-d80c9b2e290b5e0d",
+    +   "debug: imported e2e-q14f718f-e6-0bd69f QzK231048456aa3-pw6-c0d932ba9c52755b",
+    +   "debug: imported e2e-q14f718f-e7-6ef835 QzK231048456aa3-pw7-ac3e9599c3784c65",
+    +   "debug: imported e2e-q14f718f-e8-c1d2f5 QzK231048456aa3-pw8-b58f14a59c09f6f6",
+    +   "debug: imported e2e-q14f718f-e9-b672c0 QzK231048456aa3-pw9-40ee73ce2936db71",
+    +   "debug: imported e2e-q14f718f-e10-1511cf QzK231048456aa3-pw10-ef3200e76f275942",
+    +   "debug: imported e2e-q14f718f-e11-3b580b QzK231048456aa3-pw11-c3a15460daf65144",
+    +   "debug: imported e2e-q14f718f-e12-d53489 QzK231048456aa3-pw12-ebf7c6eb5da1c379",
+    +   "debug: imported e2e-q14f718f-e13-c0f650 QzK231048456aa3-pw13-5682237e35ba04b7",
+    +   "debug: imported e2e-q14f718f-e14-4298db QzK231048456aa3-pw14-b6b77e5f058c6987",
+    +   "debug: imported e2e-q14f718f-e15-6c24a5 QzK231048456aa3-pw15-b778beba0672b3f8",
+    +   "debug: imported e2e-q14f718f-e16-b3ef92 QzK231048456aa3-pw16-fc42b3fcc599d0be",
+    +   "debug: imported e2e-q14f718f-e17-736610 QzK231048456aa3-pw17-c7d65c203cb3d7ae",
+    +   "debug: imported e2e-q14f718f-e18-ac3eca QzK231048456aa3-pw18-99cba5c0b3f5e9e3",
+    +   "debug: imported e2e-q14f718f-e19-391276 QzK231048456aa3-pw19-726de5f353a497f8",
+    + ]
+
+      269 |   expect(reportHtml.includes(M)).toBe(false);
+      270 |   log(`Q1 ${browserName} console lines=${consoleLines.length} with marker=${consoleLines.filter((l) => l.includes(M)).length} pageerrors=${consoleLines.filter((l) => l.startsWith('pageerror')).length}`);
+    > 271 |   expect(consoleLines.filter((l) => l.includes(M))).toEqual([]);
+          |                                                     ^
+      272 |   expect(consoleLines.filter((l) => l.startsWith('pageerror'))).toEqual([]);
+      273 |   log(`Q1 ${browserName} document CSP headers=${JSON.stringify([...new Set(docCsp)])} violations=${csp.length}`);
+      274 |   expect([...new Set(docCsp)]).toEqual([WEB_CONTENT_SECURITY_POLICY]);
+        at <ws>/repo/tests/e2e/web/qa-import-security.spec.ts:271:53
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q1-1-00-4900b-console-CSP-duration-memory-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q1-1-00-4900b-console-CSP-duration-memory-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/qa-import-security-Q1-1-00-4900b-console-CSP-duration-memory-web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q1-1-00-4900b-console-CSP-duration-memory-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-import-security-Q1-1-00-4900b-console-CSP-duration-memory-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:159:5 › Q1 1,000 entries: network, storage, console, CSP, duration, memory 
+# exit=1

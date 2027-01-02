@@ -1,0 +1,21 @@
+# 2027-01-02T12:22:40Z node v22.23.5 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 de72cb991ab258657ee0671a83f6184997645b96ac458f659141467bad39195d
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 6 tests using 1 worker
+
+  ✓  1 [web-chromium] › tests/e2e/web/import.spec.ts:90:5 › Chrome export: preview → folder → import → report; stored encrypted, nothing in clear anywhere (3.5s)
+  ✓  2 [web-chromium] › tests/e2e/web/import.spec.ts:200:5 › Firefox export: names from the host; a refused create is reported and retried with the same id; ≤ 4 in flight (3.1s)
+A11Y web-chromium dark /import -> /import (preview) violations=0 incomplete=0 passes=50 color-contrast.nodes=45 target-size.nodes=15 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-chromium dark /import -> /import (report) violations=0 incomplete=0 passes=39 color-contrast.nodes=21 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+  ✓  3 [web-chromium] › tests/e2e/web/import.spec.ts:274:5 › axe: the import preview and the report (dark theme) (8.6s)
+  ✓  4 [web-firefox] › tests/e2e/web/import.spec.ts:90:5 › Chrome export: preview → folder → import → report; stored encrypted, nothing in clear anywhere (4.6s)
+  ✓  5 [web-firefox] › tests/e2e/web/import.spec.ts:200:5 › Firefox export: names from the host; a refused create is reported and retried with the same id; ≤ 4 in flight (3.5s)
+A11Y web-firefox dark /import -> /import (preview) violations=0 incomplete=0 passes=50 color-contrast.nodes=45 target-size.nodes=15 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+A11Y web-firefox dark /import -> /import (report) violations=0 incomplete=0 passes=39 color-contrast.nodes=21 target-size.nodes=14 known=0 mutation[color-contrast]=color-contrast mutation[target-size]=target-size
+  ✓  6 [web-firefox] › tests/e2e/web/import.spec.ts:274:5 › axe: the import preview and the report (dark theme) (10.7s)
+
+  6 passed (41.7s)
+# exit=0

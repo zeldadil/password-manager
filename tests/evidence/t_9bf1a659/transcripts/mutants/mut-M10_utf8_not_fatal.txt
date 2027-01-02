@@ -1,0 +1,59 @@
+# 2027-01-02T12:15:57Z node v22.23.5 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 264e894efe96fa3b160096313e19e05862f67a1bf854aeb46bd0b0ce91d4d29a
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 1 test using 1 worker
+
+QA-PROBE Q2 chromium rows-10000 bytes=945592 ms=258 -> error "The file has more than 5,000 entries. The limit is 5,000 entries per import."
+QA-PROBE Q2 chromium rows-5001 bytes=470687 ms=151 -> error "The file has more than 5,000 entries. The limit is 5,000 entries per import."
+QA-PROBE Q2 chromium rows-5000 bytes=470592 ms=3214 -> preview "FormatChrome exportEntries in the file5,000New5,000Duplicates0Invalid rows0" invalid-details="<no invalid-row list>"
+QA-PROBE Q2 chromium size-5MiB+1 bytes=5242881 ms=1164 -> error "The file is too large. The limit is 5 MiB."
+  ✘  1 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:290:5 › Q2 hostile files are refused or handled, no crash; formulas / markup stored and shown verbatim (1.2m)
+
+
+  1) [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:290:5 › Q2 hostile files are refused or handled, no crash; formulas / markup stored and shown verbatim 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.field__error[role="alert"]')
+    Expected: visible
+    Timeout: 60000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.field__error[role="alert"]') with timeout 60000ms
+      - waiting for locator('.field__error[role="alert"]')
+
+
+      327 |     if (c.expect === 'error') {
+      328 |       const err = page.locator('.field__error[role="alert"]');
+    > 329 |       await expect(err).toBeVisible({ timeout: 60_000 });
+          |                         ^
+      330 |       outcome = `error "${await err.textContent()}"`;
+      331 |       expect(outcome.includes(M), `${c.id}: error message echoes a value`).toBe(false);
+      332 |     } else {
+        at <ws>/repo/tests/e2e/web/qa-import-security.spec.ts:329:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q2-host-ea8ea-p-stored-and-shown-verbatim-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q2-host-ea8ea-p-stored-and-shown-verbatim-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/qa-import-security-Q2-host-ea8ea-p-stored-and-shown-verbatim-web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q2-host-ea8ea-p-stored-and-shown-verbatim-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-import-security-Q2-host-ea8ea-p-stored-and-shown-verbatim-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:290:5 › Q2 hostile files are refused or handled, no crash; formulas / markup stored and shown verbatim 
+# exit=1

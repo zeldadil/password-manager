@@ -1,0 +1,56 @@
+# 2027-01-02T12:12:43Z node v22.23.5 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 264e894efe96fa3b160096313e19e05862f67a1bf854aeb46bd0b0ce91d4d29a
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 1 test using 1 worker
+
+QA-PROBE Q3 chromium first run report: 2 entries could not be imported. Retrying is safe: an entry that already reached the server is not created twice.Row 6, q31c5a53-s5.example.test: server answered 503Row 12, q31c5a53-s11.example.test: no answer from the serverRetry the 2 failed entries
+QA-PROBE Q3 chromium server count after first run=24 (the 2 "failed" rows were committed) after retry=26; peak in flight=4
+QA-PROBE Q3 chromium   POST q31c5a53-s5.example.test 5ab6de4e-bd50-4dba-afcd-907609ddc595 -> server 201
+QA-PROBE Q3 chromium   POST q31c5a53-s11.example.test b9dd76f6-1ebf-46ad-b8d5-f8aac0015e94 -> server 201
+QA-PROBE Q3 chromium   POST q31c5a53-s5.example.test 30fba656-fddb-4f24-8bcb-1e70a5d783d9 -> server 201
+QA-PROBE Q3 chromium   POST q31c5a53-s11.example.test 899b9e01-bd4a-44bf-a80d-8148b06c9f11 -> server 201
+QA-PROBE Q3 chromium GET by id after 409: 
+  ✘  1 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:390:5 › Q3 committed-but-failed creates: retry reuses the id, 409 → GET recovers, no duplicate; ≤ 4 in flight (7.9s)
+
+
+  1) [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:390:5 › Q3 committed-but-failed creates: retry reuses the id, 409 → GET recovers, no duplicate; ≤ 4 in flight 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 24
+    Received length: 26
+    Received array:  [{"createdAt": "2027-01-02T12:13:55.000Z", "deleted": false, "description": null, "favorite": false, "folderId": null, "id": "b7c1f66c-7a6b-4156-8073-8b461f15dada", "metadataCiphertext": null, "metadataEncrypted": false, "metadataIv": null, "metadataTag": null, "name": "q31c5a53-s0.example.test", "ownerId": "f406303d-4a53-4336-a996-feef5d4e48d7", "permissionIds": [], "secretCiphertext": "GGolTOWBIpoOozRgnhOEy7YrhmxTtmo0MPFspK428NPWs6rSuyIqGSkR9eTjDcxQ2LMIcwsdSoE=", "secretIv": "DFmrvFnf/PBMqsgi", "secretTag": "1obSOrhKfXje6ufTt89ANA==", "tagIds": [], "type": "username-password-uri", "updatedAt": "2027-01-02T12:13:55.000Z", "uri": "https://q31c5a53-s0.example.test/", "username": "u0", "vaultId": "4da6c063-2fc6-4098-b953-6736da640358"}, {"createdAt": "2027-01-02T12:13:55.000Z", "deleted": false, "description": null, "favorite": false, "folderId": null, "id": "e451bbe1-8456-4163-b426-cc2122a068f1", "metadataCiphertext": null, "metadataEncrypted": false, "metadataIv": null, "metadataTag": null, "name": "q31c5a53-s1.example.test", "ownerId": "f406303d-4a53-4336-a996-feef5d4e48d7", "permissionIds": [], "secretCiphertext": "vxjqGZE3xiBk+NPR0w+YXAhz0Z8GRJKoQGo5Qhizek9LtCXtpG93ne/MOIhQqmpU8HkFlFPq+hY=", "secretIv": "kUdKLvWku4hgszOh", "secretTag": "X5t/0v5teHbOzIxlmqC1QQ==", "tagIds": [], "type": "username-password-uri", "updatedAt": "2027-01-02T12:13:55.000Z", "uri": "https://q31c5a53-s1.example.test/", "username": "u1", "vaultId": "4da6c063-2fc6-4098-b953-6736da640358"}, {"createdAt": "2027-01-02T12:13:56.000Z", "deleted": false, "description": null, "favorite": false, "folderId": null, "id": "00c27fba-8da9-4554-9712-8f855ffb4a55", "metadataCiphertext": null, "metadataEncrypted": false, "metadataIv": null, "metadataTag": null, "name": "q31c5a53-s10.example.test", "ownerId": "f406303d-4a53-4336-a996-feef5d4e48d7", "permissionIds": [], "secretCiphertext": "Mi59Z/Blp+8Jb+USwjpFo+GPgyXK0FKNuuwQJlLN5diQp/cTMNiVuEkVzfhaEq+6xPryTkQWiqnN", "secretIv": "XEVS1MedYmGafoBT", "secretTag": "8wQd8JLCCp6pVxjDdQirDQ==", "tagIds": [], "type": "username-password-uri", "updatedAt": "2027-01-02T12:13:56.000Z", "uri": "https://q31c5a53-s10.example.test/", "username": "u10", "vaultId": "4da6c063-2fc6-4098-b953-6736da640358"}, {"createdAt": "2027-01-02T12:13:58.000Z", "deleted": false, "description": null, "favorite": false, "folderId": null, "id": "899b9e01-bd4a-44bf-a80d-8148b06c9f11", "metadataCiphertext": null, "metadataEncrypted": false, "metadataIv": null, "metadataTag": null, "name": "q31c5a53-s11.example.test", "ownerId": "f406303d-4a53-4336-a996-feef5d4e48d7", "permissionIds": [], "secretCiphertext": "KU109NtTjh1FkkQiOn95/7DtV+ZOFOmis7X0JVQL+1mXBicawO8don5L+w+ziPshKSTU2+YnKU4I", "secretIv": "jF2JtrUizFPwPhyJ", "secretTag": "Bq4+WB246+RHrYYNslbG0Q==", "tagIds": [], "type": "username-password-uri", "updatedAt": "2027-01-02T12:13:58.000Z", "uri": "https://q31c5a53-s11.example.test/", "username": "u11", "vaultId": "4da6c063-2fc6-4098-b953-6736da640358"}, {"createdAt": "2027-01-02T12:13:56.000Z", "deleted": false, "description": null, "favorite": false, "folderId": null, "id": "b9dd76f6-1ebf-46ad-b8d5-f8aac0015e94", "metadataCiphertext": null, "metadataEncrypted": false, "metadataIv": null, "metadataTag": null, "name": "q31c5a53-s11.example.test", "ownerId": "f406303d-4a53-4336-a996-feef5d4e48d7", "permissionIds": [], "secretCiphertext": "/AkvDwHy99gEDCNbPAmk9cpDn7FQng7UstCa4d9QuKtbFxBclhRa6m8u0FdNv6GcTOrWEalq9lAS", "secretIv": "qU8O9A4JVsrazq/p", "secretTag": "GwJXblDF15ccgGvLukwOdw==", "tagIds": [], "type": "username-password-uri", "updatedAt": "2027-01-02T12:13:56.000Z", "uri": "https://q31c5a53-s11.example.test/", "username": "u11", "vaultId": "4da6c063-2fc6-4098-b953-6736da640358"}, {"createdAt": "2027-01-02T12:13:56.000Z", "deleted": false, "description": null, "favorite": false, "folderId": null, "id": "67616f39-27e9-4b0b-bc1a-118a95770ca4", "metadataCiphertext": null, "metadataEncrypted": false, "metadataIv": null, "metadataTag": null, "name": "q31c5a53-s12.example.test", "ownerId": "f406303d-4a53-4336-a996-feef5d4e48d7", "permissionIds": [], "secretCiphertext": "OLVp6xz/2NfuAGjLahsAHld1+Di1nhbWAJ0UTqAEpygLjGSj8AmBqT/A7Wb06l5FhW7fMR910hZE", "secretIv": "DlGfn1KLtogCxeu5", "secretTag": "NjIOsToCK8rVlL9+BfphRA==", "tagIds": [], "type": "username-password-uri", "updatedAt": "2027-01-02T12:13:56.000Z", "uri": "https://q31c5a53-s12.example.test/", "username": "u12", "vaultId": "4da6c063-2fc6-4098-b953-6736da640358"}, {"createdAt": "2027-01-02T12:13:56.000Z", "deleted": false, "description": null, "favorite": false, "folderId": null, "id": "572e719c-d554-4ad7-9311-455a65028c43", "metadataCiphertext": null, "metadataEncrypted": false, "metadataIv": null, "metadataTag": null, "name": "q31c5a53-s13.example.test", "ownerId": "f406303d-4a53-4336-a996-feef5d4e48d7", "permissionIds": [], "secretCiphertext": "20kXuEIzDEnKRj397pV2re3O5h4gVLGNUb7/UskAP4LU4ETxs88BGOQUHPA3mXOnRHD/kO5P9PCl", "secretIv": "t6d5b6QAoLtpHVwe", "secretTag": "/7HWvdpnxx/bu/cQUnDlzw==", "tagIds": [], "type": "username-password-uri", "updatedAt": "2027-01-02T12:13:56.000Z", "uri": "https://q31c5a53-s13.example.test/", "username": "u13", "vaultId": "4da6c063-2fc6-4098-b953-6736da640358"}, {"createdAt": "2027-01-02T12:13:56.000Z", "deleted": false, "description": null, "favorite": false, "folderId": null, "id": "b6974389-ed4a-493c-a349-5ab6d0da09bd", "metadataCiphertext": null, "metadataEncrypted": false, "metadataIv": null, "metadataTag": null, "name": "q31c5a53-s14.example.test", "ownerId": "f406303d-4a53-4336-a996-feef5d4e48d7", "permissionIds": [], "secretCiphertext": "FaAwO7aF+hRawtHcBOCI5VqcAAG4cFnWGUPOnrBrY1d3mGrZUEw9R5dvIPGpC0Eisub92TGoSPKp", "secretIv": "lHpFCU3g1ZzmYGnf", "secretTag": "JEZnqG3J6JZDWvtdb97M8g==", "tagIds": [], "type": "username-password-uri", "updatedAt": "2027-01-02T12:13:56.000Z", "uri": "https://q31c5a53-s14.example.test/", "username": "u14", "vaultId": "4da6c063-2fc6-4098-b953-6736da640358"}, {"createdAt": "2027-01-02T12:13:56.000Z", "deleted": false, "description": null, "favorite": false, "folderId": null, "id": "cd29be63-0094-4605-9fba-aecc78f8b6e8", "metadataCiphertext": null, "metadataEncrypted": false, "metadataIv": null, "metadataTag": null, "name": "q31c5a53-s15.example.test", "ownerId": "f406303d-4a53-4336-a996-feef5d4e48d7", "permissionIds": [], "secretCiphertext": "WcbtabaaN7h7P0dbyoa0eLc/5Jx1RGTtvUdCNMv9HshOOmDosn71b3NSAjOMDNPJSluVVwaRsnW+", "secretIv": "DbCCsSpRnpLhM9UF", "secretTag": "Ce0S17hOnVnNIIFq6ALadA==", "tagIds": [], "type": "username-password-uri", "updatedAt": "2027-01-02T12:13:56.000Z", "uri": "https://q31c5a53-s15.example.test/", "username": "u15", "vaultId": "4da6c063-2fc6-4098-b953-6736da640358"}, {"createdAt": "2027-01-02T12:13:56.000Z", "deleted": false, "description": null, "favorite": false, "folderId": null, "id": "2753f09a-02c0-4675-bb12-f57aecb716bc", "metadataCiphertext": null, "metadataEncrypted": false, "metadataIv": null, "metadataTag": null, "name": "q31c5a53-s16.example.test", "ownerId": "f406303d-4a53-4336-a996-feef5d4e48d7", "permissionIds": [], "secretCiphertext": "GGLOnspIEmZb1zM0OIOi9sdbbJ0XlKJOcbrwNsY485ulO/seBjS3OI/o3qstLU+8q1BaY2DHb+UM", "secretIv": "3Q1dUOkjtF4+KcrP", "secretTag": "p8objwt1NiXYU14vwPqD9Q==", "tagIds": [], "type": "username-password-uri", "updatedAt": "2027-01-02T12:13:56.000Z", "uri": "https://q31c5a53-s16.example.test/", "username": "u16", "vaultId": "4da6c063-2fc6-4098-b953-6736da640358"}, …]
+
+      452 |   log(`Q3 ${browserName} GET by id after 409: ${gets.join(', ')}`);
+      453 |   expect(serverAfterFirst).toBe(N);
+    > 454 |   expect(listed).toHaveLength(N);
+          |                  ^
+      455 |   expect(new Set(listed.map((r) => r.name)).size).toBe(N);
+      456 |   const ids503 = attempts.filter((a) => a.includes(lost503)).map((a) => a.split(' ')[2]);
+      457 |   const idsDrop = attempts.filter((a) => a.includes(lostDrop)).map((a) => a.split(' ')[2]);
+        at <ws>/repo/tests/e2e/web/qa-import-security.spec.ts:454:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q3-comm-6452e--no-duplicate-≤-4-in-flight-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q3-comm-6452e--no-duplicate-≤-4-in-flight-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/qa-import-security-Q3-comm-6452e--no-duplicate-≤-4-in-flight-web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q3-comm-6452e--no-duplicate-≤-4-in-flight-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-import-security-Q3-comm-6452e--no-duplicate-≤-4-in-flight-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:390:5 › Q3 committed-but-failed creates: retry reuses the id, 409 → GET recovers, no duplicate; ≤ 4 in flight 
+# exit=1

@@ -1,0 +1,34 @@
+# mutants 2027-01-02T12:11:40Z HEAD a2583b15832396c90477dcc3083bb48d71b70103 probe sha256 264e894efe96fa3b160096313e19e05862f67a1bf854aeb46bd0b0ce91d4d29a
+applied M1_notes_in_description to apps/web/src/pages/ImportPage.tsx
+M1_notes_in_description unit:       Tests  1 failed | 150 passed (151)
+M1_notes_in_description probe[Q1]:  1 failed  | first error:  Error: expect(received).toBe(expected) // Object.is equality
+applied M2_extra_wins_over_v_password to apps/web/src/api/resources.ts
+M2_extra_wins_over_v_password unit:       Tests  1 failed | 150 passed (151)
+applied M3_concurrency_8 to apps/web/src/import/importRunner.ts
+M3_concurrency_8 unit:       Tests  6 failed | 145 passed (151)
+M3_concurrency_8 probe[Q3]:  1 failed  | first error:  Error: expect(received).toBe(expected) // Object.is equality
+applied M4_retry_new_ids to apps/web/src/pages/ImportPage.tsx
+M4_retry_new_ids unit:       Tests  1 failed | 150 passed (151)
+M4_retry_new_ids probe[Q3]:  1 failed  | first error:  Error: expect(received).toHaveLength(expected)
+applied M5_never_stop to apps/web/src/pages/ImportPage.tsx
+M5_never_stop unit:       Tests  3 failed | 148 passed (151)
+M5_never_stop probe[Q4]:  1 failed  | first error:  Error: expect(received).toBe(expected) // Object.is equality
+applied M6_console_leak to apps/web/src/pages/ImportPage.tsx
+M6_console_leak unit:       Tests  1 failed | 150 passed (151)
+M6_console_leak probe[Q1]:  1 failed  | first error:  Error: expect(received).toEqual(expected) // deep equality
+applied M7_session_storage_leak to apps/web/src/pages/ImportPage.tsx
+M7_session_storage_leak unit:       Tests  1 failed | 150 passed (151)
+M7_session_storage_leak probe[Q1]:  1 failed  | first error:  Error: expect(received).toBe(expected) // Object.is equality
+applied M8_preview_shows_password to apps/web/src/import/importPlan.ts
+M8_preview_shows_password unit:       Tests  3 failed | 148 passed (151)
+M8_preview_shows_password probe[Q1]:  1 failed  | first error:  Error: preview DOM holds a password/note
+applied M9_no_409_recovery to apps/web/src/api/resources.ts
+M9_no_409_recovery unit:       Tests  5 failed | 146 passed (151)
+M9_no_409_recovery probe[Q3]:  1 failed  | first error:  Error: expect(locator).toBeVisible() failed
+applied M10_utf8_not_fatal to apps/web/src/import/browserCsv.ts
+M10_utf8_not_fatal unit:       Tests  2 failed | 149 passed (151)
+M10_utf8_not_fatal probe[Q2]:  1 failed  | first error:  Error: expect(locator).toBeVisible() failed
+applied M11_notes_as_metadata_field to apps/web/src/api/resources.ts
+M11_notes_as_metadata_field unit:       Tests  2 failed | 149 passed (151)
+M11_notes_as_metadata_field probe[Q1]:  1 failed  | first error:  Error: expect(received).toBe(expected) // Object.is equality
+# clean tree after restore: []

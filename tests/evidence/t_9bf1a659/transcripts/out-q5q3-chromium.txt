@@ -1,0 +1,21 @@
+# 2027-01-02T11:54:52Z node v22.23.4 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 051878573d1f6ea2b99eab34d3d50c90f8a1dbe88ff994ff3681cb54280a8acf
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 2 tests using 1 worker
+
+QA-PROBE Q3 chromium first run report: 2 entries could not be imported. Retrying is safe: an entry that already reached the server is not created twice.Row 6, q361cd39-s5.example.test: server answered 503Row 12, q361cd39-s11.example.test: no answer from the serverRetry the 2 failed entries
+QA-PROBE Q3 chromium server count after first run=24 (the 2 "failed" rows were committed) after retry=24; peak in flight=4
+QA-PROBE Q3 chromium   POST q361cd39-s5.example.test 98e67a8f-e870-4e00-bf85-f103373f8f93 -> server 201
+QA-PROBE Q3 chromium   POST q361cd39-s11.example.test ae4cd382-c609-443d-a509-fa7b61aedc14 -> server 201
+QA-PROBE Q3 chromium   POST q361cd39-s5.example.test 98e67a8f-e870-4e00-bf85-f103373f8f93 -> server 409
+QA-PROBE Q3 chromium   POST q361cd39-s11.example.test ae4cd382-c609-443d-a509-fa7b61aedc14 -> server 409
+QA-PROBE Q3 chromium GET by id after 409: GET 98e67a8f-e870-4e00-bf85-f103373f8f93, GET ae4cd382-c609-443d-a509-fa7b61aedc14
+  ✓  1 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:381:5 › Q3 committed-but-failed creates: retry reuses the id, 409 → GET recovers, no duplicate; ≤ 4 in flight (5.9s)
+QA-PROBE Q5 chromium payload keys before=notes,v,password after=notes,v,password notes kept=true password changed=true
+  ✓  2 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:511:5 › Q5 an imported note survives a password change in the edit form (ADR-014 §3) (3.4s)
+
+  2 passed (17.8s)
+# exit=0

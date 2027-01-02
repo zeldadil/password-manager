@@ -1,0 +1,26 @@
+# 2027-01-02T12:29:42Z node v22.23.4 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 473c262501614bb5ed0813ca6c1163d4f1ced8a6db1a9d15966aa0bd54d01c87
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 1 test using 1 worker
+
+QA-PROBE Q1 chromium csv bytes=118481 rows=1000 notes=100
+QA-PROBE Q1 chromium heap-snapshot marker hits on the preview (positive control)=10
+QA-PROBE Q1 chromium parse+vault-check+preview ms=406 import ms=62463 per-entry ms=62.5
+QA-PROBE Q1 chromium requests total=1011 during-import=1000 POST/resources=1000 other-during-import=
+QA-PROBE Q1 chromium origins=http://127.0.0.1:4391
+QA-PROBE Q1 chromium requests carrying the marker (URL/headers/body)=0
+QA-PROBE Q1 chromium POST key sets=description,folderId,id,name,secretCiphertext,secretIv,secretTag,tagIds,type,uri,username
+QA-PROBE Q1 chromium server holds 1000 resources
+QA-PROBE Q1 chromium decrypted from the wire bodies ok=1000/1000; id-swap refused x3
+QA-PROBE Q1 chromium persistence={"local":[],"session":[],"idb":[],"caches":[],"cookie":"","contextCookies":[]}
+QA-PROBE Q1 chromium console lines=0 with marker=0 pageerrors=0
+QA-PROBE Q1 chromium document CSP headers=["default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"] violations=0
+QA-PROBE Q1 chromium heap used MB before=4.2 afterReport=5.3 afterLeave=18.0
+QA-PROBE Q1 chromium heap-snapshot marker hits: onReport=0 [] (snapshot 11.5 MB) afterLeave=0 [] (snapshot 79.8 MB)
+  ✓  1 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:161:5 › Q1 1,000 entries: network, storage, console, CSP, duration, memory (1.3m)
+
+  1 passed (1.4m)
+# exit=0
