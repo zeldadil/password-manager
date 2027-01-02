@@ -1,0 +1,5 @@
+gitleaks 8.24.3
+branch HEAD : 592a0071f5b3fcb7e821246ae77d8703086c21eb
+origin/master: 592a0071f5b3fcb7e821246ae77d8703086c21eb
+refs (remotes+tags): 233
+commits all refs: 904   on master: 268
