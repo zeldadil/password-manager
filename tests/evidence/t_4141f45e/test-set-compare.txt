@@ -1,0 +1,19 @@
+run 53312337889: push master 152641f success  report.json sha256 04a31c7d9d1e45e3eb82b3f24a29c17ca6410c9c27395c108bdb34b3d5346f63
+run 53320103470: pull_request qa/t_4141f45e-e2e-engine-matrix 0755fa6 success  report.json sha256 ac21a0b4ef3132178dbbd9510413b95a067e0b2b137fae617431118e5fdd2c83
+
+before: 222 tests; per project {'chromium': 10, 'firefox': 10, 'web-chromium': 64, 'web-firefox': 64, 'web-webkit': 64, 'webkit': 10}
+before: statuses {'expected': 222}
+after: 222 tests; per project {'chromium': 10, 'firefox': 10, 'web-chromium': 64, 'web-firefox': 64, 'web-webkit': 64, 'webkit': 10}
+after: statuses {'expected': 222}
+only before: 0
+only after: 0
+SAME TEST SET
+
+per-engine verdict (engine-matrix.json): project  before | after
+  chromium      PASS total=10 passed=10 xfail=0 skipped=0  |  PASS total=10 passed=10 xfail=0 skipped=0
+  firefox       PASS total=10 passed=10 xfail=0 skipped=0  |  PASS total=10 passed=10 xfail=0 skipped=0
+  web-chromium  PASS total=64 passed=64 xfail=0 skipped=0  |  PASS total=64 passed=64 xfail=0 skipped=0
+  web-firefox   PASS total=64 passed=64 xfail=0 skipped=0  |  PASS total=64 passed=64 xfail=0 skipped=0
+  web-webkit    PASS total=64 passed=64 xfail=0 skipped=0  |  PASS total=64 passed=64 xfail=0 skipped=0
+  webkit        PASS total=10 passed=10 xfail=0 skipped=0  |  PASS total=10 passed=10 xfail=0 skipped=0
+PER-ENGINE VERDICTS IDENTICAL

@@ -1,0 +1,144 @@
+t_1bf35d71 — classement des 36 détections gitleaks limitées à refs/pull/*
+=========================================================================
+Auteur : qa. Date : 2027-01-02 (UTC). Aucune valeur de secret dans ce fichier :
+chaque valeur apparaît seulement par son type, sa longueur et son empreinte sha256.
+
+1. Reproduction
+---------------
+  bash run-all.sh      (GL=<chemin de gitleaks 8.24.3>, version épinglée par la CI)
+
+- Source : un `git clone --mirror` neuf du dépôt public zeldadil/password-manager.
+  Aucune ref locale n'est utilisée.
+- Config et baseline : `.gitleaks.toml` et `.gitleaksignore` de master d2bf0a4
+  (sha256 dans out/scope.txt).
+- Les rapports bruts contiennent les valeurs. Ils restent dans raw/, qui n'est jamais publié.
+  out/ ne contient que des sorties masquées, listées avec leur sha256 dans out/SHA256SUMS.
+- guard.sh contrôle la charge publiée avant le push : gitleaks (config du dépôt et règles
+  par défaut) et une recherche exacte des 16 valeurs détectées.
+
+Portée (out/scope.txt) :
+- 566 refs : 249 branches, 0 tag, 317 refs/pull (313 `head`, 4 `merge`).
+- Toutes les refs : 1015 commits scannés, 36 détections hors baseline, exit 1.
+- Branches et tags (le périmètre du scan hebdomadaire) : 821 commits scannés, 0 détection, exit 0.
+- Les 36 détections se trouvent sur 10 commits. Aucun de ces commits n'est atteignable depuis
+  une branche ou un tag : chacun n'est atteignable que par une seule ref `refs/pull/<n>/head`
+  (out/refkinds.txt).
+- Le scan restreint aux 253 commits atteignables seulement par refs/pull
+  (`--all --not --branches --tags`) redonne exactement les 36 mêmes empreintes
+  (out/default-rules-sidecheck.txt, première ligne).
+- Répartition : 32 generic-api-key et 4 telegram-token. Cela confirme les chiffres de la note 3
+  de t_e8647881.
+
+2. Classement (critère 1)
+-------------------------
+La colonne n renvoie à out/findings.tsv. Cette table donne pour chaque détection le commit complet,
+le fichier, la ligne, la règle, la longueur, la classe de caractères, l'entropie et le sha256
+complet de la valeur. out/kinds.txt dit ce qu'est la valeur. Un identifiant, un accès de propriété
+ou un appel de fonction, c'est du code : il est imprimé tel quel. Un littéral n'est décrit que par
+sa forme.
+
+Catégories :
+- R : jeton révoqué.
+- S : donnée synthétique de test (valeur produite à l'exécution, ou littéral de test marqué comme
+  tel).
+- F : faux positif, c'est-à-dire pas une valeur. La règle generic-api-key a pris une expression
+  de code ou de la prose pour une valeur. Les quatre catégories de la carte ne prévoient pas ce
+  cas ; je l'indique à part pour ne pas le ranger à tort sous « valeur d'exemple ».
+- E : valeur d'exemple. Aucune détection dans cette catégorie.
+- A : secret potentiellement actif. Aucune détection dans cette catégorie.
+
+n     | commit   | PR  | fichier:ligne                                              | règle           | cat | motif
+------+----------+-----+------------------------------------------------------------+-----------------+-----+------------------------------------------------------------
+1     | a503e4d3 | 7   | PROJECT_BRIEF.md:87                                        | telegram-token  | R   | ancien jeton du bot, sha256 62fe6fe5…4aff (46 car.)
+5-7   | c6403ba9 | 23  | tests/evidence/t_e348e0b7/trufflehog-origin-master-output.txt:8,22,36 | telegram-token | R | même valeur (62fe6fe5…4aff), copiée dans une sortie truffleHog
+2     | 94694d1f | 13  | tests/fixtures/README.md:48                                | generic-api-key | S   | appel syntheticSecretRecord(…), exemple d'usage du générateur de fixtures
+3-4   | 94694d1f | 13  | tests/fixtures/user.ts:70,71                               | generic-api-key | S   | appels syntheticAccessToken() / syntheticRefreshToken()
+8-10  | 0a9fa870 | 24  | scripts/qa/signoff-gate.mjs:199,212,228                    | generic-api-key | F   | appel normalizeVerdictToken(…), même motif que les entrées de baseline 31b49b8 et 8a8b2e3
+11-16 | 8ece4788 | 27  | tests/evidence/t_7dd3b960/gate-{master,pr25}.mjs (6 lignes) | generic-api-key | F  | copies du même code de gate, appel normalizeVerdictToken(…)
+17-18 | 26d94f5d | 8   | apps/web/src/api/client.ts:126,182                         | generic-api-key | F   | appels this.tokenStore.getRefreshToken() / getAccessToken()
+19-21 | 26d94f5d | 8   | apps/web/src/api/tokenStore.ts:23,48,49                    | generic-api-key | F   | accès de propriété res.refreshToken, tokens.accessToken, tokens.refreshToken
+22    | 17332f18 | 139 | apps/services/api/tests/auth/refresh-jwt-secret.test.ts:33 | generic-api-key | S   | littéral de 38 car. contenant « synthetic », mot de passe maître d'un utilisateur de test (base SQLite temporaire)
+23    | 17332f18 | 139 | apps/services/api/tests/auth/refresh-jwt-secret.test.ts:35 | generic-api-key | F   | lecture de process.env.JWT_SECRET, sans valeur
+24-27 | 17332f18 | 139 | apps/services/api/tests/auth/refresh-jwt-secret.test.ts:71,92,118,124 | generic-api-key | S | identifiant SYNTHETIC_SECRET, défini l. 32 comme `synthetic-test-secret-${randomBytes(16)…}`, tiré à chaque exécution
+28    | 3b8c0de1 | 141 | tests/evidence/t_1c17cfc8/README.md:16                     | generic-api-key | F   | extrait de code cité, process.env.JWT_SECRET
+29    | 3b8c0de1 | 141 | tests/evidence/t_1c17cfc8/mutate.py:52                     | generic-api-key | S   | littéral de 18 car. (mots fallback/mutant/qa), repli injecté par un mutant de test
+30    | bad3feaf | 159 | architecture/adr/ADR-008-auth-protocol-pm-v1.md:239        | generic-api-key | F   | prose de l'ADR : les mots « environment/secret » (vérifié par empreinte)
+31-36 | fdbb4258 | 290 | apps/web/src/import/browserCsv.test.ts:293,367,609,655,680,775 | generic-api-key | S | appel syntheticImportSecret(), valeur générée à l'exécution
+
+Totaux : R = 4, S = 15, F = 17, E = 0, A = 0, soit 36 détections.
+Les 36 détections portent sur 16 valeurs distinctes.
+
+Vérifications (out/verify.txt) :
+- Les 4 telegram-token portent une seule valeur distincte, dont le sha256 est identique à celui
+  de l'ancien jeton relevé sur t_0af5aa3e (62fe6fe5053a50ec0570f5845ccd0ad39ea048c24239ae677c8eaa9a082e4aff).
+  Je ne me suis pas contenté de la note de l'architect.
+- J'ai rejoué getMe aujourd'hui avec cette valeur : HTTP 401, donc le jeton est révoqué.
+  Révocation : t_0af5aa3e. Propagation du nouveau jeton : t_28951254.
+- Les deux littéraux de test (n 22 et 29) ne figurent pas dans l'arbre de master. Chacun n'apparaît
+  que dans 2 commits, respectivement 1, de tout l'historique. Ils n'alimentent aucune configuration.
+- Le n 30 est de la prose : la chaîne détectée a le même sha256 que « environment/secret ».
+  Cette chaîne figure aussi, sans valeur, dans l'ADR-008 et dans prelogin-key.ts sur master.
+
+3. Cartes de rotation (critère 2)
+---------------------------------
+Aucun secret potentiellement actif n'a été trouvé. Je n'ai donc ouvert aucune carte de rotation.
+Le seul vrai identifiant détecté est l'ancien jeton Telegram, déjà révoqué (401 aujourd'hui).
+
+4. Vérification annexe, hors classement
+---------------------------------------
+Les règles par défaut de gitleaks ne sont pas utilisées par le dépôt (décision de l'architect sur
+t_e8647881). Je les ai tout de même passées sur les 253 commits limités à refs/pull, à titre
+indicatif (out/pullonly.txt, out/default-rules-sidecheck.txt). Résultat : 42 détections.
+Aucune ne révèle un nouveau type de secret :
+- 3 aws-access-token dans scripts/qa/secret-guard.selftest.mjs (a87abc2). Ce sont les fixtures
+  du self-test du secret-guard, déjà baselinées et justifiées (.gitleaksignore, bloc
+  « scripts/qa/secret-guard.selftest.mjs »).
+- 1 jwt dans une fixture du test unitaire de redactSecrets (apps/services/api/tests/auth/security.test.ts:523).
+- 1 telegram-bot-api-token : la même ligne que le n 1 (ancien jeton révoqué).
+- 37 generic-api-key au sens de la règle par défaut, fondée sur l'entropie.
+Les 37 generic-api-key de la règle par défaut ne sont pas classées ici, car ce n'est pas le jeu de
+règles du dépôt. Les classer relève de la revue « useDefault » que l'architect a écartée sur
+t_e8647881.
+
+5. Proposition pour le scan hebdomadaire (critère 3, à trancher par l'architect, non implémentée)
+--------------------------------------------------------------------------------------------------
+Recommandation : INCLURE refs/pull/*/head, avec une baseline dédiée.
+
+Pourquoi :
+a) Surface publique. N'importe qui récupère refs/pull/* avec `git clone --mirror`.
+   253 des 1210 commits publics (21 %) ne sont atteignables que par là. Une purge n'est possible
+   que par le support GitHub (décision de l'architect).
+b) Le périmètre actuel s'érode sans bruit. Chaque squash-merge suivi de la suppression de la
+   branche fait sortir les commits d'origine du périmètre « branches + tags ».
+   Preuve (out/baseline-reach.txt) : 141 des 499 empreintes de .gitleaksignore visent déjà des
+   commits atteignables seulement par refs/pull. Leur branche a été supprimée, et le scan
+   hebdomadaire ne les voit plus.
+c) Une nouvelle règle ne s'applique jamais à cet historique. Le job secret-scan par PR scanne
+   chaque push au moment du push, avec les règles de ce jour-là. Une règle ajoutée ensuite
+   (age-secret-key, t_e8647881) ne repasse jamais sur les commits devenus limités à refs/pull.
+   Seul un scan hebdomadaire qui les inclut le ferait.
+d) Le coût est faible : environ 194 commits de plus au scan, 36 empreintes à baseliner,
+   et aucune réécriture.
+
+Mise en œuvre suggérée (pour backend, après décision) :
+- Dans secret-scan-full-history.yml, après le checkout, ajouter :
+  `git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`.
+  Le scan `--all` les couvre alors. Mettre aussi à jour l'étape qui affiche la portée, pour
+  compter ces refs.
+- Prendre uniquement `*/head` et pas `*/merge`. Les refs merge sont des commits de fusion
+  synthétiques que GitHub recalcule quand la base bouge : leur SHA change, et la baseline
+  changerait avec. Aujourd'hui : 4 refs merge, 4 commits, 0 détection.
+- Baseline dédiée : les 36 empreintes de out/findings.tsv (commit:fichier:règle:ligne), dans un
+  bloc délimité et commenté de .gitleaksignore (« refs/pull only — t_1bf35d71 »). Chaque ligne
+  renvoie à la catégorie R, S ou F de ce rapport.
+  gitleaks-action ne lit que le .gitleaksignore de la racine. Un fichier séparé obligerait donc
+  à le concaténer dans une étape du workflow, et à étendre le garde de format
+  (check-gitleaksignore.sh) à ce fichier. Le bloc délimité évite les deux.
+- Contrôle d'acceptation : un dispatch manuel sur master est vert, avec la portée affichée
+  (566 refs ou plus). Contrôle négatif : retirer une des 36 empreintes fait passer le scan
+  au rouge.
+
+Si l'architect préfère exclure refs/pull, il faudra écrire la justification dans le workflow.
+L'argument recevable : le scan par PR a déjà couvert chaque push. Cette justification devra
+alors accepter explicitement les points b) et c), c'est-à-dire l'érosion du périmètre et
+l'absence de rescan après l'ajout d'une règle.

@@ -1,0 +1,33 @@
+== with fonts.conf
+OK      image mcr.microsoft.com/playwright:v1.63.0-resolute@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e (tag = @playwright/test 1.63.0, same in .github/workflows/ci.yml and .github/workflows/visual-baselines.yml)
+OK      /ms-playwright/webkit-2359
+OK      /ms-playwright/ffmpeg-1011
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/w/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/w/tests/e2e/support/fontconfig/fonts.conf)
+OK      font system-ui:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/w/tests/e2e/support/fontconfig/fonts.conf)
+@playwright/test 1.63.0, PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+PASS the image carries every browser build @playwright/test 1.63.0 expects for: webkit
+rc=0
+== without (negative)
+OK      image mcr.microsoft.com/playwright:v1.63.0-resolute@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e (tag = @playwright/test 1.63.0, same in .github/workflows/ci.yml and .github/workflows/visual-baselines.yml)
+OK      /ms-playwright/webkit-2359
+OK      /ms-playwright/ffmpeg-1011
+MISSING font sans-serif → WenQuanYi Zen Hei|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=unset)
+MISSING font sans-serif:weight=200 → WenQuanYi Zen Hei|Regular (want Liberation Sans|Bold, FONTCONFIG_FILE=unset)
+MISSING font system-ui:weight=200 → WenQuanYi Zen Hei|Regular (want Liberation Sans|Bold, FONTCONFIG_FILE=unset)
+@playwright/test 1.63.0, PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+FAIL 0 browser build(s) expected by @playwright/test 1.63.0 missing from the image, 3 image pin error(s). Pin mcr.microsoft.com/playwright:v1.63.0-<ubuntu>@sha256:<digest> as PLAYWRIGHT_IMAGE in .github/workflows/ci.yml and visual-baselines.yml (procedure in the ci.yml comment).
+rc=1
+== wrong pin (negative)
+FAIL the image tag is v1.62.0 but @playwright/test is 1.63.0
+FAIL .github/workflows/ci.yml pins mcr.microsoft.com/playwright:v1.63.0-resolute@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e, this job runs mcr.microsoft.com/playwright:v1.62.0-resolute@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+FAIL .github/workflows/visual-baselines.yml pins mcr.microsoft.com/playwright:v1.63.0-resolute@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e, this job runs mcr.microsoft.com/playwright:v1.62.0-resolute@sha256:b022639ae9197f864040f92eef7b57c6d4b47db2190f77c909d8a5d902dd4b7e
+OK      /ms-playwright/webkit-2359
+OK      /ms-playwright/ffmpeg-1011
+OK      font sans-serif → Liberation Sans|Regular (want Liberation Sans|Regular, FONTCONFIG_FILE=/w/tests/e2e/support/fontconfig/fonts.conf)
+OK      font sans-serif:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/w/tests/e2e/support/fontconfig/fonts.conf)
+OK      font system-ui:weight=200 → Liberation Sans|Bold (want Liberation Sans|Bold, FONTCONFIG_FILE=/w/tests/e2e/support/fontconfig/fonts.conf)
+@playwright/test 1.63.0, PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+FAIL 0 browser build(s) expected by @playwright/test 1.63.0 missing from the image, 3 image pin error(s). Pin mcr.microsoft.com/playwright:v1.63.0-<ubuntu>@sha256:<digest> as PLAYWRIGHT_IMAGE in .github/workflows/ci.yml and visual-baselines.yml (procedure in the ci.yml comment).
+rc=1
+container exit 0

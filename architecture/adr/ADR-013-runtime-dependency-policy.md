@@ -46,10 +46,13 @@ raised the question for `motion`. The brief asks for "a small, safe surface rath
    or non-commercial terms. The repository is public.
 3. **Install behaviour:** no `preinstall`, `install` or `postinstall` script in the installed tree of the admitted
    package (the package and the transitive packages it brings in), unless architect approves a named exception.
-   - **Existing approved exception:** `argon2` (the Node-side KDF used by `packages/crypto` for server-side code and
-     tests). It has an `install` hook (`node-gyp-build`). It reaches `apps/web`'s production tree through
-     `@password-manager/crypto`'s dependencies, but its code is never in the browser build output: the browser uses
-     `argon2-browser` (ADR-009). It is grandfathered under §5's allow-list. A change to it follows §3.5.
+   - **Existing approved exception:** `argon2`, the native Node Argon2id binding. Since `t_5702439c` no server code
+     loads it, and since `t_cc710d48` it is a **devDependency** of `packages/crypto`: its only user is the conformance
+     reference `packages/crypto/tests/helpers/native-argon2id-reference.ts`. It is in no production tree (the API
+     image holds no `argon2` binding) and never in the browser build output, where the browser uses `argon2-browser`
+     (ADR-009). It has an `install` hook (`node-gyp-build`), which still runs on every development and CI install, so
+     it stays on §5's allow-list. A change to it follows §3.5. *(Revised 2027-01-02, card `t_0c0301f6`: the earlier
+     text described it as a server dependency reaching `apps/web`'s production tree.)*
 4. **Browser code:** a static scan of the shipped files finds:
    - no network calls (`fetch`, XHR, `sendBeacon`, WebSocket);
    - no dynamic code (`eval`, `new Function`);
@@ -114,7 +117,8 @@ raised the question for `motion`. The brief asks for "a small, safe surface rath
 - qa measured that 5 install hooks run on every `pnpm install`, on developer machines and in CI: `argon2`,
   `better-sqlite3` (API), and `esbuild` three times (build). CI installs with hooks enabled. No current control
   covers this, and it is a larger install-time vector than the browser bundle.
-- **Decision:** a repository-wide allow-list. Root `package.json` sets `pnpm.onlyBuiltDependencies` to `argon2`,
+- **Decision:** a repository-wide allow-list. Root `package.json` sets `pnpm.onlyBuiltDependencies` to `argon2`
+  (development and test only since `t_cc710d48`, see §2.3),
   `better-sqlite3` and `esbuild` (supported by pnpm 9.12). Any other package's install script is then skipped, and a
   new hook can only run after it is added to that list in a reviewed PR. Backend card `t_8a10e1af` implements this,
   with a CI check that the list has not grown without review.
