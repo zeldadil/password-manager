@@ -324,6 +324,21 @@ jobs:
       # full-history run lives in secret-scan-full-history.yml.
       - name: gitleaks baseline format guard
         run: bash scripts/qa/check-gitleaksignore.sh .gitleaksignore
+      # t_e8647881 — positive control for the repo config: an age private key
+      # (the ADR-015 backup key shape) GENERATED AT RUN TIME must be flagged as
+      # `age-secret-key` by .gitleaks.toml, and its nearest non-keys must not.
+      # Same pinned gitleaks as the scan below; no key literal in the repo.
+      - name: gitleaks config self-test (age private key is flagged)
+        env:
+          GITLEAKS_VERSION: "8.24.3"
+        run: |
+          set -euo pipefail
+          curl -sSfL -o gitleaks-selftest.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          mkdir -p "$RUNNER_TEMP/gitleaks-selftest"
+          tar -xzf gitleaks-selftest.tar.gz -C "$RUNNER_TEMP/gitleaks-selftest" gitleaks
+          rm -f gitleaks-selftest.tar.gz
+          GITLEAKS_BIN="$RUNNER_TEMP/gitleaks-selftest/gitleaks" node scripts/qa/gitleaks-config.selftest.mjs
       - name: gitleaks secret scan
         uses: gitleaks/gitleaks-action@v2
         env:
