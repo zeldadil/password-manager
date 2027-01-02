@@ -1,0 +1,34 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
+
+ ❯ tests/auth/session-lifetime.test.ts (15 tests | 1 failed) 9126ms
+   ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) (2)
+     × pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive
+AssertionError: expected 90 to be 91 // Object.is equality
+
+- Expected
++ Received
+
+- 91
++ 90
+
+ ❯ tests/auth/session-lifetime.test.ts:262:28
+    260|     expect(viaOrm?.lastUsedAt?.getTime()).toBe(Math.floor(T0 / 1000) *…
+    261|
+    262|     expect(body.expiresIn).toBe(Math.ceil(D / 1000));
+       |                            ^
+    263|     expect(c.exp).toBe(c.iat + Math.ceil(D / 1000));
+    264|     // Hence exp (s) >= lastUsedAt + D (ms → s), the invariant itself.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 87 passed (88)
+   Start at  17:37:42
+   Duration  19.27s (tests 87%, import 8%, transform 5%)
+

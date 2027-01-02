@@ -36,7 +36,7 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { db } from '../db';
 import { sessions, refreshTokens } from '../schema';
 import { eq, and, desc, isNull } from 'drizzle-orm';
-import { config } from '../config';
+import { config, accessTokenTtlSec } from '../config';
 import {
   signAccessToken,
   generateRefreshToken,
@@ -47,10 +47,6 @@ import {
 } from './jwt';
 import { purgeEndedSessionRecords, revokeSession, type Tx } from './session-revoke';
 import { randomUUID } from 'node:crypto';
-
-// ─── Config ────────────────────────────────────────────────────────────────────
-
-const ACCESS_TOKEN_TTL_SEC = 15 * 60; // 15 minutes — matches unlock.ts
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -71,7 +67,7 @@ type RefreshOutcome =
   | { kind: 'replay'; sessionId: string }
   | { kind: 'revoked' }
   | { kind: 'idle' }
-  | { kind: 'ok'; access: string; refresh: string };
+  | { kind: 'ok'; access: string; refresh: string; expiresIn: number };
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -216,8 +212,10 @@ function runRefresh(refreshToken: string, now: Date): RefreshOutcome {
         .where(eq(sessions.id, session.id))
         .run();
 
-      const accessToken = signAccessToken(session.userId, jwtSecret, ACCESS_TOKEN_TTL_SEC, session.id, tokenGen);
-      return { kind: 'ok', access: accessToken, refresh: newRawRefreshToken };
+      // ADR-008 C §14: lifetime = expiresIn = AUTO_LOCK_TIMEOUT_MS (seconds).
+      const ttlSec = accessTokenTtlSec();
+      const accessToken = signAccessToken(session.userId, jwtSecret, ttlSec, session.id, tokenGen);
+      return { kind: 'ok', access: accessToken, refresh: newRawRefreshToken, expiresIn: ttlSec };
     },
     { behavior: 'immediate' },
   );
@@ -293,7 +291,7 @@ export function refreshPlugin(server: FastifyInstance): void {
           return reply.code(200).send({
             accessToken: outcome.access,
             refreshToken: outcome.refresh,
-            expiresIn: ACCESS_TOKEN_TTL_SEC,
+            expiresIn: outcome.expiresIn,
             tokenType: 'Bearer',
           });
       }

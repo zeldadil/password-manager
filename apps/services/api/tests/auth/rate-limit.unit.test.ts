@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { config } from '../../src/config';
+import { config, parseAutoLockTimeoutMs } from '../../src/config';
 
 // ─── Constants (mirrored from unlock.ts for validation) ───────────────────────
 
@@ -61,20 +61,17 @@ describe('BE-002f: rate limit — config validation', () => {
   });
 
   it('AUTO_LOCK_TIMEOUT_MS env var is parsed correctly', () => {
-    // Validate that the parseInt fallback works for valid input.
-    expect(parseInt('900000', 10)).toBe(900000);
-    expect(parseInt('15000', 10)).toBe(15000);
+    // t_05d122b2 (ADR-008 C §14): parsed by parseAutoLockTimeoutMs, bounded 1–60 min.
+    expect(parseAutoLockTimeoutMs('900000')).toBe(900000);
+    expect(() => parseAutoLockTimeoutMs('15000')).toThrow(/AUTO_LOCK_TIMEOUT_MS/);
   });
 
-  it('parseInt returns NaN for empty string (fallback to default)', () => {
-    expect(parseInt('', 10)).toBeNaN();
-    // The config uses: parseInt(...) || 15*60*1000 — NaN is falsy, so default applies.
-    expect(parseInt('', 10) || 15 * 60 * 1000).toBe(15 * 60 * 1000);
+  it('empty string → the 15-minute default', () => {
+    expect(parseAutoLockTimeoutMs('')).toBe(15 * 60 * 1000);
   });
 
-  it('parseInt returns NaN for non-numeric string (fallback to default)', () => {
-    expect(parseInt('abc', 10)).toBeNaN();
-    expect(parseInt('abc', 10) || 15 * 60 * 1000).toBe(15 * 60 * 1000);
+  it('non-numeric string → refused (no silent fallback since t_05d122b2)', () => {
+    expect(() => parseAutoLockTimeoutMs('abc')).toThrow(/AUTO_LOCK_TIMEOUT_MS/);
   });
 });
 

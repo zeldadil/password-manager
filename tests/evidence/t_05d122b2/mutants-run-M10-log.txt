@@ -1,0 +1,86 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
+
+ ❯ tests/auto-lock-config-startup.test.ts (48 tests | 4 failed) 5047ms
+   ❯ t_05d122b2: parseAutoLockTimeoutMs (24)
+     × empty → the 15-minute default 5ms
+     × blank → the 15-minute default 1ms
+   ❯ t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup (19)
+     × empty → starts with the 15-minute default 12ms
+   ❯ t_05d122b2: the real entry point (5)
+     × AUTO_LOCK_TIMEOUT_MS empty → listening 823ms
+ ❯ tests/auth/rate-limit.unit.test.ts (25 tests | 1 failed) 18ms
+   ❯ BE-002f: rate limit — config validation (6)
+     × empty string → the 15-minute default 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > empty → the 15-minute default
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: parseAutoLockTimeoutMs > blank → the 15-minute default
+Error: AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 60000 to 3600000 (or unset, which means 900000)
+ ❯ parseAutoLockTimeoutMs src/config.ts:76:11
+     74|   if (!Number.isSafeInteger(ms) || ms < MIN_AUTO_LOCK_TIMEOUT_MS || ms…
+     75|     // The variable NAME and the accepted range only — never echo the …
+     76|     throw new Error(
+       |           ^
+     77|       `${AUTO_LOCK_TIMEOUT_ENV} must be an integer number of milliseco…
+     78|         `${MIN_AUTO_LOCK_TIMEOUT_MS} to ${MAX_AUTO_LOCK_TIMEOUT_MS} (o…
+ ❯ tests/auto-lock-config-startup.test.ts:71:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: createServer() reads AUTO_LOCK_TIMEOUT_MS once, at startup > empty → starts with the 15-minute default
+Error: AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 60000 to 3600000 (or unset, which means 900000)
+ ❯ parseAutoLockTimeoutMs src/config.ts:76:11
+     74|   if (!Number.isSafeInteger(ms) || ms < MIN_AUTO_LOCK_TIMEOUT_MS || ms…
+     75|     // The variable NAME and the accepted range only — never echo the …
+     76|     throw new Error(
+       |           ^
+     77|       `${AUTO_LOCK_TIMEOUT_ENV} must be an integer number of milliseco…
+     78|         `${MIN_AUTO_LOCK_TIMEOUT_MS} to ${MAX_AUTO_LOCK_TIMEOUT_MS} (o…
+ ❯ loadAutoLockTimeoutMs src/config.ts:90:23
+ ❯ createServer src/server.ts:78:3
+ ❯ createTestServer tests/helpers/test-server.ts:40:18
+ ❯ tests/auto-lock-config-startup.test.ts:115:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/auto-lock-config-startup.test.ts > t_05d122b2: the real entry point > AUTO_LOCK_TIMEOUT_MS empty → listening
+AssertionError: expected '[api] startup refused: AUTO_LOCK_TIME…' to contain ' listening at '
+
+- Expected
++ Received
+
+-  listening at 
++ [api] startup refused: AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 60000 to 3600000 (or unset, which means 900000)
++
+
+ ❯ tests/auto-lock-config-startup.test.ts:203:24
+    201|   ])('AUTO_LOCK_TIMEOUT_MS %s → listening', async (_l, raw) => {
+    202|     const run = await bootEntryPoint(raw);
+    203|     expect(run.output).toContain(' listening at ');
+       |                        ^
+    204|     expect(run.output).not.toContain('startup refused');
+    205|   }, 20_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/auth/rate-limit.unit.test.ts > BE-002f: rate limit — config validation > empty string → the 15-minute default
+Error: AUTO_LOCK_TIMEOUT_MS must be an integer number of milliseconds from 60000 to 3600000 (or unset, which means 900000)
+ ❯ parseAutoLockTimeoutMs src/config.ts:76:11
+     74|   if (!Number.isSafeInteger(ms) || ms < MIN_AUTO_LOCK_TIMEOUT_MS || ms…
+     75|     // The variable NAME and the accepted range only — never echo the …
+     76|     throw new Error(
+       |           ^
+     77|       `${AUTO_LOCK_TIMEOUT_ENV} must be an integer number of milliseco…
+     78|         `${MIN_AUTO_LOCK_TIMEOUT_MS} to ${MAX_AUTO_LOCK_TIMEOUT_MS} (o…
+ ❯ tests/auth/rate-limit.unit.test.ts:70:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  5 failed | 83 passed (88)
+   Start at  17:39:22
+   Duration  14.00s (tests 88%, import 9%, transform 3%)
+

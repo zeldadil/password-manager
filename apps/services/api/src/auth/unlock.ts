@@ -55,7 +55,7 @@ import { validateUnlockBody, disallowedUnlockFieldError, type UnlockValidationEr
 import { INVALID_CREDENTIALS, verifyAuthProofTx } from './verify-proof';
 import { stripOnError } from './strip-proofs';
 import { purgeEndedSessionRecords } from './session-revoke';
-import { config } from '../config';
+import { config, accessTokenTtlSec } from '../config';
 
 // The verification itself (A §3.2 steps 1–6) lives in verify-proof.ts since
 // BE-OPB-6 (t_b3c518e5), shared with POST /auth/change-password (B §1).
@@ -63,7 +63,9 @@ export { MAX_FAILED_ATTEMPTS, LOCKOUT_DURATION_MS, INVALID_CREDENTIALS } from '.
 
 // ─── Config ────────────────────────────────────────────────────────────────────
 
-export const ACCESS_TOKEN_TTL_SEC = 15 * 60; // 15 minutes (A §3.2 expiresIn: 900)
+// Access-token lifetime = expiresIn = AUTO_LOCK_TIMEOUT_MS in seconds (ADR-008
+// C §14, t_05d122b2): accessTokenTtlSec() in config.ts. The expiresIn value
+// shown in A §3.2 is the default delay, not a constant.
 const REFRESH_TOKEN_TTL_DAYS = 30;
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
@@ -201,7 +203,9 @@ export function unlockPlugin(server: FastifyInstance): void {
       const { userId, tokenGen } = outcome;
       const now = new Date();
       const sessionId = randomUUID();
-      const accessToken = signAccessToken(userId, getJwtSecret(), ACCESS_TOKEN_TTL_SEC, sessionId, tokenGen);
+      // One value for the token's exp and the expiresIn the client counts on.
+      const ttlSec = accessTokenTtlSec();
+      const accessToken = signAccessToken(userId, getJwtSecret(), ttlSec, sessionId, tokenGen);
       const rawRefreshToken: string = generateRefreshToken(tokenGen);
       const refreshTokenHash = hashRefreshToken(rawRefreshToken);
       const expiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_DAYS * 86400000);
@@ -238,7 +242,7 @@ export function unlockPlugin(server: FastifyInstance): void {
       return reply.code(200).send({
         accessToken,
         refreshToken: rawRefreshToken,
-        expiresIn: ACCESS_TOKEN_TTL_SEC,
+        expiresIn: ttlSec,
         tokenType: 'Bearer',
         // Wrapped vault key, as stored — the client unwraps it (A §3.2).
         vaultKeyEncrypted: b64(outcome.vaultKeyEncrypted),

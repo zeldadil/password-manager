@@ -1,0 +1,16 @@
+# t_05d122b2 mutants — 20eb2bd — 2027-01-02T17:35:07Z
+M1 KILLED  (accessTokenTtlSec() hard-codes 900 s (unlock + refresh)) — Tests  10 failed | 78 passed (88)
+M1u KILLED  (unlock only: TTL/expiresIn = 900) — Tests  9 failed | 79 passed (88)
+M1r KILLED  (refresh only: TTL/expiresIn = 900) — Tests  2 failed | 86 passed (88)
+M2 KILLED  (strict exp comparison) — Tests  12 failed | 76 passed (88)
+M3 KILLED  (last_used_at stored in milliseconds) — Tests  10 failed | 78 passed (88)
+M4 KILLED  (TTL rounded down) — Tests  1 failed | 87 passed (88)
+M5 KILLED  (invalid value silently falls back to 15 min) — Tests  35 failed | 53 passed (88)
+M6 KILLED  (createServer() does not load AUTO_LOCK_TIMEOUT_MS) — Tests  33 failed | 55 passed (88)
+M7 KILLED  (upper bound 24 h) — Tests  33 failed | 55 passed (88)
+M8 KILLED  (lower bound 1 s) — Tests  34 failed | 54 passed (88)
+M9 KILLED  (parseInt parsing (accepts 300000abc, 3e5 → 3)) — Tests  10 failed | 78 passed (88)
+M10 KILLED  (empty value refused instead of default) — Tests  5 failed | 83 passed (88)
+M11 KILLED  (idle check >= (session ends 1 ms early)) — Tests  10 failed | 78 passed (88)
+M12 KILLED  (refresh idle check 1 s late) — Tests  9 failed | 79 passed (88)
+# src restored: identical to backup

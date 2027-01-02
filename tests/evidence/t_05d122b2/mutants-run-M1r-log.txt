@@ -1,0 +1,55 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
+
+ ❯ tests/auth/session-lifetime.test.ts (15 tests | 2 failed) 12789ms
+   ❯ t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min (4)
+     × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 17ms
+   ❯ t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min (4)
+     × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D
+AssertionError: expected 900 to be 300 // Object.is equality
+
+- Expected
++ Received
+
+- 300
++ 900
+
+ ❯ tests/auth/session-lifetime.test.ts:190:30
+    188|     expect(res.statusCode).toBe(200);
+    189|     const second = res.json() as TokenBody;
+    190|     expect(second.expiresIn).toBe(D / 1000);
+       |                              ^
+    191|     const c = claims(second.accessToken);
+    192|     expect(c.exp - c.iat).toBe(second.expiresIn);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D
+AssertionError: expected 900 to be 1800 // Object.is equality
+
+- Expected
++ Received
+
+- 1800
++ 900
+
+ ❯ tests/auth/session-lifetime.test.ts:190:30
+    188|     expect(res.statusCode).toBe(200);
+    189|     const second = res.json() as TokenBody;
+    190|     expect(second.expiresIn).toBe(D / 1000);
+       |                              ^
+    191|     const c = claims(second.accessToken);
+    192|     expect(c.exp - c.iat).toBe(second.expiresIn);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 86 passed (88)
+   Start at  17:36:15
+   Duration  24.98s (tests 87%, import 9%, transform 4%)
+

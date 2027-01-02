@@ -1,0 +1,419 @@
+
+ RUN  v5.0.1 /home/sap/.hermes/kanban/workspaces/t_05d122b2/repo/apps/services/api
+
+ ❯ tests/auth/session-lifetime.test.ts (15 tests | 9 failed) 13073ms
+   ❯ t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min (4)
+     × unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 17ms
+     × unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 5ms
+     × refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D 9ms
+   ❯ t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min (4)
+     × unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 5ms
+     × unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s 5ms
+   ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min (2)
+     × pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 5ms
+     × sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D 4181ms
+   ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 5 min (2)
+     × pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 6ms
+   ❯ t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) (2)
+     × pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s
+AssertionError: expected 900 to be 300 // Object.is equality
+
+- Expected
++ Received
+
+- 300
++ 900
+
+ ❯ tests/auth/session-lifetime.test.ts:146:30
+    144|
+    145|       // AC1: the delay, in seconds — not 900.
+    146|       expect(body.expiresIn).toBe(D / 1000);
+       |                              ^
+    147|       const c = claims(body.accessToken);
+    148|       expect(c.exp - c.iat).toBe(body.expiresIn);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 5 min > refresh (Extend session): expiresIn = D/1000 again and the deadline moves to the refresh + D
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ tests/auth/session-lifetime.test.ts:188:28
+    186|     expect(bannerVisible(T0, first.expiresIn, T1)).toBe(true);
+    187|     const res = await refreshAt(t, first.refreshToken, T1);
+    188|     expect(res.statusCode).toBe(200);
+       |                            ^
+    189|     const second = res.json() as TokenBody;
+    190|     expect(second.expiresIn).toBe(D / 1000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > unlock at a whole second + 0 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 AC1/AC3: AUTO_LOCK_TIMEOUT_MS = 30 min > unlock at a whole second + 750 ms: expiresIn = D/1000 s, exp = iat + expiresIn, the server refuses just after D, the banner falls in the last 60 s
+AssertionError: expected 900 to be 1800 // Object.is equality
+
+- Expected
++ Received
+
+- 1800
++ 900
+
+ ❯ tests/auth/session-lifetime.test.ts:146:30
+    144|
+    145|       // AC1: the delay, in seconds — not 900.
+    146|       expect(body.expiresIn).toBe(D / 1000);
+       |                              ^
+    147|       const c = claims(body.accessToken);
+    148|       expect(c.exp - c.iat).toBe(body.expiresIn);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive
+AssertionError: expected 900 to be 1800 // Object.is equality
+
+- Expected
++ Received
+
+- 1800
++ 900
+
+ ❯ tests/auth/session-lifetime.test.ts:262:28
+    260|     expect(viaOrm?.lastUsedAt?.getTime()).toBe(Math.floor(T0 / 1000) *…
+    261|
+    262|     expect(body.expiresIn).toBe(Math.ceil(D / 1000));
+       |                            ^
+    263|     expect(c.exp).toBe(c.iat + Math.ceil(D / 1000));
+    264|     // Hence exp (s) >= lastUsedAt + D (ms → s), the invariant itself.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 30 min > sweep ±1.5 s around lastUsedAt + D for 8 sub-second unlock offsets: 0 lock bypass (401 then refresh 200), and the server refuses exactly after floor(unlock, s) + D
+AssertionError: expected [ 'frac=0ms dt=-1500ms', …(255) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "frac=0ms dt=-1500ms",
++   "frac=0ms dt=-1450ms",
++   "frac=0ms dt=-1400ms",
++   "frac=0ms dt=-1350ms",
++   "frac=0ms dt=-1300ms",
++   "frac=0ms dt=-1250ms",
++   "frac=0ms dt=-1200ms",
++   "frac=0ms dt=-1150ms",
++   "frac=0ms dt=-1100ms",
++   "frac=0ms dt=-1050ms",
++   "frac=0ms dt=-1000ms",
++   "frac=0ms dt=-950ms",
++   "frac=0ms dt=-900ms",
++   "frac=0ms dt=-850ms",
++   "frac=0ms dt=-800ms",
++   "frac=0ms dt=-750ms",
++   "frac=0ms dt=-700ms",
++   "frac=0ms dt=-650ms",
++   "frac=0ms dt=-600ms",
++   "frac=0ms dt=-550ms",
++   "frac=0ms dt=-500ms",
++   "frac=0ms dt=-450ms",
++   "frac=0ms dt=-400ms",
++   "frac=0ms dt=-350ms",
++   "frac=0ms dt=-300ms",
++   "frac=0ms dt=-250ms",
++   "frac=0ms dt=-200ms",
++   "frac=0ms dt=-150ms",
++   "frac=0ms dt=-100ms",
++   "frac=0ms dt=-50ms",
++   "frac=0ms dt=0ms",
++   "frac=0ms dt=-1ms",
++   "frac=1ms dt=-1500ms",
++   "frac=1ms dt=-1450ms",
++   "frac=1ms dt=-1400ms",
++   "frac=1ms dt=-1350ms",
++   "frac=1ms dt=-1300ms",
++   "frac=1ms dt=-1250ms",
++   "frac=1ms dt=-1200ms",
++   "frac=1ms dt=-1150ms",
++   "frac=1ms dt=-1100ms",
++   "frac=1ms dt=-1050ms",
++   "frac=1ms dt=-1000ms",
++   "frac=1ms dt=-950ms",
++   "frac=1ms dt=-900ms",
++   "frac=1ms dt=-850ms",
++   "frac=1ms dt=-800ms",
++   "frac=1ms dt=-750ms",
++   "frac=1ms dt=-700ms",
++   "frac=1ms dt=-650ms",
++   "frac=1ms dt=-600ms",
++   "frac=1ms dt=-550ms",
++   "frac=1ms dt=-500ms",
++   "frac=1ms dt=-450ms",
++   "frac=1ms dt=-400ms",
++   "frac=1ms dt=-350ms",
++   "frac=1ms dt=-300ms",
++   "frac=1ms dt=-250ms",
++   "frac=1ms dt=-200ms",
++   "frac=1ms dt=-150ms",
++   "frac=1ms dt=-100ms",
++   "frac=1ms dt=-50ms",
++   "frac=1ms dt=0ms",
++   "frac=1ms dt=-1ms",
++   "frac=250ms dt=-1500ms",
++   "frac=250ms dt=-1450ms",
++   "frac=250ms dt=-1400ms",
++   "frac=250ms dt=-1350ms",
++   "frac=250ms dt=-1300ms",
++   "frac=250ms dt=-1250ms",
++   "frac=250ms dt=-1200ms",
++   "frac=250ms dt=-1150ms",
++   "frac=250ms dt=-1100ms",
++   "frac=250ms dt=-1050ms",
++   "frac=250ms dt=-1000ms",
++   "frac=250ms dt=-950ms",
++   "frac=250ms dt=-900ms",
++   "frac=250ms dt=-850ms",
++   "frac=250ms dt=-800ms",
++   "frac=250ms dt=-750ms",
++   "frac=250ms dt=-700ms",
++   "frac=250ms dt=-650ms",
++   "frac=250ms dt=-600ms",
++   "frac=250ms dt=-550ms",
++   "frac=250ms dt=-500ms",
++   "frac=250ms dt=-450ms",
++   "frac=250ms dt=-400ms",
++   "frac=250ms dt=-350ms",
++   "frac=250ms dt=-300ms",
++   "frac=250ms dt=-250ms",
++   "frac=250ms dt=-200ms",
++   "frac=250ms dt=-150ms",
++   "frac=250ms dt=-100ms",
++   "frac=250ms dt=-50ms",
++   "frac=250ms dt=0ms",
++   "frac=250ms dt=-1ms",
++   "frac=499ms dt=-1500ms",
++   "frac=499ms dt=-1450ms",
++   "frac=499ms dt=-1400ms",
++   "frac=499ms dt=-1350ms",
++   "frac=499ms dt=-1300ms",
++   "frac=499ms dt=-1250ms",
++   "frac=499ms dt=-1200ms",
++   "frac=499ms dt=-1150ms",
++   "frac=499ms dt=-1100ms",
++   "frac=499ms dt=-1050ms",
++   "frac=499ms dt=-1000ms",
++   "frac=499ms dt=-950ms",
++   "frac=499ms dt=-900ms",
++   "frac=499ms dt=-850ms",
++   "frac=499ms dt=-800ms",
++   "frac=499ms dt=-750ms",
++   "frac=499ms dt=-700ms",
++   "frac=499ms dt=-650ms",
++   "frac=499ms dt=-600ms",
++   "frac=499ms dt=-550ms",
++   "frac=499ms dt=-500ms",
++   "frac=499ms dt=-450ms",
++   "frac=499ms dt=-400ms",
++   "frac=499ms dt=-350ms",
++   "frac=499ms dt=-300ms",
++   "frac=499ms dt=-250ms",
++   "frac=499ms dt=-200ms",
++   "frac=499ms dt=-150ms",
++   "frac=499ms dt=-100ms",
++   "frac=499ms dt=-50ms",
++   "frac=499ms dt=0ms",
++   "frac=499ms dt=-1ms",
++   "frac=500ms dt=-1500ms",
++   "frac=500ms dt=-1450ms",
++   "frac=500ms dt=-1400ms",
++   "frac=500ms dt=-1350ms",
++   "frac=500ms dt=-1300ms",
++   "frac=500ms dt=-1250ms",
++   "frac=500ms dt=-1200ms",
++   "frac=500ms dt=-1150ms",
++   "frac=500ms dt=-1100ms",
++   "frac=500ms dt=-1050ms",
++   "frac=500ms dt=-1000ms",
++   "frac=500ms dt=-950ms",
++   "frac=500ms dt=-900ms",
++   "frac=500ms dt=-850ms",
++   "frac=500ms dt=-800ms",
++   "frac=500ms dt=-750ms",
++   "frac=500ms dt=-700ms",
++   "frac=500ms dt=-650ms",
++   "frac=500ms dt=-600ms",
++   "frac=500ms dt=-550ms",
++   "frac=500ms dt=-500ms",
++   "frac=500ms dt=-450ms",
++   "frac=500ms dt=-400ms",
++   "frac=500ms dt=-350ms",
++   "frac=500ms dt=-300ms",
++   "frac=500ms dt=-250ms",
++   "frac=500ms dt=-200ms",
++   "frac=500ms dt=-150ms",
++   "frac=500ms dt=-100ms",
++   "frac=500ms dt=-50ms",
++   "frac=500ms dt=0ms",
++   "frac=500ms dt=-1ms",
++   "frac=501ms dt=-1500ms",
++   "frac=501ms dt=-1450ms",
++   "frac=501ms dt=-1400ms",
++   "frac=501ms dt=-1350ms",
++   "frac=501ms dt=-1300ms",
++   "frac=501ms dt=-1250ms",
++   "frac=501ms dt=-1200ms",
++   "frac=501ms dt=-1150ms",
++   "frac=501ms dt=-1100ms",
++   "frac=501ms dt=-1050ms",
++   "frac=501ms dt=-1000ms",
++   "frac=501ms dt=-950ms",
++   "frac=501ms dt=-900ms",
++   "frac=501ms dt=-850ms",
++   "frac=501ms dt=-800ms",
++   "frac=501ms dt=-750ms",
++   "frac=501ms dt=-700ms",
++   "frac=501ms dt=-650ms",
++   "frac=501ms dt=-600ms",
++   "frac=501ms dt=-550ms",
++   "frac=501ms dt=-500ms",
++   "frac=501ms dt=-450ms",
++   "frac=501ms dt=-400ms",
++   "frac=501ms dt=-350ms",
++   "frac=501ms dt=-300ms",
++   "frac=501ms dt=-250ms",
++   "frac=501ms dt=-200ms",
++   "frac=501ms dt=-150ms",
++   "frac=501ms dt=-100ms",
++   "frac=501ms dt=-50ms",
++   "frac=501ms dt=0ms",
++   "frac=501ms dt=-1ms",
++   "frac=750ms dt=-1500ms",
++   "frac=750ms dt=-1450ms",
++   "frac=750ms dt=-1400ms",
++   "frac=750ms dt=-1350ms",
++   "frac=750ms dt=-1300ms",
++   "frac=750ms dt=-1250ms",
++   "frac=750ms dt=-1200ms",
++   "frac=750ms dt=-1150ms",
++   "frac=750ms dt=-1100ms",
++   "frac=750ms dt=-1050ms",
++   "frac=750ms dt=-1000ms",
++   "frac=750ms dt=-950ms",
++   "frac=750ms dt=-900ms",
++   "frac=750ms dt=-850ms",
++   "frac=750ms dt=-800ms",
++   "frac=750ms dt=-750ms",
++   "frac=750ms dt=-700ms",
++   "frac=750ms dt=-650ms",
++   "frac=750ms dt=-600ms",
++   "frac=750ms dt=-550ms",
++   "frac=750ms dt=-500ms",
++   "frac=750ms dt=-450ms",
++   "frac=750ms dt=-400ms",
++   "frac=750ms dt=-350ms",
++   "frac=750ms dt=-300ms",
++   "frac=750ms dt=-250ms",
++   "frac=750ms dt=-200ms",
++   "frac=750ms dt=-150ms",
++   "frac=750ms dt=-100ms",
++   "frac=750ms dt=-50ms",
++   "frac=750ms dt=0ms",
++   "frac=750ms dt=-1ms",
++   "frac=999ms dt=-1500ms",
++   "frac=999ms dt=-1450ms",
++   "frac=999ms dt=-1400ms",
++   "frac=999ms dt=-1350ms",
++   "frac=999ms dt=-1300ms",
++   "frac=999ms dt=-1250ms",
++   "frac=999ms dt=-1200ms",
++   "frac=999ms dt=-1150ms",
++   "frac=999ms dt=-1100ms",
++   "frac=999ms dt=-1050ms",
++   "frac=999ms dt=-1000ms",
++   "frac=999ms dt=-950ms",
++   "frac=999ms dt=-900ms",
++   "frac=999ms dt=-850ms",
++   "frac=999ms dt=-800ms",
++   "frac=999ms dt=-750ms",
++   "frac=999ms dt=-700ms",
++   "frac=999ms dt=-650ms",
++   "frac=999ms dt=-600ms",
++   "frac=999ms dt=-550ms",
++   "frac=999ms dt=-500ms",
++   "frac=999ms dt=-450ms",
++   "frac=999ms dt=-400ms",
++   "frac=999ms dt=-350ms",
++   "frac=999ms dt=-300ms",
++   "frac=999ms dt=-250ms",
++   "frac=999ms dt=-200ms",
++   "frac=999ms dt=-150ms",
++   "frac=999ms dt=-100ms",
++   "frac=999ms dt=-50ms",
++   "frac=999ms dt=0ms",
++   "frac=999ms dt=-1ms",
++ ]
+
+ ❯ tests/auth/session-lifetime.test.ts:301:22
+    299|     }
+    300|     expect(probes).toBe(8 * offsets.length);
+    301|     expect(bypasses).toEqual([]);
+       |                      ^
+    302|     expect(wrongVerdicts).toEqual([]);
+    303|   }, 60_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 5 min > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive
+AssertionError: expected 900 to be 300 // Object.is equality
+
+- Expected
++ Received
+
+- 300
++ 900
+
+ ❯ tests/auth/session-lifetime.test.ts:262:28
+    260|     expect(viaOrm?.lastUsedAt?.getTime()).toBe(Math.floor(T0 / 1000) *…
+    261|
+    262|     expect(body.expiresIn).toBe(Math.ceil(D / 1000));
+       |                            ^
+    263|     expect(c.exp).toBe(c.iat + Math.ceil(D / 1000));
+    264|     // Hence exp (s) >= lastUsedAt + D (ms → s), the invariant itself.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/auth/session-lifetime.test.ts > t_05d122b2 criterion 4: the access token never expires before the idle deadline — D = 90.5 s (not a whole second: expiresIn is rounded up) > pins: last_used_at is whole seconds (floored) and iat equals it; exp = iat + ceil(D/1000); the exp second is inclusive
+AssertionError: expected 900 to be 91 // Object.is equality
+
+- Expected
++ Received
+
+- 91
++ 900
+
+ ❯ tests/auth/session-lifetime.test.ts:262:28
+    260|     expect(viaOrm?.lastUsedAt?.getTime()).toBe(Math.floor(T0 / 1000) *…
+    261|
+    262|     expect(body.expiresIn).toBe(Math.ceil(D / 1000));
+       |                            ^
+    263|     expect(c.exp).toBe(c.iat + Math.ceil(D / 1000));
+    264|     // Hence exp (s) >= lastUsedAt + D (ms → s), the invariant itself.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  9 failed | 79 passed (88)
+   Start at  17:35:44
+   Duration  29.18s (tests 92%, import 6%, transform 2%)
+
