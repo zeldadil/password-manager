@@ -1,0 +1,2 @@
+PASS  branch image: no argon2 / argon2.node under /app
+PASS  control: base image has 21 argon2 hit(s), so the search finds the binding when it is shipped

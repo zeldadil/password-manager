@@ -1,0 +1,7 @@
+pull-only commits: 253
+repo config, no baseline: exit=1
+repo config + baseline: exit=1
+gitleaks default rules: exit=1
+pullonly-repo-nobaseline   178 {'generic-api-key': 168, 'aws-access-key-id': 3, 'telegram-token': 5, 'bearer-token': 2}
+pullonly-repo-baseline     36 {'generic-api-key': 32, 'telegram-token': 4}
+pullonly-default           42 {'aws-access-token': 3, 'generic-api-key': 37, 'jwt': 1, 'telegram-bot-api-token': 1}

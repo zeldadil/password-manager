@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 <repo>/packages/crypto
+
+
+ Test Files  6 passed (6)
+      Tests  166 passed (166)
+   Start at  15:46:32
+   Duration  9.24s (tests 91%, transform 6%, import 3%, setup 1%)
+

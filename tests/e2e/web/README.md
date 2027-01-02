@@ -185,9 +185,12 @@ on any `<button>` whose classes have no base rule setting `color` and a backgrou
 
 ### Visual baselines: how to regenerate them
 
-Baselines must be rendered by the CI engine (ubuntu-latest + `playwright install
---with-deps`). A PNG rendered on another machine differs in font raster and fails CI. Do not
-commit locally generated baselines.
+Baselines must be rendered in the CI environment: the Playwright container image pinned (tag
+and digest) as `PLAYWRIGHT_IMAGE` in `.github/workflows/ci.yml` for the `e2e-engine` jobs and,
+identically, in `visual-baselines.yml` (`t_4141f45e`). A PNG rendered elsewhere differs in font raster and
+fails CI (the bare `ubuntu-latest` runner's fonts already move every glyph). Fonts come from
+`tests/e2e/support/fontconfig/fonts.conf` (Liberation families, with Bold faces, for the
+generic families). Do not commit locally generated baselines.
 
 1. Push the branch under review to `visual-baselines/<card-id>`
    (`git push origin HEAD:visual-baselines/<card-id>`), or run the *Visual baselines* workflow
@@ -297,8 +300,9 @@ without extra setup:
 - `trace: 'retain-on-failure'` → `test-results/<test>/trace.zip`
 - `screenshot: 'only-on-failure'`, `video: 'retain-on-failure'`
 - HTML report in `playwright-report/`, JSON report in `test-results/report.json`
-- the CI `e2e` job uploads `playwright-report/` and `test-results/` with `if: always()`
-  (14-day retention), so a failing run keeps its report.
+- each CI `e2e-engine (<engine>)` job uploads `playwright-report/` and `test-results/` as
+  `playwright-report-<engine>` with `if: always()` (14-day retention), so a failing run keeps
+  its report; the `e2e` job uploads the merged report of the three as `playwright-report`.
 
 Traces and videos of a failed test contain the synthetic per-run values typed or revealed
 during it (master password, seeded secret). They are valid only against the ephemeral

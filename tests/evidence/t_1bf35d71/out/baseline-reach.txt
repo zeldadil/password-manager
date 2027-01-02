@@ -1,0 +1,4 @@
+baseline fingerprints                          : 499
+  on a commit reachable from a branch/tag      : 358
+  on a commit reachable ONLY from refs/pull/*  : 141
+  on a commit absent from the public repo      : 0
