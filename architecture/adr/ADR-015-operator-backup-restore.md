@@ -290,7 +290,8 @@ new root on every device is a real burden, and point to the operator-certificate
   both off the host (§3).
 - **Order and failure.** The `.db.age` archive is written and verified first (§1 to §3). The CA archive comes next.
   If the option is `true` and the two root files are missing (a `web` service that never started; the
-  operator-certificate mode is already refused by §12.2), or if any step of the CA archive fails, the command **exits non-zero** and removes the partial CA
+  operator-certificate mode is already refused by §12.2), or if any step of the CA archive fails, the command
+  **exits non-zero** and removes the partial CA
   files. The verified `.db.age` archive is kept, and **nothing is pruned** in that run (§4). A silent skip would give
   the operator false confidence in a backup they asked for.
 - **Retention.** A CA archive, and its `.sha256`, is kept exactly as long as the `.db.age` archive with the same
