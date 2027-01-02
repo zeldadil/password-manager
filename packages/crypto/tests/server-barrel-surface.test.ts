@@ -12,8 +12,10 @@
  *   2. none of the removed names is exported (explicit, readable failure);
  *   3. src/jwt.ts and src/vault.ts do not exist, and src/ holds only the
  *      reviewed modules;
- *   4. no src/ file imports the native `argon2` binding or defines/calls a
- *      removed function (comments may still name them);
+ *   4. no src/ file references the native `argon2` binding in any loading form
+ *      (static/dynamic import, require, createRequire(…)(…): any quoted
+ *      specifier, see tests/helpers/module-specifier-scan.ts, t_03dc27f5) or
+ *      defines/calls a removed function (comments may still name them);
  *   5. package.json exposes no new entry point that could re-open them.
  *
  * AR-4: no secret, key or password appears here.
@@ -25,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 import * as serverBarrel from '../src/index';
+import { forbiddenModuleRefs } from './helpers/module-specifier-scan';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.resolve(here, '..');
@@ -89,7 +92,9 @@ describe('t_5702439c: server barrel exports only the reviewed surface', () => {
     const removed = new RegExp(`\\b(${REMOVED_EXPORTS.join('|')})\\b`);
     for (const f of files) {
       const code = codeOnly(readFileSync(path.join(srcDir, f), 'utf8'));
-      if (/(from|import)\s*\(?\s*['"]argon2['"]/.test(code)) offenders.push(`${f}: native argon2 import`);
+      // Any quoted `argon2` specifier in code: static/dynamic import, require,
+      // createRequire(…)(…), a const holding the name… (t_03dc27f5, qa Q2).
+      for (const spec of forbiddenModuleRefs(code, ['argon2'])) offenders.push(`${f}: native argon2 reference '${spec}'`);
       if (removed.test(code)) offenders.push(`${f}: ${code.match(removed)![1]}`);
     }
     expect(offenders).toEqual([]);

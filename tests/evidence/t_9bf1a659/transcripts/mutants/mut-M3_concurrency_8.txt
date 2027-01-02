@@ -1,0 +1,55 @@
+# 2027-01-02T12:12:18Z node v22.23.5 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 264e894efe96fa3b160096313e19e05862f67a1bf854aeb46bd0b0ce91d4d29a
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 1 test using 1 worker
+
+QA-PROBE Q3 chromium first run report: 2 entries could not be imported. Retrying is safe: an entry that already reached the server is not created twice.Row 6, q3c43da2-s5.example.test: server answered 503Row 12, q3c43da2-s11.example.test: no answer from the serverRetry the 2 failed entries
+QA-PROBE Q3 chromium server count after first run=24 (the 2 "failed" rows were committed) after retry=24; peak in flight=8
+QA-PROBE Q3 chromium   POST q3c43da2-s5.example.test 64f7e12b-bc7b-4475-9bda-55f944f1092c -> server 201
+QA-PROBE Q3 chromium   POST q3c43da2-s11.example.test 180fe758-2413-4bbb-ae98-e9c74af4105c -> server 201
+QA-PROBE Q3 chromium   POST q3c43da2-s5.example.test 64f7e12b-bc7b-4475-9bda-55f944f1092c -> server 409
+QA-PROBE Q3 chromium   POST q3c43da2-s11.example.test 180fe758-2413-4bbb-ae98-e9c74af4105c -> server 409
+QA-PROBE Q3 chromium GET by id after 409: GET 64f7e12b-bc7b-4475-9bda-55f944f1092c, GET 180fe758-2413-4bbb-ae98-e9c74af4105c
+  ✘  1 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:390:5 › Q3 committed-but-failed creates: retry reuses the id, 409 → GET recovers, no duplicate; ≤ 4 in flight (6.6s)
+
+
+  1) [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:390:5 › Q3 committed-but-failed creates: retry reuses the id, 409 → GET recovers, no duplicate; ≤ 4 in flight 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 4
+    Received: 8
+
+      460 |   expect(attempts.filter((a) => a.endsWith('409'))).toHaveLength(2);
+      461 |   expect(gets.sort()).toEqual([ids503[0], idsDrop[0]].map((i) => `GET ${i}`).sort());
+    > 462 |   expect(peak).toBe(4);
+          |                ^
+      463 | });
+      464 |
+      465 | // ─── Q4 ──────────────────────────────────────────────────────────────────────
+        at <ws>/repo/tests/e2e/web/qa-import-security.spec.ts:462:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q3-comm-6452e--no-duplicate-≤-4-in-flight-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q3-comm-6452e--no-duplicate-≤-4-in-flight-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/qa-import-security-Q3-comm-6452e--no-duplicate-≤-4-in-flight-web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q3-comm-6452e--no-duplicate-≤-4-in-flight-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-import-security-Q3-comm-6452e--no-duplicate-≤-4-in-flight-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:390:5 › Q3 committed-but-failed creates: retry reuses the id, 409 → GET recovers, no duplicate; ≤ 4 in flight 
+# exit=1

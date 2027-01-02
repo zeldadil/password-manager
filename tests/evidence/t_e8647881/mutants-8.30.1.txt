@@ -1,0 +1,10 @@
+gitleaks 8.30.1 · config 3a070d999b71ee21…
+M0-control: exit 0 → PASS (control) 
+M1-rule-removed: exit 1 → KILLED · failing cases: P1-age-keygen-file P2-markdown-paste P3-json-value 
+M2-charset-A-Z0-9: exit 1 → KILLED · failing cases: N2-char-B-outside-bech32 N3-char-I-outside-bech32 N4-char-O-outside-bech32 N5-char-1-outside-bech32 
+M3-length-50-58: exit 1 → KILLED · failing cases: N1-57-chars 
+M4-length-59: exit 1 → KILLED · failing cases: P1-age-keygen-file P2-markdown-paste P3-json-value 
+M5-charset-drop-0: exit 1 → KILLED · failing cases: P1-age-keygen-file P3-json-value 
+M6-wrong-keyword: exit 1 → KILLED · failing cases: P1-age-keygen-file P2-markdown-paste P3-json-value 
+M7-lowercase-hrp: exit 1 → KILLED · failing cases: P1-age-keygen-file P2-markdown-paste P3-json-value 
+--- M1 config: [[rules]] blocks left = 7 (unmodified: 8), age rule id present: 0

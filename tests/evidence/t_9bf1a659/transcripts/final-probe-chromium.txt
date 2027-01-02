@@ -1,0 +1,61 @@
+# 2027-01-02T12:18:02Z node v22.23.5 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 de72cb991ab258657ee0671a83f6184997645b96ac458f659141467bad39195d
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 5 tests using 1 worker
+
+QA-PROBE Q1 chromium csv bytes=118481 rows=1000 notes=100
+QA-PROBE Q1 chromium heap-snapshot marker hits on the preview (positive control)=10
+QA-PROBE Q1 chromium parse+vault-check+preview ms=615 import ms=19269 per-entry ms=19.3
+QA-PROBE Q1 chromium requests total=1011 during-import=1000 POST/resources=1000 other-during-import=
+QA-PROBE Q1 chromium origins=http://127.0.0.1:4391
+QA-PROBE Q1 chromium requests carrying the marker (URL/headers/body)=0
+QA-PROBE Q1 chromium POST key sets=description,folderId,id,name,secretCiphertext,secretIv,secretTag,tagIds,type,uri,username
+QA-PROBE Q1 chromium server holds 1000 resources
+QA-PROBE Q1 chromium decrypted from the wire bodies ok=1000/1000; id-swap refused x3
+QA-PROBE Q1 chromium persistence={"local":[],"session":[],"idb":[],"caches":[],"cookie":"","contextCookies":[]}
+QA-PROBE Q1 chromium console lines=0 with marker=0 pageerrors=0
+QA-PROBE Q1 chromium document CSP headers=["default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"] violations=0
+QA-PROBE Q1 chromium heap used MB before=4.2 afterReport=5.2 afterLeave=18.0
+QA-PROBE Q1 chromium heap-snapshot marker hits: onReport=10 [pw0,note0,pw1,pw2,pw3,pw4,pw5,pw6,pw7,pw8] (snapshot 11.4 MB) afterLeave=0 [] (snapshot 80.0 MB)
+  ✓  1 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:159:5 › Q1 1,000 entries: network, storage, console, CSP, duration, memory (32.9s)
+QA-PROBE Q2 chromium rows-10000 bytes=945592 ms=257 -> error "The file has more than 5,000 entries. The limit is 5,000 entries per import."
+QA-PROBE Q2 chromium rows-5001 bytes=470687 ms=161 -> error "The file has more than 5,000 entries. The limit is 5,000 entries per import."
+QA-PROBE Q2 chromium rows-5000 bytes=470592 ms=3290 -> preview "FormatChrome exportEntries in the file5,000New5,000Duplicates0Invalid rows0" invalid-details="<no invalid-row list>"
+QA-PROBE Q2 chromium size-5MiB+1 bytes=5242881 ms=1025 -> error "The file is too large. The limit is 5 MiB."
+QA-PROBE Q2 chromium utf8-broken bytes=115 ms=105 -> error "The file is not valid UTF-8 text. Export it again from the browser."
+QA-PROBE Q2 chromium utf16le-bom bytes=224 ms=37 -> error "The file is not valid UTF-8 text. Export it again from the browser."
+QA-PROBE Q2 chromium unterminated-quote bytes=151 ms=38 -> error "Line 2: a quoted field is never closed. The file was not imported."
+QA-PROBE Q2 chromium misplaced-quote bytes=115 ms=31 -> error "Line 2: a double quote is misplaced. The file was not imported."
+QA-PROBE Q2 chromium unknown-header bytes=92 ms=34 -> error "This file is not a Firefox or Chrome password export. Supported headers: Firefox (url, username, password, httpRealm, formActionOrigin) and Chrome (name, url, username, password)."
+QA-PROBE Q2 chromium empty bytes=0 ms=36 -> error "This file is not a Firefox or Chrome password export. Supported headers: Firefox (url, username, password, httpRealm, formActionOrigin) and Chrome (name, url, username, password)."
+QA-PROBE Q2 chromium binary-64KiB bytes=65536 ms=43 -> error "The file is not valid UTF-8 text. Export it again from the browser."
+QA-PROBE Q2 chromium commas-4MiB-one-line bytes=4194337 ms=1022 -> preview "FormatChrome exportEntries in the file1New0Duplicates0Invalid rows1" invalid-details="1 invalid row skippedrow 1: expected 5 columns, found 4194305"
+QA-PROBE Q2 chromium quoted-newlines-storm bytes=3000115 ms=702 -> preview "FormatChrome exportEntries in the file1New0Duplicates0Invalid rows1" invalid-details="1 invalid row skippedrow 1: note longer than 10,000 characters"
+QA-PROBE Q2 chromium 1818-3-duplicate-read-column bytes=147 ms=42 -> error "The header has the column "password" more than once. The file was not imported."
+QA-PROBE Q2 chromium 1818-4-blank-lines-not-counted bytes=475593 ms=3504 -> preview "FormatChrome exportEntries in the file5,000New5,000Duplicates0Invalid rows0" invalid-details="<no invalid-row list>" [found "Entries in the file5,000"]
+QA-PROBE Q2 chromium 1818-1-android-url-name bytes=109 ms=145 -> preview "FormatChrome exportEntries in the file1New1Duplicates0Invalid rows0" invalid-details="<no invalid-row list>" [found "android://qaq285f2d9@com.example.app/"]
+QA-PROBE Q2 chromium 1818-2-column-count bytes=108 ms=230 -> preview "FormatChrome exportEntries in the file1New0Duplicates0Invalid rows1" invalid-details="1 invalid row skippedrow 1: expected 5 columns, found 4" [found "row 1: expected 5 columns, found 4"]
+QA-PROBE Q2 chromium formula/markup: stored verbatim 4/4; vault js/data links=0 injected nodes=0 detail js/data links=0 __qaXss=0/0
+QA-PROBE Q2 chromium console with marker=0 pageerrors=0
+  ✓  2 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:290:5 › Q2 hostile files are refused or handled, no crash; formulas / markup stored and shown verbatim (14.0s)
+QA-PROBE Q3 chromium first run report: 2 entries could not be imported. Retrying is safe: an entry that already reached the server is not created twice.Row 6, q397f89b-s5.example.test: server answered 503Row 12, q397f89b-s11.example.test: no answer from the serverRetry the 2 failed entries
+QA-PROBE Q3 chromium server count after first run=24 (the 2 "failed" rows were committed) after retry=24; peak in flight=4
+QA-PROBE Q3 chromium   POST q397f89b-s5.example.test 4c038a61-826f-435a-a789-513f55f632e6 -> server 201
+QA-PROBE Q3 chromium   POST q397f89b-s11.example.test 798ae71c-03f7-472c-a291-c0578e38e986 -> server 201
+QA-PROBE Q3 chromium   POST q397f89b-s5.example.test 4c038a61-826f-435a-a789-513f55f632e6 -> server 409
+QA-PROBE Q3 chromium   POST q397f89b-s11.example.test 798ae71c-03f7-472c-a291-c0578e38e986 -> server 409
+QA-PROBE Q3 chromium GET by id after 409: GET 4c038a61-826f-435a-a789-513f55f632e6, GET 798ae71c-03f7-472c-a291-c0578e38e986
+  ✓  3 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:401:5 › Q3 committed-but-failed creates: retry reuses the id, 409 → GET recovers, no duplicate; ≤ 4 in flight (4.9s)
+QA-PROBE Q4 chromium POST route-start offsets vs lock click (ms): -1889,-1888,-1888,-1887,-1461,-1442,-1416,-1397,-1039,-1015,-987,-965,-617,-592,-562,-543,-195,-166,-137,-117 ; app navigated at +19 (Playwright saw the URL at +22) ; starts counted when click() was called=20 ; started between click and navigation=0
+QA-PROBE Q4 chromium started before lock=20 started after the app left the screen=0 total POSTs=20 server count=16 landed=/unlock persistence-has-marker=false
+QA-PROBE Q4 chromium server answers to the POSTs, in order: 201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,401,401,401,401
+QA-PROBE Q4 chromium notice after unlock: Your last import stopped before the end, because the vault locked or you left the import screen. 16 of 60 entries imported. Run the import again with the same file: entries already in your vault are skipped.Delete the CSV file now. It still holds every password in clear text. Delete it, then empty t
+  ✓  4 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:478:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (7.4s)
+QA-PROBE Q5 chromium payload keys before=notes,v,password after=notes,v,password notes kept=true password changed=true
+  ✓  5 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:558:5 › Q5 an imported note survives a password change in the edit form (ADR-014 §3) (3.0s)
+
+  5 passed (1.1m)
+# exit=0
