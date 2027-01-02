@@ -63,6 +63,13 @@ export default defineConfig({
     ['json', { outputFile: 'test-results/report.json' }],
     // Names the test(s) still running when the run ends on globalTimeout (t_cc151ab5).
     ['./tests/e2e/support/stuck-test-reporter.ts'],
+    // t_4141f45e: in CI each engine runs in its own job (ci.yml `e2e-engine` matrix).
+    // Each job also writes a blob report named after its engine; the `e2e` job merges
+    // the three (`playwright merge-reports`) so the per-engine verdict still reads all
+    // six projects from one JSON report. Off unless E2E_BLOB_NAME is set.
+    ...(process.env.E2E_BLOB_NAME
+      ? [['blob', { outputDir: 'blob-report', fileName: `${process.env.E2E_BLOB_NAME}.zip` }] as const]
+      : []),
   ],
   outputDir: 'test-results',
   // Visual baselines (tests/e2e/web/visual.spec.ts, QA-002d t_0c22d797) are committed

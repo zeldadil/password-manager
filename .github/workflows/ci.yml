@@ -196,27 +196,58 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  e2e:
-    name: e2e
+  # t_4141f45e — the E2E suite runs as one job per browser engine, then `e2e` merges
+  # their reports and gives the per-engine verdict.
+  #
+  # Why: with `workers: 1` the suite ran serially, web-webkit + web-firefox +
+  # web-chromium one after the other (12–19 min, tests/evidence/t_cc151ab5/ §3). Each
+  # engine now runs in its own job with its own API + web stack (playwright.config.ts
+  # `webServer`), so `workers: 1` and the shared server clock stay as they were inside
+  # each job, and the wall time is the slowest engine instead of the sum. Same tests,
+  # same engines: each job runs `--project=<engine> --project=web-<engine>`, and the
+  # three jobs together run the six projects the single job ran.
+  #
+  # `e2e` is a REQUIRED status check in the branch protection of master (with the
+  # seven other jobs of this file): never rename it. It merges the three blob reports
+  # and runs scripts/qa/e2e-engine-matrix.mjs over all six projects (M1–M7, including
+  # the cross-engine rules M2/M4/M7), exactly as the single job did. It fails when any
+  # engine job did not succeed, when an engine's blob report is missing (M1), or when
+  # the matrix check fails. `e2e-engine (<engine>)` are not required checks on their
+  # own; `e2e` carries their result.
+  #
+  # No apt on the critical path: the engine jobs run in the official Playwright image,
+  # which ships the three browsers and their system libraries. `playwright install
+  # --with-deps` is gone, and with it the slow-mirror apt runs (11–46 min on 4 of 63
+  # attempts, t_cc151ab5).
+  e2e-engine:
+    name: e2e-engine (${{ matrix.engine }})
     needs: [install-lockfile]
     runs-on: ubuntu-latest
-    # t_cc151ab5 — time budget, so a stuck run fails and frees the merge queue instead
-    # of holding it until GitHub's 6 h default. Measured on the 53 green e2e jobs of
-    # 2027-01-01/02 (tests/evidence/t_cc151ab5/):
-    #   - job: 12–19 min, slowest 1138 s (2 more green jobs took 25 and 63 min because
-    #     of the slow-mirror install below) → job cap 35 min (~1.8x the slowest).
-    #   - "E2E tests": 711–1140 s, median 877 s → Playwright `globalTimeout` 25 min
-    #     (playwright.config.ts, CI only). It ends a stuck run itself, names the stuck
-    #     test and still writes the report; the step cap 27 min is a backstop if
-    #     Playwright cannot exit. A step timeout fails that step without cancelling the
-    #     job, so the `if: always()` verdict and upload steps below still run.
-    #   - "Install Playwright browsers": median 26 s, p90 34 s → step cap 5 min. On
-    #     4 of the 63 attempts measured, apt (`--with-deps`) hit a slow Ubuntu mirror (~40 kB/s) and
-    #     took 11–46 min; such a run now fails fast at 5 min (re-run) rather than eating
-    #     the E2E budget.
-    #   - 35 ≥ setup (~1) + install 5 + E2E 27 + verdict/upload (~2), so the upload
-    #     always fits before the job cap. Do not cancel a slow run by hand: a cancelled
-    #     job uploads nothing (2027-01-02), the caps fire on their own.
+    # Playwright image — pinned by digest, version = `@playwright/test` in package.json.
+    # To update (every `@playwright/test` bump, in the same PR):
+    #   1. set the new version in package.json / pnpm-lock.yaml;
+    #   2. docker buildx imagetools inspect mcr.microsoft.com/playwright:v<version>-noble
+    #      (or: curl -sI -H 'Accept: application/vnd.oci.image.index.v1+json'
+    #       https://mcr.microsoft.com/v2/playwright/manifests/v<version>-noble
+    #       and read `docker-content-digest`);
+    #   3. replace tag AND digest below, and in .github/workflows/visual-baselines.yml
+    #      (the baselines must be rendered in the same image);
+    #   4. re-render the visual baselines if the image changed the rendering.
+    # The "Playwright image matches @playwright/test" step fails when the image does
+    # not carry the browser builds this `@playwright/test` expects.
+    # --user 1001 = the runner user (checkout and caches stay writable; Playwright's CI
+    # guide); --ipc=host keeps Chromium off the small default /dev/shm.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --user 1001 --ipc=host
+    strategy:
+      # Every engine reports its own result: one failing engine must not cancel the
+      # other two (their reports are part of the verdict).
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    # Time budget (t_cc151ab5, re-derived for one engine per job in t_4141f45e from
+    # the measured runs in tests/evidence/t_4141f45e/): see E2E_JOB_BUDGET below.
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -229,33 +260,78 @@ jobs:
           cache: pnpm
       - name: Install dependencies (frozen lockfile)
         run: pnpm install --frozen-lockfile
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        id: playwright-cache
+      - name: Playwright image matches @playwright/test
+        run: node scripts/qa/check-playwright-image.mjs ${{ matrix.engine }}
+      - name: E2E tests (${{ matrix.engine }} + web-${{ matrix.engine }})
+        timeout-minutes: 27 # backstop above Playwright's globalTimeout (playwright.config.ts)
+        env:
+          E2E_BLOB_NAME: ${{ matrix.engine }}
+        run: pnpm exec playwright test --project=${{ matrix.engine }} --project=web-${{ matrix.engine }}
+      - name: Upload the blob report (merged by the e2e job)
+        uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package.json', 'pnpm-lock.yaml') }}
-          restore-keys: |
-            playwright-${{ runner.os }}-
-      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
-        timeout-minutes: 5 # t_cc151ab5 — see the job header
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
+          name: blob-report-${{ matrix.engine }}
+          path: blob-report/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload Playwright HTML report + traces/screenshots (${{ matrix.engine }})
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-${{ matrix.engine }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  e2e:
+    name: e2e
+    needs: [e2e-engine]
+    # Runs whenever the engine jobs ended (failed included), so the verdict table and
+    # the merged report exist for a red run too. A cancelled workflow skips it.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
       # QA-002c (t_c3b98d8e): the per-engine verdict check is self-tested first, so a
       # broken checker cannot report a vacuous PASS.
       - name: E2E engine-matrix check — self-test
         run: node scripts/qa/e2e-engine-matrix.selftest.mjs
-      - name: E2E tests
-        timeout-minutes: 27 # t_cc151ab5 — backstop above Playwright's 25 min globalTimeout
-        run: pnpm test:e2e
+      - name: Download the engine blob reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: blob-report-*
+          path: all-blob-reports
+          merge-multiple: true
+      - name: Merge the engine reports (HTML + JSON)
+        if: always()
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/report.json
+        run: |
+          ls -la all-blob-reports
+          pnpm exec playwright merge-reports --reporter=html,json all-blob-reports
       # QA-002c (t_c3b98d8e): one verdict per engine (chromium / firefox / webkit, for
-      # the engine-level and the web projects). `playwright test` alone exits 0 when an
-      # engine did not run or skipped tests; this step fails on that, writes the
-      # per-engine table to the job summary and one annotation per engine on the PR.
-      # `if: always()` so the table is also there when the E2E step failed.
+      # the engine-level and the web projects), over the merged report of the three
+      # engine jobs. `playwright test` alone exits 0 when an engine did not run or
+      # skipped tests; this step fails on that (an engine job that left no blob report
+      # is M1), writes the per-engine table to the job summary and one annotation per
+      # engine on the PR. `if: always()` so the table is also there when a step failed.
       - name: E2E per-engine verdict (Chromium, Firefox, WebKit)
         if: always()
         run: node scripts/qa/e2e-engine-matrix.mjs --report test-results/report.json --json-out test-results/engine-matrix.json
-      - name: Upload Playwright HTML report + traces/screenshots
+      - name: Upload the merged Playwright report + per-engine verdict
         uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -265,6 +341,16 @@ jobs:
             test-results/
           if-no-files-found: warn
           retention-days: 14
+      # The required check: green only when every engine job succeeded. Checked last
+      # and on its own, so an engine job that failed after its tests (or was skipped
+      # because install-lockfile failed) cannot hide behind a green merged matrix.
+      - name: Every engine job succeeded
+        if: always()
+        env:
+          ENGINE_JOBS: ${{ needs.e2e-engine.result }}
+        run: |
+          echo "e2e-engine (chromium, firefox, webkit): $ENGINE_JOBS"
+          test "$ENGINE_JOBS" = "success"
 
   dependency-audit:
     name: dependency-audit

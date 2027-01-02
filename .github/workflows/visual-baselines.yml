@@ -8,8 +8,8 @@ name: Visual baselines
 # tests/e2e/web/visual.spec.ts-snapshots/ and never writes them
 # (playwright.config.ts: updateSnapshots 'none'). A baseline rendered on a
 # developer machine differs from the runner's (fonts, hinting, GPU-less raster),
-# so baselines are produced here, on the same runner image and the same
-# `playwright install --with-deps` as the e2e job, and committed by hand after a
+# so baselines are produced here, in the same Playwright container image (tag and
+# digest) as the e2e-engine jobs, and committed by hand after a
 # look at the images:
 #
 #   1. push the branch under review to a `visual-baselines/<name>` branch
@@ -41,6 +41,13 @@ jobs:
   visual-baselines:
     name: visual-baselines
     runs-on: ubuntu-latest
+    # t_4141f45e: the e2e-engine jobs of ci.yml run in the Playwright image, whose
+    # fonts differ from the bare runner's (every text glyph moves), so the baselines
+    # are rendered in the SAME image, same tag and digest. Keep the two in sync: the
+    # update procedure is in the ci.yml comment above the e2e-engine container.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --user 1001 --ipc=host
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -52,9 +59,9 @@ jobs:
           cache: pnpm
       - name: Install dependencies (frozen lockfile)
         run: pnpm install --frozen-lockfile
-      # Same browser install as the e2e job in ci.yml (same engine, same fonts).
-      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      # Same browsers as the e2e-engine jobs in ci.yml: the image's, nothing installed.
+      - name: Playwright image matches @playwright/test
+        run: node scripts/qa/check-playwright-image.mjs chromium firefox webkit
       - name: Render the visual baselines (all three engines)
         run: >-
           pnpm exec playwright test tests/e2e/web/visual.spec.ts
