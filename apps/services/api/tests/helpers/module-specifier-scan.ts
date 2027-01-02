@@ -279,10 +279,12 @@ export function codeOnly(source: string): string {
       regexAllowed = false; // postfix `x++ / y` reads as a division
       continue;
     }
-    if (ch === '!' && !regexAllowed && !wasLineBreak) {
-      // A `!` right after an operand, on the same line, is the TypeScript
-      // non-null postfix (`total! / 2`): a `/` after it is a division (qa probe
-      // P1). After a line break it starts a new statement (`!/re/.test(s)`).
+    if (ch === '!' && !wasLineBreak) {
+      // A `!` on the same line as the previous token leaves the regex/division
+      // reading as it is: right after an operand it is the TypeScript non-null
+      // postfix (`total! / 2` is a division, qa probe P1), elsewhere it is a
+      // prefix `!` (`= !/re/.test(s)`). After a line break it starts a new
+      // statement (`!/re/.test(s)`), so the default branch below applies.
       out += ch;
       i += 1;
       continue;

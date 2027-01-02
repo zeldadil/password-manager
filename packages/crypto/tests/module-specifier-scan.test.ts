@@ -133,6 +133,10 @@ const OUT_OF_STEP: ReadonlyArray<readonly [string, string]> = [
   ['regex after `for (const m of`', `for (const m of /[//]/.exec(s) ?? []) require('argon2');`],
   ['regex after `for (const [a] of`', `for (const [a] of /[//]/.exec(s) ?? []) require('argon2');`],
   ['regex after `for (const { a } of`', `for (const { a } of /[//]/.exec(s) ?? []) require('argon2');`],
+  [
+    'a variable named `of` after a name, outside a `for` head (ASI)',
+    `const a = b\nof / 2; const p = 'a/b'; const u = 'https://x.test'; require('argon2');`,
+  ],
   // --- one vector per keyword after which a regex starts (qa Q14)
   ['regex after await', `async function f() { await /[//]/.test(s); require('argon2'); }`],
   ['regex after case', `switch (s) { case /[//]/.source: require('argon2'); }`],

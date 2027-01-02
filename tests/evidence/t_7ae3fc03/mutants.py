@@ -148,11 +148,9 @@ ROUND2 = [
      [(f"{API}/tests/helpers/server-derivation-rules.ts", "replace", "'argon2-browser', ", "")]),
     # Round-2 fixes: each new lexer rule, disabled or loosened.
     ("N1-no-non-null-postfix (qa P1/P1b/P3b)", "both",
-     both_helpers("    if (ch === '!' && !regexAllowed && !wasLineBreak) {", "    if (false) {")),
+     both_helpers("    if (ch === '!' && !wasLineBreak) {", "    if (false) {")),
     ("N2-non-null-ignores-line-break", "both",
-     both_helpers("    if (ch === '!' && !regexAllowed && !wasLineBreak) {", "    if (ch === '!' && !regexAllowed) {")),
-    ("N3-non-null-ignores-operand-context", "both",
-     both_helpers("    if (ch === '!' && !regexAllowed && !wasLineBreak) {", "    if (ch === '!' && !wasLineBreak) {")),
+     both_helpers("    if (ch === '!' && !wasLineBreak) {", "    if (ch === '!') {")),
     ("N4-whitespace-line-break-not-recorded", "both",
      both_helpers("      if (isLineBreak(ch)) lineBreak = true;\n", "")),
     ("N5-multiline-block-comment-not-a-line-break", "both",
