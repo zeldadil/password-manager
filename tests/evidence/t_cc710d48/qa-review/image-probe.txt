@@ -1,0 +1,82 @@
+=== qa image probe, tree 83618fad6dff730214f41860996ccb730cb714b9 (origin/master d2bf0a44eb70b76cc378a5d0826f5c22c13a8f04 + pr312 b14b3c1850d4d79474e0f1b412654491b7fc23d6), 2027-01-02T16:30:37Z
+--- packages/crypto/package.json in the export
+  "dependencies": {
+    "argon2-browser": "1.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.3",
+    "argon2": "^0.45.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1"
+  }
+--- docker compose build api
+build exit=0
+#27 resolving provenance for metadata file
+#27 DONE 0.0s
+ Image pm-qa312-api:local Built 
+441:#18 [deps 10/14] RUN pnpm install --frozen-lockfile --prod --filter "@password-manager/api..."  && rm -rf /root/.cache /root/.local/share/pnpm/store
+--- image: sha256:b8ca3de93c2aed0474378067592eb3dbfdabffc35ae1d0bfd51a968095198f07 size=420835816 created=2027-01-02T16:33:05.352095844Z
+-- /app/node_modules entries named argon2 / argon2.node / argon2@*
+-- whole image FS (not /proc /sys): *argon2* excluding argon2-browser
+-- ELF native addons (*.node) anywhere under /app
+/app/node_modules/.pnpm/better-sqlite3@9.6.0/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+/app/node_modules/.pnpm/better-sqlite3@9.6.0/node_modules/better-sqlite3/build/Release/obj.target/better_sqlite3.node
+/app/node_modules/.pnpm/better-sqlite3@9.6.0/node_modules/better-sqlite3/build/Release/obj.target/test_extension.node
+/app/node_modules/.pnpm/better-sqlite3@9.6.0/node_modules/better-sqlite3/build/Release/test_extension.node
+-- require.resolve("argon2") from packages/crypto and from the api package
+crypto: MODULE_NOT_FOUND
+api: MODULE_NOT_FOUND
+-- argon2-browser still present (client KDF dep, expected)
+/app/node_modules/.pnpm/argon2-browser@1.18.0
+-- HITS=0
+
+=== CONTROL: operator image password-manager-api:local (built from a pre-PR master)
+--- image: sha256:f41a71966f3562dc42fd4d2996252ef6218dcac57780d47823b05eea0c635641 size=423450764 created=2027-01-02T13:41:57.650763493Z
+-- /app/node_modules entries named argon2 / argon2.node / argon2@*
+/app/node_modules/.pnpm/node_modules/argon2
+/app/node_modules/.pnpm/argon2@0.45.1
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2
+-- whole image FS (not /proc /sys): *argon2* excluding argon2-browser
+/app/node_modules/.pnpm/argon2@0.45.1
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2.cjs
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2.cpp
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2.d.cts
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2.d.cts.map
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2/include/argon2.h
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2/src/argon2.c
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/darwin-arm64/argon2.armv8.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/freebsd-arm64/argon2.armv8.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/freebsd-x64/argon2.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm/argon2.armv7.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm/argon2.armv7.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm64/argon2.armv8.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm64/argon2.armv8.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-x64/argon2.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-x64/argon2.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/win32-x64/argon2.glibc.node
+/app/node_modules/.pnpm/node_modules/argon2
+/app/packages/crypto/node_modules/argon2
+-- ELF native addons (*.node) anywhere under /app
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/darwin-arm64/argon2.armv8.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/freebsd-arm64/argon2.armv8.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/freebsd-x64/argon2.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm/argon2.armv7.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm/argon2.armv7.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm64/argon2.armv8.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-arm64/argon2.armv8.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-x64/argon2.glibc.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/linux-x64/argon2.musl.node
+/app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/prebuilds/win32-x64/argon2.glibc.node
+/app/node_modules/.pnpm/better-sqlite3@9.6.0/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+/app/node_modules/.pnpm/better-sqlite3@9.6.0/node_modules/better-sqlite3/build/Release/obj.target/better_sqlite3.node
+/app/node_modules/.pnpm/better-sqlite3@9.6.0/node_modules/better-sqlite3/build/Release/obj.target/test_extension.node
+/app/node_modules/.pnpm/better-sqlite3@9.6.0/node_modules/better-sqlite3/build/Release/test_extension.node
+-- require.resolve("argon2") from packages/crypto and from the api package
+crypto: RESOLVES /app/node_modules/.pnpm/argon2@0.45.1/node_modules/argon2/argon2.cjs
+api: MODULE_NOT_FOUND
+-- argon2-browser still present (client KDF dep, expected)
+/app/node_modules/.pnpm/argon2-browser@1.18.0
+-- HITS=21
