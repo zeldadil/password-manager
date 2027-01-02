@@ -79,7 +79,81 @@ The other killed mutants:
 On master, the lexer and call-site mutants are INVALID by design: the code they
 edit does not exist there.
 
-## Other checks
+## Round 2 (qa changes requested, comment 1934 / REPORT.txt of PR #315)
+
+qa showed that a regex/division misread could still put the lexer out of step,
+so that a later `//` or `/*` in a real string hid the import (probes P1, P1b,
+P3b, P2, P4), and that ten lexer rules were not pinned (Q2, Q3, Q5, Q6, Q8, Q9,
+Q10, Q14, Q16, Q17). Changes, all in the two byte-identical helper copies and
+the self-tests:
+
+1. **Merge of origin/master** (0ccf31c): the `server-barrel-surface.test.ts`
+   header keeps item 6 from #312 (argon2 is a devDependency only) next to the
+   t_7ae3fc03 text of item 4.
+2. **Lexer fixes.**
+   - TypeScript non-null postfix: a `!` on the same line as the previous token
+     leaves the regex/division reading as it is, so `total! / 2` is a division
+     (P1, P1b, P3b). After a line break (or a block comment that spans lines)
+     the `!` starts a new statement and a regex may follow.
+   - `)` of a control head: a `(` right after `if`, `while`, `for` (or
+     `for await`) is tracked, and a `/` right after its `)` starts a regex. This
+     closes the round-1 known limit `if (x) /\//.test(s)` (qa probe D).
+   - `of` is a keyword only right after the binding of a `for (… of` head;
+     anywhere else it is a name, so `const of = 4; of / 2` is a division (P2).
+   - `default` added to the keywords after which a regex starts
+     (`export default /[//]/` hid the rest of its line on round 1).
+   - Strings: `\` + CRLF is one line continuation (P4). U+2028/U+2029 no longer
+     end a string (allowed in strings since ES2019), but still end a line comment
+     and a regex.
+   - A hashbang line is a comment. A block comment that spans lines becomes one
+     line break instead of a space, so `codeOnly` stays idempotent.
+3. **Header.** The false claims ("never hides code", "a misread never spreads
+   past its line") are gone. The header now says what a misread does (hides code
+   up to the end of the line for `//`, up to the next `*/` for `/*`) and lists
+   the only two shapes where the lexer's reading differs from the language.
+   Both need code that TypeScript rejects: a `}` of an object literal or of a
+   function/class expression directly followed by a division, and a prefix
+   `++`/`--` directly followed by a regex literal.
+4. **Vectors.** The crypto self-test has a new `OUT_OF_STEP` list (48 vectors,
+   exact result `['argon2']`) and `OUT_OF_STEP_ALLOWED` (7 vectors, exact `[]`).
+   It holds qa's probes P1, P1b, P3b, P2, P4 (CRLF) + the LF control, D and P5,
+   one vector per keyword, and one or more vectors per qa survivor. Every vector
+   is built so that the misread produces a real `//` or `/*`. The api self-test
+   adds P1, P1b, P3b, P2, P4 and D verbatim under the api rule.
+
+### Round-2 evidence
+
+| File | What it shows |
+| --- | --- |
+| `mutants-branch-output.txt` | `mutants.py` on HEAD 5fac5e9: control green (api 64/64, crypto 138/138); **80 killed, 3 survived, 0 invalid**, 0 dirty paths |
+| `round2-vectors-vs-round1-helper.txt` | the round-2 self-test against the round-1 helper (PR head 1641f69): 17 vectors fail there (P1, P1b, P3b, P2, P4, D, P5, …) |
+| `qa-probes-rerun-round2.txt` | qa's own probe spec (`qa-probe.test.ts.txt`, branch `qa/evidence-scan-pr315`) on the round-2 helper: every `import('argon2')` probe is reported, P3 (no import) and N1–N3 (real comments) give `[]` |
+
+`mutants.py` now also carries qa's Q1–Q19, each re-anchored on the round-2
+code where that code moved (same edit, same intent), plus 15 keyword-by-keyword
+Q14 mutants and N1–N22 for the round-2 rules (non-null `!`, line-break
+tracking, control heads, `for … of`, binding ends, CRLF, U+2028 in strings,
+hashbang). The round-1 mutants L5, L7, L11 and L13 are re-anchored too.
+
+All ten hiding-relevant qa survivors are now KILLED: Q2, Q3, Q5, Q6, Q8, Q9,
+Q10, Q14 (the line and each keyword), Q16, Q17. Every N mutant is killed.
+
+The three survivors are expected:
+
+- **B4** (specifier built at run time): the documented limit.
+- **H13**: equivalent, because `codeOnly` is idempotent (pinned by a self-test).
+- **Q1** (regex flag loop removed): equivalent, as qa found. The flag word sets
+  `regexAllowed = false` either way.
+
+Round-2 checks (after the merge of master 0ccf31c):
+
+- `packages/crypto`: `vitest run` 255/255 (6 files).
+- `apps/services/api`: `vitest run` 1462/1462 (59 files).
+- `pnpm -r typecheck` rc=0, `pnpm lint` rc=0.
+- `node scripts/qa/scan-test-data.mjs`: 0 findings.
+- `gitleaks detect --log-opts=origin/master..HEAD --redact` and `gitleaks detect --no-git` on this directory: no leaks.
+
+## Other checks (round 1)
 
 - `packages/crypto`: `vitest run` gives 199/199 after the merge of master
   677e1cc, and `pnpm typecheck` is clean.
