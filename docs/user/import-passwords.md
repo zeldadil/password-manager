@@ -206,8 +206,8 @@ the server"). Click **Retry the N failed entries**: retrying is safe, because an
 server is not created twice.
 
 **Leaving the screen, locking, or auto-lock.** The import runs only while the import screen stays open and the vault
-stays unlocked. If you click **Stop the import**, lock the vault, leave the screen, or the vault locks itself after
-inactivity, no new entry starts. The entries already imported stay in your vault. After **Stop the import**, the
+stays unlocked. If you click **Stop the import**, lock the vault, leave the screen, or the vault locks itself
+automatically, no new entry starts. The entries already imported stay in your vault. After **Stop the import**, the
 report says how many were imported. After a lock or leaving the screen, the vault shows "Your last import stopped
 before the end…" with the count, a link **Open the import screen**, and **Dismiss**.
 

@@ -151,7 +151,7 @@ sequenceDiagram
   A-->>W: access JWT, refresh token, wrapped vault key (ciphertext, iv, tag)
   W->>C: unwrapVaultKey(wrapping key, wrapped vault key)
   C-->>W: vault key (non-extractable CryptoKey)
-  Note over W: Held in memory only. Dropped on lock, sign-out,<br/>expiry, and after 15 min of inactivity.<br/>A token refresh keeps it.
+  Note over W: Held in memory only. Dropped on lock, sign-out,<br/>expiry, and 15 min after the last unlock or refresh.<br/>A token refresh keeps it.
 ```
 
 At registration the client draws the vault key as 32 random bytes, wraps it, and sends only the wrapped form with the
