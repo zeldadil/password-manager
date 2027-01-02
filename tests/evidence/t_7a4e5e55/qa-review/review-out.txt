@@ -1,0 +1,40 @@
+== 0. gitleaks 8.24.3 (pinned in the workflow), checksum-verified
+gitleaks_8.24.3_linux_x64.tar.gz: OK
+8.24.3
+== 1. fresh clone, same refspec as actions/checkout fetch-depth:0
+master tip: 592a0071f5b3fcb7e821246ae77d8703086c21eb  live: 592a0071f5b3fcb7e821246ae77d8703086c21eb
+commits master=268 allrefs=911 refs=239
+3850f4a not on master
+35736cf not on master
+branches containing 3850f4a: origin/docs/t_9153d518-docker-setup 
+branches containing 35736cf: origin/qa/t_2d3834a5-review 
+== 2. scan A: master tree (master's .gitleaks.toml + .gitleaksignore) — expect exactly the 2 G9 hits
+[A-master] rc=2 :: [90m11:45AM[0m [32mINF[0m [1m783 commits scanned.[0m [90m11:45AM[0m [33mWRN[0m [1mleaks found: 2[0m 
+   Fingerprint: 3850f4ae67753081c4822305c705e2a3f2282885:tests/evidence/t_9153d518/README.md:generic-api-key:42
+   Fingerprint: 35736cfa8c6c7a0c7c7fc780524b28d645b34389:tests/evidence/t_2d3834a5/qa-review/mutate.py:generic-api-key:35
+== 3. scan B: post-merge simulation (PR #298 merged onto master, no-ff) — expect no leaks
+PR head = a21af9db3c4304f0de983a52bcf43c194dcfea55
+merged -> 7354ee48e55ea30ef7d73317689327da8a3f6706
+check-gitleaksignore: OK — 499 commit-scoped fingerprints, no file/rule-wide exclusion
+[B-merged] rc=0 :: [90m11:45AM[0m [32mINF[0m [1m783 commits scanned.[0m [90m11:45AM[0m [32mINF[0m [1mno leaks found[0m 
+== 4. mutants on the baseline: drop each G9 entry alone — exactly that finding must come back
+[M-drop-3850f4a] rc=2 :: [90m11:45AM[0m [32mINF[0m [1m783 commits scanned.[0m [90m11:45AM[0m [33mWRN[0m [1mleaks found: 1[0m 
+   Fingerprint: 3850f4ae67753081c4822305c705e2a3f2282885:tests/evidence/t_9153d518/README.md:generic-api-key:42
+[M-drop-35736cf] rc=2 :: [90m11:45AM[0m [32mINF[0m [1m783 commits scanned.[0m [90m11:45AM[0m [33mWRN[0m [1mleaks found: 1[0m 
+   Fingerprint: 35736cfa8c6c7a0c7c7fc780524b28d645b34389:tests/evidence/t_2d3834a5/qa-review/mutate.py:generic-api-key:35
+   mutant: wrong line number on 3850f4a entry (42 -> 41)
+[M-line41] rc=2 :: [90m11:45AM[0m [32mINF[0m [1m783 commits scanned.[0m [90m11:45AM[0m [33mWRN[0m [1mleaks found: 1[0m 
+   Fingerprint: 3850f4ae67753081c4822305c705e2a3f2282885:tests/evidence/t_9153d518/README.md:generic-api-key:42
+== 5. actionlint on the PR workflow
+actionlint: clean
+== 6. the verify step itself: extract the run: block from the PR workflow, run it in 4 states
+extracted 19 non-empty lines; sha256 703254f609c913c0a350fd87d160443b57475f7b63432c5f6615487fd6cebfbb
+[S1-master-tip] rc=0 :: HEAD                        : 592a0071f5b3fcb7e821246ae77d8703086c21eb (2027-01-02T11:02:30+00:00) 
+### secret-scan-full-history scope
+- master tip: `592a0071f5b3fcb7e821246ae77d8703086c21eb` (268 commits)
+- all refs: 239 refs, 911 commits
+[S2-pr-branch-head] rc=1 :: HEAD                        : a21af9db3c4304f0de983a52bcf43c194dcfea55 (2027-01-02T11:26:38+00:00) ::error::checked-out HEAD is not the current master tip — refusing to report a scan of a stale tree 
+[S3-stale-fetch-both-old] rc=1 :: HEAD                        : a45ad065cf2e591f2180356c461d4777be7f5d04 (2027-01-02T10:06:12+00:00) ::error::checked-out HEAD is not the current master tip — refusing to report a scan of a stale tree 
+[S4-tracking-ref-stale] rc=1 :: HEAD                        : 592a0071f5b3fcb7e821246ae77d8703086c21eb (2027-01-02T11:02:30+00:00) ::error::checked-out HEAD is not the current master tip — refusing to report a scan of a stale tree 
+[S5-ls-remote-fails] rc=128 :: 
+dir: /home/sap/.hermes/profiles/qa/cache/scratch/t7a/ck-114510

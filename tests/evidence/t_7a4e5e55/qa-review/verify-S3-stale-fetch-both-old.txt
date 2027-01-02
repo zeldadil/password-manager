@@ -1,0 +1,7 @@
+HEAD                        : a45ad065cf2e591f2180356c461d4777be7f5d04 (2027-01-02T10:06:12+00:00)
+refs/remotes/origin/master  : a45ad065cf2e591f2180356c461d4777be7f5d04
+ls-remote refs/heads/master : 592a0071f5b3fcb7e821246ae77d8703086c21eb
+commits on master           : 267
+refs fetched (branches+tags): 239
+commits on all refs         : 911 (800 non-merge; gitleaks counts commits with a scannable patch)
+::error::checked-out HEAD is not the current master tip — refusing to report a scan of a stale tree

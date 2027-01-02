@@ -1,0 +1,96 @@
+name: Secret scan (full history)
+
+# ──────────────────────────────────────────────────────────────────────────────
+# t_76461419 — weekly full-history gitleaks scan against the fingerprint
+# baseline (.gitleaksignore, justified in docs/security/gitleaks-baseline.md).
+#
+# On `schedule` and `workflow_dispatch`, gitleaks-action scans EVERY ref
+# (`git log -p -U0 --full-history --all`), not just the pushed range as the
+# per-PR / push `secret-scan` job in ci.yml does. Any finding that is not one of
+# the baselined fingerprints fails this run: a leak introduced on any branch, a
+# rewritten branch or an old commit re-pushed shows up here within a week.
+#
+# Why its own workflow and not a `schedule:` trigger on ci.yml:
+#   * a scheduled ci.yml would re-run all eight jobs every week for nothing;
+#   * its `secret-scan` check would land on the master tip as a NON-push run of
+#     a required context — exactly what the QA sign-off gate's R10 reports as
+#     "non-push run disagrees with the push run" (t_339a0d02). This job has a
+#     distinct name (`secret-scan-full-history`) and is NOT a required check, so
+#     it can never touch the R10 verdict of a merge commit.
+#
+# t_7a4e5e55 — checkout pinned to `ref: master` + a step that prints and
+# verifies HEAD = the live master tip and the commit counts of the scan. Scope
+# decision: keep ALL refs (a leak pushed to any branch is still public); the
+# branch-only false positives are baselined by fingerprint (G9).
+#
+# The baseline is fingerprint-only (commit:file:rule:line). The format guard
+# below refuses any file-wide / rule-wide / commit-less exclusion, so a new
+# leak in a file that already has baselined findings is still reported.
+# gitleaks is pinned: fingerprints were generated with 8.24.3 and a version
+# bump must be checked against the baseline before it lands.
+# ──────────────────────────────────────────────────────────────────────────────
+
+on:
+  schedule:
+    # Mondays 04:23 UTC (off the hour to avoid the scheduler's top-of-hour load).
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: secret-scan-full-history
+  cancel-in-progress: false
+
+jobs:
+  secret-scan-full-history:
+    name: secret-scan-full-history
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # t_7a4e5e55 — check out master explicitly. The scan itself covers every
+      # fetched ref, but the config and baseline it applies (.gitleaks.toml,
+      # .gitleaksignore) come from the checked-out tree. `ref: master` makes
+      # that tree the master tip for a `schedule` run AND for a
+      # `workflow_dispatch` started from any branch.
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0 # every branch and tag: the scan covers all refs
+
+      # t_7a4e5e55 — prove which master the run scanned, and how much history.
+      # Fails if HEAD is not the master tip as GitHub reports it right now
+      # (ls-remote), so a stale or wrong checkout can never pass silently.
+      # If a push lands on master between checkout and this step, the run goes
+      # red on purpose: re-run it.
+      - name: verify HEAD = live origin/master tip, print scan scope
+        run: |
+          set -euo pipefail
+          head=$(git rev-parse HEAD)
+          tracked=$(git rev-parse refs/remotes/origin/master)
+          live=$(git ls-remote origin refs/heads/master | cut -f1)
+          echo "HEAD                        : $head ($(git log -1 --format=%cI HEAD))"
+          echo "refs/remotes/origin/master  : $tracked"
+          echo "ls-remote refs/heads/master : $live"
+          echo "commits on master           : $(git rev-list --count HEAD)"
+          echo "refs fetched (branches+tags): $(git for-each-ref refs/remotes refs/tags | wc -l)"
+          echo "commits on all refs         : $(git rev-list --count --all) ($(git rev-list --count --all --no-merges) non-merge; gitleaks counts commits with a scannable patch)"
+          if [[ -z "$live" || "$head" != "$tracked" || "$head" != "$live" ]]; then
+            echo "::error::checked-out HEAD is not the current master tip — refusing to report a scan of a stale tree"
+            exit 1
+          fi
+          {
+            echo "### secret-scan-full-history scope"
+            echo "- master tip: \`$head\` ($(git rev-list --count HEAD) commits)"
+            echo "- all refs: $(git for-each-ref refs/remotes refs/tags | wc -l) refs, $(git rev-list --count --all) commits"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: baseline format guard (fingerprints only, no file/rule-wide exclusion)
+        run: bash scripts/qa/check-gitleaksignore.sh .gitleaksignore
+
+      - name: gitleaks full-history scan (all refs, baseline = .gitleaksignore)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: "8.24.3"
