@@ -182,7 +182,7 @@ One package, three entry points with different audiences:
 |---|---|---|
 | `@password-manager/crypto/client` | Web app (later the extension) | `deriveClientKeys`, `wrapVaultKey`, `unwrapVaultKey`, `rewrapVaultKey`, `encryptResourceSecret`, `decryptResourceSecret`, pm-v1 constants. Runs on WebCrypto and `argon2-browser`. |
 | `@password-manager/crypto/kdf-params` | Web app | `KDF_PARAMS` (Argon2id m = 64 MiB, t = 3, p = 4, 32-byte output). No other code. |
-| `@password-manager/crypto` (Node barrel) | API | The API imports only `KDF_PARAMS` from it. The barrel also exports legacy Node helpers (`deriveVaultKey`, `unlockVaultKey`, AEAD, vault and JWT helpers) that no API route calls under pm-v1. |
+| `@password-manager/crypto` (Node barrel) | API | The API imports only `KDF_PARAMS` from it. The barrel exports the Argon2id KDF parameters (`KDF_PARAMS`, the `StoredKdfParams` type, `ARGON2_VERSION`, `ARGON2_BROWSER_VERSION`) and the AES-256-GCM `encrypt`/`decrypt` primitives, nothing else: the server runs no key derivation (ADR-008 C §8), and t_5702439c removed the unused Node derivation, vault and JWT helpers. `packages/crypto/tests/server-barrel-surface.test.ts` pins this export list. |
 
 The derivation chain is fixed by ADR-008 Part A §1: Argon2id over the NFC-normalized master password
 (ADR-008 C §1), then two HKDF-SHA256 expansions with distinct `info` strings. The first output is the key that wraps
