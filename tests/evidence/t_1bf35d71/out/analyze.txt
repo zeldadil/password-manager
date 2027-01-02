@@ -1,0 +1,4 @@
+findings 36 Counter({'generic-api-key': 32, 'telegram-token': 4})
+commits 10 on any head/tag: 0
+distinct values 16
+pulls ['7', '8', '13', '23', '24', '27', '139', '141', '159', '290']

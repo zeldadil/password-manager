@@ -1,0 +1,15 @@
+date_utc      : 2027-01-02T16:57:03Z
+gitleaks      : 8.24.3 sha256=e18325d568268b6efb6cd0cc721f8bea5667f4cd1c8d03618ab61987f41269ad
+master        : d2bf0a44eb70b76cc378a5d0826f5c22c13a8f04
+config sha256 : 3a070d999b71ee2175d99b0f7dab5ea373e198ccec1f4eb6182524d7fb3a6057
+baseline sha256: a8281007e6d13d6c4bbd604949d0151880fa46d91c2665e6cee7e075268a872e (499 fingerprints)
+refs total    : 566
+refs/heads    : 249
+refs/tags     : 0
+refs/pull     : 317
+commits --all : 1210
+commits heads+tags: 957
+scan all-refs exit=1
+scan heads+tags exit=0
+all-refs: 1015 commits scanned,leaks found: 36
+heads-tags: 821 commits scanned,no leaks found

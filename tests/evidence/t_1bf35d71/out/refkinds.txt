@@ -1,0 +1,14 @@
+refs/pull/*/head : 313
+refs/pull/*/merge: 4
+pull-only commits via head refs only : 249
+pull-only commits via merge refs only: 4
+0a9fa8700a ['refs/pull/24/head'] {"number":24,"state":"MERGED","title":"fix: tighten VERDICT_MARKER_RE (t_c3cb6842)"}
+17332f189c ['refs/pull/139/head'] {"number":139,"state":"CLOSED","title":"fix(t_1c17cfc8): refresh.ts signs access tokens via getJwtSecret()"}
+26d94f5d3d ['refs/pull/8/head'] {"number":8,"state":"MERGED","title":"FE-001f: Typed API client (envelope parsing, JWT interceptor, refresh, error normalization)"}
+3b8c0de17a ['refs/pull/141/head'] {"number":141,"state":"CLOSED","title":"test(t_1c17cfc8): QA evidence for refresh.ts getJwtSecret() fix (PR #140, 30334ba)"}
+8ece47882f ['refs/pull/27/head'] {"number":27,"state":"MERGED","title":"QA-001i: gate-tooling §10 open items 1-3 — decision record + evidence (t_7dd3b960)"}
+94694d1f79 ['refs/pull/13/head'] {"number":13,"state":"MERGED","title":"QA-001e: Synthetic fixtures + Tier A coverage thresholds"}
+a503e4d360 ['refs/pull/7/head'] {"number":7,"state":"MERGED","title":"QA-001b: CI Pipeline — 8-job GitHub Actions workflow"}
+bad3feaf3f ['refs/pull/159/head'] {"number":159,"state":"CLOSED","title":"docs(t_6fa10ed9): ADR-008 auth protocol pm-v1 (Option B)"}
+c6403ba976 ['refs/pull/23/head'] {"number":23,"state":"MERGED","title":"docs: t_e348e0b7 evidence — master secret-scan false-negative fix"}
+fdbb4258cc ['refs/pull/290/head'] {"number":290,"state":"CLOSED","title":"feat(web): CSV parsing module for the Firefox/Chrome import (t_3867a774)"}
