@@ -1,0 +1,165 @@
+HEAD 4f958b401be6df74fee8e9c4692bcd83b8a0136b qa local merge
+== control (no mutation)
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => GREEN
+== Q1-no-regex-flags [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== Q2-string-does-not-end-at-line-break [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== Q3-regex-does-not-end-at-line-break [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== Q4-block-comment-becomes-empty [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × codeOnly drops comments but keeps code on the same line 6ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > codeOnly drops comments but keeps code on the same line
+  => KILLED
+== Q5-no-brace-count-in-substitution [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== Q6-no-brace-uncount-in-substitution [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== Q7-no-whitespace-branch [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × does not flag line comment after a division 8ms
+     × does not flag line comment after `)` and a division 1ms
+     × does not flag line comment after `]` and a division 1ms
+     × does not flag line comment after a postfix increment and a division 1ms
+     × does not flag line comment after a property named like a keyword 1ms
+     Tests  5 failed | 78 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag line comment after a division
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag line comment after `)` and a division
+  => KILLED
+== Q8-no-u2028-line-break [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== Q9-template-escape-one-char [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== Q10-no-regex-after-substitution-open [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== Q11-line-comments-kept [both]
+  -- api (exit 1)
+     × does not flag comment naming the binding 8ms
+     × does not flag line comment after a string holding `//` 1ms
+     Tests  2 failed | 56 passed (58)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > does not flag comment naming the binding
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > does not flag line comment after a string holding `//`
+  -- crypto (exit 1)
+     × does not flag line comment naming the binding 8ms
+     × does not flag line comment after a string holding `//` 1ms
+     × does not flag line comment after a regex holding `//` 1ms
+     × does not flag line comment after a division 1ms
+     × does not flag line comment after `)` and a division 1ms
+     × does not flag line comment after `]` and a division 1ms
+     × does not flag line comment after a postfix increment and a division 1ms
+     × does not flag line comment after a property named like a keyword 1ms
+  => KILLED
+== Q12-block-comments-kept [both]
+  -- api (exit 1)
+     × does not flag block comment naming the client entry 8ms
+     × does not flag block comment after a glob string 1ms
+     × static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding 90ms
+     × static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 98ms
+     Tests  4 failed | 54 passed (58)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > does not flag block comment naming the client entry
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > does not flag block comment after a glob string
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding
+  -- crypto (exit 1)
+     × does not flag block comment naming the binding 8ms
+     × does not flag block comment after a glob string 1ms
+     × does not flag block comment after a template literal 1ms
+     × codeOnly drops comments but keeps code on the same line 2ms
+     × no src/ file imports the native argon2 binding or references a removed function 30ms
+     × positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 12ms
+     Tests  6 failed | 77 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag block comment naming the binding
+  => KILLED
+== Q13-no-overlapping-tokens [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × quotedTokens finds overlapping tokens and unescapes 9ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > quotedTokens finds overlapping tokens and unescapes
+  => KILLED
+== Q14-first-keyword-line-removed [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== Q15-no-postfix-branch [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × does not flag line comment after a postfix increment and a division 8ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag line comment after a postfix increment and a division
+  => KILLED
+== Q16-regex-after-template-end [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== Q17-string-end-regex-allowed [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== Q18-afterDot-never-set [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × does not flag line comment after a property named like a keyword 8ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag line comment after a property named like a keyword
+  => KILLED
+== Q19-api-rule-constant-drops-argon2-browser [api]
+  -- api (exit 1)
+     × static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 74ms
+     × rule list is the reviewed one 10ms
+     Tests  2 failed | 44 passed (46)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > rule list is the reviewed one
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  => KILLED
+== tally {'KILLED': 8, 'SURVIVED': 11, 'INVALID': 0}
+== final status: 0 dirty paths

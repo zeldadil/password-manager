@@ -1,0 +1,48 @@
+// qa probe for t_7ae3fc03 / PR #315 — temporary, never committed to src/tests.
+// Writes one line per probe to $QA_PROBE_OUT: id | reported specifiers | codeOnly output (escaped).
+import { it } from 'vitest';
+import { appendFileSync } from 'node:fs';
+import { codeOnly, forbiddenModuleRefs } from './helpers/module-specifier-scan';
+
+const OUT = process.env.QA_PROBE_OUT!;
+
+const PROBES: Array<[string, string]> = [
+  // control: the card's probes must be reported
+  ['C-B1', "const qaSep = 'a//b'; export async function qaK() { return import('argon2'); } void qaSep;\n"],
+  ['C-B3', "export const qaK = (s: string) => [s.replace(/\\//g, '_'), qaCr(import.meta.url)('argon2')];\n"],
+  // documented limit: regex right after `if (…)`
+  ['D-if-paren-regex', "if (x) /\\//.test(s); import('argon2');\n"],
+  // TS non-null assertion `!` before a division: division read as regex, re-sync lands in a URL string
+  ['P1-nonnull-div-path-url', "const h = total! / 2; const p = 'a/b'; const u = 'https://x.test'; import('argon2');\n"],
+  ['P1b-nonnull-div-glob-nextline', "const h = total! / 2; const p = 'a/b'; const g = 'src/*';\nexport async function k() { return import('argon2'); }\nconst z = 1; /* end */\n"],
+  // identifier named like a listed keyword, then a division
+  ['P2-ident-of-div', "const of = 4; const y = of / 2; const p = 'a/b'; const u = 'https://x.test'; import('argon2');\n"],
+  // `}` of an object literal followed by a division (regexAllowed after `}`)
+  ['P3-objlit-div', "const y = ({} as any) / 2;\n"],
+  ['P3b-brace-div', "const n = { a: 1 }.a; const y = [n][0]! / 2; const p = 'a/b'; const u = 'http://x'; import('argon2');\n"],
+  // CRLF + backslash line continuation inside a string
+  ['P4-crlf-continuation', "const s = 'a\\\r\n// '; import('argon2');\r\n"],
+  ['P4-lf-continuation-control', "const s = 'a\\\n// '; import('argon2');\n"],
+  // `export default` regex literal
+  ['P5-export-default-regex', "export default /[/]\\//; import('argon2');\n"],
+  // nested templates with `//` inside a substitution
+  ['P6-nested-template', "const t = `${`inner ${'//'}`}`; import('argon2');\n"],
+  ['P6b-object-in-substitution', "const t = `${ {a: '//'}.a }//`; import('argon2');\n"],
+  // comments must still be ignored (no false alarm)
+  ['N1-line-comment', "// import('argon2')\nconst a = 1;\n"],
+  ['N2-block-comment', "/* import('argon2') */ const a = 1;\n"],
+  ['N3-comment-after-regex', "const r = /x/g; // import('argon2')\n"],
+  // U+2028 ends a line comment
+  ['P7-u2028', "// c\u2028import('argon2');\n"],
+  // postfix ++ then division, then URL
+  ['P8-postfix-div', "let i = 0; const y = i++ / 2; const u = 'https://x'; import('argon2');\n"],
+  // generic call result then division
+  ['P9-arrow-regex', "const f = () => /\\//; import('argon2');\n"],
+];
+
+it('qa probes', () => {
+  for (const [id, src] of PROBES) {
+    const refs = forbiddenModuleRefs(src, ['argon2']);
+    appendFileSync(OUT, `${id} | refs=${JSON.stringify(refs)} | code=${JSON.stringify(codeOnly(src))}\n`);
+  }
+});

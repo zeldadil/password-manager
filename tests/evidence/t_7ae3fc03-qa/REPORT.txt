@@ -1,0 +1,84 @@
+QA review — t_7ae3fc03 / PR #315 (round 1, artifact + execution lens)
+Reviewer: qa (run 2815). Date: 2027-01-02.
+Reviewed: PR head 1641f693e776a40ca645e2bc43702a9cb5f0d403, merged by qa onto origin/master
+20eb2bd819c8f312ec91f444d2942fd6f937f293 (t_cc710d48 / #312, merged 17:17 UTC). Node v22.23.4.
+
+VERDICT: changes requested.
+
+1. PR #315 no longer merges
+   GitHub: mergeable=CONFLICTING, mergeStateStatus=DIRTY. Conflict in
+   packages/crypto/tests/server-barrel-surface.test.ts (file header list). #312 added
+   item 6 ("native argon2 is a devDependency only") and its test. The architect comment at 16:49 said
+   #312 touched only package.json + lockfile; it also changed this test file.
+   qa resolved the conflict locally for the review only (kept both: items 4-5 from the PR plus item 6 from master).
+   Every result below is on that local merge.
+
+2. Acceptance criteria that pass (re-executed, not read from the handoff)
+   - Helper copies byte-identical: sha256 6686fcfa125767ffd20cdcdbfecf0903158bcf3ec86171950306fdbeb5c1caf6 (both).
+   - Re-ran the implementer's tests/evidence/t_7ae3fc03/mutants.py on the merged tree: control GREEN
+     (api 58/58, crypto 83/83; the extra crypto test comes from #312), B1 B2 B3 H11 H12 KILLED,
+     24 KILLED / 2 SURVIVED (B4, H13) / 0 INVALID, 0 dirty paths. Same result as the handoff.
+   - Full suites, typecheck, lint: see section 6.
+
+3. Finding A (blocking): the lexer still hides real code, and the helper header says it cannot
+   The header says: "Reading a division as a regex only keeps comment text as code, which can raise a false
+   alarm but never hides code. String and regex literals end at a line break, so a misread never spreads
+   past its line". Both claims are false. A division read as a regex ends at the next '/', and the lexer
+   then falls out of step with the real literals. A later '//' or '/*' inside a real string is then read
+   in code mode and dropped as a comment. With '/*' the drop runs up to the next '*/', across lines.
+   Probe output: forbiddenModuleRefs(src, ['argon2']) on the merged helper (qa-probe.test.ts, temporary):
+     P1   const h = total! / 2; const p = 'a/b'; const u = 'https://x.test'; import('argon2');     -> []  HIDDEN
+     P1b  const h = total! / 2; const p = 'a/b'; const g = 'src/*';  + import('argon2') on the NEXT line
+          + "/* end */" on line 3                                                              -> []  HIDDEN (multi-line)
+     P3b  const y = [n][0]! / 2; const p = 'a/b'; const u = 'http://x'; import('argon2');          -> []  HIDDEN
+     P2   const of = 4; const y = of / 2; const p = 'a/b'; const u = 'https://x.test'; import('argon2'); -> [] HIDDEN
+     P4   CRLF file, backslash line continuation inside a string: 'a\<CR><LF>// '; import('argon2') -> [] HIDDEN
+          (the same with LF only is reported: P4-lf control -> ['argon2'])
+     D    if (x) /\//.test(s); import('argon2')  -> []  (the limit already written in the header, confirmed)
+   Controls on the same run: C-B1, C-B3, P5 (export default regex), P6/P6b (nested templates), P7 (U+2028),
+   P8 (postfix ++ then division), P9 (arrow then regex) -> ['argon2'] reported; N1-N3 (real comments) -> [].
+   P1/P1b/P3b use the TypeScript non-null postfix '!' followed by a division (`x! / 2`). That is ordinary TS,
+   not deliberate evasion. The lexer sets regexAllowed=true after every '!', so this is the same class of bug
+   as B1/B2 that the card asked to close.
+
+4. Finding B (blocking): 10 lexer rules that can hide code are not pinned by any test
+   qa extra mutants (qa-mutants.py, same harness as the PR's mutants.py, both helper copies edited):
+     KILLED   Q4 block comment -> '' , Q7 no whitespace branch, Q11 line comments kept, Q12 block comments kept,
+              Q13 no overlapping tokens, Q15 no postfix branch, Q18 afterDot never set, Q19 rule drops argon2-browser
+     SURVIVED (all green: api 58/58, crypto 83/83):
+       Q2  strings do not end at a line break          (the "never spreads past its line" property is unpinned)
+       Q3  regexes do not end at a line break          (same)
+       Q5  '{' not counted inside ${...}               (nested-brace tracking unpinned; the existing
+                                                        "object literal inside a substitution" vector does not
+                                                        tell the two behaviours apart)
+       Q6  '}' not uncounted inside ${...}
+       Q8  U+2028/U+2029 not a line break             (a line comment then swallows the next line; P7 shows
+                                                        the branch is correct, but nothing pins it)
+       Q9  template escape consumes 1 char, not 2      (`\`` inside a template)
+       Q10 regex not allowed right after '${'
+       Q14 keywords await/case/delete/do/else/extends/in/instanceof removed from REGEX_AFTER_KEYWORD
+       Q16 regex allowed right after a closing backtick
+       Q17 regex allowed right after a string literal
+     SURVIVED, equivalent: Q1 regex flags loop removed (the flag word sets regexAllowed=false either way).
+   Each hiding-relevant survivor is a lexer branch whose removal makes the scan drop real code, and the suite
+   stays green. The handoff's 24/26 covers the branches it chose; the ones above were never tried.
+
+5. Minimum needed to resolve
+   (1) Merge origin/master into the branch and resolve the server-barrel-surface.test.ts header (keep item 6).
+   (2) Fix the postfix non-null '!': a '!' directly after a name, ')' or ']' (no whitespace) is a postfix
+       operator, so a '/' after it is a division. Add P1, P1b and P3b as CAUGHT vectors, plus a mutant that kills them.
+   (3) Fix CRLF line continuation: a backslash followed by "\r\n" must skip all three characters, in strings
+       and in templates. Add P4 as a vector. Or list it as a known limit.
+   (4) Make the header true. Remove "never hides code" and "a misread never spreads past its line", or make them
+       hold. List the identifier-named-like-a-keyword case (P2: `of`) with the `if (...)` case, or handle it.
+   (5) Add a vector for each hiding-relevant survivor in section 4 (Q2 Q3 Q5 Q6 Q8 Q9 Q10 Q14 Q16 Q17),
+       and show in the evidence that each one is now KILLED. For Q14, use one vector per keyword or one that
+       covers the whole line. Keep the helper copies byte-identical.
+   Optional, not required: defence in depth. Drop only comment spans the lexer found while in step. For
+   example, also run the scan with regexAllowed inverted at each '/' that could go either way, and report the
+   union. A misread then can only add false alarms.
+
+6. Full suites on the local merge, re-executed (full-suites.txt):
+   api unit 1456/1456 (59 files), crypto unit 200/200 (6 files), pnpm -r typecheck rc=0, lint rc=0.
+   CI on PR head 1641f69 was all green (13 checks, e2e included), but that was before #312 landed. The branch
+   needs a fresh CI run after the master merge.

@@ -1,0 +1,246 @@
+HEAD 4f958b401be6df74fee8e9c4692bcd83b8a0136b qa local merge
+== control (no mutation)
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => GREEN
+== B1-string-with-double-slash-same-line [api]
+  -- api (exit 1)
+     × static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding 73ms
+     × static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 73ms
+     Tests  2 failed | 56 passed (58)
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  => KILLED
+== B2-glob-string-opens-block-comment [api]
+  -- api (exit 1)
+     × static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding 68ms
+     × static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 66ms
+     Tests  2 failed | 56 passed (58)
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  => KILLED
+== B3-regex-literal-slash-same-line [pkg]
+  -- crypto (exit 1)
+     × no src/ file imports the native argon2 binding or references a removed function 16ms
+     × positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 11ms
+     Tests  2 failed | 81 passed (83)
+     FAIL  tests/server-barrel-surface.test.ts > t_5702439c: server barrel exports only the reviewed surface > no src/ file imports the native argon2 binding or references a removed function
+     FAIL  tests/server-barrel-surface.test.ts > t_5702439c: server barrel exports only the reviewed surface > positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  => KILLED
+== B4-runtime-built-specifier (documented limit, expected to survive) [pkg]
+  -- crypto (exit 0)
+     Tests  83 passed (83)
+  => SURVIVED
+== H11-api-callsite-narrowed [api]
+  -- api (exit 1)
+     × static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 71ms
+     Tests  1 failed | 57 passed (58)
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  => KILLED
+== H12-crypto-callsite-typo [pkg]
+  -- crypto (exit 1)
+     × positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 18ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/server-barrel-surface.test.ts > t_5702439c: server barrel exports only the reviewed surface > positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  => KILLED
+== H13-api-scan-reads-codeOnly-first (equivalent: codeOnly is idempotent) [api]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  => SURVIVED
+== C1-api-drops-removed-name-check [api]
+  -- api (exit 1)
+     × static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 76ms
+     Tests  1 failed | 57 passed (58)
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  => KILLED
+== C2-api-walk-skips-subdirectories [api]
+  -- api (exit 1)
+     × static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding 16ms
+     × static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 32ms
+     Tests  2 failed | 56 passed (58)
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  => KILLED
+== C3-crypto-call-site-back-to-old-regex-stripper [pkg]
+  -- crypto (exit 1)
+     × positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 14ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/server-barrel-surface.test.ts > t_5702439c: server barrel exports only the reviewed surface > positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  => KILLED
+== C4-api-rule-constant-drops-crypto-client [api]
+  -- api (exit 1)
+     × static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 71ms
+     × rule list is the reviewed one 9ms
+     Tests  2 failed | 44 passed (46)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > rule list is the reviewed one
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  => KILLED
+== L0-helper-back-to-regex-stripper [both]
+  -- api (exit 1)
+     × static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 34ms
+     × catches qa probe B1 — `//` inside a string 8ms
+     × catches qa probe B2 — `/*` of a glob string 1ms
+     × catches qa probe B3 — regex literal /\//g (shape of src/auth/jwt.ts:33) 1ms
+     Tests  4 failed | 54 passed (58)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > catches qa probe B1 — `//` inside a string
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > catches qa probe B2 — `/*` of a glob string
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > catches qa probe B3 — regex literal /\//g (shape of src/auth/jwt.ts:33)
+  -- crypto (exit 1)
+     × catches B1 — `//` inside a string, same line 4ms
+     × catches B2 — `/*` of a glob string, real block comment two lines later 1ms
+     × catches B3 — regex literal `/\//g`, same line (shape of api src/auth/jwt.ts:33) 0ms
+     × catches `//` inside a double-quoted string 0ms
+     × catches `/*` inside a template literal 1ms
+     × catches `//` inside a template substitution string 0ms
+     × catches nested template in a substitution 0ms
+     × catches object literal inside a substitution 0ms
+  => KILLED
+== L1-no-string-literals [both]
+  -- api (exit 1)
+     × static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 90ms
+     × catches qa probe B1 — `//` inside a string 8ms
+     × catches qa probe B2 — `/*` of a glob string 1ms
+     Tests  3 failed | 55 passed (58)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > catches qa probe B1 — `//` inside a string
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > catches qa probe B2 — `/*` of a glob string
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  -- crypto (exit 1)
+     × catches B1 — `//` inside a string, same line 7ms
+     × catches B2 — `/*` of a glob string, real block comment two lines later 1ms
+     × catches `//` inside a double-quoted string 0ms
+     × catches `//` inside a template substitution string 0ms
+     × catches object literal inside a substitution 0ms
+     × catches escaped quote, then `//`, in one string 0ms
+     × catches division then a string holding `//` 0ms
+     × catches escaped backslash ends a string before `//` 0ms
+  => KILLED
+== L2-no-regex-literals [both]
+  -- api (exit 1)
+     × static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03) 74ms
+     × catches qa probe B3 — regex literal /\//g (shape of src/auth/jwt.ts:33) 8ms
+     Tests  2 failed | 56 passed (58)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > catches qa probe B3 — regex literal /\//g (shape of src/auth/jwt.ts:33)
+     FAIL  tests/auth/unlock-security.test.ts > BE-OPB-5: unlock security (pm-v1) > static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)
+  -- crypto (exit 1)
+     × catches B3 — regex literal `/\//g`, same line (shape of api src/auth/jwt.ts:33) 4ms
+     × catches `//` in a regex character class 1ms
+     × catches `/*` inside a regex 1ms
+     × catches regex after return 0ms
+     × catches regex after return, `//` in a class 1ms
+     × catches regex after `}` (new statement) 0ms
+     × catches regex after `}`, `//` in a class 0ms
+     × catches regex after typeof 0ms
+  => KILLED
+== L3-no-template-literals [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × catches `/*` inside a template literal 4ms
+     × catches nested template in a substitution 1ms
+     × catches `//` in a template body after a substitution 1ms
+     × codeOnly keeps string, template and regex literals verbatim (t_7ae3fc03) 3ms
+     Tests  4 failed | 79 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches `/*` inside a template literal
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches nested template in a substitution
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches `//` in a template body after a substitution
+  => KILLED
+== L4-no-return-to-template-after-substitution [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × catches `//` in a template body after a substitution 4ms
+     × does not flag block comment after a template literal 5ms
+     Tests  2 failed | 81 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches `//` in a template body after a substitution
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag block comment after a template literal
+  => KILLED
+== L5-regex-allowed-after-paren-bracket [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × does not flag line comment after `)` and a division 8ms
+     × does not flag line comment after `]` and a division 1ms
+     Tests  2 failed | 81 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag line comment after `)` and a division
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag line comment after `]` and a division
+  => KILLED
+== L6-regex-after-postfix [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × does not flag line comment after a postfix increment and a division 8ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag line comment after a postfix increment and a division
+  => KILLED
+== L7-keyword-check-ignores-member-access [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × does not flag line comment after a property named like a keyword 9ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > does not flag line comment after a property named like a keyword
+  => KILLED
+== L8-division-after-block-end [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × catches regex after `}`, `//` in a class 4ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches regex after `}`, `//` in a class
+  => KILLED
+== L9-no-regex-character-class [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × catches `//` in a regex character class 4ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches `//` in a regex character class
+  => KILLED
+== L10-no-escape-in-regex [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × catches regex after return 5ms
+     × catches regex after `}` (new statement) 1ms
+     × catches regex after `=`, with flags 1ms
+     Tests  3 failed | 80 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches regex after return
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches regex after `}` (new statement)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches regex after `=`, with flags
+  => KILLED
+== L11-no-escape-in-string [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × catches escaped quote, then `//`, in one string 4ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches escaped quote, then `//`, in one string
+  => KILLED
+== L12-unterminated-block-comment-dropped [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × catches unterminated block comment keeps the rest 4ms
+     Tests  1 failed | 82 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches unterminated block comment keeps the rest
+  => KILLED
+== L13-no-keyword-regex-context [both]
+  -- api (exit 0)
+     Tests  58 passed (58)
+  -- crypto (exit 1)
+     × catches regex after return, `//` in a class 5ms
+     × catches regex after typeof 1ms
+     Tests  2 failed | 81 passed (83)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches regex after return, `//` in a class
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: module-reference scan (crypto rule: native argon2) > catches regex after typeof
+  => KILLED
+== P1-helper-copies-drift (api copy only) [api]
+  -- api (exit 1)
+     × helper is byte-identical to packages/crypto/tests/helpers/module-specifier-scan.ts 9ms
+     Tests  1 failed | 57 passed (58)
+     FAIL  tests/module-specifier-scan.test.ts > t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client) > helper is byte-identical to packages/crypto/tests/helpers/module-specifier-scan.ts
+  => KILLED
+== tally {'KILLED': 24, 'SURVIVED': 2, 'INVALID': 0}
+== final status: 0 dirty paths
