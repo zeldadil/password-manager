@@ -1,0 +1,120 @@
+# 2027-01-02T12:06:46Z node v22.23.4 head a2583b15832396c90477dcc3083bb48d71b70103 (origin/master 7119291de465e9b1a65c049d014b9426d736198a + pr297 1c5fbb3e37030a80c5ea2099bad00cb2a9c5d3dd)
+# spec sha256 eb133b9cd235fbdbfea3401c4f3f2760f166a4fedd9950a6188958846d98f282
+[WebServer] [migrate] All migrations applied successfully.
+[WebServer] [api] @password-manager/api v0.1.0 listening at http://127.0.0.1:3391 (test)
+[WebServer]   ➜  Local:   http://127.0.0.1:4391/
+
+Running 2 tests using 1 worker
+
+QA-PROBE Q2 chromium rows-10000 bytes=945592 ms=293 -> error "The file has more than 5,000 entries. The limit is 5,000 entries per import."
+QA-PROBE Q2 chromium rows-5001 bytes=470687 ms=288 -> error "The file has more than 5,000 entries. The limit is 5,000 entries per import."
+QA-PROBE Q2 chromium rows-5000 bytes=470592 ms=2033 -> preview "FormatChrome exportEntries in the file5,000New5,000Duplicates0Invalid rows0" invalid-details="<no invalid-row list>"
+QA-PROBE Q2 chromium size-5MiB+1 bytes=5242881 ms=1144 -> error "The file is too large. The limit is 5 MiB."
+QA-PROBE Q2 chromium utf8-broken bytes=115 ms=51 -> error "The file is not valid UTF-8 text. Export it again from the browser."
+QA-PROBE Q2 chromium utf16le-bom bytes=224 ms=67 -> error "The file is not valid UTF-8 text. Export it again from the browser."
+QA-PROBE Q2 chromium unterminated-quote bytes=151 ms=68 -> error "Line 2: a quoted field is never closed. The file was not imported."
+QA-PROBE Q2 chromium misplaced-quote bytes=115 ms=79 -> error "Line 2: a double quote is misplaced. The file was not imported."
+QA-PROBE Q2 chromium unknown-header bytes=92 ms=57 -> error "This file is not a Firefox or Chrome password export. Supported headers: Firefox (url, username, password, httpRealm, formActionOrigin) and Chrome (name, url, username, password)."
+QA-PROBE Q2 chromium empty bytes=0 ms=37 -> error "This file is not a Firefox or Chrome password export. Supported headers: Firefox (url, username, password, httpRealm, formActionOrigin) and Chrome (name, url, username, password)."
+QA-PROBE Q2 chromium binary-64KiB bytes=65536 ms=50 -> error "The file is not valid UTF-8 text. Export it again from the browser."
+QA-PROBE Q2 chromium commas-4MiB-one-line bytes=4194337 ms=1125 -> preview "FormatChrome exportEntries in the file1New0Duplicates0Invalid rows1" invalid-details="1 invalid row skippedrow 1: expected 5 columns, found 4194305"
+QA-PROBE Q2 chromium quoted-newlines-storm bytes=3000115 ms=734 -> preview "FormatChrome exportEntries in the file1New0Duplicates0Invalid rows1" invalid-details="1 invalid row skippedrow 1: note longer than 10,000 characters"
+  ✘  1 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:286:5 › Q2 hostile files are refused or handled, no crash; formulas / markup stored and shown verbatim (15.3s)
+QA-PROBE Q4 chromium POST route-start offsets vs lock click (ms): -1927,-1927,-1927,-1926,-1479,-1461,-1433,-1289,-1050,-1022,-994,-736,-622,-593,-565,-311,-89,-66,-38 ; url changed at +30 ; starts counted when click() was called=18
+QA-PROBE Q4 chromium started before lock=19 started after lock=0 total POSTs=19 server count=15 landed=/unlock persistence-has-marker=false
+  ✘  2 [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:463:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count (37.7s)
+
+
+  1) [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:286:5 › Q2 hostile files are refused or handled, no crash; formulas / markup stored and shown verbatim 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('javascript:window.__qaXss=2').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('javascript:window.__qaXss=2').first() with timeout 5000ms
+      - waiting for getByText('javascript:window.__qaXss=2').first()
+
+
+      373 |   await page.getByRole('link', { name: `Open ${hostile[2].name}`, exact: true }).click();
+      374 |   await expect(page).toHaveURL(/\/resources\/[^/]+$/);
+    > 375 |   await expect(page.getByText(hostile[2].url).first()).toBeVisible();
+          |                                                        ^
+      376 |   const dlgLinks = await page.locator('a[href^="javascript:"], a[href^="data:"]').count();
+      377 |   const xss2 = await page.evaluate(() => (window as unknown as { __qaXss: number }).__qaXss);
+      378 |   log(`Q2 ${browserName} formula/markup: stored verbatim 4/4; vault js/data links=${links} injected nodes=${injected} detail js/data links=${dlgLinks} __qaXss=${xss}/${xss2}`);
+        at <ws>/repo/tests/e2e/web/qa-import-security.spec.ts:375:56
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q2-host-ea8ea-p-stored-and-shown-verbatim-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q2-host-ea8ea-p-stored-and-shown-verbatim-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/qa-import-security-Q2-host-ea8ea-p-stored-and-shown-verbatim-web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q2-host-ea8ea-p-stored-and-shown-verbatim-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-import-security-Q2-host-ea8ea-p-stored-and-shown-verbatim-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:463:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count 
+
+    TimeoutError: locator.click: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('form button[type="submit"]')
+        - locator resolved to <button disabled type="submit" class="btn btn--primary auth-submit login-button">Sign in</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        57 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+
+
+      514 |   if (landed === '/unlock') {
+      515 |     await page.locator('#masterPassword').fill(session.account.masterPassword);
+    > 516 |     await page.locator('form button[type="submit"]').click();
+          |                                                      ^
+      517 |   } else {
+      518 |     await ui.submitMasterPassword(page, session.account.email, session.account.masterPassword);
+      519 |   }
+        at <ws>/repo/tests/e2e/web/qa-import-security.spec.ts:516:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/qa-import-security-Q4-Lock-44826-he-lock-notice-server-count-web-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:286:5 › Q2 hostile files are refused or handled, no crash; formulas / markup stored and shown verbatim 
+    [web-chromium] › tests/e2e/web/qa-import-security.spec.ts:463:5 › Q4 Lock during the import stops it: no create starts after the lock; notice = server count 
+# exit=1
