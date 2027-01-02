@@ -187,8 +187,9 @@ on any `<button>` whose classes have no base rule setting `color` and a backgrou
 Baselines must be rendered in the CI environment: the Playwright container image pinned (tag
 and digest) as `PLAYWRIGHT_IMAGE` in `.github/workflows/ci.yml` for the `e2e-engine` jobs and,
 identically, in `visual-baselines.yml` (`t_4141f45e`). A PNG rendered elsewhere differs in font raster and
-fails CI (the bare `ubuntu-latest` runner's fonts already move every glyph). Do not commit
-locally generated baselines.
+fails CI (the bare `ubuntu-latest` runner's fonts already move every glyph). Fonts come from
+`tests/e2e/support/fontconfig/fonts.conf` (Liberation families, with Bold faces, for the
+generic families). Do not commit locally generated baselines.
 
 1. Push the branch under review to `visual-baselines/<card-id>`
    (`git push origin HEAD:visual-baselines/<card-id>`), or run the *Visual baselines* workflow

@@ -63,7 +63,12 @@ Since `t_4141f45e` the suite runs as **one job per engine**, then an aggregator 
   `@playwright/test` in `package.json` and its Ubuntu release the runner's; the step
   *Playwright image matches @playwright/test* (`scripts/qa/check-playwright-image.mjs`)
   fails when the pin is wrong or a browser build is missing. The update procedure is in the
-  `ci.yml` comment above `PLAYWRIGHT_IMAGE`.
+  `ci.yml` comment above `PLAYWRIGHT_IMAGE`. In the image, fontconfig resolves the generic
+  `sans-serif` family (the app's `system-ui` stack) to a CJK font with a single Regular
+  face, so every `font-weight` would render alike; the wrapper sets `FONTCONFIG_FILE` to
+  `tests/e2e/support/fontconfig/fonts.conf`, which puts Liberation Sans/Serif/Mono (with
+  Bold faces) first, and the same step checks that `sans-serif` bold resolves to Liberation
+  Sans Bold.
 - `e2e` — the **required status check** (never rename it) — merges the three blob
   reports (`playwright merge-reports`) into one HTML report and
   `test-results/report.json`, runs the per-engine verdict (next section) over all six

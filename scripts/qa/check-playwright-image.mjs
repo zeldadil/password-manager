@@ -14,8 +14,10 @@
  * (tests/e2e/support/fontconfig/fonts.conf).
  *
  * Usage: node scripts/qa/check-playwright-image.mjs <engine> [<engine> …]
- *        (engines: chromium, firefox, webkit). Exit 0 = every build present,
- *        1 = at least one missing, 2 = usage error / Playwright could not be run.
+ *        (engines: chromium, firefox, webkit). Run inside the image
+ *        (scripts/qa/e2e-in-image.sh). Exit 0 = all checks pass, 1 = a build is missing,
+ *        the pin is wrong or the fonts are not as expected, 2 = usage error / Playwright
+ *        could not be run.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -90,4 +92,4 @@ if (missing || imageErrors.length) {
   if (process.env.GITHUB_ACTIONS) console.log(`::error title=Playwright image out of date::${msg}`);
   process.exit(1);
 }
-console.log(`PASS the image carries every browser build @playwright/test ${version} expects for: ${engines.join(', ')}`);
+console.log(`PASS pinned image, browser builds of @playwright/test ${version} for ${engines.join(', ')}, and fonts are as expected`);
