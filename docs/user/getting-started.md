@@ -77,6 +77,8 @@ You stay signed in only in this browser tab, and only in its memory:
 - **Settings**: **Change master password** and **Import passwords from Firefox or Chrome**.
 - Under **FOLDERS**, your folder tree. Under **TAGS**, your tags: click one to show only the entries that carry it.
 
+![The Settings page with its two links: Change master password and Import passwords from Firefox or Chrome](images/settings.png)
+
 **Top bar:**
 
 - The search box (on the Vault page): "Search by name, username, or URI".
