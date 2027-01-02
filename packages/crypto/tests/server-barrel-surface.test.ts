@@ -15,19 +15,23 @@
  *   4. no src/ file references the native `argon2` binding in any loading form
  *      (static/dynamic import, require, createRequire(…)(…): any quoted
  *      specifier, see tests/helpers/module-specifier-scan.ts, t_03dc27f5) or
- *      defines/calls a removed function (comments may still name them);
+ *      defines/calls a removed function (comments may still name them). A
+ *      positive control runs the same scan on a copy of src/ with real hits
+ *      added, so the rule and the walk are pinned, not only the helper
+ *      (t_7ae3fc03);
  *   5. package.json exposes no new entry point that could re-open them.
  *
  * AR-4: no secret, key or password appears here.
  */
 
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, mkdtempSync, copyFileSync, appendFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import os from 'node:os';
 import path from 'node:path';
 
 import * as serverBarrel from '../src/index';
-import { forbiddenModuleRefs } from './helpers/module-specifier-scan';
+import { codeOnly, forbiddenModuleRefs } from './helpers/module-specifier-scan';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.resolve(here, '..');
@@ -52,10 +56,38 @@ const REMOVED_EXPORTS = [
   'signRefreshToken',
 ] as const;
 
-/** Strip block and line comments, keep code only. */
-function codeOnly(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+/** Offenders among the `.ts` files directly in `dir`: a quoted native `argon2`
+ * specifier in code (any loading form, see tests/helpers/module-specifier-scan.ts,
+ * t_03dc27f5), or a removed export name in code (comments may still name them).
+ * The guard below runs it on src/; the positive control runs the SAME function on
+ * a copy of src/ with real hits added, so the rule applied here is pinned too
+ * (qa mutant H12 on t_03dc27f5, t_7ae3fc03). */
+function scanDir(dir: string): { files: string[]; offenders: string[] } {
+  const files = readdirSync(dir).filter((f) => f.endsWith('.ts')).sort();
+  const offenders: string[] = [];
+  const removed = new RegExp(`\\b(${REMOVED_EXPORTS.join('|')})\\b`);
+  for (const f of files) {
+    const code = codeOnly(readFileSync(path.join(dir, f), 'utf8'));
+    // Any quoted `argon2` specifier in code: static/dynamic import, require,
+    // createRequire(…)(…), a const holding the name… (t_03dc27f5, qa Q2).
+    for (const spec of forbiddenModuleRefs(code, ['argon2'])) offenders.push(`${f}: native argon2 reference '${spec}'`);
+    if (removed.test(code)) offenders.push(`${f}: ${code.match(removed)![1]}`);
+  }
+  return { files, offenders };
 }
+
+/** Real hits appended to copies of src/ files for the positive control: the qa
+ * probes B3 (regex literal), B1 (`//` in a string), B2 (`/*` of a glob string),
+ * plus a removed export name. */
+const CONTROL_PROBES: Readonly<Record<string, string>> = {
+  'client-derivation.ts':
+    "\nimport { createRequire as qaCr } from 'node:module';\n" +
+    "export const qaK = (s: string) => [s.replace(/\\//g, '_'), qaCr(import.meta.url)('argon2')];\n",
+  'aead.ts': "\nconst qaSep = 'a//b'; export async function qaK() { return import('argon2/lib/x.js'); } void qaSep;\n",
+  'kdf-params.ts':
+    "\nexport const qaGlob = 'src/*';\nexport async function qaK() { return import('argon2'); }\n/** end of qa probe */\n",
+  'resource-secret.ts': '\nexport const qaK = () => signJwt;\n',
+};
 
 describe('t_5702439c: server barrel exports only the reviewed surface', () => {
   it('runtime export list of src/index.ts is exactly KDF params + AEAD', () => {
@@ -86,18 +118,29 @@ describe('t_5702439c: server barrel exports only the reviewed surface', () => {
   });
 
   it('no src/ file imports the native argon2 binding or references a removed function', () => {
-    const files = readdirSync(srcDir).filter((f) => f.endsWith('.ts'));
+    const { files, offenders } = scanDir(srcDir);
+    // The walk read every reviewed module (pinned by the listing test above).
+    expect(files).toEqual(readdirSync(srcDir).filter((f) => f.endsWith('.ts')).sort());
     expect(files).toContain('index.ts');
-    const offenders: string[] = [];
-    const removed = new RegExp(`\\b(${REMOVED_EXPORTS.join('|')})\\b`);
-    for (const f of files) {
-      const code = codeOnly(readFileSync(path.join(srcDir, f), 'utf8'));
-      // Any quoted `argon2` specifier in code: static/dynamic import, require,
-      // createRequire(…)(…), a const holding the name… (t_03dc27f5, qa Q2).
-      for (const spec of forbiddenModuleRefs(code, ['argon2'])) offenders.push(`${f}: native argon2 reference '${spec}'`);
-      if (removed.test(code)) offenders.push(`${f}: ${code.match(removed)![1]}`);
-    }
     expect(offenders).toEqual([]);
+  });
+
+  it('positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)', () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), 'pm-crypto-scan-'));
+    try {
+      for (const f of readdirSync(srcDir)) copyFileSync(path.join(srcDir, f), path.join(tmp, f));
+      for (const [f, probe] of Object.entries(CONTROL_PROBES)) appendFileSync(path.join(tmp, f), probe);
+      const { files, offenders } = scanDir(tmp);
+      expect(files).toEqual(readdirSync(srcDir).filter((f) => f.endsWith('.ts')).sort());
+      expect(offenders.sort()).toEqual([
+        "aead.ts: native argon2 reference 'argon2/lib/x.js'",
+        "client-derivation.ts: native argon2 reference 'argon2'",
+        "kdf-params.ts: native argon2 reference 'argon2'",
+        'resource-secret.ts: signJwt',
+      ]);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 
   it('package.json entry points are unchanged (no subpath re-opens the removed modules)', () => {

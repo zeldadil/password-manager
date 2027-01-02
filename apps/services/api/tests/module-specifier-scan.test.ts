@@ -44,6 +44,22 @@ const ALLOWED: ReadonlyArray<readonly [string, string]> = [
   ['algorithm name in a response', `const p = { algorithm: 'argon2id' };`],
   ['comment naming the binding', `// the server never imports 'argon2' (ADR-008 C §8)`],
   ['block comment naming the client entry', `/* '@password-manager/crypto/client' is browser-only */`],
+  ['line comment after a string holding `//`', `const u = 'a//b'; // never 'argon2-browser'`],
+  ['block comment after a glob string', `const g = 'src/*'; /* '@password-manager/crypto/client' */`],
+];
+
+/** qa probes on t_03dc27f5, verbatim (t_7ae3fc03): a `//` or `/*` inside a string
+ * or regex literal must not hide the real import that follows. */
+const QA_LITERAL_PROBES: ReadonlyArray<readonly [string, string]> = [
+  ['B1 — `//` inside a string', `\nconst qaSep = 'a//b'; export async function qaK() { return import('argon2'); } void qaSep;\n`],
+  [
+    'B2 — `/*` of a glob string',
+    `\nexport const qaGlob = 'src/*';\nexport async function qaK() { return import('argon2'); }\n/** end of qa probe */\n`,
+  ],
+  [
+    'B3 — regex literal /\\//g (shape of src/auth/jwt.ts:33)',
+    `\nimport { createRequire as qaCr } from 'node:module';\nexport const qaK = (s: string) => [s.replace(/\\//g, '_'), qaCr(import.meta.url)('argon2')];\n`,
+  ],
 ];
 
 describe('t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client)', () => {
@@ -60,6 +76,10 @@ describe('t_03dc27f5: api module scan (argon2, argon2-browser, crypto/client)', 
   it('catches qa mutant Q6b verbatim', () => {
     const q6b = "\nexport async function qaServerKdf() { return import('argon2'); }\n";
     expect(forbiddenModuleRefs(q6b, API_FORBIDDEN_MODULES)).toEqual(['argon2']);
+  });
+
+  it.each(QA_LITERAL_PROBES)('catches qa probe %s', (_label, code) => {
+    expect(forbiddenModuleRefs(code, API_FORBIDDEN_MODULES)).toEqual(['argon2']);
   });
 
   it.each(ALLOWED)('does not flag %s', (_label, code) => {

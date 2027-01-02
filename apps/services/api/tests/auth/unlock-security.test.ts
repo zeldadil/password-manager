@@ -11,7 +11,9 @@
  *     t_5702439c), and no source file under src/ references them,
  *     `burnDummyKdf`, or an Argon2 binding (static; any quoted specifier, so
  *     dynamic import, require and createRequire(…)(…) are caught too —
- *     t_03dc27f5).
+ *     t_03dc27f5; comments stripped by a literal-aware lexer, and the rule
+ *     applied to src/ pinned by a positive control on a copy of src/ —
+ *     t_7ae3fc03).
  *   AC1 — same computation shape whatever the outcome: one HMAC-SHA256 keyed
  *     with a 32-byte serverSalt + one timingSafeEqual over 32-byte values, for
  *     a wrong proof AND for an unknown account (random salt, random target);
@@ -22,7 +24,8 @@
 
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import './test-env';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as nodeCrypto from 'node:crypto';
 import * as pmCrypto from '@password-manager/crypto';
@@ -53,6 +56,49 @@ const timingSafeEqualSpy = vi.mocked(nodeCrypto.timingSafeEqual);
 const randomBytesSpy = vi.mocked(nodeCrypto.randomBytes);
 
 const wrongProof = () => nodeCrypto.randomBytes(32).toString('base64');
+
+/** Static scan of every `.ts` file under `dir` (paths relative to `dir`): a
+ * removed derivation name in code, or a quoted API_FORBIDDEN_MODULES specifier
+ * in code. The guard runs it on src/; the positive control runs the SAME
+ * function on a copy of src/ with real hits added, so the rule applied here is
+ * pinned too, not only the helper (qa mutant H11 on t_03dc27f5, t_7ae3fc03). */
+function scanSrcTree(dir: string): { files: string[]; offenders: string[] } {
+  const files: string[] = [];
+  const walk = (sub: string) => {
+    for (const name of readdirSync(join(dir, sub)).sort()) {
+      const rel = join(sub, name);
+      if (statSync(join(dir, rel)).isDirectory()) walk(rel);
+      else if (rel.endsWith('.ts')) files.push(rel);
+    }
+  };
+  walk('');
+  const offenders: string[] = [];
+  for (const file of files) {
+    // Code only: comments may name the removed functions to explain why.
+    const source = readFileSync(join(dir, file), 'utf8');
+    const code = codeOnly(source);
+    if (/\b(unlockVaultKey|burnDummyKdf|deriveVaultKey|registerMasterPassword)\b/.test(code)) {
+      offenders.push(`${file}: removed function`);
+    }
+    // Any quoted forbidden specifier: static/dynamic import, require,
+    // createRequire(…)(…), a const holding the name… (t_03dc27f5, qa Q6b).
+    for (const spec of forbiddenModuleRefs(source, API_FORBIDDEN_MODULES)) offenders.push(`${file}: '${spec}'`);
+  }
+  return { files, offenders };
+}
+
+/** Real hits appended to copies of src/ files for the positive control: one per
+ * forbidden module, in the qa probe shapes B1 (`//` in a string), B2 (`/*` of a
+ * glob string) and B3 (regex literal, as in src/auth/jwt.ts), plus a removed name. */
+const CONTROL_PROBES: Readonly<Record<string, string>> = {
+  [join('auth', 'change-password.ts')]:
+    "\nconst qaSep = 'a//b'; export async function qaK() { return import('argon2'); } void qaSep;\n",
+  [join('auth', 'unlock.ts')]:
+    "\nexport const qaGlob = 'src/*';\nexport async function qaK() { return import('argon2-browser'); }\n/** end of qa probe */\n",
+  [join('auth', 'jwt.ts')]:
+    "\nexport const qaK = (s: string) => [s.replace(/\\//g, '_'), import('@password-manager/crypto/client')];\n",
+  ['config.ts']: '\nexport const qaK = () => deriveVaultKey;\n',
+};
 
 describe('BE-OPB-5: unlock security (pm-v1)', () => {
   let t: TestServer;
@@ -107,29 +153,34 @@ describe('BE-OPB-5: unlock security (pm-v1)', () => {
 
   it('static: no src/ file references unlockVaultKey, burnDummyKdf, deriveVaultKey, registerMasterPassword or an Argon2 binding', () => {
     const srcDir = join(import.meta.dirname, '../../src');
-    const files: string[] = [];
-    const walk = (dir: string) => {
-      for (const name of readdirSync(dir)) {
-        const p = join(dir, name);
-        if (statSync(p).isDirectory()) walk(p);
-        else if (p.endsWith('.ts')) files.push(p);
-      }
-    };
-    walk(srcDir);
+    const { files, offenders } = scanSrcTree(srcDir);
     expect(files.length).toBeGreaterThan(10);
-    expect(files.some((f) => f.endsWith(join('auth', 'unlock.ts')))).toBe(true);
-
-    const offenders: string[] = [];
-    for (const file of files) {
-      // Code only: comments may name the removed functions to explain why.
-      const source = readFileSync(file, 'utf8');
-      const code = codeOnly(source);
-      if (/\b(unlockVaultKey|burnDummyKdf|deriveVaultKey|registerMasterPassword)\b/.test(code)) offenders.push(file);
-      // Any quoted forbidden specifier: static/dynamic import, require,
-      // createRequire(…)(…), a const holding the name… (t_03dc27f5, qa Q6b).
-      for (const spec of forbiddenModuleRefs(source, API_FORBIDDEN_MODULES)) offenders.push(`${file}: '${spec}'`);
-    }
+    expect(files).toContain(join('auth', 'unlock.ts'));
     expect(offenders).toEqual([]);
+  });
+
+  it('static, positive control: the same scan on a copy of src/ with real hits reports each one (t_7ae3fc03)', () => {
+    const srcDir = join(import.meta.dirname, '../../src');
+    const tmp = mkdtempSync(join(tmpdir(), 'pm-api-scan-'));
+    try {
+      cpSync(srcDir, tmp, { recursive: true });
+      for (const [file, probe] of Object.entries(CONTROL_PROBES)) {
+        expect(statSync(join(tmp, file)).isFile()).toBe(true);
+        appendFileSync(join(tmp, file), probe);
+      }
+      const { files, offenders } = scanSrcTree(tmp);
+      expect(files).toEqual(scanSrcTree(srcDir).files);
+      expect(offenders.sort()).toEqual(
+        [
+          `${join('auth', 'change-password.ts')}: 'argon2'`,
+          `${join('auth', 'jwt.ts')}: '@password-manager/crypto/client'`,
+          `${join('auth', 'unlock.ts')}: 'argon2-browser'`,
+          `${join('config.ts')}: removed function`,
+        ].sort(),
+      );
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 
   // ── AC1: same computation shape ────────────────────────────────────────────
