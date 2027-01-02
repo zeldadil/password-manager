@@ -19,11 +19,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "argon2": "^0.45.1",
     "argon2-browser": "1.18.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.3",
+    "argon2": "^0.45.1",
     "typescript": "^7.0.2",
     "vitest": "^5.0.1"
   }
